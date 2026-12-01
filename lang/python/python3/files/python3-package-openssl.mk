@@ -8,7 +8,7 @@
 define Package/python3-openssl
 $(call Package/python3/Default)
   TITLE+= ssl module
-  DEPENDS:=+python3-light +libopenssl +ca-certs
+  DEPENDS:=+python3-light +PACKAGE_python3-openssl:libopenssl +PACKAGE_python3-openssl:ca-certs
 endef
 
 define Package/python3-openssl/description
@@ -18,6 +18,8 @@ This package contains the ssl module.
 endef
 
 $(eval $(call Py3BasePackage,python3-openssl, \
-	/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_hashlib.$(PYTHON3_SO_SUFFIX) \
-	/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_ssl.$(PYTHON3_SO_SUFFIX) \
+	$(if $(CONFIG_PACKAGE_python3-openssl), \
+		/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_hashlib.$(PYTHON3_SO_SUFFIX) \
+		/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_ssl.$(PYTHON3_SO_SUFFIX) \
+	) \
 ))

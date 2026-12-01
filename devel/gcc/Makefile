@@ -24,7 +24,7 @@ PKG_NAME:=gcc
 GCC_VERSION:=$(call qstrip,$(CONFIG_GCC_VERSION))
 PKG_VERSION:=$(firstword $(subst +, ,$(GCC_VERSION)))
 GCC_MAJOR_VERSION:=$(word 1,$(subst ., ,$(PKG_VERSION)))
-PKG_RELEASE:=15
+PKG_RELEASE:=17
 GCC_DIR:=$(PKG_NAME)-$(PKG_VERSION)
 
 PKG_SOURCE_URL:=@GNU/gcc/gcc-$(PKG_VERSION)
@@ -161,7 +161,8 @@ define Build/Configure
 			--enable-shared \
 			$(if $(CONFIG_LIBC_USE_GLIBC),--enable-default-pie) \
 			$(if $(CONFIG_LIBC_USE_GLIBC),--enable,--disable)-__cxa_atexit \
-			--with-default-libstdcxx-abi=gcc4-compatible \
+			--enable-libstdcxx-dual-abi \
+			--with-default-libstdcxx-abi=$(if $(CONFIG_LIBC_USE_GLIBC),new,gcc4-compatible) \
 			--enable-target-optspace \
 			--with-gnu-ld \
 			--disable-nls \

@@ -8,7 +8,7 @@
 define Package/python3-lzma
 $(call Package/python3/Default)
   TITLE+= lzma module
-  DEPENDS:=+python3-light +liblzma
+  DEPENDS:=+python3-light +PACKAGE_python3-lzma:liblzma
 endef
 
 define Package/python3-lzma/description
@@ -19,5 +19,5 @@ endef
 
 $(eval $(call Py3BasePackage,python3-lzma, \
 	/usr/lib/python$(PYTHON3_VERSION)/lzma.py \
-	/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_lzma.$(PYTHON3_SO_SUFFIX) \
+	$(if $(CONFIG_PACKAGE_python3-lzma),/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_lzma.$(PYTHON3_SO_SUFFIX)) \
 ))

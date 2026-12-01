@@ -8,7 +8,7 @@
 define Package/python3-readline
 $(call Package/python3/Default)
   TITLE+= readline module
-  DEPENDS:=+python3-light +libreadline
+  DEPENDS:=+python3-light +PACKAGE_python3-readline:libreadline
 endef
 
 define Package/python3-readline/description
@@ -18,5 +18,5 @@ This package contains the readline module.
 endef
 
 $(eval $(call Py3BasePackage,python3-readline, \
-	/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/readline.$(PYTHON3_SO_SUFFIX) \
+	$(if $(CONFIG_PACKAGE_python3-readline),/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/readline.$(PYTHON3_SO_SUFFIX)) \
 ))

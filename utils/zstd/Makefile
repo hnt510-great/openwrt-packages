@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=zstd
 PKG_VERSION:=1.6.0
-PKG_RELEASE:=1
+PKG_RELEASE:=3
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://github.com/facebook/zstd/releases/download/v$(PKG_VERSION)
@@ -45,6 +45,19 @@ define Package/libzstd/config
 			This enables additional optimizations using the -O3 compilation flag.
 endef
 
+define Package/libzstd-dev
+$(call Package/zstd/Default)
+  SECTION:=devel
+  CATEGORY:=Development
+  DEPENDS:=libzstd
+  TITLE:=zstd library development files
+endef
+
+define Package/libzstd-dev/description
+  Zstandard - Fast real-time compression algorithm.
+  This package provides headers and pkg-config files for libzstd.
+endef
+
 define Package/zstd
 $(call Package/zstd/Default)
   SECTION:=utils
@@ -84,10 +97,21 @@ define Package/libzstd/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libzstd.so* $(1)/usr/lib
 endef
 
+define Package/libzstd-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/zstd.h \
+		$(PKG_INSTALL_DIR)/usr/include/zdict.h \
+		$(PKG_INSTALL_DIR)/usr/include/zstd_errors.h \
+		$(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libzstd.pc $(1)/usr/lib/pkgconfig/
+endef
+
 define Package/zstd/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(CP) $(PKG_INSTALL_DIR)/usr/bin/{unzstd,zstd,zstdcat,zstdgrep,zstdless,zstdmt} $(1)/usr/bin
 endef
 
 $(eval $(call BuildPackage,libzstd))
+$(eval $(call BuildPackage,libzstd-dev))
 $(eval $(call BuildPackage,zstd))

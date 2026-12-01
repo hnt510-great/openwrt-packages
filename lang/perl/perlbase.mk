@@ -715,7 +715,7 @@ $(eval $(call BuildPackage,perlbase-findbin))
 define Package/perlbase-gdbm-file
 $(call Package/perlbase-template)
 TITLE:=GDBM_File perl module
-DEPENDS+=+libgdbm +perlbase-essential +perlbase-tie +perlbase-xsloader
+DEPENDS+=+PACKAGE_perlbase-gdbm-file:libgdbm +perlbase-essential +perlbase-tie +perlbase-xsloader
 endef
 
 define Package/perlbase-gdbm-file/install

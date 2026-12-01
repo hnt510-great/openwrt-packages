@@ -11,7 +11,7 @@ include $(TOPDIR)/rules.mk
 include ../python3-version.mk
 
 PKG_NAME:=python3
-PKG_RELEASE:=3
+PKG_RELEASE:=4
 PKG_VERSION:=$(PYTHON3_VERSION).$(PYTHON3_VERSION_MICRO)
 
 PKG_SOURCE:=Python-$(PKG_VERSION).tar.xz
@@ -40,8 +40,19 @@ PKG_BUILD_FLAGS:=no-mips16 no-lto
 PKG_BUILD_DIR:=$(BUILD_DIR)/Python-$(PKG_VERSION)
 HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/Python-$(PKG_VERSION)
 
-PKG_BUILD_DEPENDS:=bluez python3/host python-build/host python-installer/host python-wheel/host
+PKG_BUILD_DEPENDS:=PYTHON3_BLUETOOTH:bluez python3/host python-build/host python-installer/host python-wheel/host
 HOST_BUILD_DEPENDS:=bzip2/host libffi/host ncurses/host
+
+PKG_CONFIG_DEPENDS:= \
+	CONFIG_PYTHON3_BLUETOOTH \
+	CONFIG_PACKAGE_python3-ctypes \
+	CONFIG_PACKAGE_python3-dbm \
+	CONFIG_PACKAGE_python3-lzma \
+	CONFIG_PACKAGE_python3-ncurses \
+	CONFIG_PACKAGE_python3-openssl \
+	CONFIG_PACKAGE_python3-readline \
+	CONFIG_PACKAGE_python3-sqlite3 \
+	CONFIG_PACKAGE_python3-uuid
 
 include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/package.mk
@@ -168,6 +179,54 @@ CONFIGURE_VARS += \
 	py_cv_module__tkinter=n/a \
 	py_cv_module_nis=n/a
 
+ifneq ($(CONFIG_PYTHON3_BLUETOOTH),y)
+CONFIGURE_VARS += \
+	ac_cv_header_bluetooth_bluetooth_h=no
+endif
+
+ifneq ($(CONFIG_PACKAGE_python3-openssl),y)
+CONFIGURE_VARS += \
+	py_cv_module__hashlib=n/a \
+	py_cv_module__ssl=n/a
+endif
+
+ifneq ($(CONFIG_PACKAGE_python3-sqlite3),y)
+CONFIGURE_VARS += \
+	py_cv_module__sqlite3=n/a
+endif
+
+ifneq ($(CONFIG_PACKAGE_python3-dbm),y)
+CONFIGURE_VARS += \
+	py_cv_module__dbm=n/a \
+	py_cv_module__gdbm=n/a
+endif
+
+ifneq ($(CONFIG_PACKAGE_python3-lzma),y)
+CONFIGURE_VARS += \
+	py_cv_module__lzma=n/a
+endif
+
+ifneq ($(CONFIG_PACKAGE_python3-ctypes),y)
+CONFIGURE_VARS += \
+	py_cv_module__ctypes=n/a
+endif
+
+ifneq ($(CONFIG_PACKAGE_python3-uuid),y)
+CONFIGURE_VARS += \
+	py_cv_module__uuid=n/a
+endif
+
+ifneq ($(CONFIG_PACKAGE_python3-ncurses),y)
+CONFIGURE_VARS += \
+	py_cv_module__curses=n/a \
+	py_cv_module__curses_panel=n/a
+endif
+
+ifneq ($(CONFIG_PACKAGE_python3-readline),y)
+CONFIGURE_VARS += \
+	py_cv_module_readline=n/a
+endif
+
 # Workaround for hardfloat mips
 # https://bugs.python.org/issue46265
 ifneq ($(findstring mips,$(CONFIG_ARCH)),)
@@ -185,7 +244,7 @@ CONFIGURE_ARGS += \
 	--enable-shared \
 	--disable-test-modules \
 	--with-build-python \
-	--with-system-ffi \
+	$(if $(CONFIG_PACKAGE_python3-ctypes),--with-system-ffi) \
 	--without-cxx-main \
 	--without-ensurepip \
 	$(if $(CONFIG_IPV6),--enable-ipv6) \

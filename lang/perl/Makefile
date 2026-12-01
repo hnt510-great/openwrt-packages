@@ -134,6 +134,9 @@ define Build/Configure
 	                                files/libc.config \
 	                                files/misc.config \
 	                                > $(PKG_BUILD_DIR)/config.sh
+ifeq ($(CONFIG_PACKAGE_perlbase-gdbm-file),)
+	$(SED) 's/ GDBM_File//g' $(PKG_BUILD_DIR)/config.sh
+endif
 	(cd $(PKG_BUILD_DIR) && ./Configure -S)
 	install -m 0644 $(PKG_BUILD_DIR)/config.h $(PKG_BUILD_DIR)/xconfig.h
 endef
