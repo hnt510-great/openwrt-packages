@@ -11,7 +11,7 @@ include $(TOPDIR)/rules.mk
 include ../python3-version.mk
 
 PKG_NAME:=python3
-PKG_RELEASE:=4
+PKG_RELEASE:=5
 PKG_VERSION:=$(PYTHON3_VERSION).$(PYTHON3_VERSION_MICRO)
 
 PKG_SOURCE:=Python-$(PKG_VERSION).tar.xz
@@ -184,45 +184,45 @@ CONFIGURE_VARS += \
 	ac_cv_header_bluetooth_bluetooth_h=no
 endif
 
-ifneq ($(CONFIG_PACKAGE_python3-openssl),y)
+ifeq ($(CONFIG_PACKAGE_python3-openssl),)
 CONFIGURE_VARS += \
 	py_cv_module__hashlib=n/a \
 	py_cv_module__ssl=n/a
 endif
 
-ifneq ($(CONFIG_PACKAGE_python3-sqlite3),y)
+ifeq ($(CONFIG_PACKAGE_python3-sqlite3),)
 CONFIGURE_VARS += \
 	py_cv_module__sqlite3=n/a
 endif
 
-ifneq ($(CONFIG_PACKAGE_python3-dbm),y)
+ifeq ($(CONFIG_PACKAGE_python3-dbm),)
 CONFIGURE_VARS += \
 	py_cv_module__dbm=n/a \
 	py_cv_module__gdbm=n/a
 endif
 
-ifneq ($(CONFIG_PACKAGE_python3-lzma),y)
+ifeq ($(CONFIG_PACKAGE_python3-lzma),)
 CONFIGURE_VARS += \
 	py_cv_module__lzma=n/a
 endif
 
-ifneq ($(CONFIG_PACKAGE_python3-ctypes),y)
+ifeq ($(CONFIG_PACKAGE_python3-ctypes),)
 CONFIGURE_VARS += \
 	py_cv_module__ctypes=n/a
 endif
 
-ifneq ($(CONFIG_PACKAGE_python3-uuid),y)
+ifeq ($(CONFIG_PACKAGE_python3-uuid),)
 CONFIGURE_VARS += \
 	py_cv_module__uuid=n/a
 endif
 
-ifneq ($(CONFIG_PACKAGE_python3-ncurses),y)
+ifeq ($(CONFIG_PACKAGE_python3-ncurses),)
 CONFIGURE_VARS += \
 	py_cv_module__curses=n/a \
 	py_cv_module__curses_panel=n/a
 endif
 
-ifneq ($(CONFIG_PACKAGE_python3-readline),y)
+ifeq ($(CONFIG_PACKAGE_python3-readline),)
 CONFIGURE_VARS += \
 	py_cv_module_readline=n/a
 endif
