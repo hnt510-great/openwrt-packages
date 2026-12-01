@@ -48,7 +48,19 @@ endef
 RUST_UNINSTALL:=$(STAGING_DIR)/host/lib/rustlib/uninstall.sh
 
 # Target Flags
-TARGET_CONFIGURE_ARGS = \
+# When the Rust target triple is also the build host's (x86_64 with glibc,
+# where "openwrt" becomes "unknown"), bootstrap applies target.<triple> to the
+# compiler, cargo and LLVM it builds for the host as well. Those have to run
+# on the build host, so they must be built with its toolchain: the OpenWrt
+# toolchain can link them against a libc newer than the host's (glibc 2.44
+# against a glibc 2.43 host fails to load librustc_driver). The target
+# libraries of the same run keep working on the target, whose libc is not
+# older than the host's.
+ifeq ($(RUSTC_TARGET_ARCH),$(RUSTC_HOST_ARCH))
+  TARGET_CONFIGURE_ARGS = \
+	--set=target.$(RUSTC_TARGET_ARCH).crt-static=false
+else
+  TARGET_CONFIGURE_ARGS = \
 	--set=target.$(RUSTC_TARGET_ARCH).ar=$(TARGET_AR) \
 	--set=target.$(RUSTC_TARGET_ARCH).cc=$(TARGET_CC_NOCACHE) \
 	--set=target.$(RUSTC_TARGET_ARCH).cxx=$(TARGET_CXX_NOCACHE) \
@@ -56,6 +68,7 @@ TARGET_CONFIGURE_ARGS = \
 	--set=target.$(RUSTC_TARGET_ARCH).ranlib=$(TARGET_RANLIB) \
 	--set=target.$(RUSTC_TARGET_ARCH).crt-static=false \
 	$(if $(CONFIG_USE_MUSL),--set=target.$(RUSTC_TARGET_ARCH).musl-root=$(TOOLCHAIN_ROOT_DIR))
+endif
 
 # CARGO_HOME is an environmental
 HOST_CONFIGURE_VARS += CARGO_HOME="$(CARGO_HOME)"
