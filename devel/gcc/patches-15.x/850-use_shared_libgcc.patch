@@ -25,7 +25,7 @@ Date:   Sun Feb 12 20:25:47 2012 +0000
      } while (0)
  
 +#ifndef LIBGCC_SPEC
-+#define LIBGCC_SPEC "%{static|static-libgcc:-lgcc}%{!static:%{!static-libgcc:-lgcc_s}}"
++#define LIBGCC_SPEC "%{static|static-libgcc|static-pie:-lgcc -lgcc_eh}%{!static:%{!static-libgcc:%{!static-pie:-lgcc_s}}}"
 +#endif
 +
  /* Determine which dynamic linker to use depending on whether GLIBC or
