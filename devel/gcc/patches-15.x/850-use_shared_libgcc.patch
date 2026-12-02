@@ -20,12 +20,16 @@ Date:   Sun Feb 12 20:25:47 2012 +0000
     is used.  */
 --- a/gcc/config/linux.h
 +++ b/gcc/config/linux.h
-@@ -58,6 +58,10 @@ see the files COPYING3 and COPYING.RUNTI
+@@ -58,6 +58,14 @@ see the files COPYING3 and COPYING.RUNTI
  	builtin_assert ("system=posix");			\
      } while (0)
  
-+#ifndef LIBGCC_SPEC
-+#define LIBGCC_SPEC "%{static|static-libgcc|static-pie:-lgcc -lgcc_eh}%{!static:%{!static-libgcc:%{!static-pie:-lgcc_s}}}"
++#if !defined(LIBGCC_SPEC) && !defined(REAL_LIBGCC_SPEC)
++#ifdef ENABLE_SHARED_LIBGCC
++#define REAL_LIBGCC_SPEC "%{static|static-libgcc|static-pie:-lgcc -lgcc_eh}%{!static:%{!static-libgcc:%{!static-pie:-lgcc_s}}}"
++#else
++#define REAL_LIBGCC_SPEC "-lgcc"
++#endif
 +#endif
 +
  /* Determine which dynamic linker to use depending on whether GLIBC or
