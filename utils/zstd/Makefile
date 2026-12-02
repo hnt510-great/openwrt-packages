@@ -2,7 +2,11 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=zstd
 PKG_VERSION:=1.6.0
+ifeq ($(NATIVE_BUILD),1)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),4)
+else
 PKG_RELEASE:=3
+endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://github.com/facebook/zstd/releases/download/v$(PKG_VERSION)
@@ -14,7 +18,9 @@ PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:facebook:zstandard
 
 include $(INCLUDE_DIR)/package.mk
+ifneq ($(NATIVE_BUILD),1)
 include $(INCLUDE_DIR)/meson.mk
+endif
 
 MESON_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)/build/meson/openwrt-build
 
@@ -49,7 +55,7 @@ define Package/libzstd-dev
 $(call Package/zstd/Default)
   SECTION:=devel
   CATEGORY:=Development
-  DEPENDS:=libzstd
+  DEPENDS:=+libzstd
   TITLE:=zstd library development files
 endef
 
@@ -82,6 +88,23 @@ MESON_ARGS += \
 	-Dlzma=disabled \
 	-Dlz4=disabled \
 	-Db_lto=true
+
+ifeq ($(NATIVE_BUILD),1)
+NATIVE_FLAGS_PROFILE:=opt-o3
+NATIVE_ZSTD_LTO:=$(if $(filter m2-final,$(NATIVE_STAGE)),-flto=auto,)
+
+define Build/Configure
+	:
+endef
+
+define Build/Compile
+	$(NATIVE_PKG_RUN) --script 'make -j$(NATIVE_JOBS) -C lib PREFIX=/usr LIBDIR=/usr/lib INCLUDEDIR=/usr/include ZSTD_LEGACY_SUPPORT=7 MOREFLAGS="$$$${CFLAGS} $(NATIVE_ZSTD_LTO) $$$${LDFLAGS}" libzstd-release libzstd.pc'
+endef
+
+define Build/Install
+	$(NATIVE_PKG_RUN) --script 'make -C lib DESTDIR=/work/destdir PREFIX=/usr LIBDIR=/usr/lib INCLUDEDIR=/usr/include install-shared install-includes install-pc'
+endef
+endif
 
 define Build/InstallDev
 	$(INSTALL_DIR) $(1)/usr/include
