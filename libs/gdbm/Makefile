@@ -10,7 +10,7 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=gdbm
 PKG_VERSION:=1.25
 ifeq ($(NATIVE_BUILD),1)
-PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),6)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),7)
 else
 PKG_RELEASE:=1
 endif
@@ -71,6 +71,7 @@ define Package/libgdbm-dev
 endef
 
 NATIVE_DEV_DEPENDS:=libreadline-dev libncurses-dev
+NATIVE_EXTRA_CPPFLAGS += -DGDBM_OMIT_BUILD_TIMESTAMP
 NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
 	--disable-static \

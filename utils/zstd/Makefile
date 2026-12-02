@@ -6,7 +6,7 @@ ifeq ($(NATIVE_BUILD),1)
 ifneq ($(filter m2%,$(NATIVE_STAGE)),)
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),4)
 else
-PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),5)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),6)
 PKG_BUILD_DEPENDS:=xz liblz4
 endif
 else
@@ -122,21 +122,8 @@ define Build/Configure
 endef
 
 define Build/Compile
-	+$(NATIVE_PKG_RUN) $(if $(MAKE_JOBSERVER),--jobserver-auth="$(MAKE_JOBSERVER)") --script ' \
-		/usr/bin/make $(NATIVE_MAKE_JOB_ARG) -C programs \
-			PREFIX=/usr \
-			ZSTD_LEGACY_SUPPORT=7 \
-			HAVE_ZLIB=1 HAVE_LZMA=1 HAVE_LZ4=1 \
-			MOREFLAGS="$$$${CFLAGS} $$$${LDFLAGS}" \
-			zstd-noxz >/dev/null 2>&1 || true; \
-		rm -f programs/zstd; \
-		/usr/bin/make $(NATIVE_MAKE_JOB_ARG) -C programs \
-			PREFIX=/usr \
-			ZSTD_LEGACY_SUPPORT=7 \
-			HAVE_ZLIB=1 HAVE_LZMA=1 HAVE_LZ4=1 \
-			MOREFLAGS="$$$${CFLAGS} $$$${LDFLAGS}" \
-			zstd \
-	'
+	$(call Build/Compile/Default,-C programs PREFIX=/usr LIB_BINDIR=/usr/lib \
+		ZSTD_LEGACY_SUPPORT=7 HAVE_ZLIB=1 HAVE_LZMA=1 HAVE_LZ4=1 zstd-dll)
 endef
 
 define Build/Install
