@@ -24,13 +24,19 @@ PKG_NAME:=gcc
 GCC_VERSION:=$(call qstrip,$(CONFIG_GCC_VERSION))
 PKG_VERSION:=$(firstword $(subst +, ,$(GCC_VERSION)))
 GCC_MAJOR_VERSION:=$(word 1,$(subst ., ,$(PKG_VERSION)))
+ifeq ($(NATIVE_BUILD),1)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),19)
+else
 PKG_RELEASE:=18
+endif
 GCC_DIR:=$(PKG_NAME)-$(PKG_VERSION)
 
 PKG_SOURCE_URL:=@GNU/gcc/gcc-$(PKG_VERSION)
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_INSTALL:=1
+ifneq ($(NATIVE_BUILD),1)
 PKG_FIXUP:=libtool
+endif
 PKG_BUILD_PARALLEL:=1
 
 PKG_CPE_ID:=cpe:/a:gnu:gcc
@@ -56,7 +62,7 @@ define Package/gcc
   CATEGORY:=Development
   TITLE:=gcc
   MAINTAINER:=W. Michael Petullo <mike@flyn.org>
-  DEPENDS:= +binutils +libstdcpp +libzstd @!arc
+  DEPENDS:= $(if $(filter 1,$(NATIVE_BUILD)),+binutils +libc-dev +linux-uapi-headers +libgcc +libstdcpp +libatomic +libquadmath +libgomp +libzstd +zlib,+binutils +libstdcpp +libzstd @!arc)
   MENU:=1
 endef
 
@@ -86,6 +92,7 @@ BUGURL=https://dev.openwrt.org/
 PKGVERSION=OpenWrt GCC $(PKG_VERSION)
 TARGET_CPPFLAGS += -D_GLIBCXX_INCLUDE_NEXT_C_HEADERS
 
+ifneq ($(NATIVE_BUILD),1)
 # not using sstrip here as this messes up the .so's somehow
 STRIP:=$(firstword $(TOOLCHAIN_BIN_DIRS))/$(TARGET_CROSS)strip
 RSTRIP:= \
@@ -93,12 +100,261 @@ RSTRIP:= \
 	STRIP="$(STRIP)" \
 	STRIP_KMOD="$(STRIP) --strip-debug" \
 	$(SCRIPT_DIR)/rstrip.sh
+endif
 
 ifneq ($(CONFIG_SOFT_FLOAT),y)
 	ifeq ($(CONFIG_arm),y)
 		ARM_FLOAT_OPTION:= --with-float=hard
 	endif
 endif
+
+ifeq ($(NATIVE_BUILD),1)
+
+NATIVE_FLAGS_PROFILE:=gcc-bootstrap
+NATIVE_BUILD_DIR:=$(PKG_BUILD_DIR)-build
+NATIVE_RO_SRC:=1
+NATIVE_GCC_BOOTSTRAP?=1
+NATIVE_GCC_PKGVERSION?=OpenWrt GCC $(PKG_VERSION) native-m2
+
+GMPSRC:=gmp-6.3.0
+define Download/gmp
+  URL:=@GNU/gmp
+  FILE:=$(GMPSRC).tar.gz
+  HASH:=e56fd59d76810932a0555aa15a14b61c16bed66110d3c75cc2ac49ddaa9ab24c
+endef
+$(eval $(call Download,gmp))
+
+MPFRSRC:=mpfr-4.2.2
+define Download/mpfr
+  URL:=@GNU/mpfr
+  FILE:=$(MPFRSRC).tar.gz
+  HASH:=826cbb24610bd193f36fde172233fb8c009f3f5c2ad99f644d0dea2e16a20e42
+endef
+$(eval $(call Download,mpfr))
+
+MPCSRC:=mpc-1.3.1
+define Download/mpc
+  URL:=@GNU/mpc
+  FILE:=$(MPCSRC).tar.gz
+  HASH:=ab642492f5cf882b74aa0cb730cd410a81edcdbec895183ce930e706c1c759b8
+endef
+$(eval $(call Download,mpc))
+
+define Package/gcc-runtime/Default
+  SECTION:=libs
+  CATEGORY:=Base system
+  URL:=https://gcc.gnu.org/
+  VERSION:=$(PKG_VERSION)-r$(PKG_RELEASE)
+endef
+
+define Package/libgcc
+$(call Package/gcc-runtime/Default)
+  TITLE:=GCC support library
+  ABI_VERSION:=1
+endef
+
+define Package/libstdcpp
+$(call Package/gcc-runtime/Default)
+  NAME:=libstdc++
+  TITLE:=GNU Standard C++ Library v3
+  DEPENDS:=+libgcc
+  ABI_VERSION:=6
+endef
+
+define Package/libatomic
+$(call Package/gcc-runtime/Default)
+  TITLE:=Atomic support library
+  DEPENDS:=+libgcc
+  ABI_VERSION:=1
+endef
+
+define Package/libquadmath
+$(call Package/gcc-runtime/Default)
+  TITLE:=Quadmath support library
+  DEPENDS:=+libgcc
+  ABI_VERSION:=1
+endef
+
+define Package/libgomp
+$(call Package/gcc-runtime/Default)
+  TITLE:=OpenMP support library
+  DEPENDS:=+libgcc
+  ABI_VERSION:=1
+endef
+
+define Build/Prepare
+	$(PKG_UNPACK)
+	tar -C $(PKG_BUILD_DIR) -xzf $(DL_DIR)/$(GMPSRC).tar.gz
+	ln -snf $(GMPSRC) $(PKG_BUILD_DIR)/gmp
+	tar -C $(PKG_BUILD_DIR) -xzf $(DL_DIR)/$(MPFRSRC).tar.gz
+	ln -snf $(MPFRSRC) $(PKG_BUILD_DIR)/mpfr
+	tar -C $(PKG_BUILD_DIR) -xzf $(DL_DIR)/$(MPCSRC).tar.gz
+	ln -snf $(MPCSRC) $(PKG_BUILD_DIR)/mpc
+	$(Build/Patch)
+	sed -i 's/^void g(){}$$$$/void g(int a,t1 const*b,t1 c,t2 d,t1 const*e,int f){}/' \
+		$(PKG_BUILD_DIR)/$(GMPSRC)/acinclude.m4 \
+		$(PKG_BUILD_DIR)/$(GMPSRC)/configure
+	grep -q 'void g(int a,t1 const\*b,t1 c,t2 d,t1 const\*e,int f){}' $(PKG_BUILD_DIR)/$(GMPSRC)/configure
+	$(SED) 's,^MULTILIB_OSDIRNAMES,# MULTILIB_OSDIRNAMES,' $(PKG_BUILD_DIR)/gcc/config/*/t-*
+	$(SED) 'd' $(PKG_BUILD_DIR)/gcc/DEV-PHASE
+	$(SED) 's, DATESTAMP,,' $(PKG_BUILD_DIR)/gcc/genversion.cc
+endef
+
+define Build/Configure
+	rm -rf $(NATIVE_BUILD_DIR)
+	mkdir -p $(NATIVE_BUILD_DIR)
+	$(NATIVE_PKG_RUN) --script ' \
+		/work/src/configure \
+			--build=x86_64-openwrt-linux-gnu \
+			--host=x86_64-openwrt-linux-gnu \
+			--target=x86_64-openwrt-linux-gnu \
+			--prefix=/usr \
+			--libdir=/usr/lib \
+			--libexecdir=/usr/lib \
+			--with-local-prefix=/usr \
+			$(if $(filter 1,$(NATIVE_GCC_BOOTSTRAP)),--enable-bootstrap --with-build-config=no,--disable-bootstrap) \
+			--enable-languages=c,c++ \
+			--enable-shared \
+			--enable-threads=posix \
+			--enable-__cxa_atexit \
+			--enable-tls \
+			--enable-libstdcxx-dual-abi \
+			--with-default-libstdcxx-abi=new \
+			--enable-clocale=gnu \
+			--enable-libstdcxx-time=yes \
+			--enable-default-pie \
+			--enable-lto \
+			--enable-plugin \
+			--with-system-zlib \
+			--with-zstd \
+			--with-gnu-as \
+			--with-gnu-ld \
+			--with-linker-hash-style=gnu \
+			--enable-linker-build-id \
+			--enable-gnu-indirect-function \
+			--enable-gnu-unique-object \
+			--enable-initfini-array \
+			--enable-libatomic \
+			--enable-libquadmath \
+			--enable-libgomp \
+			--enable-checking=release \
+			--with-arch=x86-64 \
+			--with-tune=generic \
+			--with-diagnostics-color=auto-if-env \
+			--with-bugurl=https://dev.openwrt.org/ \
+			--with-pkgversion="$(NATIVE_GCC_PKGVERSION)" \
+			--disable-multilib \
+			--disable-nls \
+			--disable-libssp \
+			--disable-libsanitizer \
+			--disable-libvtv \
+			--disable-libmpx \
+			--disable-libmudflap \
+			--disable-libcilkrts \
+			--disable-decimal-float \
+			--disable-libstdcxx-pch \
+			--disable-werror'
+endef
+
+ifeq ($(NATIVE_GCC_BOOTSTRAP),1)
+define Build/Compile
+	$(NATIVE_PKG_RUN) --script ' \
+		/usr/bin/make -j$(NATIVE_JOBS) \
+			STAGE1_CFLAGS="$$$${STAGE1_CFLAGS}" \
+			BOOT_CFLAGS="$$$${BOOT_CFLAGS}" \
+			BOOT_LDFLAGS="$$$${BOOT_LDFLAGS}" \
+			CFLAGS_FOR_TARGET="$$$${CFLAGS_FOR_TARGET}" \
+			CXXFLAGS_FOR_TARGET="$$$${CXXFLAGS_FOR_TARGET}" \
+			LDFLAGS_FOR_TARGET="$$$${LDFLAGS_FOR_TARGET}" \
+			bootstrap'
+endef
+else
+define Build/Compile
+	$(NATIVE_PKG_RUN) --script ' \
+		/usr/bin/make -j$(NATIVE_JOBS) \
+			CFLAGS="$$$${BOOT_CFLAGS}" \
+			CXXFLAGS="$$$${BOOT_CFLAGS}" \
+			LDFLAGS="$$$${BOOT_LDFLAGS}" \
+			CFLAGS_FOR_TARGET="$$$${CFLAGS_FOR_TARGET}" \
+			CXXFLAGS_FOR_TARGET="$$$${CXXFLAGS_FOR_TARGET}" \
+			LDFLAGS_FOR_TARGET="$$$${LDFLAGS_FOR_TARGET}" \
+			all'
+endef
+endif
+
+define Build/Install
+	rm -rf $(PKG_INSTALL_DIR)
+	mkdir -p $(PKG_INSTALL_DIR)
+	$(NATIVE_PKG_RUN) -- /usr/bin/make DESTDIR=/work/destdir install
+endef
+
+define Package/libgcc/install
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgcc_s.so.1 $(1)/usr/lib/
+endef
+
+define Package/libstdcpp/install
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libstdc++.so.6* $(1)/usr/lib/
+	rm -rf $(1)/usr/lib/*-gdb.py
+endef
+
+define Package/libatomic/install
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libatomic.so.1* $(1)/usr/lib/
+endef
+
+define Package/libquadmath/install
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libquadmath.so.0* $(1)/usr/lib/
+endef
+
+define Package/libgomp/install
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgomp.so.1* $(1)/usr/lib/
+endef
+
+define Package/gcc/install
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/include $(1)/usr/lib $(1)/usr/lib/bfd-plugins
+	for f in \
+		$(REAL_GNU_TARGET_NAME)-gcc \
+		$(REAL_GNU_TARGET_NAME)-g++ \
+		$(REAL_GNU_TARGET_NAME)-c++ \
+		$(REAL_GNU_TARGET_NAME)-gcc-$(PKG_VERSION) \
+		$(REAL_GNU_TARGET_NAME)-gcc-ar \
+		$(REAL_GNU_TARGET_NAME)-gcc-nm \
+		$(REAL_GNU_TARGET_NAME)-gcc-ranlib \
+		gcc g++ c++ cpp gcov gcov-dump gcov-tool lto-dump \
+		gcc-ar gcc-nm gcc-ranlib; do \
+		if [ -e "$(PKG_INSTALL_DIR)/usr/bin/$$$$f" ] || [ -L "$(PKG_INSTALL_DIR)/usr/bin/$$$$f" ]; then \
+			$(CP) "$(PKG_INSTALL_DIR)/usr/bin/$$$$f" $(1)/usr/bin/; \
+		fi; \
+	done
+	ln -snf gcc $(1)/usr/bin/cc
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/c++ $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/gcc $(1)/usr/lib/
+	if [ -f "$(PKG_INSTALL_DIR)/usr/lib/libgcc_s.so" ]; then \
+		$(CP) "$(PKG_INSTALL_DIR)/usr/lib/libgcc_s.so" $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/; \
+		sed -i -e 's,/usr/lib/,,g' -e 's,/lib/,,g' $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/libgcc_s.so; \
+	fi
+	if [ -f "$(PKG_INSTALL_DIR)/usr/lib/libgomp.spec" ]; then \
+		$(CP) "$(PKG_INSTALL_DIR)/usr/lib/libgomp.spec" $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/; \
+	fi
+	ln -snf ../../../libstdc++.so.6 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/libstdc++.so
+	ln -snf ../../../libatomic.so.1 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/libatomic.so
+	ln -snf ../../../libquadmath.so.0 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/libquadmath.so
+	ln -snf ../../../libgomp.so.1 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/libgomp.so
+	ln -snf ../gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/liblto_plugin.so $(1)/usr/lib/bfd-plugins/liblto_plugin.so
+	rm -f $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/libcc1*
+endef
+
+$(eval $(call BuildPackage,libgcc))
+$(eval $(call BuildPackage,libstdcpp))
+$(eval $(call BuildPackage,libatomic))
+$(eval $(call BuildPackage,libquadmath))
+$(eval $(call BuildPackage,libgomp))
+
+else # NATIVE_BUILD != 1
 
 GMPSRC=gmp-6.1.0
 
@@ -258,5 +514,7 @@ define Package/gcc/postrm
 $(REMOVE_STATIC_SPEC)
 endef
 endif
+
+endif # NATIVE_BUILD
 
 $(eval $(call BuildPackage,gcc))
