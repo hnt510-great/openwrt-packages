@@ -211,7 +211,6 @@ define Build/Configure
 			--prefix=/usr \
 			--libdir=/usr/lib \
 			--libexecdir=/usr/lib \
-			--with-local-prefix=/usr \
 			$(if $(filter 1,$(NATIVE_GCC_BOOTSTRAP)),--enable-bootstrap --with-build-config=no,--disable-bootstrap) \
 			--enable-languages=c,c++ \
 			--enable-shared \
@@ -340,6 +339,11 @@ define Package/gcc/install
 	if [ -f "$(PKG_INSTALL_DIR)/usr/lib/libgomp.spec" ]; then \
 		$(CP) "$(PKG_INSTALL_DIR)/usr/lib/libgomp.spec" $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/; \
 	fi
+	for a in libstdc++.a libsupc++.a libstdc++exp.a libstdc++fs.a libgomp.a libatomic.a libquadmath.a; do \
+		if [ -f "$(PKG_INSTALL_DIR)/usr/lib/$$$$a" ]; then \
+			$(CP) "$(PKG_INSTALL_DIR)/usr/lib/$$$$a" $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/; \
+		fi; \
+	done
 	ln -snf ../../../libstdc++.so.6 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/libstdc++.so
 	ln -snf ../../../libatomic.so.1 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/libatomic.so
 	ln -snf ../../../libquadmath.so.0 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/libquadmath.so
