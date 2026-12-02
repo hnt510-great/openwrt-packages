@@ -9,7 +9,11 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=acl
 PKG_VERSION:=2.4.0
+ifeq ($(NATIVE_BUILD),1)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),6)
+else
 PKG_RELEASE:=1
+endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@SAVANNAH/acl
@@ -51,6 +55,24 @@ $(call Package/acl/Default)
   TITLE+=library
 endef
 
+ifeq ($(NATIVE_BUILD),1)
+define Package/libacl-dev
+$(call Package/acl/Default)
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE+=development files
+  DEPENDS:=+libacl +libattr-dev
+  EXTRA_DEPENDS:=libacl (=$(PKG_VERSION)-r$(PKG_RELEASE))
+endef
+
+NATIVE_DEV_DEPENDS:=libattr-dev
+NATIVE_CONFIGURE_ARGS += \
+	--enable-shared \
+	--disable-static \
+	--disable-nls
+endif
+
 define Package/libacl/description
 $(call Package/acl/Default/description)
  This package provides libacl
@@ -73,8 +95,21 @@ endef
 
 define Package/libacl/install
 	$(INSTALL_DIR) $(1)/usr/lib
+ifeq ($(NATIVE_BUILD),1)
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libacl.so.* $(1)/usr/lib/
+else
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
+endif
 endef
+
+ifeq ($(NATIVE_BUILD),1)
+define Package/libacl-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libacl.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libacl.pc $(1)/usr/lib/pkgconfig/
+endef
+endif
 
 define Build/InstallDev
 	mkdir -p $(1)/usr/include
@@ -84,3 +119,6 @@ endef
 
 $(eval $(call BuildPackage,acl))
 $(eval $(call BuildPackage,libacl))
+ifeq ($(NATIVE_BUILD),1)
+$(eval $(call BuildPackage,libacl-dev))
+endif

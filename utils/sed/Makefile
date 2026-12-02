@@ -9,7 +9,11 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=sed
 PKG_VERSION:=4.10
+ifeq ($(NATIVE_BUILD),1)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),7)
+else
 PKG_RELEASE:=2
+endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@GNU/sed
@@ -30,6 +34,7 @@ define Package/sed
   CATEGORY:=Utilities
   TITLE:=sed stream editor utility - full version
   URL:=https://www.gnu.org/software/sed/
+  $(if $(filter 1,$(NATIVE_BUILD)),DEPENDS:=+libacl +libattr)
   ALTERNATIVES:=300:/bin/sed:/usr/libexec/sed-gnu
 endef
 
@@ -41,12 +46,20 @@ extracting part of a file using pattern matching or substituting multiple
 occurrences of a string within a file.
 endef
 
+ifeq ($(NATIVE_BUILD),1)
+NATIVE_DEV_DEPENDS:=libacl-dev
+NATIVE_CONFIGURE_ARGS += \
+	--enable-acl \
+	--without-selinux \
+	--disable-nls
+else
 CONFIGURE_ARGS += \
 	--disable-acl \
 	--disable-xattr \
 	--without-selinux
 
 TARGET_CFLAGS += -std=gnu23
+endif
 
 define Build/Compile
 	sed -i 's/SUBDIRS = po . gnulib-tests/SUBDIRS = po ./' $(PKG_BUILD_DIR)/Makefile
