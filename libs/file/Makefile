@@ -9,7 +9,12 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=file
 PKG_VERSION:=5.45
+ifeq ($(NATIVE_BUILD),1)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),6)
+PKG_BUILD_DEPENDS:=bzip2 xz
+else
 PKG_RELEASE:=1
+endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=http://download.openpkg.org/components/cache/file/ \
@@ -44,8 +49,42 @@ $(call Package/file/Default)
   SECTION:=libs
   CATEGORY:=Libraries
   TITLE+= library
+ifeq ($(NATIVE_BUILD),1)
+  DEPENDS:=+zlib +liblzma +libbz2 +libzstd
+else
   DEPENDS:=+zlib +liblzma +libbz2
+endif
 endef
+
+ifeq ($(NATIVE_BUILD),1)
+define Package/libmagic-dev
+$(call Package/file/Default)
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE+= development files
+  DEPENDS:=+libmagic
+  EXTRA_DEPENDS:=libmagic (=$(PKG_VERSION)-r$(PKG_RELEASE))
+endef
+
+NATIVE_DEV_DEPENDS:=zlib-dev libbz2-dev liblzma-dev libzstd-dev
+NATIVE_CONFIGURE_ARGS += \
+	--enable-shared \
+	--disable-static \
+	--enable-zlib \
+	--enable-bzlib \
+	--enable-xzlib \
+	--enable-zstdlib \
+	--disable-libseccomp \
+	--disable-lzlib
+
+define Package/libmagic-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/magic.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmagic.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libmagic.pc $(1)/usr/lib/pkgconfig/
+endef
+endif
 
 TARGET_CFLAGS += $(FPIC)
 TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed
@@ -61,6 +100,7 @@ CONFIGURE_ARGS += \
 	--disable-zstdlib \
 	--without-pic
 
+ifneq ($(NATIVE_BUILD),1)
 MAKE_PATH := src
 
 define Build/Compile/magic
@@ -77,6 +117,7 @@ define Build/Install/magic
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/magic/magic $(PKG_INSTALL_DIR)/usr/share/file/
 endef
 Hooks/Install/Post += Build/Install/magic
+endif
 
 define Build/InstallDev
 	$(INSTALL_DIR) $(1)/usr/include
@@ -92,6 +133,13 @@ define Package/file/install
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/file $(1)/usr/bin/
 endef
 
+ifeq ($(NATIVE_BUILD),1)
+define Package/libmagic/install
+	$(INSTALL_DIR) $(1)/usr/lib $(1)/usr/share/misc
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmagic.so.* $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/misc/magic.mgc $(1)/usr/share/misc/
+endef
+else
 define Package/libmagic/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmagic.so.* $(1)/usr/lib/
@@ -100,6 +148,10 @@ define Package/libmagic/install
 	$(SED) "/^$$$$/d" $(PKG_INSTALL_DIR)/usr/share/file/magic
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/file/magic $(1)/usr/share/misc/
 endef
+endif
 
 $(eval $(call BuildPackage,file))
 $(eval $(call BuildPackage,libmagic))
+ifeq ($(NATIVE_BUILD),1)
+$(eval $(call BuildPackage,libmagic-dev))
+endif

@@ -10,7 +10,11 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=xz
 PKG_VERSION:=5.8.4
+ifeq ($(NATIVE_BUILD),1)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),7)
+else
 PKG_RELEASE:=2
+endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.bz2
 PKG_SOURCE_URL:=https://github.com/tukaani-project/xz/releases/download/v$(PKG_VERSION) \
@@ -57,7 +61,11 @@ define BuildSubPackage
 
   define Package/$(1)
   $(call Package/xz/Default)
+ifeq ($(NATIVE_BUILD),1)
+    DEPENDS:=$(2)
+else
     DEPENDS:=xz-utils $(2)
+endif
     TITLE:=$(1) utility from XZ Utils
     $(if $(3),ALTERNATIVES:=$(foreach f,$(1) $(3),300:/usr/bin/$(f):/usr/libexec/$(1)-lzmautils))
   endef
@@ -118,8 +126,42 @@ define Package/liblzma/install
 endef
 
 
+ifeq ($(NATIVE_BUILD),1)
+define Package/liblzma-dev
+$(call Package/xz/Default)
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for liblzma
+  DEPENDS:=+liblzma
+  EXTRA_DEPENDS:=liblzma (=$(PKG_VERSION)-r$(PKG_RELEASE))
+endef
+
+NATIVE_CONFIGURE_ARGS += \
+	--enable-threads=posix \
+	--disable-debug \
+	--disable-doc \
+	--disable-rpath \
+	--disable-werror \
+	--with-pic \
+	--enable-shared \
+	--disable-static
+
+define Package/liblzma-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/lzma{,.h} $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liblzma.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/liblzma.pc $(1)/usr/lib/pkgconfig/
+endef
+endif
+
+ifneq ($(NATIVE_BUILD),1)
 $(eval $(call BuildPackage,xz-utils))
+endif
 $(eval $(call BuildPackage,liblzma))
+ifeq ($(NATIVE_BUILD),1)
+$(eval $(call BuildPackage,liblzma-dev))
+endif
 $(eval $(call BuildSubPackage,lzmadec, +liblzma,))
 $(eval $(call BuildSubPackage,lzmainfo, +liblzma,))
 $(eval $(call BuildSubPackage,xz, +liblzma, lzcat lzma unlzma unxz xzcat))

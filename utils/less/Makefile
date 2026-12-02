@@ -9,7 +9,12 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=less
 PKG_VERSION:=710
+ifeq ($(NATIVE_BUILD),1)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),4)
+PKG_BUILD_DEPENDS:=ncurses pcre2
+else
 PKG_RELEASE:=1
+endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:= @GNU/less \
@@ -31,10 +36,20 @@ define Package/less
   CATEGORY:=Utilities
   TITLE:=Pager program similar to more
   URL:=https://www.greenwoodsoftware.com/less/
+ifeq ($(NATIVE_BUILD),1)
+  ALTERNATIVES:=300:/usr/bin/less:/usr/libexec/less-gnu
+  DEPENDS:=+libncursesw +libpcre2
+else
   ALTERNATIVES:=200:/usr/bin/less:/usr/libexec/less-gnu
   DEPENDS:=+libncursesw
+endif
   PROVIDES:=less-wide
 endef
+
+ifeq ($(NATIVE_BUILD),1)
+NATIVE_DEV_DEPENDS:=libncurses-dev libpcre2-dev
+NATIVE_CONFIGURE_ARGS += --with-regex=pcre2
+endif
 
 define Package/less/description
   Full version of GNU less utility

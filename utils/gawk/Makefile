@@ -6,7 +6,12 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=gawk
 PKG_VERSION:=5.4.2
+ifeq ($(NATIVE_BUILD),1)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),2)
+PKG_BUILD_DEPENDS:=ncurses readline mpfr gmp
+else
 PKG_RELEASE:=1
+endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@GNU/gawk
@@ -26,9 +31,21 @@ define Package/gawk
   CATEGORY:=Utilities
   URL:=https://www.gnu.org/software/gawk/
   TITLE:=GNU awk
+ifeq ($(NATIVE_BUILD),1)
+  DEPENDS:=+libncursesw +libreadline +libmpfr +libgmp
+else
   DEPENDS:=+libncursesw +libreadline
+endif
   ALTERNATIVES:=200:/usr/bin/awk:/usr/bin/gawk
 endef
+
+ifeq ($(NATIVE_BUILD),1)
+NATIVE_DEV_DEPENDS:=libncurses-dev libreadline-dev libmpfr-dev libgmp-dev
+NATIVE_CONFIGURE_ARGS += \
+	--libexecdir=/usr/lib \
+	--with-mpfr \
+	--disable-nls
+endif
 
 CONFIGURE_ARGS+= --disable-mpfr
 

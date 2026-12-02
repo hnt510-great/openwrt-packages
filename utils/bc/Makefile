@@ -9,7 +9,13 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=bc
 PKG_VERSION:=1.08.2
+ifeq ($(NATIVE_BUILD),1)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),7)
+PKG_BUILD_PARALLEL:=1
+PKG_BUILD_DEPENDS:=readline ncurses
+else
 PKG_RELEASE:=2
+endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=@GNU/bc
@@ -55,10 +61,23 @@ endef
 
 CONFIGURE_ARGS += --with-readline
 
+ifeq ($(NATIVE_BUILD),1)
+NATIVE_DEV_DEPENDS:=libreadline-dev libncurses-dev
+NATIVE_CONFIGURE_ARGS += --with-readline LEX=flex LEXLIB="" ac_cv_prog_lex_root=lex.yy ac_cv_prog_lex_yytext_pointer=yes
+endif
+
+ifeq ($(NATIVE_BUILD),1)
+define Package/bc/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/bc/bc $(1)/usr/bin/
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/dc/dc $(1)/usr/bin/
+endef
+else
 define Package/bc/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/bc/bc $(1)/usr/bin/
 endef
+endif
 
 define Package/dc/install
 	$(INSTALL_DIR) $(1)/usr/bin
@@ -66,4 +85,6 @@ define Package/dc/install
 endef
 
 $(eval $(call BuildPackage,bc))
+ifneq ($(NATIVE_BUILD),1)
 $(eval $(call BuildPackage,dc))
+endif

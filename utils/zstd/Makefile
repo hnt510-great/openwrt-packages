@@ -3,7 +3,12 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=zstd
 PKG_VERSION:=1.6.0
 ifeq ($(NATIVE_BUILD),1)
+ifneq ($(filter m2%,$(NATIVE_STAGE)),)
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),4)
+else
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),5)
+PKG_BUILD_DEPENDS:=xz liblz4
+endif
 else
 PKG_RELEASE:=3
 endif
@@ -68,7 +73,11 @@ define Package/zstd
 $(call Package/zstd/Default)
   SECTION:=utils
   CATEGORY:=Utilities
+ifeq ($(NATIVE_BUILD),1)
+  DEPENDS:=+libzstd +zlib +liblzma +liblz4
+else
   DEPENDS:=+libzstd
+endif
   TITLE:=Fast real-time compression algorithm.
 endef
 
@@ -93,6 +102,7 @@ ifeq ($(NATIVE_BUILD),1)
 NATIVE_FLAGS_PROFILE:=opt-o3
 NATIVE_ZSTD_LTO:=$(if $(filter m2-final,$(NATIVE_STAGE)),-flto=auto,)
 
+ifneq ($(filter m2%,$(NATIVE_STAGE)),)
 define Build/Configure
 	:
 endef
@@ -104,6 +114,35 @@ endef
 define Build/Install
 	$(NATIVE_PKG_RUN) --script 'make -C lib DESTDIR=/work/destdir PREFIX=/usr LIBDIR=/usr/lib INCLUDEDIR=/usr/include install-shared install-includes install-pc'
 endef
+else
+NATIVE_DEV_DEPENDS:=libzstd-dev zlib-dev liblzma-dev liblz4-dev
+
+define Build/Configure
+	:
+endef
+
+define Build/Compile
+	+$(NATIVE_PKG_RUN) $(if $(MAKE_JOBSERVER),--jobserver-auth="$(MAKE_JOBSERVER)") --script ' \
+		/usr/bin/make $(NATIVE_MAKE_JOB_ARG) -C programs \
+			PREFIX=/usr \
+			ZSTD_LEGACY_SUPPORT=7 \
+			HAVE_ZLIB=1 HAVE_LZMA=1 HAVE_LZ4=1 \
+			MOREFLAGS="$$$${CFLAGS} $$$${LDFLAGS}" \
+			zstd-noxz >/dev/null 2>&1 || true; \
+		rm -f programs/zstd; \
+		/usr/bin/make $(NATIVE_MAKE_JOB_ARG) -C programs \
+			PREFIX=/usr \
+			ZSTD_LEGACY_SUPPORT=7 \
+			HAVE_ZLIB=1 HAVE_LZMA=1 HAVE_LZ4=1 \
+			MOREFLAGS="$$$${CFLAGS} $$$${LDFLAGS}" \
+			zstd \
+	'
+endef
+
+define Build/Install
+	$(NATIVE_PKG_RUN) --script '/usr/bin/make -C programs DESTDIR=/work/destdir PREFIX=/usr install'
+endef
+endif
 endif
 
 define Build/InstallDev
@@ -135,6 +174,15 @@ define Package/zstd/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/bin/{unzstd,zstd,zstdcat,zstdgrep,zstdless,zstdmt} $(1)/usr/bin
 endef
 
+ifeq ($(NATIVE_BUILD),1)
+ifneq ($(filter m2%,$(NATIVE_STAGE)),)
+$(eval $(call BuildPackage,libzstd))
+$(eval $(call BuildPackage,libzstd-dev))
+else
+$(eval $(call BuildPackage,zstd))
+endif
+else
 $(eval $(call BuildPackage,libzstd))
 $(eval $(call BuildPackage,libzstd-dev))
 $(eval $(call BuildPackage,zstd))
+endif

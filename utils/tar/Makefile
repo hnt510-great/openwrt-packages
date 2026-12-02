@@ -9,7 +9,12 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=tar
 PKG_VERSION:=1.35
+ifeq ($(NATIVE_BUILD),1)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),7)
+PKG_BUILD_DEPENDS:=acl attr
+else
 PKG_RELEASE:=2
+endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@GNU/tar
@@ -35,17 +40,39 @@ include $(INCLUDE_DIR)/package.mk
 define Package/tar
   SECTION:=utils
   CATEGORY:=Utilities
+ifeq ($(NATIVE_BUILD),1)
+  DEPENDS:=+libacl +libattr
+  ALTERNATIVES:=300:/usr/bin/tar:/usr/libexec/tar-gnu
+else
   DEPENDS:= \
     +PACKAGE_TAR_BZIP2:bzip2 \
     +PACKAGE_TAR_POSIX_ACL:libacl \
     +PACKAGE_TAR_XATTR:libattr \
     +PACKAGE_TAR_ZSTD:libzstd \
     +PACKAGE_TAR_XZ:xz
-  TITLE:=GNU tar
-  URL:=https://www.gnu.org/software/tar/
   MENU:=1
   ALTERNATIVES:=300:/bin/tar:/usr/libexec/tar-gnu
+endif
+  TITLE:=GNU tar
+  URL:=https://www.gnu.org/software/tar/
 endef
+
+ifeq ($(NATIVE_BUILD),1)
+NATIVE_DEV_DEPENDS:=libacl-dev libattr-dev
+NATIVE_CONFIGURE_ARGS += \
+	--with-posix-acls \
+	--with-xattrs \
+	--with-bzip2=bzip2 \
+	--with-gzip=gzip \
+	--with-xz=xz \
+	--with-zstd=zstd \
+	--without-compress \
+	--without-lzip \
+	--without-lzma \
+	--without-lzop \
+	--without-selinux \
+	--disable-rpath
+endif
 
 define Package/tar/config
 	config PACKAGE_TAR_POSIX_ACL
