@@ -10,7 +10,7 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=coreutils
 PKG_VERSION:=9.12
 ifeq ($(NATIVE_BUILD),1)
-PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),3)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),4)
 PKG_BUILD_DEPENDS:=acl libcap gmp
 else
 PKG_RELEASE:=1
@@ -93,7 +93,8 @@ ifeq ($(NATIVE_BUILD),1)
   DEPENDS:=+libacl +libattr +libcap +libgmp +libpthread +librt
   ALTERNATIVES:=$(foreach a,$(DIR_BIN),300:/usr/bin/$(a):/usr/libexec/$(a)-coreutils) \
     $(foreach a,$(DIR_USR_BIN),300:/usr/bin/$(a):/usr/libexec/$(a)-coreutils) \
-    $(foreach a,$(DIR_USR_SBIN),300:/usr/sbin/$(a):/usr/libexec/$(a)-coreutils)
+    $(foreach a,$(DIR_USR_SBIN),300:/usr/sbin/$(a):/usr/libexec/$(a)-coreutils) \
+    300:/usr/bin/[:/usr/libexec/[-coreutils
 else
   MENU:=1
 endif
@@ -174,7 +175,7 @@ define Package/coreutils/install
 	for a in $(DIR_OTHERS); do \
 		$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/$$$$a $(1)/usr/bin/$$$$a; \
 	done
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/[ $(1)/usr/bin/[
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/[ $(1)/usr/libexec/[-coreutils
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/libexec/coreutils/libstdbuf.so $(1)/usr/libexec/coreutils/libstdbuf.so
 endef
 else
