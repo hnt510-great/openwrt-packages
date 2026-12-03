@@ -11,7 +11,11 @@ include perlver.mk
 
 PKG_NAME:=perl
 PKG_VERSION:=$(PERL_VERSION)
-PKG_RELEASE:=4
+ifeq ($(NATIVE_BUILD),1)
+  PKG_RELEASE:=5
+else
+  PKG_RELEASE:=4
+endif
 
 PKG_SOURCE_URL:=https://www.cpan.org/src/5.0
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
@@ -26,7 +30,9 @@ PKG_CPE_ID:=cpe:/a:perl:perl
 PKG_BUILD_DIR:=$(BUILD_DIR)/perl/$(PKG_NAME)-$(PKG_VERSION)
 HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/perl/$(PKG_NAME)-$(PKG_VERSION)
 PKG_INSTALL:=1
-PKG_BUILD_DEPENDS:=perl/host
+ifneq ($(NATIVE_BUILD),1)
+  PKG_BUILD_DEPENDS:=perl/host
+endif
 PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_perlbase-gdbm-file
 PKG_BUILD_PARALLEL:=1
 HOST_BUILD_PARALLEL:=1
@@ -62,8 +68,27 @@ define Package/perl
   CATEGORY:=Languages
   TITLE:=The Perl interpreter
   URL:=https://www.perl.org/
+ifeq ($(NATIVE_BUILD),1)
+  ifeq ($(NATIVE_PERL_BOOTSTRAP),1)
+    DEPENDS:=+USE_GLIBC:libbsd @!arc
+  else
+    DEPENDS:=+USE_GLIBC:libcrypt-compat +USE_GLIBC:libbsd +libgdbm @!arc
+  endif
+else
   DEPENDS:= +USE_GLIBC:libcrypt-compat +USE_GLIBC:libbsd +PERL_THREADS:libpthread @!arc
+endif
 endef
+
+ifeq ($(NATIVE_BUILD),1)
+define Package/perl-dev
+  SUBMENU:=Perl
+  SECTION:=lang
+  CATEGORY:=Languages
+  TITLE:=The Perl interpreter (development headers)
+  URL:=https://www.perl.org/
+  DEPENDS:=perl
+endef
+endif
 
 define Package/perl/description
   Perl is a stable, cross platform programming language.
@@ -98,6 +123,62 @@ define Host/Install
 	$(call perlmod/host/relink,$(HOST_BUILD_DIR)/relink)
 endef
 
+ifeq ($(NATIVE_BUILD),1)
+ifeq ($(NATIVE_PERL_BOOTSTRAP),1)
+  NATIVE_DEV_DEPENDS:=
+  NATIVE_PERL_NOEXTENSIONS:=DB_File GDBM_File NDBM_File ODBM_File
+  NATIVE_PERL_EXTRA_CONFIGURE:=-Ud_crypt
+else
+  NATIVE_DEV_DEPENDS:=libcrypt-compat-dev libgdbm-dev
+  NATIVE_PERL_NOEXTENSIONS:=DB_File NDBM_File ODBM_File
+  NATIVE_PERL_EXTRA_CONFIGURE:=
+endif
+
+define Build/Configure
+	$(NATIVE_PKG_RUN) --script ' \
+		./Configure -des \
+			-Dprefix=/usr \
+			-Dvendorprefix=/usr \
+			-Dprivlib=/usr/lib/perl5/$(PKG_VERSION) \
+			-Darchlib=/usr/lib/perl5/$(PKG_VERSION) \
+			-Duseshrplib \
+			-Dusethreads \
+			-Dman1dir=none \
+			-Dman3dir=none \
+			-Dcc=gcc \
+			-Doptimize="$$$${CFLAGS}" \
+			-Dccflags="$$$${CFLAGS}" \
+			-Dldflags="$$$${LDFLAGS}" \
+			-Dlddlflags="-shared $$$${LDFLAGS}" \
+			-Dnoextensions="$(NATIVE_PERL_NOEXTENSIONS)" \
+			$(NATIVE_PERL_EXTRA_CONFIGURE) \
+	'
+endef
+
+define Build/Compile
+	$(call Build/Compile/Default,)
+endef
+
+define Build/Install
+	$(call Build/Install/Default,install)
+endef
+
+define Package/perl/install
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/lib/perl5/$(PKG_VERSION)
+	$(CP) $(PKG_INSTALL_DIR)/usr/bin/* $(1)/usr/bin/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/perl5/$(PKG_VERSION)/* $(1)/usr/lib/perl5/$(PKG_VERSION)/
+	chmod -R u+w $(1)/usr/lib/perl5/$(PKG_VERSION)
+	rm -f $(1)/usr/lib/perl5/$(PKG_VERSION)/CORE/*.h
+endef
+
+define Package/perl-dev/install
+	$(INSTALL_DIR) $(1)/usr/lib/perl5/$(PKG_VERSION)/CORE
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/perl5/$(PKG_VERSION)/CORE/*.h $(1)/usr/lib/perl5/$(PKG_VERSION)/CORE/
+endef
+
+$(eval $(call BuildPackage,perl))
+$(eval $(call BuildPackage,perl-dev))
+else
 # Target perl
 define Build/Configure
 	# We don't want to pass -Ilib to host perl in the target build (as lib
@@ -215,3 +296,4 @@ define Package/perl-tests-common/install
 endef
 
 $(eval $(call BuildPackage,perl-tests-common))
+endif

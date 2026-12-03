@@ -6,7 +6,11 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-markupsafe
 PKG_VERSION:=3.0.4
-PKG_RELEASE:=1
+ifeq ($(NATIVE_BUILD),1)
+  PKG_RELEASE:=6
+else
+  PKG_RELEASE:=1
+endif
 
 PYPI_NAME:=MarkupSafe
 PYPI_SOURCE_NAME:=markupsafe
@@ -16,7 +20,11 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE.rst
 
-PKG_BUILD_DEPENDS:=python3/host python-setuptools/host
+ifeq ($(NATIVE_BUILD),1)
+  PKG_BUILD_DEPENDS:=python3 python-build python-installer python-setuptools python-wheel
+else
+  PKG_BUILD_DEPENDS:=python3/host python-setuptools/host
+endif
 HOST_BUILD_DEPENDS:= \
 	python3/host \
 	python-setuptools/host \
@@ -36,8 +44,17 @@ define Package/python3-markupsafe
   SUBMENU:=Python
   TITLE:=Safely add untrusted strings to HTML/XML markup
   URL:=https://palletsprojects.com/p/markupsafe/
+ifeq ($(NATIVE_BUILD),1)
+  DEPENDS:=+python3
+else
   DEPENDS:=+python3-light
+endif
 endef
+
+ifeq ($(NATIVE_BUILD),1)
+  NATIVE_DEV_DEPENDS:=python3-dev
+  NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-wheel
+endif
 
 define Package/python3-markupsafe/description
 MarkupSafe implements a text object that escapes characters so it is
@@ -49,5 +66,7 @@ endef
 
 $(eval $(call Py3Package,python3-markupsafe))
 $(eval $(call BuildPackage,python3-markupsafe))
+ifneq ($(NATIVE_BUILD),1)
 $(eval $(call BuildPackage,python3-markupsafe-src))
+endif
 $(eval $(call HostBuild))

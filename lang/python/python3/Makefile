@@ -11,7 +11,11 @@ include $(TOPDIR)/rules.mk
 include ../python3-version.mk
 
 PKG_NAME:=python3
-PKG_RELEASE:=5
+ifeq ($(NATIVE_BUILD),1)
+  PKG_RELEASE:=6
+else
+  PKG_RELEASE:=5
+endif
 PKG_VERSION:=$(PYTHON3_VERSION).$(PYTHON3_VERSION_MICRO)
 
 PKG_SOURCE:=Python-$(PKG_VERSION).tar.xz
@@ -30,7 +34,11 @@ include ../python3-host.mk
 PYTHON3_PKG_BUILD:=0
 include ../python3-package.mk
 
-PKG_FIXUP:=autoreconf
+ifneq ($(NATIVE_BUILD),1)
+  PKG_FIXUP:=autoreconf
+  PKG_BUILD_DEPENDS:=PYTHON3_BLUETOOTH:bluez python3/host python-build/host python-installer/host python-wheel/host
+  HOST_BUILD_DEPENDS:=bzip2/host libffi/host ncurses/host
+endif
 PKG_BUILD_PARALLEL:=1
 HOST_BUILD_PARALLEL:=1
 # LTO is handled here individually, see --with-lto below
@@ -39,9 +47,6 @@ PKG_BUILD_FLAGS:=no-mips16 no-lto
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/Python-$(PKG_VERSION)
 HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/Python-$(PKG_VERSION)
-
-PKG_BUILD_DEPENDS:=PYTHON3_BLUETOOTH:bluez python3/host python-build/host python-installer/host python-wheel/host
-HOST_BUILD_DEPENDS:=bzip2/host libffi/host ncurses/host
 
 PKG_CONFIG_DEPENDS:= \
 	CONFIG_PYTHON3_BLUETOOTH \
@@ -91,6 +96,117 @@ $(call Package/python3/Default/description)
 This package contains only core Python library.
 endef
 
+define Py3BasePackage
+  PYTHON3_PACKAGES+=$(1)
+  ifeq ($(3),)
+    PYTHON3_PACKAGES_DEPENDS+=$(1)
+  endif
+  PYTHON3_LIB_FILES_DEL+=$(2)
+  ifeq ($(2),)
+    Py3Package/$(1)/filespec=
+  else
+    define Py3Package/$(1)/filespec
+      $(foreach lib_file,$(2),
+        +|$(lib_file)
+      )
+    endef
+  endif
+  Py3Package/$(1)/install?=:
+endef
+
+ifeq ($(NATIVE_BUILD),1)
+define Package/python3
+$(call Package/python3/Default)
+  TITLE+= programming language (full standard library)
+  DEPENDS:=+libpython3 +zlib +libzstd +libbz2 +liblzma +libffi +libexpat \
+	+libncurses +libreadline +libcrypt-compat +libopenssl +libsqlite3 \
+	+libgdbm +libuuid
+endef
+
+define Package/python3-dev
+$(call Package/python3/Default)
+  TITLE+= development files
+  DEPENDS:=python3
+endef
+
+NATIVE_DEV_DEPENDS:= \
+	zlib-dev libzstd-dev libbz2-dev liblzma-dev libffi-dev libexpat-dev \
+	libncurses-dev libreadline-dev libcrypt-compat-dev libopenssl-dev \
+	libsqlite3-dev libgdbm-dev util-linux-dev
+
+NATIVE_CONFIGURE_ARGS:= \
+	--prefix=/usr \
+	--libdir=/usr/lib \
+	--enable-shared \
+	--with-system-ffi \
+	--with-system-expat \
+	--with-openssl=/usr \
+	--enable-ipv6 \
+	--without-cxx-main \
+	--without-ensurepip \
+	--disable-test-modules \
+	--with-lto
+
+NATIVE_EXTRA_ENV:= \
+	PYTHONSTRICTEXTENSIONBUILD=1 \
+	py_cv_module__tkinter=n/a \
+	py_cv_module_nis=n/a \
+	ac_cv_header_bluetooth_bluetooth_h=no
+
+PKG_INSTALL:=1
+
+define Build/Install
+	$(call Build/Install/Default,install)
+	$(NATIVE_PKG_RUN) --script ' \
+		LD_LIBRARY_PATH=/work/src \
+		PYTHONPATH=/work/destdir/usr/lib/python$(PYTHON3_VERSION) \
+		/work/src/python -Wi /work/destdir/usr/lib/python$(PYTHON3_VERSION)/compileall.py \
+			-q -j $(NATIVE_PKG_JOBS) \
+			-d /usr/lib/python$(PYTHON3_VERSION) \
+			-f -x "bad_coding|badsyntax|site-packages|test" \
+			/work/destdir/usr/lib/python$(PYTHON3_VERSION) \
+	'
+endef
+
+define Package/libpython3/install
+	$(INSTALL_DIR) $(1)/usr/lib $(1)/usr/lib/python$(PYTHON3_VERSION)/lib-dynload
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpython$(PYTHON3_VERSION).so.* $(1)/usr/lib/
+endef
+
+define Package/python3/install
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/lib/python$(PYTHON3_VERSION)
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/python$(PYTHON3_VERSION) $(1)/usr/bin/
+	$(LN) python$(PYTHON3_VERSION) $(1)/usr/bin/python3
+	$(LN) python$(PYTHON3_VERSION) $(1)/usr/bin/python
+	if [ -f "$(PKG_INSTALL_DIR)/usr/bin/pydoc$(PYTHON3_VERSION)" ]; then \
+		$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/pydoc$(PYTHON3_VERSION) $(1)/usr/bin/; \
+		$(LN) pydoc$(PYTHON3_VERSION) $(1)/usr/bin/pydoc3; \
+	fi
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/python$(PYTHON3_VERSION)/* $(1)/usr/lib/python$(PYTHON3_VERSION)/
+	rm -rf $(1)/usr/lib/python$(PYTHON3_VERSION)/config-$(PYTHON3_VERSION)-* \
+		$(1)/usr/lib/python$(PYTHON3_VERSION)/idlelib \
+		$(1)/usr/lib/python$(PYTHON3_VERSION)/tkinter \
+		$(1)/usr/lib/python$(PYTHON3_VERSION)/turtledemo \
+		$(1)/usr/lib/python$(PYTHON3_VERSION)/test
+endef
+
+define Package/python3-dev/install
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/include $(1)/usr/lib $(1)/usr/lib/pkgconfig $(1)/usr/lib/python$(PYTHON3_VERSION)
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/python$(PYTHON3_VERSION)-config $(1)/usr/bin/
+	$(LN) python$(PYTHON3_VERSION)-config $(1)/usr/bin/python3-config
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/python$(PYTHON3_VERSION) $(1)/usr/include/
+	$(LN) libpython$(PYTHON3_VERSION).so.1.0 $(1)/usr/lib/libpython$(PYTHON3_VERSION).so
+	if [ -f "$(PKG_INSTALL_DIR)/usr/lib/libpython3.so" ]; then \
+		$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpython3.so $(1)/usr/lib/; \
+	fi
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/python*.pc $(1)/usr/lib/pkgconfig/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/python$(PYTHON3_VERSION)/config-$(PYTHON3_VERSION)-* $(1)/usr/lib/python$(PYTHON3_VERSION)/
+endef
+
+$(eval $(call BuildPackage,libpython3))
+$(eval $(call BuildPackage,python3))
+$(eval $(call BuildPackage,python3-dev))
+else
 define Package/python3-base
 $(call Package/python3/Default)
   TITLE+= base interpreter
@@ -125,23 +241,6 @@ PYTHON3_LIB_FILES_DEL:=
 PYTHON3_PACKAGES:=
 PYTHON3_SO_SUFFIX:=cpython-$(PYTHON3_VERSION_MAJOR)$(PYTHON3_VERSION_MINOR)-*.so
 PYTHON3_PACKAGES_DEPENDS:=
-define Py3BasePackage
-  PYTHON3_PACKAGES+=$(1)
-  ifeq ($(3),)
-    PYTHON3_PACKAGES_DEPENDS+=$(1)
-  endif
-  PYTHON3_LIB_FILES_DEL+=$(2)
-  ifeq ($(2),)
-    Py3Package/$(1)/filespec=
-  else
-    define Py3Package/$(1)/filespec
-      $(foreach lib_file,$(2),
-        +|$(lib_file)
-      )
-    endef
-  endif
-  Py3Package/$(1)/install?=:
-endef
 
 include ./files/python3-package-*.mk
 
@@ -433,3 +532,4 @@ $(foreach package, $(PYTHON3_PACKAGES),  \
 	$(eval $(call BuildPackage,$(package))) \
 	$(eval $(call BuildPackage,$(package)-src)) \
 )
+endif

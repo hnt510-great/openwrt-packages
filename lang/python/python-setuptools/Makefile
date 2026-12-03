@@ -9,7 +9,12 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-setuptools
 PKG_VERSION:=84.0.0
-PKG_RELEASE:=1
+ifeq ($(NATIVE_BUILD),1)
+  PKG_RELEASE:=2
+  PKG_BUILD_DEPENDS:=python3 python-build python-installer python-wheel python-packaging
+else
+  PKG_RELEASE:=1
+endif
 
 PYPI_NAME:=setuptools
 PKG_HASH:=f4695c21257f0d9b537ec2692c941d02ee143b7cc1276941349a546573b2ef73
@@ -43,6 +48,10 @@ $(call Package/python3-setuptools/Default)
   DEPENDS:=+python3
 endef
 
+ifeq ($(NATIVE_BUILD),1)
+  NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-wheel python3-packaging
+endif
+
 define Package/python3-setuptools/description
 Setuptools is a fully-featured, actively-maintained, and stable library
 designed to facilitate packaging Python projects.
@@ -56,6 +65,8 @@ $(eval $(call Py3Package,python3-setuptools))
 
 $(eval $(call BuildPackage,python3-setuptools))
 
+ifneq ($(NATIVE_BUILD),1)
 $(eval $(call BuildPackage,python3-setuptools-src))
+endif
 
 $(eval $(call HostBuild))

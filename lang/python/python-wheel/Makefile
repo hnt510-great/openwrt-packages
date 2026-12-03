@@ -9,7 +9,13 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-wheel
 PKG_VERSION:=0.48.0
-PKG_RELEASE:=1
+ifeq ($(NATIVE_BUILD),1)
+  PKG_RELEASE:=2
+  NATIVE_ALLOW_HOST_ONLY:=1
+  PKG_BUILD_DEPENDS:=python3 python-build python-installer python-flit-core
+else
+  PKG_RELEASE:=1
+endif
 
 PYPI_NAME:=wheel
 PKG_HASH:=94800765601e9171bf5d58d066e640662842bcedcbab982b2c90787a2c987322
@@ -34,9 +40,17 @@ define Package/python3-wheel
   SUBMENU:=Python
   TITLE:=A built-package format for Python
   URL:=https://github.com/pypa/wheel
+ifeq ($(NATIVE_BUILD),1)
+  DEPENDS:=+python3 +python3-packaging
+else
   DEPENDS:=+python3-light +python3-urllib +python3-logging +python3-packaging +python3-setuptools
+endif
   BUILDONLY:=1
 endef
+
+ifeq ($(NATIVE_BUILD),1)
+  NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-flit-core
+endif
 
 define Package/python3-wheel/description
 This library is the reference implementation of the Python wheel
@@ -45,5 +59,7 @@ endef
 
 $(eval $(call Py3Package,python3-wheel))
 $(eval $(call BuildPackage,python3-wheel))
+ifneq ($(NATIVE_BUILD),1)
 $(eval $(call BuildPackage,python3-wheel-src))
+endif
 $(eval $(call HostBuild))

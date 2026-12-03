@@ -9,7 +9,13 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-pyproject-hooks
 PKG_VERSION:=1.3.3
-PKG_RELEASE:=1
+ifeq ($(NATIVE_BUILD),1)
+  PKG_RELEASE:=2
+  NATIVE_ALLOW_HOST_ONLY:=1
+  PKG_BUILD_DEPENDS:=python3 python-flit-core python-installer
+else
+  PKG_RELEASE:=1
+endif
 
 PYPI_NAME:=pyproject_hooks
 PKG_HASH:=defda19b854fa0d3bd4f76ea4ddcba8abd7dcfcdd585a6690ade050744fc5f43
@@ -36,9 +42,23 @@ define Package/python3-pyproject-hooks
   SUBMENU:=Python
   TITLE:=Wrappers to call pyproject.toml-based build backend hooks
   URL:=https://github.com/pypa/pyproject-hooks
+ifeq ($(NATIVE_BUILD),1)
+  DEPENDS:=+python3
+else
   DEPENDS:=+python3-light
+endif
   BUILDONLY:=1
 endef
+
+ifeq ($(NATIVE_BUILD),1)
+NATIVE_TOOL_DEPENDS:=python3 python3-flit-core python3-installer
+
+define Build/Compile
+	$(NATIVE_PKG_RUN) -- /usr/bin/python3 -m flit_core.wheel \
+		--outdir /work/src/openwrt-build \
+		/work/src
+endef
+endif
 
 define Package/python3-pyproject-hooks/description
 This is a low-level library for calling build-backends in
@@ -51,5 +71,7 @@ Host/Compile=$(Py3Host/Compile/Bootstrap)
 
 $(eval $(call Py3Package,python3-pyproject-hooks))
 $(eval $(call BuildPackage,python3-pyproject-hooks))
+ifneq ($(NATIVE_BUILD),1)
 $(eval $(call BuildPackage,python3-pyproject-hooks-src))
+endif
 $(eval $(call HostBuild))
