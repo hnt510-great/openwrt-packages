@@ -3,7 +3,7 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=nasm
 PKG_VERSION:=2.16.01
 ifeq ($(NATIVE_BUILD),1)
-  PKG_RELEASE:=2
+  PKG_RELEASE:=3
 else
   PKG_RELEASE:=1
 endif
