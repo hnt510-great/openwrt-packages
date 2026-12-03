@@ -162,7 +162,11 @@ define Package/zstd/install
 endef
 
 ifeq ($(NATIVE_BUILD),1)
-ifneq ($(filter m2%,$(NATIVE_STAGE)),)
+ifneq ($(DUMP),)
+$(eval $(call BuildPackage,libzstd))
+$(eval $(call BuildPackage,libzstd-dev))
+$(eval $(call BuildPackage,zstd))
+else ifneq ($(filter m2%,$(NATIVE_STAGE)),)
 $(eval $(call BuildPackage,libzstd))
 $(eval $(call BuildPackage,libzstd-dev))
 else

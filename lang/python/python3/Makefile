@@ -119,7 +119,7 @@ define Package/python3
 $(call Package/python3/Default)
   TITLE+= programming language (full standard library)
   DEPENDS:=+libpython3 +zlib +libzstd +libbz2 +liblzma +libffi +libexpat \
-	+libncurses +libreadline +libcrypt-compat +libopenssl +libsqlite3 \
+	+libncurses +libreadline +USE_GLIBC:libcrypt-compat +libopenssl +libsqlite3 \
 	+libgdbm +libuuid
 endef
 

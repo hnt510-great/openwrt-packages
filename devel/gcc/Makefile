@@ -57,6 +57,12 @@ PATCH_DIR:=patches-$(GCC_MAJOR_VERSION).x
 
 include $(INCLUDE_DIR)/package.mk
 
+ifeq ($(NATIVE_BUILD),1)
+# libc and libgcc both need each other at runtime. Keep the reverse edge in
+# APK metadata so Kconfig and the bootstrap scheduler can select libc first.
+PKG_DEFAULT_DEPENDS = $(if $(filter libgcc,$(1)),,+libc)
+endif
+
 define Package/gcc
   SECTION:=devel
   CATEGORY:=Development
@@ -151,6 +157,7 @@ define Package/libgcc
 $(call Package/gcc-runtime/Default)
   TITLE:=GCC support library
   ABI_VERSION:=1
+  EXTRA_DEPENDS:=$(if $(filter 1,$(NATIVE_BUILD)),libc)
 endef
 
 define Package/libstdcpp

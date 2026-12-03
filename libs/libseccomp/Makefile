@@ -9,7 +9,12 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=libseccomp
 PKG_VERSION:=2.5.5
-PKG_RELEASE:=1
+ifeq ($(NATIVE_BUILD),1)
+  PKG_RELEASE:=6
+else
+  PKG_RELEASE:=1
+  PKG_BUILD_DEPENDS:=gperf/host
+endif
 PKG_BUILD_FLAGS:=no-mips16
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
@@ -24,7 +29,6 @@ PKG_CPE_ID:=cpe:/a:libseccomp_project:libseccomp
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=gperf/host
 PKG_LIBTOOL_PATHS:=. lib
 
 PKG_CONFIG_DEPENDS:= \
@@ -69,6 +73,26 @@ define Package/libseccomp/description
  This package contains the seccomp library.
 endef
 
+ifeq ($(NATIVE_BUILD),1)
+NATIVE_CONFIGURE_ARGS += --disable-static
+
+define Package/libseccomp-dev
+$(call Package/libseccomp/Default)
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE+= (development files)
+  DEPENDS:=+libseccomp
+endef
+
+define Package/libseccomp-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/seccomp*.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libseccomp.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libseccomp.pc $(1)/usr/lib/pkgconfig/
+endef
+endif
+
 define Build/InstallDev
 	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
 	$(CP) \
@@ -94,3 +118,6 @@ endef
 
 $(eval $(call BuildPackage,libseccomp))
 $(eval $(call BuildPackage,scmp_sys_resolver))
+ifeq ($(NATIVE_BUILD),1)
+$(eval $(call BuildPackage,libseccomp-dev))
+endif
