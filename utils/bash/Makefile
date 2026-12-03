@@ -9,12 +9,8 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=bash
 PKG_VERSION:=5.3
-ifeq ($(NATIVE_BUILD),1)
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),10)
 PKG_BUILD_DEPENDS:=ncurses readline
-else
-PKG_RELEASE:=5
-endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=@GNU/bash
@@ -96,7 +92,6 @@ grep -q bash "$${IPKG_INSTROOT}/etc/shells" || {
 }
 endef
 
-ifeq ($(NATIVE_BUILD),1)
 NATIVE_DEV_DEPENDS:=libncurses-dev libreadline-dev
 NATIVE_EXTRA_CFLAGS := -std=gnu17
 NATIVE_MAKE_FLAGS += AUTOCONF=true
@@ -113,9 +108,7 @@ define Build/Configure
 	touch $(PKG_BUILD_DIR)/configure
 	$(call Build/Configure/Default,)
 endef
-endif
 
-ifeq ($(NATIVE_BUILD),1)
 define Package/bash/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/bash $(1)/usr/bin/
@@ -123,13 +116,5 @@ define Package/bash/install
 	$(LN) bash $(1)/usr/bin/sh
 	$(CP) ./files/* $(1)/
 endef
-else
-define Package/bash/install
-	$(INSTALL_DIR) $(1)/bin
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/bin/bash $(1)/bin/
-	$(LN) bash $(1)/bin/rbash
-	$(CP) ./files/* $(1)/
-endef
-endif
 
 $(eval $(call BuildPackage,bash))

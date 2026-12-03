@@ -8,11 +8,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=findutils
 PKG_VERSION:=4.10.0
-ifeq ($(NATIVE_BUILD),1)
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),6)
-else
-PKG_RELEASE:=1
-endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@GNU/$(PKG_NAME)
@@ -43,18 +39,10 @@ endef
 
 define Package/findutils
 	$(call Package/findutils/Default)
-ifeq ($(NATIVE_BUILD),1)
 	TITLE+= (find and xargs)
 	ALTERNATIVES:=\
 		300:/usr/bin/find:/usr/libexec/find-findutils \
 		300:/usr/bin/xargs:/usr/libexec/xargs-findutils
-else
-	TITLE+= (all)
-	DEPENDS:= \
-	+findutils-find \
-	+findutils-xargs \
-	+findutils-locate
-endif
 endef
 
 define Package/findutils-find
@@ -79,24 +67,16 @@ CONFIGURE_ARGS += \
 	--without-selinux
 CONFIGURE_VARS += ac_cv_path_SORT=sort
 
-ifeq ($(NATIVE_BUILD),1)
 NATIVE_CONFIGURE_ARGS += \
 	--localstatedir=/var/lib/locate \
 	--without-selinux \
 	--disable-nls
-endif
 
-ifeq ($(NATIVE_BUILD),1)
 define Package/findutils/install
 	$(INSTALL_DIR) $(1)/usr/libexec
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/find $(1)/usr/libexec/find-findutils
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/xargs $(1)/usr/libexec/xargs-findutils
 endef
-else
-define Package/findutils/install
-	true
-endef
-endif
 
 define Package/findutils-find/install
 	$(INSTALL_DIR) $(1)/usr/libexec
@@ -108,7 +88,6 @@ define Package/findutils-xargs/install
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/xargs $(1)/usr/libexec/xargs-findutils
 endef
 
-ifeq ($(NATIVE_BUILD),1)
 define Package/findutils-locate/install
 	$(INSTALL_DIR) $(1)/usr/bin $(1)/var/lib/locate
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/locate $(1)/usr/bin/
@@ -118,18 +97,6 @@ define Package/findutils-locate/install
 		$(CP) $(PKG_INSTALL_DIR)/usr/libexec/* $(1)/usr/libexec/; \
 	fi
 endef
-else
-define Package/findutils-locate/install
-	$(INSTALL_DIR) $(1)/usr/bin $(1)/srv/var
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/locate $(1)/usr/bin/
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/updatedb $(1)/usr/bin/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib $(1)/usr/
-endef
-endif
 
 $(eval $(call BuildPackage,findutils))
 $(eval $(call BuildPackage,findutils-locate))
-ifneq ($(NATIVE_BUILD),1)
-$(eval $(call BuildPackage,findutils-find))
-$(eval $(call BuildPackage,findutils-xargs))
-endif

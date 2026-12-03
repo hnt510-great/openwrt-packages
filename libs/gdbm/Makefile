@@ -9,11 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=gdbm
 PKG_VERSION:=1.25
-ifeq ($(NATIVE_BUILD),1)
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),7)
-else
-PKG_RELEASE:=1
-endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=@GNU/gdbm
@@ -24,12 +20,8 @@ PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=COPYING
 
 PKG_INSTALL:=1
-ifeq ($(NATIVE_BUILD),1)
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_DEPENDS:=readline ncurses
-else
-PKG_BUILD_PARALLEL:=0
-endif
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -51,7 +43,6 @@ CONFIGURE_ARGS += \
 	--enable-shared \
 	--without-readline
 
-ifeq ($(NATIVE_BUILD),1)
 define Package/gdbm
   SECTION:=utils
   CATEGORY:=Utilities
@@ -90,37 +81,13 @@ define Package/libgdbm-dev/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgdbm.so $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgdbm_compat.so $(1)/usr/lib/
 endef
-else
-define Build/Compile
-	+$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR) \
-		BINOWN=`id -u` \
-		BINGRP=`id -g` \
-		DESTDIR="$(PKG_INSTALL_DIR)" \
-		SUBDIRS=src \
-		all install
-endef
-endif
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/{gdbm,ndbm}.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgdbm.so* $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgdbm_compat.so* $(1)/usr/lib/
-endef
 
 define Package/libgdbm/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgdbm.so.* $(1)/usr/lib/
-ifeq ($(NATIVE_BUILD),1)
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgdbm_compat.so.* $(1)/usr/lib/
-else
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgdbm_compat.so* $(1)/usr/lib/
-endif
 endef
 
 $(eval $(call BuildPackage,libgdbm))
-ifeq ($(NATIVE_BUILD),1)
 $(eval $(call BuildPackage,libgdbm-dev))
 $(eval $(call BuildPackage,gdbm))
-endif

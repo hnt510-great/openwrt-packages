@@ -9,11 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=lz4
 PKG_VERSION:=1.11.1
-ifeq ($(NATIVE_BUILD),1)
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),3)
-else
-PKG_RELEASE:=1
-endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://github.com/lz4/lz4/releases/download/v$(PKG_VERSION)
@@ -23,15 +19,10 @@ PKG_MAINTAINER:=Darik Horn <dajhorn@vanadac.com>
 PKG_CPE_ID:=cpe:/a:lz4_project:lz4
 
 PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_lz4
-ifeq ($(NATIVE_BUILD),1)
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-endif
 
 include $(INCLUDE_DIR)/package.mk
-ifneq ($(NATIVE_BUILD),1)
-include $(INCLUDE_DIR)/meson.mk
-endif
 
 MESON_BUILD_DIR:=$(PKG_BUILD_DIR)/build/meson/openwrt-build
 
@@ -88,15 +79,6 @@ ifeq ($(CONFIG_LZ4_OPTIMIZE_SPEED),y)
 	TARGET_CFLAGS := $(filter-out -O%,$(TARGET_CFLAGS)) -O3
 endif
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liblz4.so* $(1)/usr/lib
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/liblz4.pc $(1)/usr/lib/pkgconfig
-endef
-
 define Package/liblz4/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liblz4.so.$(ABI_VERSION)* $(1)/usr/lib/
@@ -107,7 +89,6 @@ define Package/lz4/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/bin/{lz4,lz4c,lz4cat,unlz4} $(1)/usr/bin/
 endef
 
-ifeq ($(NATIVE_BUILD),1)
 define Package/liblz4-dev
 $(call Package/lz4/Default)
   SECTION:=devel
@@ -131,10 +112,7 @@ define Package/liblz4-dev/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liblz4.so $(1)/usr/lib/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/liblz4.pc $(1)/usr/lib/pkgconfig/
 endef
-endif
 
 $(eval $(call BuildPackage,liblz4))
 $(eval $(call BuildPackage,lz4))
-ifeq ($(NATIVE_BUILD),1)
 $(eval $(call BuildPackage,liblz4-dev))
-endif

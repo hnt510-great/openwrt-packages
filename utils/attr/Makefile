@@ -9,11 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=attr
 PKG_VERSION:=2.6.0
-ifeq ($(NATIVE_BUILD),1)
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),6)
-else
-PKG_RELEASE:=1
-endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@SAVANNAH/attr
@@ -56,7 +52,6 @@ $(call Package/attr/Default)
   LICENSE_FILES:=doc/COPYING.LGPL
 endef
 
-ifeq ($(NATIVE_BUILD),1)
 define Package/libattr-dev
 $(call Package/attr/Default)
   SECTION:=devel
@@ -73,7 +68,6 @@ NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
 	--disable-static \
 	--disable-nls
-endif
 
 define Package/libattr/description
 $(call Package/attr/Default/description)
@@ -99,14 +93,9 @@ define Package/libattr/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(INSTALL_DIR) $(1)/etc
 	$(CP) $(PKG_INSTALL_DIR)/etc $(1)/
-ifeq ($(NATIVE_BUILD),1)
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libattr.so.* $(1)/usr/lib/
-else
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
-endif
 endef
 
-ifeq ($(NATIVE_BUILD),1)
 define Package/libattr/conffiles
 /etc/xattr.conf
 endef
@@ -117,20 +106,7 @@ define Package/libattr-dev/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libattr.so $(1)/usr/lib/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libattr.pc $(1)/usr/lib/pkgconfig/
 endef
-else
-define Package/attr/conffiles
-/etc/xattr.conf
-endef
-endif
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/{include,lib} $(1)/usr/
-endef
 
 $(eval $(call BuildPackage,attr))
 $(eval $(call BuildPackage,libattr))
-ifeq ($(NATIVE_BUILD),1)
 $(eval $(call BuildPackage,libattr-dev))
-endif

@@ -9,11 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=kmod
 PKG_VERSION:=34.3
-ifeq ($(NATIVE_BUILD),1)
-  PKG_RELEASE:=3
-else
-  PKG_RELEASE:=1
-endif
+PKG_RELEASE:=3
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@KERNEL/linux/utils/kernel/kmod
@@ -35,13 +31,8 @@ define Package/kmod/Default
   CATEGORY:=Utilities
   TITLE:=Linux kernel module handling
   URL:=https://www.kernel.org/pub/linux/utils/kernel/kmod/
-ifeq ($(NATIVE_BUILD),1)
-  DEPENDS:=+zlib +liblzma +libzstd
-else
-  DEPENDS:=+zlib
-endif
+DEPENDS:=+zlib +liblzma +libzstd
 endef
-
 
 define Package/kmod
 $(call Package/kmod/Default)
@@ -66,7 +57,6 @@ define Package/kmod/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/bin/kmod $(1)/sbin
 endef
 
-
 define Package/libkmod
 $(call Package/kmod/Default)
   SECTION:=libs
@@ -74,7 +64,6 @@ $(call Package/kmod/Default)
   TITLE+= (library)
 endef
 
-ifeq ($(NATIVE_BUILD),1)
 NATIVE_DEV_DEPENDS:=zlib-dev liblzma-dev libzstd-dev
 
 MESON_ARGS += \
@@ -99,36 +88,12 @@ define Package/libkmod-dev/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libkmod.so $(1)/usr/lib/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libkmod.pc $(1)/usr/lib/pkgconfig/
 endef
-else
-MESON_ARGS += \
-	-Dmanpages=false \
-	-Dopenssl=disabled \
-	-Dxz=disabled \
-	-Dzstd=disabled
-endif
 
 define Package/libkmod/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libkmod.so.* $(1)/usr/lib/
 endef
 
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include $(1)/usr/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libkmod.so* $(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libkmod.pc $(1)/usr/lib/pkgconfig/
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/libkmod.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/libkmod.pc
-endef
-
-
 $(eval $(call BuildPackage,kmod))
 $(eval $(call BuildPackage,libkmod))
-ifeq ($(NATIVE_BUILD),1)
 $(eval $(call BuildPackage,libkmod-dev))
-endif

@@ -6,14 +6,9 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=flex
 PKG_VERSION:=2.6.4
-ifeq ($(NATIVE_BUILD),1)
-  PKG_RELEASE:=10
-  PKG_FIXUP:=autoreconf
-  PKG_BUILD_DEPENDS:=autoconf automake libtool bison perl gettext-full
-else
-  PKG_RELEASE:=4
-  PKG_FIXUP:=autoreconf gettext-version
-endif
+PKG_RELEASE:=10
+PKG_FIXUP:=autoreconf
+PKG_BUILD_DEPENDS:=autoconf automake libtool bison perl gettext-full
 
 PKG_MAINTAINER:=W. Michael Petullo <mike@flyn.org>
 PKG_LICENSE:=BSD-2-Clause
@@ -39,7 +34,6 @@ define Package/flex/description
   flex is a tool for generating scanners: programs which recognize lexical patterns in text
 endef
 
-ifeq ($(NATIVE_BUILD),1)
 define Package/flex-dev
   SECTION:=devel
   CATEGORY:=Development
@@ -67,21 +61,3 @@ endef
 
 $(eval $(call BuildPackage,flex))
 $(eval $(call BuildPackage,flex-dev))
-else
-CONFIGURE_ARGS += --disable-shared --disable-bootstrap
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/* $(1)/usr/lib/
-endef
-
-define Package/flex/install
-	$(INSTALL_DIR) $(1)/usr/bin/
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/bin/flex \
-		$(1)/usr/bin/
-endef
-
-$(eval $(call BuildPackage,flex))
-endif

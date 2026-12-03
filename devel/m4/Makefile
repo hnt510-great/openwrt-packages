@@ -9,12 +9,8 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=m4
 PKG_VERSION:=1.4.19
-ifeq ($(NATIVE_BUILD),1)
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),6)
 PKG_BUILD_PARALLEL:=1
-else
-PKG_RELEASE:=4
-endif
 
 PKG_SOURCE_URL:=@GNU/m4
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
@@ -48,9 +44,7 @@ define Package/m4/install
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/m4 $(1)/usr/bin/
 endef
 
-ifeq ($(NATIVE_BUILD),1)
 NATIVE_EXTRA_CFLAGS := -std=gnu17
 NATIVE_CONFIGURE_ARGS += --disable-nls
-endif
 
 $(eval $(call BuildPackage,m4))

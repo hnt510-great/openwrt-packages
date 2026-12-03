@@ -7,11 +7,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=expat
 PKG_VERSION:=2.8.4
-ifeq ($(NATIVE_BUILD),1)
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),6)
-else
-PKG_RELEASE:=1
-endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://github.com/libexpat/libexpat/releases/download/R_$(subst .,_,$(PKG_VERSION))
@@ -21,17 +17,10 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:libexpat_project:libexpat
 
-ifeq ($(NATIVE_BUILD),1)
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-else
-CMAKE_INSTALL:=1
-endif
 
 include $(INCLUDE_DIR)/package.mk
-ifneq ($(NATIVE_BUILD),1)
-include $(INCLUDE_DIR)/cmake.mk
-endif
 
 define Package/libexpat
   SECTION:=libs
@@ -58,7 +47,6 @@ define Package/libexpat/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libexpat.so.* $(1)/usr/lib/
 endef
 
-ifeq ($(NATIVE_BUILD),1)
 define Package/libexpat-dev
   SECTION:=devel
   CATEGORY:=Development
@@ -84,9 +72,6 @@ define Package/libexpat-dev/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libexpat.so $(1)/usr/lib/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/expat.pc $(1)/usr/lib/pkgconfig/
 endef
-endif
 
 $(eval $(call BuildPackage,libexpat))
-ifeq ($(NATIVE_BUILD),1)
 $(eval $(call BuildPackage,libexpat-dev))
-endif

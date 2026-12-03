@@ -9,11 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=mpc
 PKG_VERSION:=1.4.1
-ifeq ($(NATIVE_BUILD),1)
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),4)
-else
-PKG_RELEASE:=1
-endif
 
 PKG_SOURCE_URL:=@GNU/mpc/
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
@@ -24,9 +20,6 @@ PKG_LICENSE_FILES:=COPYING.LESSER
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
 PKG_BUILD_PARALLEL:=1
-ifneq ($(NATIVE_BUILD),1)
-PKG_FIXUP:=autoreconf
-endif
 PKG_INSTALL:=1
 # Build/install only the library; skip the tests, doc and tools subdirs.
 PKG_SUBDIRS:=src
@@ -49,20 +42,11 @@ a multiprecision equivalent of the C99 standard. It builds upon the GNU
 MP and the GNU MPFR libraries.
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/mpc* $(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmpc.{a,so*} $(1)/usr/lib/
-endef
-
 define Package/libmpc/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmpc.so.* $(1)/usr/lib/
 endef
 
-ifeq ($(NATIVE_BUILD),1)
 define Package/libmpc-dev
   SECTION:=devel
   CATEGORY:=Development
@@ -83,9 +67,6 @@ define Package/libmpc-dev/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/mpc*.h $(1)/usr/include/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmpc.so $(1)/usr/lib/
 endef
-endif
 
 $(eval $(call BuildPackage,libmpc))
-ifeq ($(NATIVE_BUILD),1)
 $(eval $(call BuildPackage,libmpc-dev))
-endif

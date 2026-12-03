@@ -9,12 +9,8 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=coreutils
 PKG_VERSION:=9.12
-ifeq ($(NATIVE_BUILD),1)
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),4)
 PKG_BUILD_DEPENDS:=acl libcap gmp
-else
-PKG_RELEASE:=1
-endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@GNU/coreutils
@@ -89,15 +85,11 @@ endef
 define Package/coreutils
   $(call Package/coreutils/Default)
   TITLE:=The GNU core utilities
-ifeq ($(NATIVE_BUILD),1)
-  DEPENDS:=+libacl +libattr +libcap +libgmp +libpthread +librt
-  ALTERNATIVES:=$(foreach a,$(DIR_BIN),300:/usr/bin/$(a):/usr/libexec/$(a)-coreutils) \
-    $(foreach a,$(DIR_USR_BIN),300:/usr/bin/$(a):/usr/libexec/$(a)-coreutils) \
-    $(foreach a,$(DIR_USR_SBIN),300:/usr/sbin/$(a):/usr/libexec/$(a)-coreutils) \
-    300:/usr/bin/[:/usr/libexec/[-coreutils
-else
-  MENU:=1
-endif
+DEPENDS:=+libacl +libattr +libcap +libgmp +libpthread +librt
+ALTERNATIVES:=$(foreach a,$(DIR_BIN),300:/usr/bin/$(a):/usr/libexec/$(a)-coreutils) \
+  $(foreach a,$(DIR_USR_BIN),300:/usr/bin/$(a):/usr/libexec/$(a)-coreutils) \
+  $(foreach a,$(DIR_USR_SBIN),300:/usr/sbin/$(a):/usr/libexec/$(a)-coreutils) \
+  300:/usr/bin/[:/usr/libexec/[-coreutils
 endef
 
 define Package/coreutils/description
@@ -118,10 +110,6 @@ define GenPlugin
   Full version of standard GNU $(2) utility.
  endef
 endef
-
-ifneq ($(NATIVE_BUILD),1)
-$(foreach a,$(COREUTILS_APPLETS),$(eval $(call GenPlugin,coreutils-$(a),$(a))))
-endif
 
 CONFIGURE_VARS += \
 	gl_cv_func_mbrtowc_incomplete_state=yes \
@@ -148,7 +136,6 @@ CONFIGURE_ARGS += \
 
 TARGET_CFLAGS += -std=gnu17
 
-ifeq ($(NATIVE_BUILD),1)
 NATIVE_DEV_DEPENDS:=libacl-dev libcap-dev libgmp-dev
 NATIVE_EXTRA_CFLAGS := -std=gnu17
 NATIVE_MAKE_FLAGS += MAKEINFO=true
@@ -178,11 +165,6 @@ define Package/coreutils/install
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/[ $(1)/usr/libexec/[-coreutils
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/libexec/coreutils/libstdbuf.so $(1)/usr/libexec/coreutils/libstdbuf.so
 endef
-else
-define Package/coreutils/install
-	true
-endef
-endif
 
 define BuildPlugin
   define Package/$(1)/install
@@ -198,7 +180,3 @@ define BuildPlugin
 endef
 
 $(eval $(call BuildPackage,coreutils))
-
-ifneq ($(NATIVE_BUILD),1)
-$(foreach a,$(COREUTILS_APPLETS),$(eval $(call BuildPlugin,coreutils-$(a),$(a))))
-endif

@@ -2,11 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=nasm
 PKG_VERSION:=2.16.01
-ifeq ($(NATIVE_BUILD),1)
-  PKG_RELEASE:=3
-else
-  PKG_RELEASE:=1
-endif
+PKG_RELEASE:=3
 
 PKG_SOURCE_URL:=https://www.nasm.us/pub/nasm/releasebuilds/$(PKG_VERSION)/
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
@@ -19,9 +15,6 @@ PKG_CPE_ID:=cpe:/a:nasm:netwide_assembler
 
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
-ifneq ($(NATIVE_BUILD),1)
-  PKG_FIXUP:=autoreconf
-endif
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -37,11 +30,7 @@ define Package/nasm/description
   Intel x86 series of processors, with portable source.
 endef
 
-ifeq ($(NATIVE_BUILD),1)
-  NATIVE_CONFIGURE_ARGS += --disable-lto --disable-werror --disable-gdb
-else
-  CONFIGURE_ARGS += --disable-lto --disable-werror --disable-gdb
-endif
+NATIVE_CONFIGURE_ARGS += --disable-lto --disable-werror --disable-gdb
 
 define Package/nasm/install
 	$(INSTALL_DIR) $(1)/usr/bin

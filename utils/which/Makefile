@@ -2,11 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=which
 PKG_VERSION:=2.23
-ifeq ($(NATIVE_BUILD),1)
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),6)
-else
-PKG_RELEASE:=1
-endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=@GNU/which

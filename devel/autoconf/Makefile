@@ -9,12 +9,8 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=autoconf
 PKG_VERSION:=2.72
-ifeq ($(NATIVE_BUILD),1)
-  PKG_RELEASE:=2
-  PKG_BUILD_DEPENDS:=perl
-else
-  PKG_RELEASE:=1
-endif
+PKG_RELEASE:=2
+PKG_BUILD_DEPENDS:=perl
 
 PKG_SOURCE_URL:=@GNU/autoconf
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
@@ -34,12 +30,7 @@ define Package/autoconf
   CATEGORY:=Development
   TITLE:=autoconf
   URL:=https://www.gnu.org/software/autoconf/
-ifeq ($(NATIVE_BUILD),1)
-  DEPENDS:=+m4 +perl
-else
-  DEPENDS:=+m4 +perl +perlbase-data +perlbase-file +perlbase-getopt \
-  +perlbase-dynaloader +perlbase-text
-endif
+DEPENDS:=+m4 +perl
 endef
 
 define Package/autoconf/description
@@ -47,12 +38,8 @@ define Package/autoconf/description
   automatically configure software source code packages.
 endef
 
-ifeq ($(NATIVE_BUILD),1)
-  NATIVE_TOOL_DEPENDS:=perl
-  NATIVE_EXTRA_ENV:=M4=/usr/bin/m4 EMACS=no PERL=/usr/bin/perl
-else
-  CONFIGURE_VARS += M4=m4 EMACS=no
-endif
+NATIVE_TOOL_DEPENDS:=perl
+NATIVE_EXTRA_ENV:=M4=/usr/bin/m4 EMACS=no PERL=/usr/bin/perl
 
 FIX_PATHS = $(SED) '1c \#!/usr/bin/perl' -e 's| /[^ ]*/bin/perl| /usr/bin/perl|g'
 

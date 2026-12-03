@@ -2,15 +2,11 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=zstd
 PKG_VERSION:=1.6.0
-ifeq ($(NATIVE_BUILD),1)
 ifneq ($(filter m2%,$(NATIVE_STAGE)),)
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),4)
 else
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),6)
 PKG_BUILD_DEPENDS:=xz liblz4
-endif
-else
-PKG_RELEASE:=3
 endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
@@ -23,9 +19,6 @@ PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:facebook:zstandard
 
 include $(INCLUDE_DIR)/package.mk
-ifneq ($(NATIVE_BUILD),1)
-include $(INCLUDE_DIR)/meson.mk
-endif
 
 MESON_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)/build/meson/openwrt-build
 
@@ -73,11 +66,7 @@ define Package/zstd
 $(call Package/zstd/Default)
   SECTION:=utils
   CATEGORY:=Utilities
-ifeq ($(NATIVE_BUILD),1)
-  DEPENDS:=+libzstd +zlib +liblzma +liblz4
-else
-  DEPENDS:=+libzstd
-endif
+DEPENDS:=+libzstd +zlib +liblzma +liblz4
   TITLE:=Fast real-time compression algorithm.
 endef
 
@@ -98,7 +87,6 @@ MESON_ARGS += \
 	-Dlz4=disabled \
 	-Db_lto=true
 
-ifeq ($(NATIVE_BUILD),1)
 NATIVE_FLAGS_PROFILE:=opt-o3
 NATIVE_ZSTD_LTO:=$(if $(filter m2-final,$(NATIVE_STAGE)),-flto=auto,)
 
@@ -130,16 +118,6 @@ define Build/Install
 	$(NATIVE_PKG_RUN) --script '/usr/bin/make -C programs DESTDIR=/work/destdir PREFIX=/usr install'
 endef
 endif
-endif
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libzstd.so* $(1)/usr/lib
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libzstd.pc $(1)/usr/lib/pkgconfig
-endef
 
 define Package/libzstd/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -161,7 +139,6 @@ define Package/zstd/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/bin/{unzstd,zstd,zstdcat,zstdgrep,zstdless,zstdmt} $(1)/usr/bin
 endef
 
-ifeq ($(NATIVE_BUILD),1)
 ifneq ($(DUMP),)
 $(eval $(call BuildPackage,libzstd))
 $(eval $(call BuildPackage,libzstd-dev))
@@ -170,10 +147,5 @@ else ifneq ($(filter m2%,$(NATIVE_STAGE)),)
 $(eval $(call BuildPackage,libzstd))
 $(eval $(call BuildPackage,libzstd-dev))
 else
-$(eval $(call BuildPackage,zstd))
-endif
-else
-$(eval $(call BuildPackage,libzstd))
-$(eval $(call BuildPackage,libzstd-dev))
 $(eval $(call BuildPackage,zstd))
 endif

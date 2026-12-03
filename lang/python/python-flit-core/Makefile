@@ -9,13 +9,8 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-flit-core
 PKG_VERSION:=3.12.0
-ifeq ($(NATIVE_BUILD),1)
-  PKG_RELEASE:=2
-  NATIVE_ALLOW_HOST_ONLY:=1
-  PKG_BUILD_DEPENDS:=python3
-else
-  PKG_RELEASE:=1
-endif
+PKG_RELEASE:=2
+PKG_BUILD_DEPENDS:=python3
 
 PYPI_NAME:=flit-core
 PYPI_SOURCE_NAME:=flit_core
@@ -25,14 +20,9 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_HOST_ONLY:=1
-HOST_BUILD_DEPENDS:=python3/host
-
 include ../pypi.mk
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-flit-core
   SECTION:=lang
@@ -40,15 +30,10 @@ define Package/python3-flit-core
   SUBMENU:=Python
   TITLE:=Distribution-building parts of Flit
   URL:=https://github.com/pypa/flit
-ifeq ($(NATIVE_BUILD),1)
-  DEPENDS:=+python3
-else
-  DEPENDS:=+python3-light +python3-urllib +python3-logging
-endif
+DEPENDS:=+python3
   BUILDONLY:=1
 endef
 
-ifeq ($(NATIVE_BUILD),1)
 NATIVE_TOOL_DEPENDS:=python3
 
 define Build/Compile
@@ -66,7 +51,6 @@ define Build/Install
 			/work/destdir/usr/lib/python$(PYTHON3_VERSION)/site-packages \
 	'
 endef
-endif
 
 define Package/python3-flit-core/description
 This provides a PEP 517 build backend for packages using Flit. The only
@@ -82,11 +66,5 @@ define Py3Host/Install/Installer
 	)
 endef
 
-Host/Compile=$(Py3Host/Compile/Bootstrap)
-
 $(eval $(call Py3Package,python3-flit-core))
 $(eval $(call BuildPackage,python3-flit-core))
-ifneq ($(NATIVE_BUILD),1)
-$(eval $(call BuildPackage,python3-flit-core-src))
-endif
-$(eval $(call HostBuild))

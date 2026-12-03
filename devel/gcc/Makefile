@@ -24,19 +24,12 @@ PKG_NAME:=gcc
 GCC_VERSION:=$(call qstrip,$(CONFIG_GCC_VERSION))
 PKG_VERSION:=$(firstword $(subst +, ,$(GCC_VERSION)))
 GCC_MAJOR_VERSION:=$(word 1,$(subst ., ,$(PKG_VERSION)))
-ifeq ($(NATIVE_BUILD),1)
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),19)
-else
-PKG_RELEASE:=18
-endif
 GCC_DIR:=$(PKG_NAME)-$(PKG_VERSION)
 
 PKG_SOURCE_URL:=@GNU/gcc/gcc-$(PKG_VERSION)
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_INSTALL:=1
-ifneq ($(NATIVE_BUILD),1)
-PKG_FIXUP:=libtool
-endif
 PKG_BUILD_PARALLEL:=1
 
 PKG_CPE_ID:=cpe:/a:gnu:gcc
@@ -57,18 +50,16 @@ PATCH_DIR:=patches-$(GCC_MAJOR_VERSION).x
 
 include $(INCLUDE_DIR)/package.mk
 
-ifeq ($(NATIVE_BUILD),1)
 # libc and libgcc both need each other at runtime. Keep the reverse edge in
 # APK metadata so Kconfig and the bootstrap scheduler can select libc first.
 PKG_DEFAULT_DEPENDS = $(if $(filter libgcc,$(1)),,+libc)
-endif
 
 define Package/gcc
   SECTION:=devel
   CATEGORY:=Development
   TITLE:=gcc
   MAINTAINER:=W. Michael Petullo <mike@flyn.org>
-  DEPENDS:= $(if $(filter 1,$(NATIVE_BUILD)),+binutils +libc-dev +linux-uapi-headers +libgcc +libstdcpp +libatomic +libquadmath +libgomp +libzstd +zlib,+binutils +libstdcpp +libzstd @!arc)
+  DEPENDS:= +binutils +libc-dev +linux-uapi-headers +libgcc +libstdcpp +libatomic +libquadmath +libgomp +libzstd +zlib
   MENU:=1
 endef
 
@@ -98,23 +89,11 @@ BUGURL=https://dev.openwrt.org/
 PKGVERSION=OpenWrt GCC $(PKG_VERSION)
 TARGET_CPPFLAGS += -D_GLIBCXX_INCLUDE_NEXT_C_HEADERS
 
-ifneq ($(NATIVE_BUILD),1)
-# not using sstrip here as this messes up the .so's somehow
-STRIP:=$(firstword $(TOOLCHAIN_BIN_DIRS))/$(TARGET_CROSS)strip
-RSTRIP:= \
-	NM="$(firstword $(TOOLCHAIN_BIN_DIRS))/$(TARGET_CROSS)nm" \
-	STRIP="$(STRIP)" \
-	STRIP_KMOD="$(STRIP) --strip-debug" \
-	$(SCRIPT_DIR)/rstrip.sh
-endif
-
 ifneq ($(CONFIG_SOFT_FLOAT),y)
 	ifeq ($(CONFIG_arm),y)
 		ARM_FLOAT_OPTION:= --with-float=hard
 	endif
 endif
-
-ifeq ($(NATIVE_BUILD),1)
 
 NATIVE_FLAGS_PROFILE:=gcc-bootstrap
 NATIVE_BUILD_DIR:=$(PKG_BUILD_DIR)-build
@@ -157,7 +136,7 @@ define Package/libgcc
 $(call Package/gcc-runtime/Default)
   TITLE:=GCC support library
   ABI_VERSION:=1
-  EXTRA_DEPENDS:=$(if $(filter 1,$(NATIVE_BUILD)),libc)
+  EXTRA_DEPENDS:=libc
 endef
 
 define Package/libstdcpp
@@ -365,168 +344,5 @@ $(eval $(call BuildPackage,libstdcpp))
 $(eval $(call BuildPackage,libatomic))
 $(eval $(call BuildPackage,libquadmath))
 $(eval $(call BuildPackage,libgomp))
-
-else # NATIVE_BUILD != 1
-
-GMPSRC=gmp-6.1.0
-
-define Download/gmp
-  URL:=https://gcc.gnu.org/pub/gcc/infrastructure/
-  FILE:=$(GMPSRC).tar.bz2
-  HASH:=498449a994efeba527885c10405993427995d3f86b8768d8cdf8d9dd7c6b73e8
-endef
-$(eval $(call Download,gmp))
-
-MPCSRC=mpc-1.0.3
-
-define Download/mpc
-  URL:=https://gcc.gnu.org/pub/gcc/infrastructure/
-  FILE:=$(MPCSRC).tar.gz
-  HASH:=617decc6ea09889fb08ede330917a00b16809b8db88c29c31bfbb49cbf88ecc3
-endef
-$(eval $(call Download,mpc))
-
-MPFRSRC=mpfr-3.1.4
-
-define Download/mpfr
-  URL:=https://gcc.gnu.org/pub/gcc/infrastructure/
-  FILE:=$(MPFRSRC).tar.bz2
-  HASH:=d3103a80cdad2407ed581f3618c4bed04e0c92d1cf771a65ead662cc397f7775
-endef
-$(eval $(call Download,mpfr))
-
-define Build/Prepare
-	$(PKG_UNPACK)
-#	we have to download and unpack additional stuff before patching
-	tar -C $(PKG_BUILD_DIR) -xvjf $(DL_DIR)/$(GMPSRC).tar.bz2
-	ln -sf $(PKG_BUILD_DIR)/$(GMPSRC) $(PKG_BUILD_DIR)/gmp
-	tar -C $(PKG_BUILD_DIR) -xvzf $(DL_DIR)/$(MPCSRC).tar.gz
-	ln -sf $(PKG_BUILD_DIR)/$(MPCSRC) $(PKG_BUILD_DIR)/mpc
-	tar -C $(PKG_BUILD_DIR) -xvjf $(DL_DIR)/$(MPFRSRC).tar.bz2
-	ln -sf $(PKG_BUILD_DIR)/$(MPFRSRC) $(PKG_BUILD_DIR)/mpfr
-	$(Build/Patch)
-#	poor man's fix for `none-openwrt-linux' not recognized when building with musl
-	cp $(PKG_BUILD_DIR)/config.sub $(PKG_BUILD_DIR)/mpfr/
-	cp $(PKG_BUILD_DIR)/config.sub $(PKG_BUILD_DIR)/gmp/
-	chmod u+w $(PKG_BUILD_DIR)/mpc/config.sub
-	cp $(PKG_BUILD_DIR)/config.sub $(PKG_BUILD_DIR)/mpc/
-endef
-
-CONFIGURE_ARGS += CXXFLAGS_FOR_TARGET="-g -O2 -D_GLIBCXX_INCLUDE_NEXT_C_HEADERS"
-
-define Build/Configure
-	(cd $(PKG_BUILD_DIR); rm -f config.cache; \
-		SHELL="$(BASH)" \
-		$(TARGET_CONFIGURE_OPTS) \
-		$(PKG_BUILD_DIR)/configure \
-			$(CONFIGURE_ARGS) \
-			--build=$(GNU_HOST_NAME) \
-			--host=$(REAL_GNU_TARGET_NAME) \
-			--target=$(REAL_GNU_TARGET_NAME) \
-			--enable-languages=$(TARGET_LANGUAGES) \
-			--with-bugurl=$(BUGURL) \
-			--with-pkgversion="$(PKGVERSION)" \
-			--enable-shared \
-			$(if $(CONFIG_LIBC_USE_GLIBC),--enable-default-pie) \
-			$(if $(CONFIG_LIBC_USE_GLIBC),--enable,--disable)-__cxa_atexit \
-			--enable-libstdcxx-dual-abi \
-			--with-default-libstdcxx-abi=$(if $(CONFIG_LIBC_USE_GLIBC),new,gcc4-compatible) \
-			--enable-target-optspace \
-			--with-gnu-ld \
-			--disable-nls \
-			--disable-libsanitizer \
-			--disable-libvtv \
-			--disable-libcilkrts \
-			--disable-libmudflap \
-			--disable-libmpx \
-			--disable-multilib \
-			--disable-libgomp \
-			--disable-libquadmath \
-			--disable-libssp \
-			--disable-decimal-float \
-			--disable-libstdcxx-pch \
-			--with-host-libstdcxx=-lstdc++ \
-			--prefix=/usr \
-			--libexecdir=/usr/lib \
-			--with-local-prefix=/usr \
-			--with-stage1-ldflags=-lstdc++ \
-			$(ARM_FLOAT_OPTION) \
-			$(SOFT_FLOAT_CONFIG_OPTION) \
-			$(call qstrip,$(CONFIG_EXTRA_GCC_CONFIG_OPTIONS)) \
-	);
-endef
-
-define Build/Compile
-	export SHELL="$(BASH)"; $(MAKE_VARS) $(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR) \
-			DESTDIR="$(PKG_INSTALL_DIR)" $(MAKE_ARGS) all
-	export SHELL="$(BASH)"; $(MAKE_VARS) $(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR) \
-			DESTDIR="$(PKG_INSTALL_DIR)" $(MAKE_ARGS) install
-endef
-
-ENVCFLAGS:="$(TARGET_OPTIMIZATION) $(EXTRA_OPTIMIZATION)
-ifeq ($(CONFIG_SOFT_FLOAT),y)
-    ifeq ($(CONFIG_arm),y)
-	ENVCFLAGS+= -mfloat-abi=soft
-    else
-	ENVCFLAGS+= -msoft-float
-    endif
-endif
-ENVCFLAGS+="
-
-ENVLDFLAGS:="-Wl,-rpath=/usr/lib -Wl,--dynamic-linker=/usr/lib/$(DYNLINKER) -L/usr/lib, -lstdc++"
-
-define Package/gcc/install
-	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/lib $(1)/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)
-	cp -ar $(PKG_INSTALL_DIR)/usr/include $(1)/usr
-	cp -a $(PKG_INSTALL_DIR)/usr/bin/{$(REAL_GNU_TARGET_NAME)-{g++,gcc},cpp,gcov} $(1)/usr/bin
-	ln -s $(REAL_GNU_TARGET_NAME)-g++ $(1)/usr/bin/c++
-	ln -s $(REAL_GNU_TARGET_NAME)-g++ $(1)/usr/bin/g++
-	ln -s $(REAL_GNU_TARGET_NAME)-g++ $(1)/usr/bin/$(REAL_GNU_TARGET_NAME)-c++
-	ln -s $(REAL_GNU_TARGET_NAME)-gcc $(1)/usr/bin/gcc
-	ln -s $(REAL_GNU_TARGET_NAME)-gcc $(1)/usr/bin/cc
-	ln -s $(REAL_GNU_TARGET_NAME)-gcc $(1)/usr/bin/$(REAL_GNU_TARGET_NAME)-gcc-$(PKG_VERSION)
-	cp -ar $(PKG_INSTALL_DIR)/usr/lib/gcc $(1)/usr/lib
-	# Cross-building native GCC can miss the target libc limits.h probe.
-	# Restore GCC's standard wrapper so limits.h also exports libc/POSIX limits.
-	cat $(PKG_BUILD_DIR)/gcc/limitx.h $(PKG_BUILD_DIR)/gcc/glimits.h \
-		$(PKG_BUILD_DIR)/gcc/limity.h > \
-		$(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/include/limits.h
-	cp -ar $(TOOLCHAIN_ROOT_DIR)/include $(1)/usr
-	cp -a $(TOOLCHAIN_ROOT_DIR)/lib/*.{o,so*} $(1)/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)
-	cp -a $(TOOLCHAIN_ROOT_DIR)/lib/*nonshared*.a  $(1)/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)
-	cp -a $(TOOLCHAIN_ROOT_DIR)/lib/libm.a  $(1)/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)
-ifeq ($(CONFIG_LIBC_USE_GLIBC),y)
-	for stub in libpthread.a libdl.a librt.a libutil.a libanl.a; do \
-		if [ -f "$(TOOLCHAIN_ROOT_DIR)/lib/$$$$stub" ]; then \
-			cp -a "$(TOOLCHAIN_ROOT_DIR)/lib/$$$$stub" $(1)/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/; \
-		fi; \
-	done
-endif
-	$(COPY_STATIC_LIBC)
-	$(COPY_STATIC_LIBPTHREAD)
-	$(COPY_STATIC_LIBSTDC)
-	rm -f $(1)/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/libgo*
-	rm -f $(1)/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/libcc1*
-	echo '#!/bin/sh' > $(1)/usr/bin/gcc_env.sh
-	echo 'export LDFLAGS=$(ENVLDFLAGS)' >> $(1)/usr/bin/gcc_env.sh
-	echo 'export CFLAGS=$(ENVCFLAGS)' >> $(1)/usr/bin/gcc_env.sh
-	chmod +x $(1)/usr/bin/gcc_env.sh
-endef
-
-ifeq ($(CONFIG_INCLUDE_STATIC_LINK_SPEC),y)
-define Package/gcc/postinst
-#!/bin/sh
-
-$(INSTALL_STATIC_SPEC)
-endef
-
-define Package/gcc/postrm
-#!/bin/sh
-
-$(REMOVE_STATIC_SPEC)
-endef
-endif
-
-endif # NATIVE_BUILD
 
 $(eval $(call BuildPackage,gcc))
