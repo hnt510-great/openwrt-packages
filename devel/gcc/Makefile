@@ -50,8 +50,9 @@ PATCH_DIR:=patches-$(GCC_MAJOR_VERSION).x
 
 include $(INCLUDE_DIR)/package.mk
 
-# libc and libgcc both need each other at runtime. Keep the reverse edge in
-# APK metadata so Kconfig and the bootstrap scheduler can select libc first.
+# libc selects libgcc; omit the default +libc dependency on libgcc to avoid
+# a Kconfig cycle, matching package/libs/toolchain. Runtime libc SONAME
+# dependencies are added automatically by scripts/elf-abi.py.
 PKG_DEFAULT_DEPENDS = $(if $(filter libgcc,$(1)),,+libc)
 
 define Package/gcc
@@ -136,7 +137,6 @@ define Package/libgcc
 $(call Package/gcc-runtime/Default)
   TITLE:=GCC support library
   ABI_VERSION:=1
-  EXTRA_DEPENDS:=libc
 endef
 
 define Package/libstdcpp
