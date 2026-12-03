@@ -12,7 +12,7 @@ include ../python3-version.mk
 
 PKG_NAME:=python3
 ifeq ($(NATIVE_BUILD),1)
-  PKG_RELEASE:=6
+  PKG_RELEASE:=7
 else
   PKG_RELEASE:=5
 endif
@@ -138,11 +138,9 @@ NATIVE_CONFIGURE_ARGS:= \
 	--prefix=/usr \
 	--libdir=/usr/lib \
 	--enable-shared \
-	--with-system-ffi \
 	--with-system-expat \
 	--with-openssl=/usr \
 	--enable-ipv6 \
-	--without-cxx-main \
 	--without-ensurepip \
 	--disable-test-modules \
 	--with-lto
@@ -158,6 +156,12 @@ PKG_INSTALL:=1
 define Build/Install
 	$(call Build/Install/Default,install)
 	$(NATIVE_PKG_RUN) --script ' \
+		/usr/bin/sed -i \
+			-e "s|LD_LIBRARY_PATH=/work/src||g" \
+			-e "s|/work/src|/usr/src/python3-$(PKG_VERSION)/src|g" \
+			/work/destdir/usr/lib/python$(PYTHON3_VERSION)/config-*/Makefile \
+			/work/destdir/usr/lib/python$(PYTHON3_VERSION)/_sysconfigdata*.py \
+			/work/destdir/usr/lib/python$(PYTHON3_VERSION)/_sysconfig_vars*.json && \
 		LD_LIBRARY_PATH=/work/src \
 		PYTHONPATH=/work/destdir/usr/lib/python$(PYTHON3_VERSION) \
 		/work/src/python -Wi /work/destdir/usr/lib/python$(PYTHON3_VERSION)/compileall.py \

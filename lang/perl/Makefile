@@ -12,7 +12,8 @@ include perlver.mk
 PKG_NAME:=perl
 PKG_VERSION:=$(PERL_VERSION)
 ifeq ($(NATIVE_BUILD),1)
-  PKG_RELEASE:=5
+  override NATIVE_PERL_BOOTSTRAP:=$(if $(filter .perl-bootstrap.%,$(notdir $(NATIVE_STAGE))),1)
+  PKG_RELEASE:=$(if $(NATIVE_PERL_BOOTSTRAP),0,6)
 else
   PKG_RELEASE:=4
 endif
@@ -86,7 +87,7 @@ define Package/perl-dev
   CATEGORY:=Languages
   TITLE:=The Perl interpreter (development headers)
   URL:=https://www.perl.org/
-  DEPENDS:=perl
+  DEPENDS:=perl +libcrypt-compat-dev +libgdbm-dev
 endef
 endif
 
@@ -124,6 +125,11 @@ define Host/Install
 endef
 
 ifeq ($(NATIVE_BUILD),1)
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	$(CP) ./files/native-config.over $(PKG_BUILD_DIR)/config.over
+endef
+
 ifeq ($(NATIVE_PERL_BOOTSTRAP),1)
   NATIVE_DEV_DEPENDS:=
   NATIVE_PERL_NOEXTENSIONS:=DB_File GDBM_File NDBM_File ODBM_File
@@ -177,7 +183,9 @@ define Package/perl-dev/install
 endef
 
 $(eval $(call BuildPackage,perl))
+ifneq ($(NATIVE_PERL_BOOTSTRAP),1)
 $(eval $(call BuildPackage,perl-dev))
+endif
 else
 # Target perl
 define Build/Configure

@@ -1,0 +1,9 @@
+# Configure reads these metadata overrides after its compiler and libc probes.
+cf_time=$(/usr/bin/date -u -d "@${SOURCE_DATE_EPOCH:?}" '+%a %b %e %H:%M:%S UTC %Y') || exit 1
+cf_by=builder
+cf_email=builder@localhost
+perladmin=$cf_email
+myhostname=openwrt
+mydomain=
+myuname='linux openwrt x86_64 gnu/linux'
+osvers=

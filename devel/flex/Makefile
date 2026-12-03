@@ -7,9 +7,9 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=flex
 PKG_VERSION:=2.6.4
 ifeq ($(NATIVE_BUILD),1)
-  PKG_RELEASE:=9
+  PKG_RELEASE:=10
   PKG_FIXUP:=autoreconf
-  PKG_BUILD_DEPENDS:=autoconf automake libtool bison perl
+  PKG_BUILD_DEPENDS:=autoconf automake libtool bison perl gettext-full
 else
   PKG_RELEASE:=4
   PKG_FIXUP:=autoreconf gettext-version
@@ -48,7 +48,7 @@ define Package/flex-dev
   DEPENDS:=flex
 endef
 
-NATIVE_TOOL_DEPENDS:=autoconf automake libtool bison perl
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool bison perl gettext-tools
 NATIVE_CONFIGURE_ARGS += --enable-shared --disable-static --disable-bootstrap --disable-nls
 
 define Package/flex/install
