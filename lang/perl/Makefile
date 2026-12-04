@@ -11,7 +11,7 @@ include perlver.mk
 
 PKG_NAME:=perl
 PKG_VERSION:=$(PERL_VERSION)
-PKG_RELEASE:=6
+PKG_RELEASE:=$(if $(NATIVE_BOOTSTRAP_PERL),0,6)
 
 PKG_SOURCE_URL:=https://www.cpan.org/src/5.0
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
@@ -56,7 +56,7 @@ define Package/perl
   CATEGORY:=Languages
   TITLE:=The Perl interpreter
   URL:=https://www.perl.org/
-  DEPENDS:=+USE_GLIBC:libcrypt-compat +USE_GLIBC:libbsd +libgdbm @!arc
+  DEPENDS:=+USE_GLIBC:libbsd @!arc $(if $(NATIVE_BOOTSTRAP_PERL),,+USE_GLIBC:libcrypt-compat +libgdbm)
 endef
 
 define Package/perl-dev
@@ -84,8 +84,8 @@ define Build/Prepare
 	$(CP) ./files/native-config.over $(PKG_BUILD_DIR)/config.over
 endef
 
-NATIVE_DEV_DEPENDS:=libcrypt-compat-dev libgdbm-dev
-NATIVE_PERL_NOEXTENSIONS:=DB_File NDBM_File ODBM_File
+NATIVE_DEV_DEPENDS:=$(if $(NATIVE_BOOTSTRAP_PERL),,libcrypt-compat-dev libgdbm-dev)
+NATIVE_PERL_NOEXTENSIONS:=DB_File NDBM_File ODBM_File $(if $(NATIVE_BOOTSTRAP_PERL),GDBM_File)
 
 define Build/Configure
 	$(NATIVE_PKG_RUN) --script ' \
@@ -104,6 +104,7 @@ define Build/Configure
 			-Dldflags="$$$${LDFLAGS}" \
 			-Dlddlflags="-shared $$$${LDFLAGS}" \
 			-Dnoextensions="$(NATIVE_PERL_NOEXTENSIONS)" \
+			$(if $(NATIVE_BOOTSTRAP_PERL),-Ud_crypt) \
 	'
 endef
 

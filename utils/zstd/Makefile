@@ -2,8 +2,9 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=zstd
 PKG_VERSION:=1.6.0
-ifneq ($(filter m2%,$(NATIVE_STAGE)),)
-PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),4)
+ZSTD_LIB_RELEASE:=4
+ifeq ($(NATIVE_BOOTSTRAP_STAGE),m1)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),$(ZSTD_LIB_RELEASE))
 else
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),6)
 PKG_BUILD_DEPENDS:=xz liblz4
@@ -54,6 +55,7 @@ $(call Package/zstd/Default)
   SECTION:=devel
   CATEGORY:=Development
   DEPENDS:=+libzstd
+  EXTRA_DEPENDS:=libzstd (=$(PKG_VERSION)-r$(ZSTD_LIB_RELEASE))
   TITLE:=zstd library development files
 endef
 
@@ -66,7 +68,8 @@ define Package/zstd
 $(call Package/zstd/Default)
   SECTION:=utils
   CATEGORY:=Utilities
-DEPENDS:=+libzstd +zlib +liblzma +liblz4
+  DEPENDS:=+libzstd +zlib +liblzma +liblz4
+  EXTRA_DEPENDS:=libzstd (=$(PKG_VERSION)-r$(ZSTD_LIB_RELEASE))
   TITLE:=Fast real-time compression algorithm.
 endef
 
@@ -88,20 +91,9 @@ MESON_ARGS += \
 	-Db_lto=true
 
 NATIVE_FLAGS_PROFILE:=opt-o3
-NATIVE_ZSTD_LTO:=$(if $(filter m2-final,$(NATIVE_STAGE)),-flto=auto,)
-
-ifneq ($(filter m2%,$(NATIVE_STAGE)),)
-define Build/Configure
-	:
-endef
-
-define Build/Compile
-	$(NATIVE_PKG_RUN) --script 'make -j$(NATIVE_JOBS) -C lib PREFIX=/usr LIBDIR=/usr/lib INCLUDEDIR=/usr/include ZSTD_LEGACY_SUPPORT=7 MOREFLAGS="$$$${CFLAGS} $(NATIVE_ZSTD_LTO) $$$${LDFLAGS}" libzstd-release libzstd.pc'
-endef
-
-define Build/Install
-	$(NATIVE_PKG_RUN) --script 'make -C lib DESTDIR=/work/destdir PREFIX=/usr LIBDIR=/usr/lib INCLUDEDIR=/usr/include install-shared install-includes install-pc'
-endef
+ifeq ($(NATIVE_BOOTSTRAP_STAGE),m1)
+include $(CURDIR)/bootstrap.mk
+NATIVE_INPUT_FILES += $(CURDIR)/bootstrap.mk
 else
 NATIVE_DEV_DEPENDS:=libzstd-dev zlib-dev liblzma-dev liblz4-dev
 
@@ -143,7 +135,7 @@ ifneq ($(DUMP),)
 $(eval $(call BuildPackage,libzstd))
 $(eval $(call BuildPackage,libzstd-dev))
 $(eval $(call BuildPackage,zstd))
-else ifneq ($(filter m2%,$(NATIVE_STAGE)),)
+else ifeq ($(NATIVE_BOOTSTRAP_STAGE),m1)
 $(eval $(call BuildPackage,libzstd))
 $(eval $(call BuildPackage,libzstd-dev))
 else
