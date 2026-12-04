@@ -22,19 +22,12 @@ PKG_CPE_ID:=cpe:/a:debian:shadow
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=libxcrypt
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/nls.mk
 
-SHADOW_APPLETS := \
-	chage chfn chgpasswd chpasswd chsh faillog gpasswd \
-	groupadd groupdel groupmod grpck grpconv grpunconv \
-	login newgrp newgidmap newuidmap newusers nologin \
-	passwd pwck pwconv pwunconv su \
-	useradd userdel usermod vipw
+NATIVE_DEV_DEPENDS:=libcrypt-compat-dev
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-audit \
 	--without-libpam \
 	--without-selinux \
@@ -50,117 +43,55 @@ CONFIGURE_ARGS += \
 	--enable-static \
 	--with-bcrypt
 
-CONFIGURE_VARS += \
-	ac_cv_func_ruserok=no
+SHADOW_BIN_UTILS := \
+	chage chpasswd gpasswd newgidmap newuidmap su
 
-define Package/shadow/Default
-  SECTION:=utils
-  CATEGORY:=Utilities
-  TITLE:=The PLD Linux shadow utilities
-  URL:=https://github.com/shadow-maint/shadow
-endef
+SHADOW_SBIN_UTILS := \
+	groupadd groupdel groupmod grpck nologin pwck useradd userdel usermod
 
 define Package/shadow
-  $(call Package/shadow/Default)
-  TITLE+= (all)
-  DEPENDS:=$(foreach u,$(SHADOW_APPLETS),+shadow-$(u))
-  HIDDEN:=1
+  SECTION:=utils
+  CATEGORY:=Utilities
+  TITLE:=Shadow password and user management utilities
+  URL:=https://github.com/shadow-maint/shadow
+  DEPENDS:=+libcrypt-compat
+  ALTERNATIVES:=300:/usr/bin/passwd:/usr/libexec/passwd-shadow
 endef
 
 define Package/shadow/description
-  Full versions of standard shadow utilities. Normally, you would not
-  use this package, since the functionality in BusyBox is more than
-  sufficient and much smaller.
+  Standard shadow user, group, password, and subordinate ID management
+  utilities configured for bcrypt password hashing.
 endef
 
-define Package/shadow/install
-	true
-endef
-
-define Package/shadow-utils
-  $(call Package/shadow/Default)
-endef
-
-define Package/shadow-utils/config
-    menu "Select shadow utilities"
-      depends on PACKAGE_shadow-utils
-
-    config shadow-all
-      bool "Include all PLD shadow utilities"
-      select PACKAGE_shadow
-      default y
-
-    comment "Utilities"
-
-  $(foreach u,$(SHADOW_APPLETS), \
-    config PACKAGE_shadow-$(u)
-      prompt "Full PLD version of $(u) utility"
-
-   )
-
-  endmenu
-
-endef
-
-Package/shadow-utils/description = $(Package/shadow/description)
-
-define Package/shadow-common
-  $(call Package/shadow/Default)
-  TITLE:=Shared definitions for the PLD Linux shadow utilities
-  DEPENDS:=$(ICONV_DEPENDS) $(INTL_DEPENDS)
-  HIDDEN:=1
-endef
-
-define GenPlugin
-  define Package/shadow-$(1)
-    $(call Package/shadow/Default)
-    TITLE:=Utility $(1) from the PLD Linux shadow utilities
-    DEPENDS:=+shadow-common
-    HIDDEN:=1
-  endef
-
-  define Package/shadow-$(1)/description
-    Full version of standard $(1) utility. Normally, you would not use this
-    package, since the functionality in BusyBox is more than sufficient.
-  endef
-endef
-
-$(foreach u,$(SHADOW_APPLETS),$(eval $(call GenPlugin,$(u))))
-
-define Package/shadow-common/conffiles
+define Package/shadow/conffiles
 /etc/login.defs
 endef
 
-#hack to get libxcrypt working
-TARGET_LDFLAGS:=-L$(STAGING_DIR)/usr/lib/libxcrypt $(TARGET_LDFLAGS)
-
-define Package/shadow-common/install
-	$(INSTALL_DIR) $(1)/etc
+define Package/shadow/install
+	$(INSTALL_DIR) $(1)/etc $(1)/usr/bin $(1)/usr/libexec $(1)/usr/sbin
 	$(INSTALL_CONF) $(PKG_INSTALL_DIR)/etc/login.defs $(1)/etc/
 	$(SED) 's,SU_NAME,#SU_NAME,g' $(1)/etc/login.defs
 	$(SED) 's,#ENCRYPT_METHOD SHA512,ENCRYPT_METHOD BCRYPT,g' $(1)/etc/login.defs
+	$(CP) $(PKG_INSTALL_DIR)/usr/bin/passwd $(1)/usr/libexec/passwd-shadow
+	chmod 4755 $(1)/usr/libexec/passwd-shadow
+	for util in $(SHADOW_BIN_UTILS); do \
+		if [ -x "$(PKG_INSTALL_DIR)/usr/bin/$$$$util" ]; then \
+			$(CP) "$(PKG_INSTALL_DIR)/usr/bin/$$$$util" $(1)/usr/bin/; \
+		elif [ -x "$(PKG_INSTALL_DIR)/bin/$$$$util" ]; then \
+			$(CP) "$(PKG_INSTALL_DIR)/bin/$$$$util" $(1)/usr/bin/; \
+		else \
+			$(CP) "$(PKG_INSTALL_DIR)/usr/sbin/$$$$util" $(1)/usr/sbin/; \
+		fi; \
+	done
+	for util in $(SHADOW_SBIN_UTILS); do \
+		if [ -x "$(PKG_INSTALL_DIR)/usr/sbin/$$$$util" ]; then \
+			$(CP) "$(PKG_INSTALL_DIR)/usr/sbin/$$$$util" $(1)/usr/sbin/; \
+		elif [ -x "$(PKG_INSTALL_DIR)/sbin/$$$$util" ]; then \
+			$(CP) "$(PKG_INSTALL_DIR)/sbin/$$$$util" $(1)/usr/sbin/; \
+		else \
+			$(CP) "$(PKG_INSTALL_DIR)/usr/bin/$$$$util" $(1)/usr/bin/; \
+		fi; \
+	done
 endef
 
-define Package/shadow-utils/install
-	true
-endef
-
-define BuildPlugin
-  define Package/shadow-$(1)/install
-	[ -x "$(PKG_INSTALL_DIR)/usr/sbin/$(1)" ] && { \
-		$(INSTALL_DIR) $$(1)/usr/sbin; \
-		$(CP) $(PKG_INSTALL_DIR)/usr/sbin/$(1) $$(1)/usr/sbin/; \
-	} || { \
-		$(INSTALL_DIR) $$(1)/usr/bin; \
-		$(CP) $(PKG_INSTALL_DIR)/usr/bin/$(1) $$(1)/usr/bin/; \
-	}
-  endef
-
-  $$(eval $$(call BuildPackage,shadow-$(1)))
-endef
-
-$(foreach u,$(SHADOW_APPLETS),$(eval $(call BuildPlugin,$(u))))
-
-$(eval $(call BuildPackage,shadow-utils))
-$(eval $(call BuildPackage,shadow-common))
 $(eval $(call BuildPackage,shadow))

@@ -23,9 +23,14 @@ PKG_LICENSE:=BSD-2-Clause BSD-3-Clause ISC
 PKG_LICENSE_FILES:=LICENCE
 PKG_CPE_ID:=cpe:/a:openbsd:openssh
 
+PKG_INSTALL:=1
+PKG_BUILD_PARALLEL:=1
 PKG_REMOVE_FILES:=
 
 include $(INCLUDE_DIR)/package.mk
+
+NATIVE_DEV_DEPENDS:=libopenssl-dev zlib-dev libcrypt-compat-dev
+NATIVE_DEV_DEPENDS/with-pam:=libpam-dev
 
 define Package/openssh/Default
   SECTION:=net
@@ -173,8 +178,9 @@ and openssh-keygen to access `ecdsa_sk` and `ed25519_sk keys
 provided by a FIDO U2F or FIDO2 hardware token over USB.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--sysconfdir=/etc/ssh \
+	--libexecdir=/usr/lib \
 	--with-privsep-user=sshd \
 	--with-privsep-path=/var/empty \
 	--disable-strip \
@@ -187,29 +193,22 @@ CONFIGURE_ARGS += \
 	--without-bsd-auth \
 	--without-kerberos5 \
 	--with-stackprotect \
-	--with$(if $(CONFIG_OPENSSL_ENGINE),,out)-ssl-engine \
-	--with$(if $(CONFIG_PACKAGE_openssh-sk-helper),,out)-security-key-builtin \
+	--with-ssl-engine \
+	--without-security-key-builtin \
 	--with-cflags-after=-fzero-call-used-regs=skip
 
 ifeq ($(BUILD_VARIANT),with-pam)
-CONFIGURE_ARGS += \
-	--with-pam
+NATIVE_CONFIGURE_ARGS += --with-pam
+NATIVE_EXTRA_LDFLAGS += -lpthread
 else
-CONFIGURE_ARGS += \
-	--without-pam
+NATIVE_CONFIGURE_ARGS += --without-pam
 endif
 
-CONFIGURE_VARS += LD="$(TARGET_CC)" PATH_PASSWD_PROG="/bin/passwd"
+NATIVE_EXTRA_ENV += PATH_PASSWD_PROG=/usr/bin/passwd
+NATIVE_MAKE_INSTALL_FLAGS += STRIP_OPT=
 
-ifeq ($(BUILD_VARIANT),with-pam)
-TARGET_LDFLAGS += -lpthread
-endif
-
-define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		DESTDIR="$(PKG_INSTALL_DIR)" \
-		STRIP_OPT="" \
-		all install
+define Build/Install
+	$(call Build/Install/Default,install-nokeys)
 endef
 
 define Package/openssh-moduli/install
