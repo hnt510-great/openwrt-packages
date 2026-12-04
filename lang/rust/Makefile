@@ -69,7 +69,9 @@ ifeq ($(RUSTC_TARGET_ARCH),$(RUSTC_HOST_ARCH))
   ifeq ($(CONFIG_USE_GLIBC),y)
     # The installed libc is authoritative; the recipe version covers the
     # package metadata pass, which runs before the toolchain is built.
-    RUSTC_HOST_LIBC_VERSION:=$(strip $(shell getconf GNU_LIBC_VERSION 2>/dev/null | sed -n 's/^glibc //p'))
+    # Use command -p so $(TOOLCHAIN_DIR)/bin/getconf (a target binary) does
+    # not shadow the build host's getconf.
+    RUSTC_HOST_LIBC_VERSION:=$(strip $(shell command -p getconf GNU_LIBC_VERSION 2>/dev/null | sed -n 's/^glibc //p'))
     RUSTC_TARGET_LIBC_VERSION:=$(shell strings $(TOOLCHAIN_DIR)/lib/libc.so.6 2>/dev/null | \
 	sed -n 's/^GNU C Library.*release version \([0-9][0-9.]*\)\.$$/\1/p' | head -n1)
     RUSTC_TARGET_LIBC_VERSION:=$(strip $(or $(RUSTC_TARGET_LIBC_VERSION), \
