@@ -33,6 +33,13 @@ PKG_BUILD_FLAGS:=gc-sections lto
 # To prevent this, declare empty PKG_REMOVE_FILES
 PKG_REMOVE_FILES:=
 
+# These tracked defaults are also used by the systemd image overlay.
+ZSH_DEFAULTS_DIR:=$(TOPDIR)/files/etc
+PKG_FILE_DEPENDS:= \
+	$(ZSH_DEFAULTS_DIR)/uci-defaults/99-zsh-default \
+	$(ZSH_DEFAULTS_DIR)/zsh/zshrc \
+	$(ZSH_DEFAULTS_DIR)/skel/.zshrc
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/zsh
@@ -40,7 +47,7 @@ define Package/zsh
   CATEGORY:=Utilities
   SUBMENU:=Shells
   TITLE:=The Z shell
-  DEPENDS:=+libcap +libncurses +libncursesw +libpcre2 +librt
+  DEPENDS:=+libcap +libncurses +libpcre2 +libgdbm +shadow
   URL:=https://www.zsh.org/
 endef
 
@@ -53,49 +60,27 @@ define Package/zsh/description
         mechanism, and a host of other features.
 endef
 
-define Build/Configure
-	$(call Build/Configure/Default, \
-		--disable-etcdir \
-		--disable-gdbm \
-		$(if $(CONFIG_USE_MUSL),--enable-libc-musl) \
-		--enable-pcre \
-		--enable-cap \
-		--enable-multibyte \
-		--enable-unicode9 \
-		--enable-runhelpdir=$(CONFIGURE_PREFIX)/share/zsh/$(PKG_VERSION)/help \
-		--enable-fndir=$(CONFIGURE_PREFIX)/share/zsh/$(PKG_VERSION)/functions \
-		--enable-site-fndir=$(CONFIGURE_PREFIX)/share/zsh/site-functions \
-		--enable-function-subdirs \
-		--enable-etcdir=/etc/zsh \
-		--enable-zprofile=/etc/zsh/zprofile \
-		--with-tcsetpgrp \
-		--with-term-lib="ncursesw", \
-		zsh_cv_shared_environ=yes \
-		zsh_cv_sys_dynamic_clash_ok=yes\
-		zsh_cv_sys_dynamic_execsyms=yes \
-		zsh_cv_sys_dynamic_rtld_global=yes \
-		zsh_cv_sys_dynamic_strip_exe=yes \
-		zsh_cv_sys_dynamic_strip_lib=yes \
-		zsh_cv_sys_nis=no \
-		zsh_cv_sys_nis_plus=no \
-	)
-	# Do not install these functions:
-	$(SED) 's, Completion/AIX/\*/\*,,g' $(PKG_BUILD_DIR)/config.modules
-	$(SED) 's, Completion/BSD/\*/\*,,g' $(PKG_BUILD_DIR)/config.modules
-	$(SED) 's, Completion/Cygwin/\*/\*,,g' $(PKG_BUILD_DIR)/config.modules
-	$(SED) 's, Completion/Darwin/\*/\*,,g' $(PKG_BUILD_DIR)/config.modules
-	$(SED) 's, Completion/Debian/\*/\*,,g' $(PKG_BUILD_DIR)/config.modules
-	$(SED) 's, Completion/Mandriva/\*/\*,,g' $(PKG_BUILD_DIR)/config.modules
-	$(SED) 's, Completion/Redhat/\*/\*,,g' $(PKG_BUILD_DIR)/config.modules
-	$(SED) 's, Completion/Solaris/\*/\*,,g' $(PKG_BUILD_DIR)/config.modules
-	$(SED) 's, Completion/X/\*/\*,,g' $(PKG_BUILD_DIR)/config.modules
-	$(SED) 's, Completion/openSUSE/\*/\*,,g' $(PKG_BUILD_DIR)/config.modules
-	# After mucking with 'config.modules', one must call
-	$(MAKE) -C $(PKG_BUILD_DIR) DESTDIR="$(PKG_INSTALL_DIR)" prep
-endef
+NATIVE_DEV_DEPENDS:=libncurses-dev libcap-dev libpcre2-dev libgdbm-dev
+NATIVE_TOOL_DEPENDS:=autoconf
+NATIVE_CONFIGURE_ARGS += \
+	--enable-gdbm \
+	--enable-pcre \
+	--enable-cap \
+	--enable-multibyte \
+	--enable-unicode9 \
+	--enable-runhelpdir=/usr/share/zsh/$(PKG_VERSION)/help \
+	--enable-fndir=/usr/share/zsh/$(PKG_VERSION)/functions \
+	--enable-site-fndir=/usr/share/zsh/site-functions \
+	--enable-function-subdirs \
+	--enable-etcdir=/etc/zsh \
+	--enable-zprofile=/etc/zsh/zprofile \
+	--with-tcsetpgrp \
+	--with-term-lib=ncursesw
 
-TARGET_CFLAGS += $(FPIC)
-TARGET_LDFLAGS += $(FPIC)
+define Build/Configure
+	$(call Build/Configure/Default,)
+	$(NATIVE_PKG_RUN) --script 'sed -i "s, Completion/\(AIX\|BSD\|Cygwin\|Darwin\|Debian\|Mandriva\|Redhat\|Solaris\|X\|openSUSE\)/\*/\*,,g" config.modules && make prep'
+endef
 
 define Package/zsh/postinst
 #!/bin/sh
@@ -111,16 +96,17 @@ fi
 endef
 
 define Package/zsh/install
-	$(INSTALL_DIR) $(1)/bin
 	$(INSTALL_DIR) $(1)/$(CONFIGURE_PREFIX)/bin
-	$(INSTALL_DIR) $(1)/etc/zsh
+	$(INSTALL_DIR) $(1)/etc/zsh $(1)/etc/skel $(1)/etc/uci-defaults
 	$(INSTALL_DIR) $(1)/$(CONFIGURE_PREFIX)/share/zsh/$(PKG_VERSION)
 	$(INSTALL_DIR) $(1)/$(CONFIGURE_PREFIX)/lib/zsh/$(PKG_VERSION)/zsh
 	$(INSTALL_DIR) $(1)/$(CONFIGURE_PREFIX)/lib/zsh/$(PKG_VERSION)/zsh/net
 	$(INSTALL_DIR) $(1)/$(CONFIGURE_PREFIX)/lib/zsh/$(PKG_VERSION)/zsh/param
 
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/$(CONFIGURE_PREFIX)/bin/zsh $(1)/$(CONFIGURE_PREFIX)/bin/
-	$(INSTALL_DATA) ./files/zprofile $(1)/etc/zsh
+	$(INSTALL_DATA) ./files/zprofile $(ZSH_DEFAULTS_DIR)/zsh/zshrc $(1)/etc/zsh/
+	$(INSTALL_DATA) $(ZSH_DEFAULTS_DIR)/skel/.zshrc $(1)/etc/skel/
+	$(INSTALL_DATA) $(ZSH_DEFAULTS_DIR)/uci-defaults/99-zsh-default $(1)/etc/uci-defaults/
 	$(CP) $(PKG_INSTALL_DIR)/$(CONFIGURE_PREFIX)/share/zsh/$(PKG_VERSION)/* $(1)/$(CONFIGURE_PREFIX)/share/zsh/$(PKG_VERSION)/
 	$(CP) $(PKG_INSTALL_DIR)/$(CONFIGURE_PREFIX)/lib/zsh/$(PKG_VERSION)/zsh/* $(1)/$(CONFIGURE_PREFIX)/lib/zsh/$(PKG_VERSION)/zsh/
 	$(CP) $(PKG_INSTALL_DIR)/$(CONFIGURE_PREFIX)/lib/zsh/$(PKG_VERSION)/zsh/net/* $(1)/$(CONFIGURE_PREFIX)/lib/zsh/$(PKG_VERSION)/zsh/net/

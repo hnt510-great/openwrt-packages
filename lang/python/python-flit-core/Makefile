@@ -31,7 +31,6 @@ define Package/python3-flit-core
   TITLE:=Distribution-building parts of Flit
   URL:=https://github.com/pypa/flit
 DEPENDS:=+python3
-  BUILDONLY:=1
 endef
 
 NATIVE_TOOL_DEPENDS:=python3

@@ -113,7 +113,6 @@ define Package/bash/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/bash $(1)/usr/bin/
 	$(LN) bash $(1)/usr/bin/rbash
-	$(LN) bash $(1)/usr/bin/sh
 	$(CP) ./files/* $(1)/
 endef
 

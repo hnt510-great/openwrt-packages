@@ -30,7 +30,6 @@ define Package/python3-build
   TITLE:=A simple, correct Python build frontend
   URL:=https://github.com/pypa/build
 DEPENDS:=+python3 +python3-packaging +python3-pyproject-hooks
-  BUILDONLY:=1
 endef
 
 NATIVE_TOOL_DEPENDS:=python3 python3-flit-core python3-installer python3-packaging python3-pyproject-hooks

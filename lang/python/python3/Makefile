@@ -112,7 +112,7 @@ endef
 define Package/python3-dev
 $(call Package/python3/Default)
   TITLE+= development files
-  DEPENDS:=python3
+  DEPENDS:=+python3
 endef
 
 NATIVE_DEV_DEPENDS:= \

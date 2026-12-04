@@ -31,7 +31,6 @@ define Package/python3-wheel
   TITLE:=A built-package format for Python
   URL:=https://github.com/pypa/wheel
 DEPENDS:=+python3 +python3-packaging
-  BUILDONLY:=1
 endef
 
 NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-flit-core

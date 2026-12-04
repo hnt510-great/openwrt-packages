@@ -30,7 +30,6 @@ define Package/python3-pyproject-hooks
   TITLE:=Wrappers to call pyproject.toml-based build backend hooks
   URL:=https://github.com/pypa/pyproject-hooks
 DEPENDS:=+python3
-  BUILDONLY:=1
 endef
 
 NATIVE_TOOL_DEPENDS:=python3 python3-flit-core python3-installer

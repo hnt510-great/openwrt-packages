@@ -39,7 +39,7 @@ define Package/flex-dev
   CATEGORY:=Development
   TITLE:=flex (development files)
   URL:=https://github.com/westes/flex
-  DEPENDS:=flex
+  DEPENDS:=+flex
 endef
 
 NATIVE_TOOL_DEPENDS:=autoconf automake libtool bison perl gettext-tools

@@ -30,7 +30,6 @@ define Package/python3-installer
   TITLE:=A library for installing Python wheels
   URL:=https://github.com/pypa/installer
 DEPENDS:=+python3
-  BUILDONLY:=1
 endef
 
 NATIVE_TOOL_DEPENDS:=python3 python3-flit-core

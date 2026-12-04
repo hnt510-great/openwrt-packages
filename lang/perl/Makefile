@@ -65,7 +65,7 @@ define Package/perl-dev
   CATEGORY:=Languages
   TITLE:=The Perl interpreter (development headers)
   URL:=https://www.perl.org/
-  DEPENDS:=perl +libcrypt-compat-dev +libgdbm-dev
+  DEPENDS:=+perl +libcrypt-compat-dev +libgdbm-dev
 endef
 
 define Package/perl/description
