@@ -48,14 +48,48 @@ endef
 RUST_UNINSTALL:=$(STAGING_DIR)/host/lib/rustlib/uninstall.sh
 
 # Target Flags
-TARGET_CONFIGURE_ARGS = \
+# When the Rust target triple is also the build host's (x86_64 with glibc,
+# where "openwrt" becomes "unknown"), bootstrap applies target.<triple> to the
+# compiler, cargo and LLVM it builds for the host as well, so one toolchain
+# builds both the host artifacts and the target libraries. It has to satisfy
+# both sides: the host artifacts have to load on the build host, and the
+# target libraries must not reference symbols the target lacks. glibc only
+# guarantees that for binaries linked against an older or equal libc, so use
+# the toolchain with the older libc: normally the build host's, and the
+# OpenWrt one once the build host has been upgraded past the target's glibc.
+RUSTC_TARGET_TOOLCHAIN_ARGS = \
 	--set=target.$(RUSTC_TARGET_ARCH).ar=$(TARGET_AR) \
 	--set=target.$(RUSTC_TARGET_ARCH).cc=$(TARGET_CC_NOCACHE) \
 	--set=target.$(RUSTC_TARGET_ARCH).cxx=$(TARGET_CXX_NOCACHE) \
 	--set=target.$(RUSTC_TARGET_ARCH).linker=$(TARGET_CC_NOCACHE) \
 	--set=target.$(RUSTC_TARGET_ARCH).ranlib=$(TARGET_RANLIB) \
-	--set=target.$(RUSTC_TARGET_ARCH).crt-static=false \
 	$(if $(CONFIG_USE_MUSL),--set=target.$(RUSTC_TARGET_ARCH).musl-root=$(TOOLCHAIN_ROOT_DIR))
+
+ifeq ($(RUSTC_TARGET_ARCH),$(RUSTC_HOST_ARCH))
+  ifeq ($(CONFIG_USE_GLIBC),y)
+    # The installed libc is authoritative; the recipe version covers the
+    # package metadata pass, which runs before the toolchain is built.
+    # Use command -p so $(TOOLCHAIN_DIR)/bin/getconf (a target binary) does
+    # not shadow the build host's getconf.
+    RUSTC_HOST_LIBC_VERSION:=$(strip $(shell command -p getconf GNU_LIBC_VERSION 2>/dev/null | sed -n 's/^glibc //p'))
+    RUSTC_TARGET_LIBC_VERSION:=$(shell strings $(TOOLCHAIN_DIR)/lib/libc.so.6 2>/dev/null | \
+	sed -n 's/^GNU C Library.*release version \([0-9][0-9.]*\)\.$$/\1/p' | head -n1)
+    RUSTC_TARGET_LIBC_VERSION:=$(strip $(or $(RUSTC_TARGET_LIBC_VERSION), \
+	$(shell sed -n 's/^PKG_VERSION:=//p' $(TOPDIR)/toolchain/glibc/common.mk 2>/dev/null)))
+    # Use the build host's toolchain only while its libc is not newer; leave
+    # the OpenWrt toolchain in place when either version is unknown.
+    RUSTC_USE_HOST_TOOLCHAIN:=$(shell \
+	[ -n '$(RUSTC_HOST_LIBC_VERSION)' ] && [ -n '$(RUSTC_TARGET_LIBC_VERSION)' ] && \
+	printf '%s\n%s\n' '$(RUSTC_HOST_LIBC_VERSION)' '$(RUSTC_TARGET_LIBC_VERSION)' | \
+		sort -V | head -n1 | grep -qxF '$(RUSTC_HOST_LIBC_VERSION)' && echo 1)
+  else
+    RUSTC_USE_HOST_TOOLCHAIN:=1
+  endif
+endif
+
+TARGET_CONFIGURE_ARGS = \
+	$(if $(RUSTC_USE_HOST_TOOLCHAIN),,$(RUSTC_TARGET_TOOLCHAIN_ARGS)) \
+	--set=target.$(RUSTC_TARGET_ARCH).crt-static=false
 
 # CARGO_HOME is an environmental
 HOST_CONFIGURE_VARS += CARGO_HOME="$(CARGO_HOME)"
