@@ -22,29 +22,18 @@ PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:gstreamer_project:gstreamer
 
-PKG_BUILD_DEPENDS:=glib2/host gettext-full/host
+NATIVE_DEV_DEPENDS:=glib2-dev libxml2-dev PACKAGE_spice-gtk:glib2-gir-dev
+NATIVE_TOOL_DEPENDS:=python3
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
 
 PKG_CONFIG_DEPENDS += CONFIG_PACKAGE_spice-gtk
-# The introspection include below is conditional, but the package scan runs with
-# DUMP=1, which does not load .config. Declare the build dependencies here with
-# the metadata condition syntax so the target package installs
-# gobject-introspection-1.0.pc and GLib's GIR metadata into staging before this
-# package configures.
-PKG_BUILD_DEPENDS += PACKAGE_spice-gtk:gobject-introspection/host PACKAGE_spice-gtk:gobject-introspection PACKAGE_spice-gtk:glib2-gir
-ifneq ($(CONFIG_PACKAGE_spice-gtk),)
-include $(INCLUDE_DIR)/gobject-introspection.mk
-endif
-
 define Package/gstreamer1/Default
   CATEGORY:=Multimedia
   SECTION:=multimedia
   TITLE:=GStreamer
   URL:=https://gstreamer.freedesktop.org/
-  DEPENDS:= $(ICONV_DEPENDS) $(INTL_DEPENDS)
 endef
 
 define Package/gstreamer1/description/Default
@@ -145,48 +134,28 @@ MESON_ARGS += \
 	-Dbenchmarks=disabled \
 	-Dtools=enabled \
 	-Dintrospection=$(if $(CONFIG_PACKAGE_spice-gtk),en,dis)abled \
-	-Dnls=enabled \
+	-Dnls=disabled \
 	-Dgobject-cast-checks=disabled \
 	-Dglib-asserts=disabled \
 	-Dextra-checks=disabled \
 	-Ddoc=disabled
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/gstreamer-$(GST_VERSION)
-	( cd $(PKG_INSTALL_DIR); $(CP) \
-		./usr/include/gstreamer-$(GST_VERSION)/* \
-		$(1)/usr/include/gstreamer-$(GST_VERSION)/ \
-	)
-	$(INSTALL_DIR) $(1)/usr/lib
-	( cd $(PKG_INSTALL_DIR); $(CP) \
-		./usr/lib/libgst*-$(GST_VERSION).so* \
-		$(1)/usr/lib/ \
-	)
-	$(INSTALL_DIR) $(1)/usr/lib/gstreamer-$(GST_VERSION)
-	( cd $(PKG_INSTALL_DIR); $(CP) \
-		./usr/lib/gstreamer-$(GST_VERSION)/libgst*.so \
-		$(1)/usr/lib/gstreamer-$(GST_VERSION)/ \
-	)
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	( cd $(PKG_INSTALL_DIR); $(CP) \
-		./usr/lib/pkgconfig/gstreamer*-$(GST_VERSION).pc \
-		$(1)/usr/lib/pkgconfig/ \
-	)
-	$(call Build/InstallDev/GIR,$(1))
-	$(INSTALL_DIR) $(2)/share/aclocal
-	( cd $(PKG_INSTALL_DIR); $(CP) \
-		./usr/share/aclocal/* \
-		$(2)/share/aclocal/ \
-	)
+define Package/gstreamer1-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=GStreamer core development files
+  DEPENDS:=+gstreamer1-libs +glib2-dev $(foreach lib,$(GSTREAMER_CORE_LIBS),+$(lib))
 endef
 
-ifneq ($(CONFIG_PACKAGE_spice-gtk),)
-define Build/InstallDev/GIR
-	$(INSTALL_DIR) $(1)/usr/share/gir-1.0 $(1)/usr/lib/girepository-1.0
-	$(CP) $(PKG_INSTALL_DIR)/usr/share/gir-1.0/*.gir $(1)/usr/share/gir-1.0/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/girepository-1.0/*.typelib $(1)/usr/lib/girepository-1.0/
+define Package/gstreamer1-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/gstreamer-$(GST_VERSION) $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgst*-$(GST_VERSION).so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/gstreamer*-$(GST_VERSION).pc $(1)/usr/lib/pkgconfig/
+	$(if $(CONFIG_PACKAGE_spice-gtk),$(INSTALL_DIR) $(1)/usr/share/gir-1.0)
+	$(if $(CONFIG_PACKAGE_spice-gtk),$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/gir-1.0/*.gir $(1)/usr/share/gir-1.0/)
 endef
-endif
 
 define Package/gstreamer1/install
   true
@@ -264,3 +233,5 @@ $(eval $(call BuildPackage,libgstreamer1))
 $(eval $(call BuildPackage,gstreamer1-libs))
 $(eval $(call BuildPackage,gstreamer1-utils))
 $(eval $(call BuildPackage,gstreamer1))
+
+$(eval $(call BuildPackage,gstreamer1-dev))

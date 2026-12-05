@@ -20,10 +20,9 @@ PKG_LICENSE:=LGPL-2.1-only
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:spice_project:spice
 
-PKG_BUILD_DEPENDS:=spice-protocol
+NATIVE_DEV_DEPENDS:=glib2-dev libjpeg-turbo-dev libopenssl-dev pixman-dev zlib-dev spice-protocol
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
 
 define Package/libspice-server
@@ -61,18 +60,25 @@ MESON_ARGS += \
 	-Dspice-common:generate-code=none \
 	-Dspice-common:tests=false \
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/spice-server
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/spice-server/*.h $(1)/usr/include/spice-server
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libspice-server.* $(1)/usr/lib
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/spice-server.pc $(1)/usr/lib/pkgconfig
-endef
-
 define Package/libspice-server/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libspice-server.so* $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libspice-server.so.* $(1)/usr/lib
+endef
+
+define Package/libspice-server-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libspice-server
+  DEPENDS:=+libspice-server +spice-protocol +glib2-dev +pixman-dev +libopenssl-dev +libjpeg-turbo-dev +zlib-dev
+endef
+
+define Package/libspice-server-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,spice-server) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libspice-server.so) $(1)/usr/lib/
+	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,spice-server.pc) $(1)/usr/lib/pkgconfig/
 endef
 
 $(eval $(call BuildPackage,libspice-server))
+$(eval $(call BuildPackage,libspice-server-dev))

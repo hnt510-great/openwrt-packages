@@ -18,22 +18,12 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE.md
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_BUILD_DEPENDS:= \
-	python3/host \
-	python-setuptools/host \
-	python-flit-core/host
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-setuptools/host \
-	python-build/host \
-	python-installer/host \
-	python-flit-core/host
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-flit-core
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-idna
   SECTION:=lang
@@ -41,7 +31,7 @@ define Package/python3-idna
   SUBMENU:=Python
   TITLE:=IDNA library
   URL:=https://github.com/kjd/idna
-  DEPENDS:=+python3-light +python3-codecs
+  DEPENDS:=+python3
 endef
 
 define Package/python3-idna/description
@@ -54,4 +44,3 @@ endef
 $(eval $(call Py3Package,python3-idna))
 $(eval $(call BuildPackage,python3-idna))
 $(eval $(call BuildPackage,python3-idna-src))
-$(eval $(call HostBuild))

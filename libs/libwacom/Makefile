@@ -16,6 +16,8 @@ PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=COPYING
 
+NATIVE_DEV_DEPENDS:=glib2-dev libgudev-dev libevdev-dev systemd-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -41,23 +43,29 @@ MESON_ARGS += \
 	-Ddocumentation=disabled \
 	-Dtests=disabled
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/libwacom-1.0/libwacom
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/libwacom-1.0/libwacom/*.h \
-		$(1)/usr/include/libwacom-1.0/libwacom
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig
-endef
-
 define Package/libwacom/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(CP) $(PKG_INSTALL_DIR)/usr/bin/* $(1)/usr/bin
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/{udev,*.so*} $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/{udev,*.so.*} $(1)/usr/lib
 	$(INSTALL_DIR) $(1)/usr/share/libwacom
 	$(CP) $(PKG_INSTALL_DIR)/usr/share/libwacom/* $(1)/usr/share/libwacom
 endef
 
+define Package/libwacom-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libwacom
+  DEPENDS:=+libwacom +libgudev-dev +glib2-dev
+endef
+
+define Package/libwacom-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,libwacom-1.0) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libwacom.so) $(1)/usr/lib/
+	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,libwacom.pc) $(1)/usr/lib/pkgconfig/
+endef
+
 $(eval $(call BuildPackage,libwacom))
+$(eval $(call BuildPackage,libwacom-dev))

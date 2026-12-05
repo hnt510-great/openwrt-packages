@@ -19,9 +19,8 @@ PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:gnu:gnutls
 
-PKG_BUILD_DEPENDS:=gettext-full/host
 PKG_BUILD_PARALLEL:=1
-PKG_FIXUP:=autoreconf gettext-version
+PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_LIBTOOL_PATHS:=. lib
 
@@ -39,6 +38,8 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_GNUTLS_TPM \
 	CONFIG_LIBNETTLE_MINI \
 	CONFIG_PACKAGE_libgnutls-dane \
+
+NATIVE_DEV_DEPENDS:=libnettle-dev libgmp-dev GNUTLS_EXT_LIBTASN1:libtasn1-dev GNUTLS_PKCS11:p11-kit-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -116,7 +117,14 @@ endef
 # the use of configuration increases the non-shared memory used by
 # the library and we don't provide an openwrt-specific configuration
 # anyway.
-CONFIGURE_ARGS+= \
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	# The bundled macro handles the disabled-doc options without running gtkdocize.
+	$(SED) 's/GTK_DOC_CHECK/GNUTLS_GTK_DOC_CHECK/g' $(PKG_BUILD_DIR)/configure.ac $(PKG_BUILD_DIR)/m4/gtk-doc.m4
+	$(SED) '/gl_LIBUNISTRING_OPTIONAL/d' $(PKG_BUILD_DIR)/configure.ac
+endef
+
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-shared \
 	--enable-static \
 	--disable-doc \
@@ -133,7 +141,6 @@ CONFIGURE_ARGS+= \
 	--with-default-trust-store-dir=/etc/ssl/certs/ \
 	--with-included-unistring \
 	--with-included-libunistring \
-	--with-librt-prefix="$(LIBRT_ROOT_DIR)/" \
 	--with-pic \
 	--with-system-priority-file="" \
 	--without-brotli \
@@ -141,70 +148,56 @@ CONFIGURE_ARGS+= \
 	--without-zstd
 
 ifneq ($(CONFIG_GNUTLS_EXT_LIBTASN1),y)
-CONFIGURE_ARGS += --with-included-libtasn1
+NATIVE_CONFIGURE_ARGS += --with-included-libtasn1
 endif
 
 ifneq ($(CONFIG_GNUTLS_PKCS11),y)
-CONFIGURE_ARGS += --without-p11-kit
+NATIVE_CONFIGURE_ARGS += --without-p11-kit
 endif
 
 ifeq ($(CONFIG_LIBNETTLE_MINI),y)
-CONFIGURE_ARGS += --with-nettle-mini
+NATIVE_CONFIGURE_ARGS += --with-nettle-mini
 endif
 
 ifneq ($(CONFIG_GNUTLS_DTLS_SRTP),y)
-CONFIGURE_ARGS += --disable-dtls-srtp-support
+NATIVE_CONFIGURE_ARGS += --disable-dtls-srtp-support
 endif
 
 ifneq ($(CONFIG_GNUTLS_ALPN),y)
-CONFIGURE_ARGS += --disable-alpn-support
+NATIVE_CONFIGURE_ARGS += --disable-alpn-support
 endif
 
 ifneq ($(CONFIG_GNUTLS_HEARTBEAT),y)
-CONFIGURE_ARGS += --disable-heartbeat-support
+NATIVE_CONFIGURE_ARGS += --disable-heartbeat-support
 endif
 
 ifneq ($(CONFIG_GNUTLS_SRP),y)
-CONFIGURE_ARGS += --disable-srp-authentication
+NATIVE_CONFIGURE_ARGS += --disable-srp-authentication
 endif
 
 ifneq ($(CONFIG_GNUTLS_PSK),y)
-CONFIGURE_ARGS += --disable-psk-authentication
+NATIVE_CONFIGURE_ARGS += --disable-psk-authentication
 endif
 
 ifneq ($(CONFIG_GNUTLS_ANON),y)
-CONFIGURE_ARGS += --disable-anon-authentication
+NATIVE_CONFIGURE_ARGS += --disable-anon-authentication
 endif
 
 ifneq ($(CONFIG_GNUTLS_OCSP),y)
-CONFIGURE_ARGS += --disable-ocsp
+NATIVE_CONFIGURE_ARGS += --disable-ocsp
 endif
 
 ifneq ($(CONFIG_GNUTLS_TPM),y)
-CONFIGURE_ARGS += --without-tpm --without-tpm2
+NATIVE_CONFIGURE_ARGS += --without-tpm --without-tpm2
 endif
 
 ifeq ($(CONFIG_GNUTLS_CRYPTODEV),y)
-CONFIGURE_ARGS += --enable-cryptodev
+NATIVE_CONFIGURE_ARGS += --enable-cryptodev
 endif
 
 ifeq ($(CONFIG_PACKAGE_libgnutls-dane),)
-CONFIGURE_ARGS += --disable-libdane
+NATIVE_CONFIGURE_ARGS += --disable-libdane
 endif
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/*.so* \
-		$(1)/usr/lib/
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/include/gnutls \
-		$(1)/usr/include/
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc \
-		$(1)/usr/lib/pkgconfig/
-endef
-
 
 define Package/certtool/conffiles
 /etc/gnutls/certtool.cfg
@@ -266,5 +259,21 @@ endef
 
 $(eval $(call BuildPackage,certtool))
 $(eval $(call BuildPackage,gnutls-utils))
+define Package/libgnutls-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libgnutls
+  DEPENDS:=+libgnutls +libnettle-dev
+endef
+
+define Package/libgnutls-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,gnutls) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libgnutls.so) $(1)/usr/lib/
+	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,*.pc) $(1)/usr/lib/pkgconfig/
+endef
+
 $(eval $(call BuildPackage,libgnutls))
+$(eval $(call BuildPackage,libgnutls-dev))
 $(eval $(call BuildPackage,libgnutls-dane))

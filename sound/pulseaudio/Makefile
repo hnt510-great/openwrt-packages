@@ -26,19 +26,18 @@ PKG_CPE_ID:=cpe:/a:pulseaudio:pulseaudio
 
 PKG_BUILD_FLAGS:=no-mips16
 PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_libpulse-mainloop-glib
-ifneq ($(CONFIG_PACKAGE_libpulse-mainloop-glib),)
-PKG_BUILD_DEPENDS+=glib2
-endif
+
+NATIVE_DEV_DEPENDS:=alsa-lib-dev libopenssl-dev libcap-dev dbus-dev systemd-dev util-linux-dev \
+	libsndfile-dev libmpg123-dev libltdl-dev PACKAGE_libpulse-mainloop-glib:glib2-dev
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
 
 define Package/pulseaudio-daemon/Default
   SECTION:=sound
   CATEGORY:=Sound
   DEPENDS:=+alsa-lib \
-	+libopenssl +libcap +libdbus +libpulse $(ICONV_DEPENDS) $(INTL_DEPENDS)
+	+libopenssl +libcap +libdbus +libpulse
   TITLE:=Network sound server
   URL:=https://www.freedesktop.org/wiki/Software/PulseAudio/
   PROVIDES:=pulseaudio
@@ -79,7 +78,7 @@ Package/pulseaudio-daemon-avahi/conffiles = $(Package/pulseaudio-daemon/conffile
 define Package/libpulse
   SECTION:=lib
   CATEGORY:=Libraries
-  DEPENDS:=+libsndfile +libltdl +libdbus $(ICONV_DEPENDS) $(INTL_DEPENDS)
+  DEPENDS:=+libsndfile +libltdl +libdbus
   TITLE:=Client library for PulseAudio
   URL:=https://www.freedesktop.org/wiki/Software/PulseAudio/
 endef
@@ -178,38 +177,12 @@ endif
 endif
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/pulse
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/pulse/* $(1)/usr/include/pulse
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/libpulse.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/libpulse.pc
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/libpulse-simple.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/libpulse-simple.pc
-	if [ -f $(1)/usr/lib/pkgconfig/libpulse-mainloop-glib.pc ]; then \
-		$(SED) 's,/usr/include,$$$${prefix}/include,g;s,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/libpulse-mainloop-glib.pc; \
-	fi
-	# Cross linkers need a build-time search path for libpulsecommon. Its
-	# runtime location remains /usr/lib/pulseaudio in the client libraries.
-	for pc in $(1)/usr/lib/pkgconfig/libpulse*.pc; do \
-		$(SED) 's|^Libs:.*|& -Wl,-rpath-link,$$$${libdir}/pulseaudio|' $$$$pc; \
-	done
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pulseaudio
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pulseaudio/* $(1)/usr/lib/pulseaudio/
-endef
-
 define Package/libpulse/install
 	$(INSTALL_DIR) $(1)/usr/lib $(1)/usr/lib/pulseaudio
 	# client libraries only; the server-only libpulsecore/libpulsedsp stay with
 	# the daemon so a pure client (depending on libpulse) does not pull them in
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpulse.so* $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpulse-simple.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpulse.so.* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpulse-simple.so.* $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pulseaudio/libpulsecommon-*.so $(1)/usr/lib/pulseaudio/
 endef
 
@@ -257,7 +230,24 @@ define Package/pulseaudio-profiles/install
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/pulseaudio/alsa-mixer/profile-sets/* $(1)/usr/share/pulseaudio/alsa-mixer/profile-sets
 endef
 
+define Package/libpulse-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libpulse
+  DEPENDS:=+libpulse +PACKAGE_libpulse-mainloop-glib:libpulse-mainloop-glib
+endef
+
+define Package/libpulse-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,pulse) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libpulse.so libpulse-simple.so) $(1)/usr/lib/
+	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,libpulse*.pc) $(1)/usr/lib/pkgconfig/
+	$(if $(CONFIG_PACKAGE_libpulse-mainloop-glib),$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpulse-mainloop-glib.so $(1)/usr/lib/)
+endef
+
 $(eval $(call BuildPackage,libpulse))
+$(eval $(call BuildPackage,libpulse-dev))
 $(eval $(call BuildPackage,libpulse-mainloop-glib))
 $(eval $(call BuildPackage,pulseaudio-daemon))
 $(eval $(call BuildPackage,pulseaudio-daemon-avahi))

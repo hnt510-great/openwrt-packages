@@ -125,6 +125,7 @@ define Package/glib2-dev/install
 		$(PKG_INSTALL_DIR)/usr/include/glib-2.0 \
 		$(PKG_INSTALL_DIR)/usr/include/gio-unix-2.0 \
 		$(1)/usr/include/
+	rm -r $(1)/usr/include/glib-2.0/girepository
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/glib-2.0 $(1)/usr/lib/
 	$(CP) \
 		$(PKG_INSTALL_DIR)/usr/lib/libglib-2.0.so \
@@ -133,11 +134,40 @@ define Package/glib2-dev/install
 		$(PKG_INSTALL_DIR)/usr/lib/libgobject-2.0.so \
 		$(PKG_INSTALL_DIR)/usr/lib/libgio-2.0.so \
 		$(1)/usr/lib/
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DATA) $(filter-out %/girepository-2.0.pc,$(wildcard $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc)) $(1)/usr/lib/pkgconfig/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/aclocal/*.m4 $(1)/usr/share/aclocal/
 	$(CP) $(PKG_INSTALL_DIR)/usr/share/glib-2.0/codegen $(1)/usr/share/glib-2.0/
+endef
+
+define Package/libgirepository2
+$(call Package/glib2/default)
+  TITLE:=GLib typelib repository runtime
+  DEPENDS:=+glib2
+endef
+
+define Package/libgirepository2-dev
+$(call Package/glib2/default)
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=GLib typelib repository development files
+  DEPENDS:=+libgirepository2 +glib2-dev
+endef
+
+define Package/libgirepository2/install
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgirepository-2.0.so.* $(1)/usr/lib/
+endef
+
+define Package/libgirepository2-dev/install
+	$(INSTALL_DIR) $(1)/usr/include/glib-2.0 $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/glib-2.0/girepository $(1)/usr/include/glib-2.0/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgirepository-2.0.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/girepository-2.0.pc $(1)/usr/lib/pkgconfig/
 endef
 
 $(eval $(call BuildPackage,glib2))
 $(eval $(call BuildPackage,glib2-utils))
 $(eval $(call BuildPackage,glib2-dev))
+$(eval $(call BuildPackage,libgirepository2))
+$(eval $(call BuildPackage,libgirepository2-dev))

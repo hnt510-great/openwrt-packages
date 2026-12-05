@@ -25,10 +25,10 @@ define Package/spice-protocol
   CATEGORY:=Libraries
   TITLE:=SPICE - headers defining protocols
   URL:=https://www.spice-space.org/index.html
-  BUILDONLY:=1
+  PKGARCH:=all
 endef
 
-define Build/InstallDev
+define Package/spice-protocol/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig

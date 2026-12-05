@@ -91,7 +91,7 @@ $(call Package/dbus/Default)
   CATEGORY:=Development
   SUBMENU:=Libraries
   TITLE+= (development files)
-  DEPENDS:=+libdbus +libexpat-dev
+  DEPENDS:=+libdbus +libexpat-dev +OPENWRT_SYSTEMD:systemd-dev
 endef
 
 define Package/dbus-dev/install

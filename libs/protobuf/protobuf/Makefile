@@ -17,11 +17,9 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:google:protobuf
 
-HOST_BUILD_DEPENDS:=abseil-cpp/host
-PKG_BUILD_DEPENDS:=abseil-cpp
+NATIVE_DEV_DEPENDS:=abseil-cpp-dev zlib-dev
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/cmake.mk
 
 define Package/protobuf/Default
@@ -88,15 +86,8 @@ define Package/libutf8-range/description
   libprotobuf-lite.
 endef
 
-CMAKE_HOST_OPTIONS += \
-	-DBUILD_SHARED_LIBS=OFF \
-	-DCMAKE_INSTALL_LIBDIR=lib \
-	-Dprotobuf_ABSL_PROVIDER="package" \
-	-Dprotobuf_BUILD_EXAMPLES=OFF \
-	-Dprotobuf_BUILD_PROTOC_BINARIES=ON \
-	-Dprotobuf_BUILD_TESTS=OFF
-
 CMAKE_OPTIONS += \
+	-DCMAKE_CXX_STANDARD=17 \
 	-DBUILD_SHARED_LIBS=ON \
 	-Dprotobuf_ABSL_PROVIDER="package" \
 	-Dprotobuf_BUILD_EXAMPLES=OFF \
@@ -104,19 +95,7 @@ CMAKE_OPTIONS += \
 	-Dprotobuf_BUILD_TESTS=OFF \
 	-Dprotobuf_WITH_ZLIB=ON
 
-TARGET_LDFLAGS += -latomic
-
-define Build/InstallDev
-	$(call Build/InstallDev/cmake,$(1))
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/protobuf.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/protobuf.pc
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/protobuf-lite.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/protobuf-lite.pc
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/upb.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/upb.pc
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/utf8_range.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/utf8_range.pc
-endef
+NATIVE_EXTRA_LDFLAGS += -latomic
 
 define Package/protobuf-lite/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -139,8 +118,39 @@ define Package/libutf8-range/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libutf8_validity.so* $(1)/usr/lib/
 endef
 
+define Package/protoc
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Tools
+  TITLE:=Protocol Buffers compiler
+  DEPENDS:=+libprotoc
+endef
+
+define Package/protoc/install
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/include/google
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/protoc $(1)/usr/bin/
+	cd $(PKG_INSTALL_DIR)/usr/include && \
+		find google -name '*.proto' -print0 | xargs -0 cp --parents -t $(1)/usr/include/
+endef
+
+$(eval $(call BuildPackage,protoc))
+define Package/protobuf-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for protobuf
+  DEPENDS:=+protobuf +protobuf-lite +libprotoc +protoc +abseil-cpp-dev +zlib-dev
+endef
+
+define Package/protobuf-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
+	cd $(PKG_INSTALL_DIR)/usr/include && \
+		find . -type f ! -name '*.proto' -print0 | xargs -0 cp --parents -t $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/{*.so,*.a,cmake,pkgconfig} $(1)/usr/lib/
+endef
+
 $(eval $(call BuildPackage,protobuf))
+$(eval $(call BuildPackage,protobuf-dev))
 $(eval $(call BuildPackage,protobuf-lite))
 $(eval $(call BuildPackage,libprotoc))
 $(eval $(call BuildPackage,libutf8-range))
-$(eval $(call HostBuild))

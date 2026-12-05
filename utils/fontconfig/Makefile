@@ -20,7 +20,9 @@ PKG_LICENSE:=MIT-Modern-Variant
 PKG_LICENSE_FILES:=
 PKG_CPE_ID:=cpe:/a:fontconfig_project:fontconfig
 
-PKG_BUILD_DEPENDS:=gperf/host
+
+NATIVE_DEV_DEPENDS:=libexpat-dev libfreetype-dev libpng-dev zlib-dev
+NATIVE_TOOL_DEPENDS:=gperf
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -41,13 +43,19 @@ MESON_ARGS += \
 	-Dtests=disabled \
 	-Dtools=enabled
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/fontconfig $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfontconfig.* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/fontconfig.pc $(1)/usr/lib/pkgconfig/
+define Package/fontconfig-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for fontconfig
+  DEPENDS:=+fontconfig +libexpat-dev +libfreetype-dev
+endef
+
+define Package/fontconfig-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,fontconfig) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libfontconfig.so) $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/fontconfig/install
@@ -63,3 +71,4 @@ define Package/fontconfig/install
 endef
 
 $(eval $(call BuildPackage,fontconfig))
+$(eval $(call BuildPackage,fontconfig-dev))

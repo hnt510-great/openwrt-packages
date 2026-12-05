@@ -17,6 +17,8 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:freedesktop:libinput
 
+NATIVE_DEV_DEPENDS:=libevdev-dev mtdev-dev systemd-dev libwacom-dev libgudev-dev glib2-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 
@@ -44,13 +46,19 @@ MESON_ARGS += \
 	-Dtests=false \
 	-Dzshcompletiondir=no
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/libinput.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libinput.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libinput.pc $(1)/usr/lib/pkgconfig/
+define Package/libinput-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libinput
+  DEPENDS:=+libinput
+endef
+
+define Package/libinput-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,libinput.h) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libinput.so) $(1)/usr/lib/
+	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,libinput.pc) $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/libinput/install
@@ -65,3 +73,4 @@ define Package/libinput/install
 endef
 
 $(eval $(call BuildPackage,libinput))
+$(eval $(call BuildPackage,libinput-dev))

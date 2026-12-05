@@ -18,10 +18,12 @@ PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE.rst
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_BUILD_DEPENDS:=python-hatchling/host python-hatch-vcs/host
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling python3-hatch-vcs python3-vcs-versioning
+
 include $(INCLUDE_DIR)/package.mk
+PYTHON3_PKG_BUILD_VARS += SETUPTOOLS_SCM_PRETEND_VERSION=$(PKG_VERSION)
 include ../python3-package.mk
 
 define Package/python3-argcomplete
@@ -30,7 +32,7 @@ define Package/python3-argcomplete
   SUBMENU:=Python
   TITLE:=Bash tab completion for argparse
   URL:=https://github.com/kislyuk/argcomplete
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-argcomplete/description

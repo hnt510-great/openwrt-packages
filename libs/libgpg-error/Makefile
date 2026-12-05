@@ -42,61 +42,14 @@ define Package/libgpg-error/description
 	future.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
-	--enable-static \
+	--disable-static \
 	--enable-install-gpg-error-config \
 	--disable-doc \
 	--disable-languages \
 	--disable-rpath \
 	--disable-tests
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(2)/bin $(1)/usr/bin
-	$(INSTALL_BIN) \
-		$(PKG_INSTALL_DIR)/usr/bin/gpg-error-config \
-		$(2)/bin/
-	$(SED) \
-		's,^\(prefix\|exec_prefix\)=.*,\1=$(STAGING_DIR)/usr,g' \
-		$(2)/bin/gpg-error-config
-	$(LN) $(STAGING_DIR)/host/bin/gpg-error-config $(1)/usr/bin/gpg-error-config
-
-	$(INSTALL_BIN) \
-		$(PKG_INSTALL_DIR)/usr/bin/gpgrt-config \
-		$(2)/bin/
-	$(SED) \
-		's,^\(prefix\|exec_prefix\)=.*,\1=$(STAGING_DIR)/usr,g' \
-		$(2)/bin/gpgrt-config
-	$(LN) $(STAGING_DIR)/host/bin/gpgrt-config $(1)/usr/bin/gpgrt-config
-
-	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/include/gpg-error.h \
-		$(1)/usr/include/
-
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/include/gpgrt.h \
-		$(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libgpg-error.{la,a,so*} \
-		$(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/share/aclocal
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/share/aclocal/gpg-error.m4 \
-		$(1)/usr/share/aclocal/
-
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/share/aclocal/gpgrt.m4 \
-		$(1)/usr/share/aclocal/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/gpg-error.pc \
-		$(1)/usr/lib/pkgconfig
-endef
 
 define Package/libgpg-error/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -105,4 +58,22 @@ define Package/libgpg-error/install
 		$(1)/usr/lib/
 endef
 
+define Package/libgpg-error-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libgpg-error
+  DEPENDS:=+libgpg-error
+endef
+
+define Package/libgpg-error-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig $(1)/usr/share/aclocal $(1)/usr/bin
+	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,gpg-error.h gpgrt.h) $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgpg-error.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/gpg-error.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/aclocal/*.m4 $(1)/usr/share/aclocal/
+	$(INSTALL_BIN) $(addprefix $(PKG_INSTALL_DIR)/usr/bin/,gpg-error-config gpgrt-config) $(1)/usr/bin/
+endef
+
 $(eval $(call BuildPackage,libgpg-error))
+$(eval $(call BuildPackage,libgpg-error-dev))

@@ -15,6 +15,8 @@ PKG_CPE_ID:=cpe:/a:projectatomic:bubblewrap
 
 PKG_FORTIFY_SOURCE:=0
 
+NATIVE_DEV_DEPENDS:=libcap-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 

@@ -18,14 +18,12 @@ PKG_LICENSE:=MPL-2.0
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_HOST_ONLY:=1
-HOST_BUILD_DEPENDS:=python3/host python-build/host python-installer/host python-flit-core/host
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-flit-core
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-pathspec
   SECTION:=lang
@@ -33,8 +31,8 @@ define Package/python3-pathspec
   SUBMENU:=Python
   TITLE:=gitignore style pattern matching of file paths
   URL:=https://github.com/cpburnz/python-pathspec
-  DEPENDS:=+python3-light
-  BUILDONLY:=1
+  DEPENDS:=+python3
+
 endef
 
 define Package/python3-pathspec/description
@@ -47,4 +45,3 @@ endef
 $(eval $(call Py3Package,python3-pathspec))
 $(eval $(call BuildPackage,python3-pathspec))
 $(eval $(call BuildPackage,python3-pathspec-src))
-$(eval $(call HostBuild))

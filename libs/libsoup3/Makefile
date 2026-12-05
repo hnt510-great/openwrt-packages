@@ -19,17 +19,15 @@ PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:gnome:libsoup
 
-PKG_BUILD_DEPENDS:=glib2/host
+
+NATIVE_DEV_DEPENDS:=glib2-dev libsqlite3-dev libpsl-dev libidn2-dev libnghttp2-dev LIBSOUP3_ZSTD:libzstd-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
 PKG_CONFIG_DEPENDS+=CONFIG_PACKAGE_gtk4
-# Metadata scans ignore .config, so declare the GIR build deps conditionally.
-PKG_BUILD_DEPENDS += PACKAGE_gtk4:gobject-introspection/host PACKAGE_gtk4:gobject-introspection PACKAGE_gtk4:glib2-gir
 ifneq ($(CONFIG_PACKAGE_gtk4),)
 include $(INCLUDE_DIR)/gobject-introspection.mk
-PKG_BUILD_DEPENDS+=glib2-gir
 endif
 
 define Package/libsoup3
@@ -66,25 +64,19 @@ define package/libsoup3/description
 Libsoup is an HTTP library implementation in C
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/{lib/pkgconfig,include/libsoup-3.0/libsoup}
+define Package/libsoup3-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libsoup3
+  DEPENDS:=+libsoup3 +glib2-dev +libsqlite3-dev +libpsl-dev +libidn2-dev +libnghttp2-dev +LIBSOUP3_ZSTD:libzstd-dev
+endef
 
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libsoup-3.0.so* \
-		$(1)/usr/lib/
-
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/* \
-		$(1)/usr/lib/pkgconfig/
-
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/include/libsoup-3.0/libsoup/*.h \
-		$(1)/usr/include/libsoup-3.0/libsoup/
-ifneq ($(CONFIG_PACKAGE_gtk4),)
-	$(INSTALL_DIR) $(1)/usr/share/gir-1.0 $(1)/usr/lib/girepository-1.0
-	$(CP) $(PKG_INSTALL_DIR)/usr/share/gir-1.0/. $(1)/usr/share/gir-1.0/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/girepository-1.0/. $(1)/usr/lib/girepository-1.0/
-endif
+define Package/libsoup3-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,libsoup-3.0) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libsoup-3.0.so) $(1)/usr/lib/
+	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,libsoup-3.0.pc) $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/libsoup3/install
@@ -99,3 +91,4 @@ endif
 endef
 
 $(eval $(call BuildPackage,libsoup3))
+$(eval $(call BuildPackage,libsoup3-dev))

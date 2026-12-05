@@ -21,7 +21,7 @@ include $(INCLUDE_DIR)/package.mk
 # Podman bind-mounts catatonit into the empty pod infra container, so it must
 # be static. The glibc toolchain's -static spec omits libgcc_eh, which makes
 # libtool's static probe fail and silently fall back to a dynamic link.
-CONFIGURE_VARS += $(if $(CONFIG_USE_GLIBC),LIBS="-lc -lgcc_eh")
+NATIVE_DEV_DEPENDS:=libc-static
 
 define Package/catatonit
   SECTION:=utils

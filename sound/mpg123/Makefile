@@ -88,35 +88,6 @@ else
 		--with-cpu=generic_fpu
 endif
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/include/fmt123.h \
-		$(PKG_INSTALL_DIR)/usr/include/mpg123.h \
-		$(PKG_INSTALL_DIR)/usr/include/out123.h \
-		$(PKG_INSTALL_DIR)/usr/include/syn123.h \
-		$(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libmpg123.{la,a,so*} \
-		$(PKG_INSTALL_DIR)/usr/lib/libout123.{la,a,so*} \
-		$(PKG_INSTALL_DIR)/usr/lib/libsyn123.{la,a,so*} \
-		$(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/mpg123
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/mpg123/output* \
-		$(1)/usr/lib/mpg123
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libmpg123.pc \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libout123.pc \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libsyn123.pc \
-		$(1)/usr/lib/pkgconfig
-endef
-
 define Package/libmpg123/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) \
@@ -151,7 +122,23 @@ define Package/mpg123/install
 		$(1)/usr/lib/mpg123
 endef
 
+define Package/libmpg123-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libmpg123
+  DEPENDS:=+libmpg123
+endef
+
+define Package/libmpg123-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,mpg123.h fmt123.h out123.h) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libmpg123.so) $(1)/usr/lib/
+	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,libmpg123.pc) $(1)/usr/lib/pkgconfig/
+endef
+
 $(eval $(call BuildPackage,libmpg123))
+$(eval $(call BuildPackage,libmpg123-dev))
 $(eval $(call BuildPackage,libout123))
 $(eval $(call BuildPackage,libsyn123))
 $(eval $(call BuildPackage,mpg123))

@@ -92,6 +92,7 @@ define Package/shadow/install
 			$(CP) "$(PKG_INSTALL_DIR)/usr/bin/$$$$util" $(1)/usr/bin/; \
 		fi; \
 	done
+	chmod 4755 $(1)/usr/bin/newuidmap $(1)/usr/bin/newgidmap
 endef
 
 $(eval $(call BuildPackage,shadow))

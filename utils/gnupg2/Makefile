@@ -23,10 +23,11 @@ PKG_CPE_ID:=cpe:/a:gnupg:gnupg
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libgpg-error-dev libgcrypt-dev libassuan-dev libksba-dev libnpth-dev libreadline-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
-CONFIGURE_VARS += ac_cv_path_GPGRT_CONFIG="$(STAGING_DIR)/usr/bin/gpgrt-config"
 
 define Package/gnupg2/Default
   SECTION:=utils
@@ -93,12 +94,7 @@ define Package/gnupg2-utils/description
  This package is needed to import keys from a keyserver.
 endef
 
-CONFIGURE_ARGS += \
-	--with-gpg-error-prefix="$(STAGING_DIR)/usr/" \
-	--with-libgcrypt-prefix="$(STAGING_DIR)/usr/" \
-	--with-libassuan-prefix="$(STAGING_DIR)/usr/" \
-	--with-ksba-prefix="$(STAGING_DIR)/usr/" \
-	--with-npth-prefix="$(STAGING_DIR)/usr/" \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-doc \
 	--disable-bzip2 \
 	--disable-card-support \
@@ -109,9 +105,6 @@ CONFIGURE_ARGS += \
 	--disable-sqlite \
 	--disable-tests \
 	--disable-zip
-
-# GnuPG 2.5 defines globals in its main modules and uses extern elsewhere.
-# Overriding this macro with static splits parsed options between objects.
 
 define Package/gnupg2/install
 	$(INSTALL_DIR) $(1)/usr/bin
@@ -141,8 +134,8 @@ define Package/gnupg2-utils/install
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/gpgsm $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/addgnupghome $(1)/usr/sbin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/applygnupgdefaults $(1)/usr/sbin
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/gpg-* $(1)/usr/lib
+	$(INSTALL_DIR) $(1)/usr/libexec
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/libexec/gpg-* $(1)/usr/libexec/
 endef
 
 $(eval $(call BuildPackage,gnupg2))

@@ -71,7 +71,7 @@ $(call Package/fuse/Default/description)
 endef
 
 # generic args
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
 	--enable-static \
 	--enable-lib \

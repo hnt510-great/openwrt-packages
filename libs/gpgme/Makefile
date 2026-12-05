@@ -17,6 +17,8 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libassuan-dev libgpg-error-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libgpgme
@@ -36,56 +38,34 @@ but the API isn't restricted to this engine. We have, in fact, already
 developed a backend for CMS (S/MIME).
 endef
 
-CONFIGURE_ARGS += \
-	--with-libassuan-prefix="$(STAGING_DIR)/usr/" \
-	--with-gpg-error-prefix="$(STAGING_DIR)/usr/" \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-gpgconf-test \
 	--disable-gpg-test \
 	--disable-gpgsm-test \
 	--disable-g13-test \
 	--enable-languages=""
 
-ifneq ($(CONFIG_USE_MUSL),)
-  TARGET_CFLAGS += -D_LARGEFILE64_SOURCE
-endif
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/include/gpgme.h \
-		$(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libgpgme.{la,so*} \
-		$(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/share/aclocal
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/share/aclocal/gpgme.m4 \
-		$(1)/usr/share/aclocal/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/gpgme.pc \
-		$(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/gpgme-glib.pc \
-		$(1)/usr/lib/pkgconfig
-
-	$(INSTALL_DIR) $(2)/bin $(1)/usr/bin
-	$(INSTALL_BIN) \
-		$(PKG_INSTALL_DIR)/usr/bin/gpgme-config \
-		$(2)/bin/
-	$(SED) \
-		's,^\(prefix\|exec_prefix\)=.*,\1=$(STAGING_DIR)/usr,g' \
-		$(2)/bin/gpgme-config
-	$(LN) $(STAGING_DIR)/host/bin/gpgme-config $(1)/usr/bin/gpgme-config
-endef
-
 define Package/libgpgme/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgpgme.so.* $(1)/usr/lib/
 endef
 
+define Package/libgpgme-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libgpgme
+  DEPENDS:=+libgpgme +libassuan-dev +libgpg-error-dev
+endef
+
+define Package/libgpgme-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig $(1)/usr/share/aclocal $(1)/usr/bin
+	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,gpgme.h) $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgpgme.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/gpgme.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/aclocal/*.m4 $(1)/usr/share/aclocal/
+	$(INSTALL_BIN) $(addprefix $(PKG_INSTALL_DIR)/usr/bin/,gpgme-config) $(1)/usr/bin/
+endef
+
 $(eval $(call BuildPackage,libgpgme))
+$(eval $(call BuildPackage,libgpgme-dev))

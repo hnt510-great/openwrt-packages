@@ -20,18 +20,16 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:xmlsoft:libxslt
 
-HOST_BUILD_DEPENDS:=libxml2/host
+NATIVE_DEV_DEPENDS:=libxml2-dev
 CMAKE_BINARY_SUBDIR:=openwrt-build
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/cmake.mk
-include $(INCLUDE_DIR)/nls.mk
 
 define Package/libxslt
   SECTION:=libs
   CATEGORY:=Libraries
-  DEPENDS:=+libxml2 $(ICONV_DEPENDS)
+  DEPENDS:=+libxml2
   TITLE:=Gnome XSLT library
   URL:=https://gitlab.gnome.org/GNOME/libxslt
 endef
@@ -55,7 +53,7 @@ endef
 define Package/xsltproc
   SECTION:=utils
   CATEGORY:=Utilities
-  DEPENDS:=+libxslt +PACKAGE_xsltproc:libexslt
+  DEPENDS:=+libxslt +libexslt
   TITLE:=Gnome XSLT xsltproc Utility
   URL:=https://gitlab.gnome.org/GNOME/libxslt
 endef
@@ -63,18 +61,6 @@ endef
 define Package/xsltproc/description
  XSLT XML transformation utility.
 endef
-
-CMAKE_HOST_OPTIONS += \
-	-DBUILD_SHARED_LIBS=OFF \
-	-DLIBXSLT_WITH_DEBUGGER=OFF \
-	-DLIBXSLT_WITH_CRYPTO=OFF \
-	-DLIBXSLT_WITH_MEM_DEBUG=OFF \
-	-DLIBXSLT_WITH_MODULES=OFF \
-	-DLIBXSLT_WITH_PROFILER=OFF \
-	-DLIBXSLT_WITH_PYTHON=OFF \
-	-DLIBXSLT_WITH_TESTS=OFF \
-	-DLIBXSLT_WITH_THREADS=ON \
-	-DLIBXSLT_WITH_XSLT_DEBUG=OFF
 
 CMAKE_OPTIONS += \
 	-DBUILD_SHARED_LIBS=ON \
@@ -88,65 +74,17 @@ CMAKE_OPTIONS += \
 	-DLIBXSLT_WITH_THREADS=ON \
 	-DLIBXSLT_WITH_XSLT_DEBUG=OFF
 
-define Build/InstallDev/Xslt
-	$(INSTALL_DIR) $(1)/usr/bin $(2)/bin $(1)/usr/include/libxslt \
-		$(1)/usr/include/libexslt $(1)/usr/lib \
-		$(1)/usr/lib/pkgconfig
-
-	$(INSTALL_BIN) \
-		$(PKG_INSTALL_DIR)/usr/bin/xslt-config \
-		$(2)/bin/
-
-	$(LN) $(STAGING_DIR)/host/bin/xslt-config $(1)/usr/bin/xslt-config
-
-	$(SED) \
-		's,^\(prefix\|exec_prefix\)=.*,\1=$(STAGING_DIR)/usr,g' \
-		$(2)/bin/xslt-config
-
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/include/libxslt/* \
-		$(1)/usr/include/libxslt/
-
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libxslt.so* \
-		$(1)/usr/lib/
-
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libxslt.pc \
-		$(1)/usr/lib/pkgconfig/
-endef
-
-define Build/InstallDev/Exslt
-	$(INSTALL_DIR) $(1)/usr/include/libexslt $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/include/libexslt/* \
-		$(1)/usr/include/libexslt/
-
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libexslt.so* \
-		$(1)/usr/lib/
-
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libexslt.pc \
-		$(1)/usr/lib/pkgconfig/
-endef
-
-define Build/InstallDev
-	 $(call Build/InstallDev/Xslt,$(1),$(2))
-	 $(if $(CONFIG_PACKAGE_libexslt),$(call Build/InstallDev/Exslt,$(1),$(2)))
-endef
-
 define Package/libxslt/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libxslt.so* \
+		$(PKG_INSTALL_DIR)/usr/lib/libxslt.so.* \
 		$(1)/usr/lib/
 endef
 
 define Package/libexslt/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libexslt.so* \
+		$(PKG_INSTALL_DIR)/usr/lib/libexslt.so.* \
 		$(1)/usr/lib/
 endef
 
@@ -157,7 +95,22 @@ define Package/xsltproc/install
 		$(1)/usr/bin/
 endef
 
+define Package/libxslt-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libxslt and libexslt
+  DEPENDS:=+libxslt +libexslt +libxml2-dev
+endef
+
+define Package/libxslt-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/{libxslt,libexslt} $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/{libxslt.so,libexslt.so,cmake} $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/{libxslt,libexslt}.pc $(1)/usr/lib/pkgconfig/
+endef
+
 $(eval $(call BuildPackage,libxslt))
+$(eval $(call BuildPackage,libxslt-dev))
 $(eval $(call BuildPackage,libexslt))
 $(eval $(call BuildPackage,xsltproc))
-$(eval $(call HostBuild))

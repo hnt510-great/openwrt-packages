@@ -17,21 +17,12 @@ PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_BUILD_DEPENDS:=glib2/host
-
 OPENWRT_VERBOSE:=c
 
-include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/nls.mk
-include $(INCLUDE_DIR)/meson.mk
-PKG_CONFIG_DEPENDS+=CONFIG_PACKAGE_gtk4
-# Metadata scans ignore .config, so declare the GIR build deps conditionally.
-PKG_BUILD_DEPENDS += PACKAGE_gtk4:gobject-introspection/host PACKAGE_gtk4:gobject-introspection PACKAGE_gtk4:glib2-gir
-ifneq ($(CONFIG_PACKAGE_gtk4),)
-include $(INCLUDE_DIR)/gobject-introspection.mk
-PKG_BUILD_DEPENDS+=glib2-gir
-endif
+NATIVE_DEV_DEPENDS:=glib2-dev
 
+include $(INCLUDE_DIR)/package.mk
+include $(INCLUDE_DIR)/meson.mk
 define Package/json-glib
   SECTION:=libs
   CATEGORY:=Libraries
@@ -49,7 +40,7 @@ endef
 
 MESON_ARGS += \
 	-Dgtk_doc=disabled \
-	-Dintrospection=$(if $(CONFIG_PACKAGE_gtk4),enabled,disabled) \
+	-Dintrospection=disabled \
 	-Dtests=false
 
 define Build/Prepare
@@ -59,34 +50,26 @@ ifeq ($(QUILT),)
 endif
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/json-glib-1.0/json-glib
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/include/json-glib-1.0/json-glib/*.h \
-				$(1)/usr/include/json-glib-1.0/json-glib
-	
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libjson-glib-1.0.so* \
-						$(1)/usr/lib
-	
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/json-glib-1.0.pc \
-					$(1)/usr/lib/pkgconfig
-ifneq ($(CONFIG_PACKAGE_gtk4),)
-	$(INSTALL_DIR) $(1)/usr/share/gir-1.0 $(1)/usr/lib/girepository-1.0
-	$(CP) $(PKG_INSTALL_DIR)/usr/share/gir-1.0/. $(1)/usr/share/gir-1.0/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/girepository-1.0/. $(1)/usr/lib/girepository-1.0/
-endif
-endef
-
 define Package/json-glib/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libjson-glib-1.0.so.$(ABI_VERSION)* \
 						$(1)/usr/lib
-ifneq ($(CONFIG_PACKAGE_gtk4),)
-	$(INSTALL_DIR) $(1)/usr/lib/girepository-1.0
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/girepository-1.0/. $(1)/usr/lib/girepository-1.0/
-endif
+endef
+
+define Package/json-glib-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for json-glib
+  DEPENDS:=+json-glib
+endef
+
+define Package/json-glib-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,json-glib-1.0) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libjson-glib-1.0.so) $(1)/usr/lib/
+	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,json-glib-1.0.pc) $(1)/usr/lib/pkgconfig/
 endef
 
 $(eval $(call BuildPackage,json-glib))
+$(eval $(call BuildPackage,json-glib-dev))

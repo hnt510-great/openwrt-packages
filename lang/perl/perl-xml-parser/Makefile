@@ -19,18 +19,12 @@ PKG_MAINTAINER:=Marcel Denia <naoir@gmx.net>
 PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/perl/XML-Parser-$(PKG_VERSION)
-HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/perl/XML-Parser-$(PKG_VERSION)
-
-HOST_BUILD_DEPENDS:=perl/host
-
-EXPAT_LIBPATH:=$(STAGING_DIR)/usr/lib
-EXPAT_INCPATH:=$(STAGING_DIR)/usr/include
-HOST_EXPAT_LIBPATH:=$(STAGING_DIR_HOST)/lib
-HOST_EXPAT_INCPATH:=$(STAGING_DIR_HOST)/include
+PKG_BUILD_PARALLEL:=1
+PKG_INSTALL:=1
+NATIVE_DEV_DEPENDS:=perl-dev libexpat-dev
+NATIVE_TOOL_DEPENDS:=perl
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
-include ../perlmod.mk
 
 define Package/perl-xml-parser
   SUBMENU:=Perl
@@ -38,49 +32,19 @@ define Package/perl-xml-parser
   CATEGORY:=Languages
   TITLE:=Perl XML Parser
   URL:=https://metacpan.org/dist/XML-Parser/
-  DEPENDS:=perl +libexpat +perlbase-dynaloader +perlbase-essential
-endef
-
-define FixupExpat
-	# Manually reconfigure XML::Parser::Expat, as some overrides we provide will not have any effect otherwise
-	# Force usage of OpenWRT's expat
-	sed \
-		-e 's!%%EXPAT_LIBPATH%%!$(2)!g' \
-		-e 's!%%EXPAT_INCPATH%%!$(3)!g' \
-		-i $(1)/Expat/Makefile.PL
+  DEPENDS:=+perl +libexpat
 endef
 
 define Build/Configure
-	$(call perlmod/Configure,EXPATLIBPATH=$(EXPAT_LIBPATH) EXPATINCPATH=$(EXPAT_INCPATH),,)
-
-	$(call FixupExpat,$(PKG_BUILD_DIR),$(EXPAT_LIBPATH),$(EXPAT_INCPATH))
-	$(call perlmod/Configure,,,$(PKG_BUILD_DIR)/Expat)
-endef
-
-define Build/Compile
-	$(call perlmod/Compile,,)
-	$(call perlmod/Compile,,,$(PKG_BUILD_DIR)/Expat)
-endef
-
-define Host/Configure
-	$(call perlmod/host/Configure,EXPATLIBPATH=$(HOST_EXPAT_LIBPATH) EXPATINCPATH=$(HOST_EXPAT_INCPATH),,)
-	$(call FixupExpat,$(HOST_BUILD_DIR),$(HOST_EXPAT_LIBPATH),$(HOST_EXPAT_INCPATH))
-	$(call perlmod/host/Configure,,,$(HOST_BUILD_DIR)/Expat)
-endef
-
-define Host/Compile
-	$(call perlmod/host/Compile,,)
-	$(call perlmod/host/Compile,,,$(HOST_BUILD_DIR)/Expat)
-endef
-
-define Host/Install
-	$(call perlmod/host/Install,$(1),)
+	$(SED) 's!%%EXPAT_LIBPATH%%!/usr/lib!g; s!%%EXPAT_INCPATH%%!/usr/include!g' $(PKG_BUILD_DIR)/Expat/Makefile.PL
+	$(NATIVE_PKG_RUN) -- /usr/bin/perl Makefile.PL EXPATLIBPATH=/usr/lib EXPATINCPATH=/usr/include INSTALLDIRS=vendor
 endef
 
 define Package/perl-xml-parser/install
-	$(call perlmod/Install,$(1),auto/XML XML)
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/perl5 $(1)/usr/lib/
+	chmod -R u+w $(1)/usr/lib/perl5
+	find $(1)/usr/lib/perl5 -name .packlist -delete
 endef
 
-
 $(eval $(call BuildPackage,perl-xml-parser))
-$(eval $(call HostBuild))

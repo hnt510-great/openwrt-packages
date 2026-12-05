@@ -126,17 +126,14 @@ define Build/Prepare
 	(cd $(PKG_BUILD_DIR) && tar -xzf $(DL_DIR)/$(PKG_SOURCE_CODE) && tar -xzf $(DL_DIR)/$(PKG_SOURCE))
 endef
 
+define Build/Configure
+endef
+
+NATIVE_EXTRA_CPPFLAGS += -DHAVE_SNPRINTF=1
+NATIVE_MAKE_FLAGS += CC=/usr/bin/gcc TOPDIR=/work/destdir TZDIR=/work/destdir/zoneinfo
+
 define Build/Compile
-	CFLAGS="$(HOST_CFLAGS)" \
-	$(MAKE) -C $(PKG_BUILD_DIR) -f Makefile \
-		$(HOST_CONFIGURE_OPTS) \
-		CC="$(HOSTCC)" \
-		LD="\$$$$(CC)" \
-		CPPFLAGS="$(HOST_CPPFLAGS) -DHAVE_SNPRINTF=1 -DZIC_BLOAT_DEFAULT='\"fat\"'" \
-		LDFLAGS="$(HOST_LDFLAGS)" \
-		TOPDIR="$(PKG_INSTALL_DIR)" \
-		TZDIR="$(PKG_INSTALL_DIR)/zoneinfo" \
-		install
+	$(call Build/Compile/Default,install)
 endef
 
 define Package/zoneinfo-core/install

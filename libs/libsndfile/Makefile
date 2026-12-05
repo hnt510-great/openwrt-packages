@@ -20,6 +20,8 @@ PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:libsndfile_project:libsndfile
 
+NATIVE_DEV_DEPENDS:=lame-lib-dev libmpg123-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -44,11 +46,19 @@ CMAKE_OPTIONS += \
 
 TARGET_CFLAGS += $(FPIC)
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)
-	$(CP) $(PKG_INSTALL_DIR)/* $(1)/
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/sndfile.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/sndfile.pc
+define Package/libsndfile-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libsndfile
+  DEPENDS:=+libsndfile +libmpg123-dev
+endef
+
+define Package/libsndfile-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,sndfile.h sndfile.hh) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libsndfile.so) $(1)/usr/lib/
+	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,sndfile.pc) $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/libsndfile/install
@@ -57,3 +67,4 @@ define Package/libsndfile/install
 endef
 
 $(eval $(call BuildPackage,libsndfile))
+$(eval $(call BuildPackage,libsndfile-dev))

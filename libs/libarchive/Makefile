@@ -20,6 +20,8 @@ PKG_LICENSE:=BSD-2-Clause
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:libarchive:libarchive
 
+NATIVE_DEV_DEPENDS:=zlib-dev liblzma-dev libbz2-dev libexpat-dev e2fsprogs-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -97,19 +99,23 @@ else
 	CMAKE_OPTIONS += -DENABLE_OPENSSL=ON
 endif
 
-EXTRA_CFLAGS += "-I$(PKG_BUILD_DIR)/extra-includes"
+ifneq ($(BUILD_VARIANT),noopenssl)
+NATIVE_DEV_DEPENDS += libopenssl-dev
+endif
 
-define Build/Configure
-	$(INSTALL_DIR) $(PKG_BUILD_DIR)/extra-includes/
-	$(CP) -R $(STAGING_DIR_HOST)/include/ext2fs $(PKG_BUILD_DIR)/extra-includes/
-	$(Build/Configure/Default)
+define Package/libarchive-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libarchive
+  DEPENDS:=+libarchive
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/* $(1)/usr/lib/
+define Package/libarchive-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,archive*.h) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libarchive.so) $(1)/usr/lib/
+	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,libarchive.pc) $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/libarchive/install
@@ -126,6 +132,7 @@ Package/libarchive-noopenssl/install = $(Package/libarchive/install)
 Package/bsdtar-noopenssl/install = $(Package/bsdtar/install)
 
 $(eval $(call BuildPackage,libarchive))
+$(eval $(call BuildPackage,libarchive-dev))
 $(eval $(call BuildPackage,libarchive-noopenssl))
 $(eval $(call BuildPackage,bsdtar))
 $(eval $(call BuildPackage,bsdtar-noopenssl))

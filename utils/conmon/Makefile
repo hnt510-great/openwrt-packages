@@ -12,11 +12,10 @@ PKG_MAINTAINER:=Oskari Rauta <oskari.rauta@gmail.com>
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=libseccomp
+NATIVE_DEV_DEPENDS:=libseccomp-dev glib2-dev OPENWRT_SYSTEMD:systemd-dev
 PKG_CONFIG_DEPENDS:=CONFIG_OPENWRT_SYSTEMD
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
 
 define Package/conmon
@@ -24,7 +23,7 @@ define Package/conmon
   CATEGORY:=Utilities
   TITLE:=Podman conmon
   URL:=https://podman.io
-  DEPENDS:=@!arc +glib2 +OPENWRT_SYSTEMD:libsystemd $(INTL_DEPENDS) $(ICONV_DEPENDS)
+  DEPENDS:=@!arc +glib2 +OPENWRT_SYSTEMD:libsystemd
 endef
 
 define Package/conmon/description

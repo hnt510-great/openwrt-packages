@@ -13,14 +13,15 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Oskari Rauta <oskari.rauta@gmail.com>
 PKG_CPE_ID:=cpe:/a:podman_project:podman
 
-PKG_BUILD_DEPENDS:=golang/host protobuf/host btrfs-progs
+NATIVE_TOOL_DEPENDS:=golang1.27
+NATIVE_DEV_DEPENDS:=btrfs-progs-dev libgpgme-dev libseccomp-dev \
+	OPENWRT_SYSTEMD:systemd-dev PODMAN_SELINUX_SUPPORT:libselinux-dev
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
 PKG_INSTALL:=1
-PKG_CONFIG_DEPENDS:=CONFIG_OPENWRT_SYSTEMD
+PKG_CONFIG_DEPENDS:=CONFIG_OPENWRT_SYSTEMD CONFIG_PODMAN_SELINUX_SUPPORT
 
 include $(INCLUDE_DIR)/package.mk
-include ../../lang/golang/golang-package.mk
 
 define Download/default-policy
   URL:=https://raw.githubusercontent.com/containers/skopeo/362f70b056a1f5d2bd4184527a0ae0d20c4d35d3
@@ -34,10 +35,10 @@ define Package/podman
   CATEGORY:=Utilities
   TITLE:=Podman
   URL:=https://podman.io
-  DEPENDS:=$(GO_ARCH_DEPENDS) +conmon +libgpgme +libseccomp +nsenter \
+  DEPENDS:=@TARGET_x86_64 @USE_GLIBC +conmon +libgpgme +libseccomp +nsenter \
 	+zoneinfo-simple +kmod-veth +passt +netavark +aardvark-dns \
 	+catatonit +crun +OPENWRT_SYSTEMD:libsystemd +kmod-tun \
-	+shadow-newuidmap +shadow-newgidmap \
+	+shadow \
 	+PODMAN_SELINUX_SUPPORT:libselinux
 endef
 
@@ -71,17 +72,17 @@ ifdef CONFIG_PODMAN_SELINUX_SUPPORT
   GO_PKG_TAGS+= selinux
 endif
 
-MAKE_VARS += \
-	$(GO_GENERAL_BUILD_CONFIG_VARS) \
-	$(GO_PKG_BUILD_CONFIG_VARS) \
-	$(GO_PKG_VARS) \
-	GIT_COMMIT="" \
-	DESTDIR="$(PKG_INSTALL_DIR)" \
-	PREFIX=/usr \
-	LIBEXECDIR=/usr/lib \
-	LIBEXECPODMAN=/usr/lib/podman \
-	TMPFILESDIR=/usr/lib/tmpfiles.d \
-	BUILDTAGS="$(GO_PKG_TAGS)"
+NATIVE_EXTRA_ENV_ARGS += \
+	--env "GOTOOLCHAIN=local" --env "GOENV=off" --env "GOPROXY=off" \
+	--env "GOSUMDB=off" --env "GOCACHE=/work/build/.go-cache" \
+	--env "GOMAXPROCS=$(NATIVE_PKG_JOBS)" --env "GOAMD64=v1"
+
+NATIVE_MAKE_FLAGS += \
+	GO=/usr/lib/go-1.27/bin/go GOFLAGS="-trimpath -mod=vendor" \
+	CGO_ENABLED=1 GIT_COMMIT="" \
+	PREFIX=/usr LIBEXECDIR=/usr/lib LIBEXECPODMAN=/usr/lib/podman \
+	TMPFILESDIR=/usr/lib/tmpfiles.d BUILDTAGS="$(GO_PKG_TAGS)"
+NATIVE_MAKE_INSTALL_FLAGS += $(NATIVE_MAKE_FLAGS)
 
 define Build/Prepare
 	$(call Build/Prepare/Default)
@@ -89,16 +90,14 @@ define Build/Prepare
 endef
 
 define Build/Compile
-	$(call Build/Compile/Default,binaries)
+	+$(NATIVE_PKG_RUN) $(if $(MAKE_JOBSERVER),--jobserver-auth="$(MAKE_JOBSERVER)") \
+		-- /usr/bin/bash -ec 'export CGO_CFLAGS="$$$$CFLAGS $$$$CPPFLAGS" CGO_LDFLAGS="$$$$LDFLAGS"; exec make "$$$$@"' podman \
+		$(NATIVE_MAKE_JOB_ARG) $(NATIVE_MAKE_FLAGS) podman rootlessport quadlet
 endef
 
 define Build/Install
-	$(call Build/Compile/Default,install.bin $(if $(CONFIG_OPENWRT_SYSTEMD),install.systemd))
+	$(call Build/Install/Default,install.bin $(if $(CONFIG_OPENWRT_SYSTEMD),install.systemd))
 endef
-
-ifneq ($(CONFIG_USE_MUSL),)
-  TARGET_CFLAGS += -D_LARGEFILE64_SOURCE
-endif
 
 define Package/podman/install
 	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/lib/podman

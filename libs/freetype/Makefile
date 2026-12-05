@@ -20,6 +20,8 @@ PKG_LICENSE:=FTL GPL-2.0-only GPL-3.0-or-later MIT Zlib
 PKG_LICENSE_FILES:=LICENSE.TXT docs/FTL.TXT docs/GPLv2.TXT src/bdf/README src/pcf/README src/gzip/zlib.h builds/unix/config.sub builds/unix/config.guess
 PKG_CPE_ID:=cpe:/a:freetype:freetype
 
+NATIVE_DEV_DEPENDS:=zlib-dev libpng-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 
@@ -46,13 +48,19 @@ MESON_ARGS += \
 	-Dbrotli=disabled \
 	-Dmmap=enabled
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/freetype2
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/freetype2/* $(1)/usr/include/freetype2/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfreetype.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/freetype2.pc $(1)/usr/lib/pkgconfig/freetype2.pc
+define Package/libfreetype-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libfreetype
+  DEPENDS:=+libfreetype +libpng-dev +zlib-dev
+endef
+
+define Package/libfreetype-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,freetype2) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libfreetype.so) $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/libfreetype/install
@@ -61,3 +69,4 @@ define Package/libfreetype/install
 endef
 
 $(eval $(call BuildPackage,libfreetype))
+$(eval $(call BuildPackage,libfreetype-dev))

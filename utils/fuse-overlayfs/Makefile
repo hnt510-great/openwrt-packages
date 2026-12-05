@@ -16,6 +16,8 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libfuse3-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/fuse-overlayfs

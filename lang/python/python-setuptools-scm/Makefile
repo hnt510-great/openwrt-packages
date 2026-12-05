@@ -19,22 +19,12 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_HOST_ONLY:=1
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-setuptools/host \
-	python-build/host \
-	python-installer/host \
-	python-wheel/host \
-	python-packaging/host \
-	python-typing-extensions/host \
-	python-vcs-versioning/host
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-vcs-versioning
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-setuptools-scm
   SECTION:=lang
@@ -43,12 +33,12 @@ define Package/python3-setuptools-scm
   TITLE:=the blessed package to manage your versions by scm tags
   URL:=https://github.com/pypa/setuptools_scm
   DEPENDS:= \
-      +python3-light \
-      +python3-logging \
+      +python3 \
+      +python3-vcs-versioning \
       +python3-packaging \
       +python3-setuptools \
       +python3-typing-extensions
-  BUILDONLY:=1
+
 endef
 
 define Package/python3-setuptools-scm/description
@@ -65,4 +55,3 @@ endef
 $(eval $(call Py3Package,python3-setuptools-scm))
 $(eval $(call BuildPackage,python3-setuptools-scm))
 $(eval $(call BuildPackage,python3-setuptools-scm-src))
-$(eval $(call HostBuild))

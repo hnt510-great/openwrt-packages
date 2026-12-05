@@ -10,7 +10,6 @@ PKG_NAME:=golang1.27
 GO_VERSION_MAJOR_MINOR:=1.27
 GO_VERSION_PATCH:=4
 GO_VERSION_RC:=
-GO_BOOTSTRAP_VERSION:=bootstrap
 PKG_HASH:=73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099
 
 PKG_VERSION:=$(GO_VERSION_MAJOR_MINOR)$(if $(GO_VERSION_RC),.0)$(if $(GO_VERSION_PATCH),.$(GO_VERSION_PATCH))
@@ -30,73 +29,179 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:golang:go
 
-PKG_BUILD_DEPENDS:=$(PKG_NAME)/host
 PKG_BUILD_DIR:=$(BUILD_DIR)/go-$(PKG_VERSION)
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
 
-PKG_GO_PREFIX:=/usr
-PKG_GO_VERSION_ID:=$(GO_VERSION_MAJOR_MINOR)
+GO_STAGE0_VERSION:=1.24.13
+GO_STAGE0_FILE:=go$(GO_STAGE0_VERSION).linux-amd64.tar.gz
 
-HOST_BUILD_DEPENDS:=golang$(if $(filter bootstrap,$(GO_BOOTSTRAP_VERSION)),-)$(GO_BOOTSTRAP_VERSION)/host
-HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/go-$(PKG_VERSION)
-HOST_BUILD_PARALLEL:=1
-
-# From go tool dist list
-HOST_GO_VALID_OS_ARCH:= \
-  aix/ppc64 \
-  android/386 \
-  android/amd64 \
-  android/arm \
-  android/arm64 \
-  darwin/amd64 \
-  darwin/arm64 \
-  dragonfly/amd64 \
-  freebsd/386 \
-  freebsd/amd64 \
-  freebsd/arm \
-  freebsd/arm64 \
-  illumos/amd64 \
-  ios/amd64 \
-  ios/arm64 \
-  js/wasm \
-  linux/386 \
-  linux/amd64 \
-  linux/arm \
-  linux/arm64 \
-  linux/loong64 \
-  linux/mips \
-  linux/mips64 \
-  linux/mips64le \
-  linux/mipsle \
-  linux/ppc64 \
-  linux/ppc64le \
-  linux/riscv64 \
-  linux/s390x \
-  netbsd/386 \
-  netbsd/amd64 \
-  netbsd/arm \
-  netbsd/arm64 \
-  openbsd/386 \
-  openbsd/amd64 \
-  openbsd/arm \
-  openbsd/arm64 \
-  openbsd/ppc64 \
-  openbsd/riscv64 \
-  plan9/386 \
-  plan9/amd64 \
-  plan9/arm \
-  solaris/amd64 \
-  wasip1/wasm \
-  windows/386 \
-  windows/amd64 \
-  windows/arm64
-
-include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/package.mk
-include ../golang-version.mk
+include ../golang-package.mk
+include ../golang-compiler.mk
 
-$(eval $(call HostBuild))
+PKG_UNPACK:=$(HOST_TAR) -C "$(PKG_BUILD_DIR)" --strip-components=1 -xzf "$(DL_DIR)/$(PKG_SOURCE)"
+RSTRIP:=$(subst $(SCRIPT_DIR)/rstrip.sh,../go-strip-helper $(SCRIPT_DIR)/rstrip.sh,$(RSTRIP))
+
+define Download/go-stage0
+  FILE:=$(GO_STAGE0_FILE)
+  URL:=$(GO_SOURCE_URLS)
+  HASH:=1fc94b57134d51669c72173ad5d49fd62afb0f1db9bf3f798fd98ee423f8d730
+endef
+$(eval $(call Download,go-stage0))
+
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	mkdir -p "$(PKG_BUILD_DIR)/.stage0"
+	$(HOST_TAR) -C "$(PKG_BUILD_DIR)/.stage0" --strip-components=1 -xzf "$(DL_DIR)/$(GO_STAGE0_FILE)"
+endef
+
+define Build/Configure
+endef
+
+define Build/Compile
+	+$(NATIVE_PKG_RUN) --env GOROOT_BOOTSTRAP=/work/src/.stage0 \
+		--env GOROOT_FINAL=/usr/lib/go-$(GO_VERSION_MAJOR_MINOR) \
+		--env GOAMD64=v1 --env GOENV=off --env GOTOOLCHAIN=local \
+		--env GOPROXY=off --env GOSUMDB=off --env GOCACHE=/work/build/.go-cache \
+		--env GOMAXPROCS=$(NATIVE_PKG_JOBS) \
+		-- /usr/bin/bash -ec 'cd /work/src/src; exec ./make.bash --no-banner'
+endef
+
+$(eval $(call GoCompiler/AddProfile,Package,$(PKG_BUILD_DIR),/usr,$(GO_VERSION_MAJOR_MINOR),linux/amd64))
+
+define Package/$(PKG_NAME)/Default
+  $(call GoPackage/GoSubMenu)
+  TITLE:=Go programming language
+  URL:=https://go.dev/
+  DEPENDS:=@TARGET_x86_64 @USE_GLIBC
+endef
+
+define Package/$(PKG_NAME)/Default/description
+  The Go programming language is an open source project to make programmers more
+  productive.
+
+  Go is expressive, concise, clean, and efficient. Its concurrency mechanisms
+  make it easy to write programs that get the most out of multi-core and
+  networked machines, while its novel type system enables flexible and modular
+  program construction. Go compiles quickly to machine code yet has the
+  convenience of garbage collection and the power of run-time reflection. It's
+  a fast, statically typed, compiled language that feels like a dynamically
+  typed, interpreted language.
+endef
+
+ifeq ($(GO_DEFAULT_VERSION),$(GO_VERSION_MAJOR_MINOR))
+  ALT_PRIORITY:=500
+else
+  ALT_PRIORITY:=100
+endif
+
+# go tool requires source present:
+# https://github.com/golang/go/issues/4635
+define Package/$(PKG_NAME)
+  $(call Package/$(PKG_NAME)/Default)
+  TITLE+= (compiler)
+  DEPENDS+= +golang$(GO_VERSION_MAJOR_MINOR)-src
+  EXTRA_DEPENDS:=golang$(GO_VERSION_MAJOR_MINOR)-src (=$(PKG_VERSION)-r$(PKG_RELEASE))
+  PROVIDES:=@golang
+  $(if $(filter $(GO_DEFAULT_VERSION),$(GO_VERSION_MAJOR_MINOR)),DEFAULT_VARIANT:=1)
+  ALTERNATIVES:=\
+  $(ALT_PRIORITY):/usr/bin/go:/usr/lib/go-$(GO_VERSION_MAJOR_MINOR)/bin/go \
+  $(ALT_PRIORITY):/usr/bin/gofmt:/usr/lib/go-$(GO_VERSION_MAJOR_MINOR)/bin/gofmt
+endef
+
+define Package/$(PKG_NAME)/description
+  $(call Package/$(PKG_NAME)/Default/description)
+
+  This package provides an assembler, compiler, linker, and compiled libraries
+  for the Go programming language.
+endef
+
+define Package/$(PKG_NAME)-doc
+  $(call Package/$(PKG_NAME)/Default)
+  TITLE+= (documentation)
+  PKGARCH:=all
+  PROVIDES:=@golang-doc
+  $(if $(filter $(GO_DEFAULT_VERSION),$(GO_VERSION_MAJOR_MINOR)),DEFAULT_VARIANT:=1)
+endef
+
+define Package/$(PKG_NAME)-doc/description
+  $(call Package/$(PKG_NAME)/Default/description)
+
+  This package provides the documentation for the Go programming language.
+endef
+
+define Package/$(PKG_NAME)-misc
+  $(call Package/$(PKG_NAME)/Default)
+  TITLE+= (misc source files)
+  PKGARCH:=all
+  PROVIDES:=@golang-misc
+  $(if $(filter $(GO_DEFAULT_VERSION),$(GO_VERSION_MAJOR_MINOR)),DEFAULT_VARIANT:=1)
+endef
+
+define Package/$(PKG_NAME)-misc/description
+  $(call Package/$(PKG_NAME)/Default/description)
+
+  This package provides the Go compiler miscellaneous sources.
+endef
+
+define Package/$(PKG_NAME)-src
+  $(call Package/$(PKG_NAME)/Default)
+  TITLE+= (source files)
+  PKGARCH:=all
+  PROVIDES:=@golang-src
+  $(if $(filter $(GO_DEFAULT_VERSION),$(GO_VERSION_MAJOR_MINOR)),DEFAULT_VARIANT:=1)
+endef
+
+define Package/$(PKG_NAME)-src/description
+  $(call Package/$(PKG_NAME)/Default/description)
+
+  This package provides the Go programming language source files needed for
+  cross-compilation.
+endef
+
+define Package/$(PKG_NAME)-tests
+  $(call Package/$(PKG_NAME)/Default)
+  TITLE+= (compiler tests)
+  DEPENDS+= +golang$(GO_VERSION_MAJOR_MINOR)-src
+  EXTRA_DEPENDS:=golang$(GO_VERSION_MAJOR_MINOR)-src (=$(PKG_VERSION)-r$(PKG_RELEASE))
+  PKGARCH:=all
+  PROVIDES:=@golang-tests
+  $(if $(filter $(GO_DEFAULT_VERSION),$(GO_VERSION_MAJOR_MINOR)),DEFAULT_VARIANT:=1)
+endef
+
+define Package/$(PKG_NAME)-tests/description
+  $(call Package/$(PKG_NAME)/Default/description)
+
+  This package provides the Go compiler tests for stdlib.
+endef
+
+define Package/$(PKG_NAME)/install
+	$(call GoCompiler/Package/Install/Bin,$(1)/usr,target)
+endef
+
+define Package/$(PKG_NAME)-doc/install
+	$(call GoCompiler/Package/Install/Doc,$(1)/usr)
+endef
+
+define Package/$(PKG_NAME)-misc/install
+	$(call GoCompiler/Package/Install/Misc,$(1)/usr)
+endef
+
+define Package/$(PKG_NAME)-src/install
+	$(call GoCompiler/Package/Install/Src,$(1)/usr,target)
+endef
+
+define Package/$(PKG_NAME)-tests/install
+	$(call GoCompiler/Package/Install/Tests,$(1)/usr)
+endef
+
+# src/debug contains ELF executables as test data and they reference these
+# libraries we need to call this to pass CheckDependencies in package-pack.mk
+define Package/$(PKG_NAME)-tests/extra_provides
+	echo 'libc.so.6 libstdc++.so.6 libtiff.so.6' | tr ' ' '\n'
+endef
+
 $(eval $(call BuildPackage,$(PKG_NAME)))
 $(eval $(call BuildPackage,$(PKG_NAME)-doc))
 $(eval $(call BuildPackage,$(PKG_NAME)-misc))

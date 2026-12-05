@@ -18,10 +18,10 @@ PKG_SOURCE:=shared-mime-info-$(PKG_VERSION).tar.bz2
 PKG_SOURCE_URL:=https://gitlab.freedesktop.org/xdg/$(PKG_NAME)/-/archive/$(PKG_VERSION)
 PKG_HASH:=32dc32ae39ff1c1bf8434dd3b36770b48538a1772bc0298509d034f057005992
 
-PKG_BUILD_DEPENDS:=gettext-full/host
+NATIVE_DEV_DEPENDS:=glib2-dev libxml2-dev
+NATIVE_TOOL_DEPENDS:=gettext-tools
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
 
 define Package/shared-mime-info

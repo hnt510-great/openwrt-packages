@@ -25,13 +25,9 @@ PKG_MAINTAINER:=Hirokazu MORIKAWA <morikw2@gmail.com>
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-HOST_BUILD_PARALLEL:=1
 
-PKG_BUILD_DEPENDS:=icu/host
-HOST_BUILD_DEPENDS:=python3/host
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 
 TAR_OPTIONS+= icu/source --strip-components 2
 TAR_CMD=$(HOST_TAR) -C $(1) $(TAR_OPTIONS)
@@ -78,85 +74,40 @@ define Package/icu-data-tools/description
 endef
 
 CONFIGURE_CMD:= ./runConfigureICU
-CONFIGURE_ARGS:= \
-	Linux/gcc \
-	CC="$(TARGET_CC_NOCACHE)" \
-	CXX="$(TARGET_CXX_NOCACHE)" \
-	--target=$(GNU_TARGET_NAME) \
-	--host=$(GNU_TARGET_NAME) \
-	--build=$(GNU_HOST_NAME) \
-	--disable-debug \
-	--enable-release \
-	--enable-shared \
-	--enable-static \
-	--enable-draft \
-	--enable-renaming \
-	--disable-tracing \
-	--disable-extras \
-	--enable-dyload \
-	--with-data-packaging=archive \
-	--disable-tests \
-	--disable-samples \
-	--with-cross-build="$(STAGING_DIR_HOSTPKG)/share/icu/$(PKG_VERSION)" \
-	--prefix=/usr
-
-HOST_CONFIGURE_CMD:= ./runConfigureICU
-HOST_CONFIGURE_VARS:=
-ifeq ($(HOST_OS),Darwin)
-HOST_CONFIGURE_ARGS:= MacOSX
-else
-HOST_CONFIGURE_ARGS:= Linux/gcc
-endif
-HOST_CONFIGURE_ARGS+= \
-	--disable-debug \
-	--enable-release \
-	--enable-shared \
-	--enable-static \
-	--enable-draft \
-	--enable-renaming \
-	--disable-tracing \
-	--disable-extras \
-	--enable-dyload \
-	--prefix=$(STAGING_DIR_HOSTPKG)
+NATIVE_TOOL_DEPENDS:=python3
+NATIVE_CONFIGURE_ARGS += \
+	--disable-debug --enable-release --enable-shared --disable-static \
+	--enable-draft --enable-renaming --disable-tracing --disable-extras \
+	--enable-dyload --with-data-packaging=archive --disable-tests --disable-samples
 
 define Build/Prepare
 	$(call Build/Prepare/Default)
 	mkdir -p $(PKG_BUILD_DIR)/data/out
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_DIR) $(2)/bin
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/share/icu/$(PKG_VERSION)
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/icu/$(PKG_VERSION)/icudt*.dat $(1)/usr/share/icu/$(PKG_VERSION)/
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/icu-config $(1)/usr/bin/
-	$(SED) 's,^\(prefix\|execprefix\)=.*,\1=$(STAGING_DIR)/usr,g' $(1)/usr/bin/icu-config
-	$(LN) $(STAGING_DIR)/usr/bin/icu-config $(2)/bin/
+define Build/Compile
+	mkdir -p $(PKG_BUILD_DIR)/data/out/tmp
+	$(call Build/Compile/Default)
 endef
 
-define Host/Install
-	$(INSTALL_DIR)  $(STAGING_DIR_HOSTPKG)/share/icu/$(PKG_VERSION)/config
-	$(INSTALL_DIR)  $(STAGING_DIR_HOSTPKG)/share/icu/$(PKG_VERSION)/bin
-	$(INSTALL_DIR)  $(STAGING_DIR_HOSTPKG)/share/icu/$(PKG_VERSION)/lib
-	$(INSTALL_DATA) $(HOST_BUILD_DIR)/config/icucross.* $(STAGING_DIR_HOSTPKG)/share/icu/$(PKG_VERSION)/config/
-	$(INSTALL_BIN)  $(HOST_BUILD_DIR)/bin/icupkg $(STAGING_DIR_HOSTPKG)/share/icu/$(PKG_VERSION)/bin/
-	$(INSTALL_BIN)  $(HOST_BUILD_DIR)/bin/pkgdata $(STAGING_DIR_HOSTPKG)/share/icu/$(PKG_VERSION)/bin/
-ifeq ($(HOST_OS),Darwin)
-	$(CP)           $(HOST_BUILD_DIR)/lib/*.dylib* $(STAGING_DIR_HOSTPKG)/share/icu/$(PKG_VERSION)/lib/
-else
-	$(CP)           $(HOST_BUILD_DIR)/lib/*.so* $(STAGING_DIR_HOSTPKG)/share/icu/$(PKG_VERSION)/lib/
-endif
-	$(RM)           $(STAGING_DIR_HOSTPKG)/share/icu/current
-	(cd $(STAGING_DIR_HOSTPKG)/share/icu;$(LN) $(PKG_VERSION) current)
+define Package/icu-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for icu
+  DEPENDS:=+icu +icu-full-data
+endef
+
+define Package/icu-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,unicode) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libicu*.so) $(1)/usr/lib/
+	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,icu-*.pc) $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/icu/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so.* $(1)/usr/lib/
 endef
 
 define Package/icu-full-data/install
@@ -172,7 +123,7 @@ define Package/icu-data-tools/install
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/* $(1)/usr/sbin/
 endef
 
-$(eval $(call HostBuild))
 $(eval $(call BuildPackage,icu))
+$(eval $(call BuildPackage,icu-dev))
 $(eval $(call BuildPackage,icu-full-data))
 $(eval $(call BuildPackage,icu-data-tools))

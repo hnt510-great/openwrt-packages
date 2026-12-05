@@ -19,14 +19,12 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=Python-2.0.1 0BSD
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=python-flit-core/host
-HOST_BUILD_DEPENDS:=python3/host python-build/host python-installer/host python-flit-core/host
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-flit-core
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-typing-extensions
   SUBMENU:=Python
@@ -34,7 +32,7 @@ define Package/python3-typing-extensions
   CATEGORY:=Languages
   TITLE:=Backported and Experimental Type Hints
   URL:=https://github.com/python/typing_extensions
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-typing-extensions/description
@@ -51,4 +49,3 @@ endef
 $(eval $(call Py3Package,python3-typing-extensions))
 $(eval $(call BuildPackage,python3-typing-extensions))
 $(eval $(call BuildPackage,python3-typing-extensions-src))
-$(eval $(call HostBuild))

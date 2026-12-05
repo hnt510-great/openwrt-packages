@@ -49,13 +49,8 @@ define Package/giflib-utils/description
   These are the utilities that come with giflib.
 endef
 
-TARGET_CFLAGS += $(FPIC)
-TARGET_LDFLAGS += -Wl,--as-needed
-
-MAKE_FLAGS += \
-	CFLAGS="$(TARGET_CFLAGS)" \
-	LDFLAGS="$(TARGET_LDFLAGS)" \
-	PREFIX=$(CONFIGURE_PREFIX)
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
+NATIVE_MAKE_INSTALL_FLAGS += PREFIX=/usr
 
 ## Avoid 'convert' invocation during the build
 define Build/Prepare
@@ -63,16 +58,23 @@ define Build/Prepare
 	touch $(PKG_BUILD_DIR)/doc/giflib-logo.gif
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/{lib,include}
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgif.so* $(1)/usr/lib
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/libgif.a $(1)/usr/lib
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include
+define Package/giflib-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for giflib
+  DEPENDS:=+giflib
+endef
+
+define Package/giflib-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,gif_lib.h) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libgif.so) $(1)/usr/lib/
 endef
 
 define Package/giflib/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgif.so* $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgif.so.* $(1)/usr/lib
 endef
 
 define Package/giflib-utils/install
@@ -81,4 +83,5 @@ define Package/giflib-utils/install
 endef
 
 $(eval $(call BuildPackage,giflib))
+$(eval $(call BuildPackage,giflib-dev))
 $(eval $(call BuildPackage,giflib-utils))
