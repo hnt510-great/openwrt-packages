@@ -18,19 +18,11 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:sqlalchemy:mako
 
-PKG_HOST_ONLY:=1
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-build/host \
-	python-installer/host \
-	python-wheel/host \
-	python-markupsafe/host
-
 include ../pypi.mk
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
+
+NATIVE_TOOL_DEPENDS:=python3-build python3-installer python3-setuptools python3-wheel python3-markupsafe
 
 define Package/python3-mako
   SECTION:=lang
@@ -38,8 +30,7 @@ define Package/python3-mako
   SUBMENU:=Python
   TITLE:=Super-fast templating language
   URL:=https://www.makotemplates.org/
-  DEPENDS:=+python3-light +python3-urllib +python3-markupsafe
-  BUILDONLY:=1
+  DEPENDS:=+python3 +python3-markupsafe
 endef
 
 define Package/python3-mako/description
@@ -54,7 +45,10 @@ models available, while also maintaining close ties to Python calling
 and scoping semantics.
 endef
 
+define Py3Package/python3-mako/filespec
++|$(PYTHON3_PKG_DIR)
++|/usr/bin
+endef
+
 $(eval $(call Py3Package,python3-mako))
 $(eval $(call BuildPackage,python3-mako))
-$(eval $(call BuildPackage,python3-mako-src))
-$(eval $(call HostBuild))

@@ -28,31 +28,44 @@ define Package/libpciaccess
   CATEGORY:=Libraries
   TITLE:=Generic PCI access library
   URL:=https://gitlab.freedesktop.org/xorg/lib/libpciaccess
+  DEPENDS:=+LIBPCIACCESS_ZLIB:zlib
 endef
 
-MESON_ARGS += -Dzlib=disabled
-
-define Build/InstallDev
-	$(INSTALL_DIR) \
-	  $(1)/usr/include \
-	  $(1)/usr/lib
-
-	$(CP) \
-	  $(PKG_INSTALL_DIR)/usr/include/* \
-	  $(1)/usr/include/
-
-	$(CP) \
-	  $(PKG_INSTALL_DIR)/usr/lib/{pkgconfig,*.so*} \
-	  $(1)/usr/lib/
+define Package/libpciaccess/config
+config LIBPCIACCESS_ZLIB
+	bool "Read compressed PCI IDs with zlib"
+	depends on PACKAGE_libpciaccess
+	default n
 endef
+
+NATIVE_DEV_DEPENDS:=LIBPCIACCESS_ZLIB:zlib-dev
+PKG_CONFIG_DEPENDS+=CONFIG_LIBPCIACCESS_ZLIB
+MESON_ARGS += -Dzlib=$(if $(CONFIG_LIBPCIACCESS_ZLIB),enabled,disabled)
 
 define Package/libpciaccess/install
 	$(INSTALL_DIR) \
 	  $(1)/usr/lib
 
 	$(CP) \
-	  $(PKG_INSTALL_DIR)/usr/lib/*.so* \
+	  $(PKG_INSTALL_DIR)/usr/lib/*.so.* \
 	  $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libpciaccess))
+
+define Package/libpciaccess-dev
+  $(call Package/libpciaccess)
+  TITLE+= development files
+  ABI_VERSION:=
+  DEPENDS:=+libpciaccess
+endef
+
+define Package/libpciaccess-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/pciaccess.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpciaccess.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/pciaccess.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libpciaccess-dev))

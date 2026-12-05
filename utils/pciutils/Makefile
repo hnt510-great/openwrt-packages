@@ -40,35 +40,16 @@ define Package/libpci
   SECTION:=libs
   CATEGORY:=Libraries
   TITLE:=Linux PCI Libraries
+  DEPENDS:=+libkmod
   URL:=https://mj.ucw.cz/sw/pciutils/
 endef
 
-TARGET_CFLAGS += $(FPIC)
+NATIVE_DEV_DEPENDS:=libkmod-dev
+NATIVE_MAKE_FLAGS+=PREFIX=/usr SHAREDIR=/usr/share/hwdata HWDB=no ZLIB=no SHARED=yes
+NATIVE_MAKE_INSTALL_FLAGS+=$(NATIVE_MAKE_FLAGS)
 
-MAKE_FLAGS += \
-	CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS)" \
-	PREFIX="/usr" \
-	HOST="Linux" \
-	HWDB="no" \
-	ZLIB="no" \
-	SHARED="yes"
-
-ifneq ($(CONFIG_USE_GLIBC),)
-TARGET_LDFLAGS += -lresolv
-endif
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpci.so.3 \
-		$(PKG_INSTALL_DIR)/usr/lib/libpci.so
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_BUILD_DIR)/lib/libpci.pc $(1)/usr/lib/pkgconfig
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/libpci.pc
-	$(SED) 's,/usr/lib,$$$${prefix}/lib,g' $(1)/usr/lib/pkgconfig/libpci.pc
-	$(INSTALL_DIR) $(1)/usr/include/pci
-	$(CP) $(foreach i,pci.h config.h header.h types.h, \
-		$(PKG_BUILD_DIR)/lib/$(i)) $(1)/usr/include/pci
+define Build/Install
+	$(call Build/Install/Default,install install-lib)
 endef
 
 define Package/pciutils/install
@@ -79,9 +60,25 @@ endef
 
 define Package/libpci/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpci.so.* $(1)/usr/lib/
 endef
-
 
 $(eval $(call BuildPackage,libpci))
 $(eval $(call BuildPackage,pciutils))
+
+define Package/libpci-dev
+  $(call Package/libpci)
+  TITLE+= development files
+  ABI_VERSION:=
+  DEPENDS:=+libpci
+endef
+
+define Package/libpci-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/pci $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpci.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libpci.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libpci-dev))

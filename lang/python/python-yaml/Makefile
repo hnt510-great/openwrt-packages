@@ -20,14 +20,13 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:pyyaml:pyyaml
 
-PKG_BUILD_DEPENDS:=python-cython/host
-HOST_BUILD_DEPENDS:=python-cython/host
-
 include ../pypi.mk
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
+
+NATIVE_DEV_DEPENDS:=python3-dev libyaml-dev
+
+NATIVE_TOOL_DEPENDS:=python3-build python3-installer python3-setuptools python3-wheel python3-cython
 
 define Package/python3-yaml
   SECTION:=lang
@@ -35,7 +34,7 @@ define Package/python3-yaml
   SUBMENU:=Python
   TITLE:=YAML parser and emitter
   URL:=https://github.com/yaml/pyyaml
-  DEPENDS:=+libyaml +python3-light
+  DEPENDS:=+libyaml +python3
 endef
 
 define Package/python3-yaml/description
@@ -46,5 +45,3 @@ PYTHON3_PKG_BUILD_VARS:=PYYAML_FORCE_LIBYAML=1
 
 $(eval $(call Py3Package,python3-yaml))
 $(eval $(call BuildPackage,python3-yaml))
-$(eval $(call BuildPackage,python3-yaml-src))
-$(eval $(call HostBuild))

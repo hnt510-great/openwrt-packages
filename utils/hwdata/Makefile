@@ -42,13 +42,6 @@ define Package/pnpids
   URL:=https://github.com/vcrhonek/hwdata
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/share/hwdata
-	$(CP) $(PKG_INSTALL_DIR)/usr/share/hwdata/* $(1)/usr/share/hwdata
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/*/pkgconfig/hwdata.pc $(1)/usr/lib/pkgconfig
-endef
-
 define Package/pciids/install
 	$(INSTALL_DIR) $(1)/usr/share/hwdata
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/hwdata/pci.ids $(1)/usr/share/hwdata
@@ -67,3 +60,20 @@ endef
 $(eval $(call BuildPackage,pciids))
 $(eval $(call BuildPackage,pnpids))
 $(eval $(call BuildPackage,usbids))
+
+define Package/hwdata-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Hardware IDs development files
+  PKGARCH:=all
+  ABI_VERSION:=
+  DEPENDS:=+pciids +pnpids +usbids
+endef
+
+define Package/hwdata-dev/install
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig $(1)/usr/share/hwdata
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/pkgconfig/hwdata.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/hwdata/{oui,iab}.txt $(1)/usr/share/hwdata/
+endef
+
+$(eval $(call BuildPackage,hwdata-dev))

@@ -24,7 +24,6 @@ PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 
 define Package/libyaml
   SUBMENU:=Languages
@@ -34,23 +33,26 @@ define Package/libyaml
   URL:=https://pyyaml.org/wiki/LibYAML
 endef
 
-TARGET_CFLAGS += $(FPIC)
-
-HOST_CONFIGURE_ARGS += --disable-shared
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/yaml.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libyaml*.{a,so*} $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/yaml*.pc $(1)/usr/lib/pkgconfig/
-endef
-
 define Package/libyaml/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libyaml*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libyaml*.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libyaml))
-$(eval $(call HostBuild))
+
+define Package/libyaml-dev
+  $(call Package/libyaml)
+  TITLE+= development files
+  ABI_VERSION:=
+  DEPENDS:=+libyaml
+endef
+
+define Package/libyaml-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/yaml.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libyaml.{a,so} $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/yaml-0.1.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libyaml-dev))

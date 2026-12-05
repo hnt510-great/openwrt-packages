@@ -17,15 +17,13 @@ PKG_MAINTAINER:=Ted Hess <thess@kitschensync.net>
 
 PKG_BUILD_FLAGS:=no-mips16
 
-PKG_BUILD_DEPENDS:=!USE_GLIBC:argp-standalone
 PKG_CONFIG_DEPENDS:= \
-	CONFIG_BUILD_NLS \
 	CONFIG_PACKAGE_v4l-utils \
 	CONFIG_PACKAGE_edid-decode
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
-include $(INCLUDE_DIR)/nls.mk
+NATIVE_DEV_DEPENDS:=systemd-dev
 
 define Package/libv4l/Default
   TITLE:=Video 4 Linux
@@ -52,7 +50,6 @@ define Package/libv4l
   SECTION:=libs
   CATEGORY:=Libraries
   TITLE+= wrapper libraries
-  DEPENDS:=$(ICONV_DEPENDS)
   LICENSE:=LGPL-2.1-or-later
   LICENSE_FILES:=COPYING.libv4l
 endef
@@ -66,7 +63,7 @@ define Package/v4l-utils
   SECTION:=utils
   CATEGORY:=Utilities
   TITLE+= utilities
-  DEPENDS:=+libudev +libv4l +libstdcpp $(ICONV_DEPENDS) $(INTL_DEPENDS)
+  DEPENDS:=+libudev +libv4l +libstdcpp
   LICENSE:=GPL-2.0-or-later
   LICENSE_FILES:=COPYING
 endef
@@ -100,17 +97,6 @@ MESON_ARGS += \
 	-Dv4l-utils=$(if $(CONFIG_PACKAGE_v4l-utils)$(CONFIG_PACKAGE_edid-decode),true,false) \
 	-Ddoxygen-doc=disabled
 
-TARGET_LDFLAGS += -Wl,--gc-sections
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libv4l{1,2,convert,2rds}.{a,so*} $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libv4l{1,2,convert,2rds}.pc $(1)/usr/lib/pkgconfig/
-endef
-
 define Package/libv4l/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libv4l{1,2,convert,2rds}.so.* $(1)/usr/lib/
@@ -138,3 +124,20 @@ endef
 $(eval $(call BuildPackage,libv4l))
 $(eval $(call BuildPackage,v4l-utils))
 $(eval $(call BuildPackage,edid-decode))
+
+define Package/libv4l-dev
+  $(call Package/libv4l)
+  TITLE+= development files
+  ABI_VERSION:=
+  DEPENDS:=+libv4l
+endef
+
+define Package/libv4l-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libv4l{1,2,convert,2rds}.{a,so} $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libv4l{1,2,convert,2rds}.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libv4l-dev))

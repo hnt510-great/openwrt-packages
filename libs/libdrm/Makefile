@@ -29,6 +29,8 @@ PKG_CONFIG_DEPENDS:= \
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 
+NATIVE_DEV_DEPENDS:=PACKAGE_libdrm-intel:libpciaccess-dev
+
 define Package/libdrm/Default
   SECTION:=libs
   CATEGORY:=Libraries
@@ -172,15 +174,6 @@ MESON_ARGS += \
 	-Dinstall-test-programs=$(if $(CONFIG_PACKAGE_libdrm-tests),true,false) \
 	-Dudev=false
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib*.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig
-endef
-
 define Package/libdrm/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdrm.so.* $(1)/usr/lib/
@@ -241,3 +234,23 @@ $(eval $(call BuildPackage,libdrm-omap))
 $(eval $(call BuildPackage,libdrm-radeon))
 $(eval $(call BuildPackage,libdrm-tegra))
 $(eval $(call BuildPackage,libdrm-tests))
+
+define Package/libdrm-dev
+  $(call Package/libdrm)
+  TITLE+= development files
+  ABI_VERSION:=
+  DEPENDS:=+libdrm +PACKAGE_libdrm-amdgpu:libdrm-amdgpu +PACKAGE_libdrm-etnaviv:libdrm-etnaviv \
+	+PACKAGE_libdrm-intel:libdrm-intel +PACKAGE_libdrm-intel:libpciaccess-dev \
+	+PACKAGE_libdrm-nouveau:libdrm-nouveau +PACKAGE_libdrm-omap:libdrm-omap \
+	+PACKAGE_libdrm-radeon:libdrm-radeon +PACKAGE_libdrm-tegra:libdrm-tegra
+endef
+
+define Package/libdrm-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdrm*.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libdrm*.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libdrm-dev))
