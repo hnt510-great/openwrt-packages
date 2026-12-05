@@ -24,6 +24,8 @@ PKG_CPE_ID:=cpe:/a:media-libs:libid3tag
 
 CMAKE_BINARY_SUBDIR:=openwrt-build
 
+NATIVE_DEV_DEPENDS:=zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -40,11 +42,17 @@ define Package/libid3tag/description
 	ID3v1 and the various versions of ID3v2.
 endef
 
-define Build/InstallDev
+define Package/libid3tag-dev
+  $(call Package/libid3tag)
+  TITLE+= development files
+  DEPENDS:=+libid3tag
+endef
+
+define Package/libid3tag-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/id3tag.h $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libid3tag.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libid3tag.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/id3tag.pc $(1)/usr/lib/pkgconfig/
 endef
@@ -55,3 +63,4 @@ define Package/libid3tag/install
 endef
 
 $(eval $(call BuildPackage,libid3tag))
+$(eval $(call BuildPackage,libid3tag-dev))

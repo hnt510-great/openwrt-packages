@@ -57,10 +57,11 @@ define Package/libogg-dev
 endef
 
 define Package/libogg-dev/install
-	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig $(1)/usr/share/aclocal
 	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,ogg) $(1)/usr/include/
 	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libogg.so) $(1)/usr/lib/
 	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,ogg.pc) $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/aclocal/ogg.m4 $(1)/usr/share/aclocal/
 endef
 
 $(eval $(call BuildPackage,libogg))

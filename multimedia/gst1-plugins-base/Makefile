@@ -25,7 +25,8 @@ PKG_CPE_ID:=cpe:/a:gstreamer:gst-plugins-base
 NATIVE_DEV_DEPENDS:=gstreamer1-dev PACKAGE_gst1-mod-pango:libpango-dev \
 	PACKAGE_libgst1gl:libmesa-dev PACKAGE_libgst1gl:libpng-dev PACKAGE_libgst1gl:libjpeg-turbo-dev \
 	PACKAGE_gst1-mod-alsa:alsa-lib-dev PACKAGE_gst1-mod-ogg:libogg-dev \
-	PACKAGE_gst1-mod-vorbis:libvorbis-dev PACKAGE_gst1-mod-opus:libopus-dev
+	PACKAGE_gst1-mod-vorbis:libvorbis-dev PACKAGE_gst1-mod-opus:libopus-dev \
+	PACKAGE_gst1-mod-theora:libtheora-dev PACKAGE_gst1-mod-ivorbisdec:libvorbisidec-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -199,7 +200,9 @@ define Package/gst1-plugins-base-dev
   CATEGORY:=Development
   SUBMENU:=Libraries
   TITLE:=GStreamer base libraries development files
-  DEPENDS:=+gstreamer1-dev +libgst1app +libgst1audio +libgst1pbutils +libgst1video +libgst1allocators
+  DEPENDS:=+gstreamer1-dev +libdrm-dev +zlib-dev +libgst1app +libgst1audio +libgst1pbutils +libgst1video +libgst1allocators \
+	+libgst1fft +libgst1riff +libgst1rtp +libgst1rtsp +libgst1sdp +libgst1tag \
+	+PACKAGE_libgst1gl:libgst1gl +PACKAGE_libgst1gl:libglvnd-dev
 endef
 
 define Package/gst1-plugins-base-dev/install

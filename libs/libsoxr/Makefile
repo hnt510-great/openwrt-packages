@@ -46,7 +46,22 @@ CMAKE_OPTIONS += \
 
 define Package/libsoxr/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsoxr.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsoxr.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libsoxr))
+
+define Package/libsoxr-dev
+  $(call Package/libsoxr)
+  TITLE+= development files
+  DEPENDS:=+libsoxr
+endef
+
+define Package/libsoxr-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/. $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libsoxr-dev))

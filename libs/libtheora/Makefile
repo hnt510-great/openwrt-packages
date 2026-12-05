@@ -19,7 +19,7 @@ PKG_LICENSE_FILES:=COPYING LICENSE
 PKG_CPE_ID:=cpe:/a:xiph:theora
 
 PKG_FIXUP:=autoreconf
-PKG_BUILD_DEPENDS:=libvorbis
+NATIVE_DEV_DEPENDS:=libogg-dev libvorbis-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -43,7 +43,7 @@ features supported by the decoder to improve over what is
 is possible with VP3.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-examples \
 	--disable-oggtest \
 	--disable-vorbistest \
@@ -52,22 +52,29 @@ CONFIGURE_ARGS += \
 # --disable-asm on pre-ARMv7 ARM so we don't emit assembler which cannot be executed
 ifeq ($(ARCH),arm)
 ifeq ($(findstring armv7,$(TARGET_CFLAGS))$(findstring armv8,$(TARGET_CFLAGS)),)
-CONFIGURE_ARGS += --disable-asm
+NATIVE_CONFIGURE_ARGS += --disable-asm
 endif
 endif
 
-define Build/InstallDev
+define Package/libtheora-dev
+  $(call Package/libtheora)
+  TITLE+= development files
+  DEPENDS:=+libtheora +libogg-dev
+endef
+
+define Package/libtheora-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/theora/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/theora/* $(1)/usr/include/theora/
 	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.{so*,a,la} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/* $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/libtheora/install
 	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libtheora))
+$(eval $(call BuildPackage,libtheora-dev))

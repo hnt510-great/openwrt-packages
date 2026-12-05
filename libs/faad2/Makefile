@@ -76,5 +76,20 @@ define Package/libfaad2/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfaad.so.* $(1)/usr/lib/
 endef
 
+define Package/libfaad2-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=FAAD2 development files
+  DEPENDS:=+libfaad2
+endef
+
+define Package/libfaad2-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfaad.so $(1)/usr/lib/
+endef
+
 $(eval $(call BuildPackage,faad2))
 $(eval $(call BuildPackage,libfaad2))
+$(eval $(call BuildPackage,libfaad2-dev))

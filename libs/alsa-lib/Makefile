@@ -77,10 +77,11 @@ define Package/alsa-lib-dev
 endef
 
 define Package/alsa-lib-dev/install
-	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig $(1)/usr/share/aclocal
 	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,alsa) $(1)/usr/include/
-	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libasound.so) $(1)/usr/lib/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libasound.so libatopology.so) $(1)/usr/lib/
 	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,alsa.pc) $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/aclocal/alsa.m4 $(1)/usr/share/aclocal/
 endef
 
 define Package/alsa-lib/install

@@ -57,7 +57,7 @@ define Package/libwacom-dev
   CATEGORY:=Development
   SUBMENU:=Libraries
   TITLE:=Development files for libwacom
-  DEPENDS:=+libwacom +libgudev-dev +glib2-dev
+  DEPENDS:=+libwacom +libgudev-dev +glib2-dev +libevdev-dev
 endef
 
 define Package/libwacom-dev/install

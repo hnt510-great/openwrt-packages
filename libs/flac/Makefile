@@ -60,7 +60,23 @@ endef
 
 define Package/libflac/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libFLAC.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libFLAC.so.* $(1)/usr/lib/
+endef
+
+define Package/libflac-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=FLAC development files
+  DEPENDS:=+libflac
+endef
+
+define Package/libflac-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/FLAC $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libFLAC.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/flac.pc $(1)/usr/lib/pkgconfig/
 endef
 
 $(eval $(call BuildPackage,libflac))
+$(eval $(call BuildPackage,libflac-dev))

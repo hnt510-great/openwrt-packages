@@ -24,6 +24,12 @@ PKG_CPE_ID:=cpe:/a:freedesktop:gst-plugins-bad
 
 PKG_CONFIG_DEPENDS += CONFIG_PACKAGE_gst1-mod-unixfd
 
+NATIVE_DEV_DEPENDS:=gst1-plugins-base-dev PACKAGE_gst1-mod-faad:libfaad2-dev \
+	PACKAGE_libgst1gl:libmesa-dev PACKAGE_libgst1gl:libwayland-dev \
+	PACKAGE_libgst1gl:wayland-protocols-dev PACKAGE_libgst1gl:libgudev-dev \
+	TARGET_x86:libva-dev TARGET_x86:libdrm-dev
+NATIVE_TOOL_DEPENDS:=gettext-tools PACKAGE_libgst1gl:wayland-scanner
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -63,6 +69,10 @@ define Package/gstreamer1-plugins-bad
   $(call Package/gstreamer1-bad/Default)
   TITLE+= plugins collection (bad)
   DEPENDS:=+ALL:gst1-plugins-bad +gstreamer1-plugins-base
+endef
+
+define Package/gstreamer1-plugins-bad/install
+	true
 endef
 
 define Package/gstreamer1-plugins-bad/config

@@ -239,10 +239,11 @@ define Package/libpulse-dev
 endef
 
 define Package/libpulse-dev/install
-	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig $(1)/usr/lib/cmake/PulseAudio
 	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,pulse) $(1)/usr/include/
 	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libpulse.so libpulse-simple.so) $(1)/usr/lib/
 	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,libpulse*.pc) $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/cmake/PulseAudio/*.cmake $(1)/usr/lib/cmake/PulseAudio/
 	$(if $(CONFIG_PACKAGE_libpulse-mainloop-glib),$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpulse-mainloop-glib.so $(1)/usr/lib/)
 endef
 

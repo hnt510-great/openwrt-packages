@@ -18,7 +18,8 @@ PKG_MAINTAINER:=Ted Hess <thess@kitschensync.net>
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=COPYING
 
-PKG_FIXUP:=autoreconf
+NATIVE_DEV_DEPENDS:=libogg-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
 PKG_INSTALL:=1
 PKG_BUILD_FLAGS:=no-mips16
 
@@ -38,14 +39,25 @@ define Package/libvorbisidec/description
   Tremor is a decoder only.
 endef
 
-TARGET_CFLAGS += $(FPIC)
-CONFIGURE_ARGS += --enable-shared --enable-static
+NATIVE_EXTRA_CFLAGS += -fPIC
+NATIVE_CONFIGURE_ARGS += --enable-shared --enable-static
 
-define Build/InstallDev
+define Build/Configure
+	$(NATIVE_PKG_RUN) -- /usr/bin/autoreconf -fi
+	$(call Build/Configure/Default)
+endef
+
+define Package/libvorbisidec-dev
+  $(call Package/libvorbisidec)
+  TITLE+= development files
+  DEPENDS:=+libvorbisidec +libogg-dev
+endef
+
+define Package/libvorbisidec-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/tremor $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libvorbisidec.{a,so*} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libvorbisidec.a $(PKG_INSTALL_DIR)/usr/lib/libvorbisidec.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/* $(1)/usr/lib/pkgconfig/
 endef
@@ -56,3 +68,4 @@ define Package/libvorbisidec/install
 endef
 
 $(eval $(call BuildPackage,libvorbisidec))
+$(eval $(call BuildPackage,libvorbisidec-dev))

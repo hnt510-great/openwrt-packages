@@ -20,7 +20,8 @@ PKG_MAINTAINER:=Ted Hess <thess@kitschensync.net>
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 
-PKG_FIXUP:=autoreconf
+NATIVE_DEV_DEPENDS:=alsa-lib-dev libncurses-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool gettext-tools
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
@@ -50,7 +51,7 @@ define Package/alsa-utils-tests
   URL:=https://www.alsa-project.org/
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-rpath \
 	--disable-alsatest \
 	--disable-bat \
@@ -58,13 +59,17 @@ CONFIGURE_ARGS += \
 	--disable-rst2man \
 	--with-curses=ncursesw
 
-CONFIGURE_VARS += \
-	ac_cv_header_samplerate_h=no
+NATIVE_EXTRA_ENV:=ac_cv_header_samplerate_h=no
 
-TARGET_LDFLAGS += -latopology
+NATIVE_EXTRA_LDFLAGS += -latopology
+
+define Build/Configure
+	$(NATIVE_PKG_RUN) -- /usr/bin/autoreconf -fi
+	$(call Build/Configure/Default)
+endef
 
 define Package/alsa-utils/install
-	$(INSTALL_DIR) $(1)/usr/{s,}bin
+	$(INSTALL_DIR) $(1)/usr/sbin $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/amixer $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/alsamixer $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/aplay $(1)/usr/bin/
@@ -92,7 +97,7 @@ define Package/alsa-utils-seq/install
 endef
 
 define Package/alsa-utils-tests/install
-	$(INSTALL_DIR) $(1)/usr/{s,}bin
+	$(INSTALL_DIR) $(1)/usr/sbin $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/speaker-test $(1)/usr/bin/
 	$(INSTALL_DIR) $(1)/usr/share/sounds/alsa
 	$(INSTALL_DATA) \

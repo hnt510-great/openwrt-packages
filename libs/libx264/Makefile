@@ -25,29 +25,11 @@ PKG_INSTALL:=1
 
 include $(INCLUDE_DIR)/package.mk
 
-TARGET_CFLAGS:=$(filter-out -O%,$(TARGET_CFLAGS))
-MAKE_FLAGS:=$(filter-out LD=%,$(MAKE_FLAGS)) LD="$(TARGET_CC) -o"
+NATIVE_TOOL_DEPENDS:=nasm
+NATIVE_CONFIGURE_ARGS += --enable-lto
+NATIVE_MAKE_FLAGS += LD="gcc -o"
 
-# Instead of blacklisting a boatload of platforms just enable
-# optimization where it makes sense (matters) ie ARMv7+ and x86_64
-
-ifneq ($(findstring cortex-a,$(CONFIG_CPU_TYPE)),)
-  CONFIGURE_ARGS += --enable-lto
-else
-  ifneq ($(CONFIG_TARGET_x86_64),)
-    CONFIGURE_ARGS += --enable-lto
-    ifeq ($(CONFIG_NASM),y)
-      CONFIGURE_VARS+= AS=nasm
-      MAKE_FLAGS+= AS=nasm
-    endif
-  else
-    CONFIGURE_VARS+= AS=
-    MAKE_FLAGS+= AS=
-    CONFIGURE_ARGS += --disable-asm
-  endif
-endif
-
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 		--disable-cli \
 		--enable-shared \
 		--disable-opencl \
@@ -70,18 +52,24 @@ define Package/libx264/description
   video streams into the H.264/MPEG-4 AVC compression format.
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/x264/
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/* $(1)/usr/lib/pkgconfig/
-endef
-
 define Package/libx264/install
 	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libx264))
+
+define Package/libx264-dev
+  $(call Package/libx264)
+  TITLE+= development files
+  DEPENDS:=+libx264
+endef
+
+define Package/libx264-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/. $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libx264-dev))

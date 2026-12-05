@@ -22,7 +22,8 @@ PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:gstreamer:good_plug-ins
 
-NATIVE_DEV_DEPENDS:=gst1-plugins-base-dev PACKAGE_gst1-mod-pulse:libpulse-dev \
+NATIVE_DEV_DEPENDS:=gst1-plugins-base-dev libdrm-dev PACKAGE_gst1-mod-pulse:libpulse-dev \
+	PACKAGE_gst1-mod-flac:libflac-dev PACKAGE_gst1-mod-mpg123:libmpg123-dev \
 	PACKAGE_gst1-mod-adaptivedemux2:libnettle-dev
 
 include $(INCLUDE_DIR)/package.mk

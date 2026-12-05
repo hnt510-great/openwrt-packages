@@ -56,6 +56,12 @@ define Package/glib2-utils/description
   GLib runtime schema compiler, GIO module cache tool, and gsettings utility.
 endef
 
+define Package/gdbus
+  $(call Package/glib2/default)
+  TITLE:=GDBus command-line utility
+  DEPENDS:=+glib2
+endef
+
 define Package/glib2-dev
 $(call Package/glib2/default)
   SECTION:=devel
@@ -105,6 +111,11 @@ define Package/glib2-utils/install
 		$(1)/usr/bin/
 	$(INSTALL_BIN) ./files/glib2-cache-update $(1)/usr/libexec/
 	$(INSTALL_BIN) ./files/glib2-cache-update $(1)/etc/uci-defaults/95-glib2-cache
+endef
+
+define Package/gdbus/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/gdbus $(1)/usr/bin/
 endef
 
 define Package/glib2-dev/install
@@ -168,6 +179,7 @@ endef
 
 $(eval $(call BuildPackage,glib2))
 $(eval $(call BuildPackage,glib2-utils))
+$(eval $(call BuildPackage,gdbus))
 $(eval $(call BuildPackage,glib2-dev))
 $(eval $(call BuildPackage,libgirepository2))
 $(eval $(call BuildPackage,libgirepository2-dev))

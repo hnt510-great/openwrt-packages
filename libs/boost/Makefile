@@ -25,9 +25,7 @@ PKG_LICENSE_FILES:=LICENSE_1_0.txt
 PKG_CPE_ID:=cpe:/a:boost:boost
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)_$(PKG_SOURCE_VERSION)
-HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/$(PKG_NAME)_$(PKG_SOURCE_VERSION)
 
-HOST_BUILD_PARALLEL:=1
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16 gc-sections lto
 
@@ -82,7 +80,11 @@ define Package/boost/description
   See more at https://www.boost.org/libraries/1.92.0/grid/
 endef
 
-PKG_BUILD_DEPENDS:=boost/host
+NATIVE_DEV_DEPENDS:=PACKAGE_boost-iostreams:zlib-dev PACKAGE_boost-iostreams:liblzma-dev \
+	PACKAGE_boost-iostreams:libbz2-dev PACKAGE_boost-iostreams:libzstd-dev \
+	PACKAGE_boost-locale:icu-dev PACKAGE_boost-regex:icu-dev \
+	PACKAGE_boost-cobalt:libopenssl-dev PACKAGE_boost-python3:python3-dev
+NATIVE_TOOL_DEPENDS:=PACKAGE_boost-python3:python3
 
 include ../../lang/python/python3-version.mk
 BOOST_PYTHON3_VER=$(PYTHON3_VERSION)
@@ -281,12 +283,9 @@ define Package/boost-test
 	DEPENDS+=+boost-timer +boost-regex
 endef
 
-define Build/Configure
-endef
-
 define Package/boost/Default/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/lib/libboost_$(2)*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/lib/libboost_$(2)*.so.* $(1)/usr/lib/
 endef
 
 # 1: short name
@@ -349,143 +348,66 @@ $(eval $(call DefineBoostLibrary,type_erasure,chrono thread))
 $(eval $(call DefineBoostLibrary,url))
 $(eval $(call DefineBoostLibrary,wave,date_time thread filesystem container serialization regex))
 
-include $(INCLUDE_DIR)/host-build.mk
-
-define Host/Compile
-	# b2 does not provide a configure-script nor a Makefile
-	( cd $(HOST_BUILD_DIR)/tools/build/src/engine ; ./build.sh gcc )
-
-	( cd $(HOST_BUILD_DIR) ; \
-		./bootstrap.sh --prefix=$(STAGING_DIR_HOSTPKG) \
-			--with-libraries=context,filesystem,program_options,regex ;\
-		./b2 --ignore-site-config install )
-endef
-
-CONFIGURE_PREFIX:=$(PKG_INSTALL_DIR)
-TARGET_LDFLAGS += -pthread -lrt -lstdc++ -Wl,--as-needed,--print-gc-sections
-
-TARGET_CFLAGS += \
-	$(if $(CONFIG_SOFT_FLOAT),-DBOOST_NO_FENV_H) -fPIC
-
-ifeq ($(word 1,$(subst ., ,$(call qstrip,$(CONFIG_GCC_VERSION)))),11)
-    EXTRA_CXXFLAGS += -std=gnu++20
-else
-    EXTRA_CXXFLAGS += -std=gnu++23
-endif
-
-ifneq ($(findstring mips,$(ARCH)),)
-    BOOST_ABI = o32
-    ifneq ($(findstring 64,$(ARCH)),)
-        BOOST_ABI = n64
-    endif
-else ifneq ($(findstring arm,$(ARCH)),)
-    BOOST_ABI = aapcs
-else ifeq ($(ARCH),aarch64)
-    BOOST_ABI = aapcs
-else
-    BOOST_ABI = sysv
-endif
-
 comma := ,
+BOOST_SELECTED_LIBS = $(foreach lib,$(filter-out python3 wserialization,$(BOOST_LIBS)),\
+	$(if $(CONFIG_PACKAGE_boost-$(lib)),$(lib))) $(if $(CONFIG_PACKAGE_boost-python3),python)
+
+define Build/Configure
+	$(NATIVE_PKG_RUN) -- ./bootstrap.sh --with-toolset=gcc
+endef
 
 define Build/Compile
-	$(info Selected Boost API $(BOOST_ABI) for architecture $(ARCH) and cpu type $(CONFIG_CPU_TYPE) $(if $(CONFIG_CPU_SUBTYPE),and cpu subtype $(CONFIG_CPU_SUBTYPE),))
-	( cd $(PKG_BUILD_DIR) ; \
-		echo "using gcc : $(GCC_VERSION) : $(GNU_TARGET_NAME)-gcc : <compileflags>\"$(TARGET_CFLAGS)\" <cxxflags>\"$(TARGET_CXXFLAGS) $(EXTRA_CXXFLAGS)\" <linkflags>\"$(TARGET_LDFLAGS)\" ;" > \
-			tools/build/src/user-config.jam ; \
-		b2 \
-			$(CONFIGURE_ARGS) \
-			--ignore-site-config \
-			--toolset=gcc abi=$(BOOST_ABI) \
-			--disable-long-double \
-			$(if $(CONFIG_boost-compile-visibility-global), visibility=global,) \
-			$(if $(CONFIG_boost-compile-visibility-protected), visibility=protected,) \
-			$(if $(CONFIG_boost-compile-visibility-hidden), visibility=hidden,) \
-			$(if $(CONFIG_boost-variant-release), variant=release,) \
-			$(if $(CONFIG_boost-variant-debug), variant=debug,) \
-			$(if $(CONFIG_boost-variant-profile), variant=profile,) \
-			$(if $(CONFIG_boost-use-name-tags),--layout=tagged,--layout=system) \
-			$(if $(CONFIG_boost-build-type-complete),--build-type=complete,--build-type=minimal) \
-			$(if $(CONFIG_boost-shared-libs),link=shared,) \
-			$(if $(CONFIG_boost-static-libs),link=static,) \
-			$(if $(CONFIG_boost-static-and-shared-libs),link=static$(comma)shared,) \
-			$(if $(CONFIG_boost-runtime-shared),runtime-link=shared,) \
-			$(if $(CONFIG_boost-runtime-static),runtime-link=static,) \
-			$(if $(CONFIG_boost-runtime-static-and-shared),runtime-link=shared$(comma)static,) \
-			$(if $(CONFIG_boost-single-thread),threading=single,) \
-			threading=multi \
-			--without-mpi \
-			$(if $(CONFIG_boost-graph-parallel),,--without-graph_parallel) \
-			$(if $(CONFIG_PACKAGE_boost-test),,--without-test) \
-			--without-python \
-			$(foreach lib,$(BOOST_LIBS), \
-				$(if $(findstring python3,$(lib)),, \
-					$(if $(CONFIG_PACKAGE_boost-$(lib)),, \
-						$(if $(findstring wserialization,$(lib)),,--without-$(lib)) \
-					) \
-				) \
-			) \
-			$(if $(CONFIG_PACKAGE_boost-locale),boost.locale.std=off boost.locale.posix=off) \
-			\
-			$(if $(CONFIG_PACKAGE_boost-iostreams),-sNO_BZIP2=1 -sZLIB_INCLUDE=$(STAGING_DIR)/usr/include \
-				-sZLIB_LIBPATH=$(STAGING_DIR)/usr/lib) \
-			install ;\
-			$(if $(CONFIG_PACKAGE_boost-python3), \
-				echo "using gcc : $(GCC_VERSION) : $(GNU_TARGET_NAME)-gcc : <compileflags>\"$(TARGET_CFLAGS) -I$(STAGING_DIR)/usr/include/python$(BOOST_PYTHON3_VER)/ \" <cxxflags>\"$(TARGET_CXXFLAGS) $(EXTRA_CXXFLAGS)\" <linkflags>\"$(TARGET_LDFLAGS)\" ;" > \
-					tools/build/src/user-config.jam ; \
-				echo "using python : $(BOOST_PYTHON3_VER) : : $(STAGING_DIR)/usr/include/python$(BOOST_PYTHON3_VER)/ : $(STAGING_DIR)/usr/lib/libpython$(BOOST_PYTHON3_VER).so ;" >> \
-					tools/build/src/user-config.jam; \
-				b2 -a \
-					$(CONFIGURE_ARGS) \
-					--ignore-site-config \
-					--toolset=gcc abi=$(BOOST_ABI) \
-					--disable-long-double \
-					$(if $(CONFIG_boost-variant-release), variant=release,) \
-					$(if $(CONFIG_boost-variant-debug), variant=debug,) \
-					$(if $(CONFIG_boost-variant-profile), variant=profile,) \
-					$(if $(CONFIG_boost-use-name-tags),--layout=tagged,--layout=system) \
-					$(if $(CONFIG_boost-build-type-complete),--build-type=complete,--build-type=minimal) \
-					$(if $(CONFIG_boost-shared-libs),link=shared,) \
-					$(if $(CONFIG_boost-static-libs),link=static,) \
-					$(if $(CONFIG_boost-static-and-shared-libs),link=static$(comma)shared,) \
-					$(if $(CONFIG_boost-runtime-shared),runtime-link=shared,) \
-					$(if $(CONFIG_boost-runtime-static),runtime-link=static,) \
-					$(if $(CONFIG_boost-runtime-static-and-shared),runtime-link=shared$(comma)static,) \
-					$(if $(CONFIG_boost-single-thread),threading=single,) \
-					threading=multi \
-					--with-python \
-				install ;\
-			,) \
-	)
+	$(NATIVE_PKG_RUN) --script 'printf "%s\n" "using gcc : : g++ : <compileflags>\"$$$$CFLAGS\" <cxxflags>\"$$$$CXXFLAGS -std=gnu++23\" <linkflags>\"$$$$LDFLAGS\" ;" > native-user-config.jam'
+	$(NATIVE_PKG_RUN) -- ./b2 -j$(NATIVE_PKG_JOBS) --user-config=/work/src/native-user-config.jam \
+		--prefix=/work/destdir \
+		--ignore-site-config \
+		--toolset=gcc abi=sysv \
+		--disable-long-double \
+		$(if $(CONFIG_boost-compile-visibility-global), visibility=global,) \
+		$(if $(CONFIG_boost-compile-visibility-protected), visibility=protected,) \
+		$(if $(CONFIG_boost-compile-visibility-hidden), visibility=hidden,) \
+		$(if $(CONFIG_boost-variant-release), variant=release,) \
+		$(if $(CONFIG_boost-variant-debug), variant=debug,) \
+		$(if $(CONFIG_boost-variant-profile), variant=profile,) \
+		$(if $(CONFIG_boost-use-name-tags),--layout=tagged,--layout=system) \
+		$(if $(CONFIG_boost-build-type-complete),--build-type=complete,--build-type=minimal) \
+		$(if $(CONFIG_boost-shared-libs),link=shared,) \
+		$(if $(CONFIG_boost-static-libs),link=static,) \
+		$(if $(CONFIG_boost-static-and-shared-libs),link=static$(comma)shared,) \
+		$(if $(CONFIG_boost-runtime-shared),runtime-link=shared,) \
+		$(if $(CONFIG_boost-runtime-static),runtime-link=static,) \
+		$(if $(CONFIG_boost-runtime-static-and-shared),runtime-link=shared$(comma)static,) \
+		$(if $(CONFIG_boost-single-thread),threading=single,) \
+		threading=multi \
+		$(addprefix --with-,$(BOOST_SELECTED_LIBS)) \
+		$(if $(CONFIG_PACKAGE_boost-locale),boost.locale.std=off boost.locale.posix=off) \
+		install
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) \
-		$(1)/usr/include/boost/
-
-	$(CP) \
-		$(PKG_INSTALL_DIR)/include/boost/* \
-		$(1)/usr/include/boost/ \
-		# copies _all_ header files - independent of <--with-library>-argument above
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	# copies all cmake files, compiled archive and shared object files
-	$(CP) -v $(PKG_INSTALL_DIR)/lib/{*.{a,so*},cmake} $(1)/usr/lib/ || :
+define Package/boost-dev
+  $(call Package/boost/Default)
+  TITLE+= development files
+  DEPENDS:=$(foreach lib,$(BOOST_LIBS),$(if $(CONFIG_PACKAGE_boost-$(lib)),+boost-$(lib)))
 endef
 
-define Host/Install
-	$(INSTALL_DIR) $(STAGING_DIR_HOSTPKG)/bin
-	$(CP) $(HOST_BUILD_DIR)/tools/build/src/engine/b2 $(STAGING_DIR_HOSTPKG)/bin/
+define Package/boost-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/include/boost $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/lib/cmake $(1)/usr/lib/
+	for lib in $(PKG_INSTALL_DIR)/lib/*.so $(PKG_INSTALL_DIR)/lib/*.a; do \
+		[ ! -e "$$$$lib" ] || $(CP) "$$$$lib" $(1)/usr/lib/; \
+	done
 endef
+
+$(eval $(call BuildPackage,boost-dev))
 
 define Package/boost-test/install
 	$(if $(CONFIG_boost-static-libs),true,
 		$(INSTALL_DIR) $(1)/usr/lib
-		$(CP) $(PKG_INSTALL_DIR)/lib/libboost_{unit_test_framework,prg_exec_monitor}*.so* $(1)/usr/lib/
+		$(CP) $(PKG_INSTALL_DIR)/lib/libboost_{unit_test_framework,prg_exec_monitor}*.so.* $(1)/usr/lib/
 	)
 endef
 
-$(eval $(call HostBuild))
 
 $(foreach lib,$(BOOST_LIBS),$(eval $(call BuildPackage,boost-$(lib))))
 $(eval $(call BuildPackage,boost-test))

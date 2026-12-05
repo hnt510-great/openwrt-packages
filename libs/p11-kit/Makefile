@@ -20,6 +20,8 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:p11-kit_project:p11-kit
 
+NATIVE_DEV_DEPENDS:=libtasn1-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 
@@ -49,11 +51,17 @@ MESON_ARGS += \
 	-Dman=false \
 	-Dnls=false
 
-define Build/InstallDev
+define Package/p11-kit-dev
+  $(call Package/p11-kit)
+  TITLE+= development files
+  DEPENDS:=+p11-kit
+endef
+
+define Package/p11-kit-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/p11-kit-1/p11-kit/
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/p11-kit-1/p11-kit/* $(1)/usr/include/p11-kit-1/p11-kit/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libp11-kit.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libp11-kit.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/p11-kit-1.pc $(1)/usr/lib/pkgconfig/p11-kit-1.pc
 endef
@@ -68,3 +76,4 @@ endif
 endef
 
 $(eval $(call BuildPackage,p11-kit))
+$(eval $(call BuildPackage,p11-kit-dev))
