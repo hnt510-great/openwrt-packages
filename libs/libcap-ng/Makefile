@@ -23,10 +23,8 @@ PKG_CPE_ID:=cpe:/a:libcap-ng_project:libcap-ng
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 PKG_FIXUP:=autoreconf
-PKG_BUILD_FLAGS:=lto
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 
 define Package/libcap-ng/Default
   TITLE:=POSIX capabilities library
@@ -47,7 +45,7 @@ endef
 define Package/libcap-ng-bin
   $(call Package/libcap-ng/Default)
   TITLE += binaries
-  DEPENDS += libcap-ng
+  DEPENDS += +libcap-ng
 endef
 
 define Package/libcap-ng-bin/description
@@ -56,40 +54,26 @@ define Package/libcap-ng-bin/description
   This package contains the libcap-ng utilities.
 endef
 
-TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed $(FPIC)
+NATIVE_CONFIGURE_ARGS += --without-python --without-python3
+NATIVE_EXTRA_ENV:=ac_cv_prog_swig_found=no
 
-CONFIGURE_VARS += \
-    ac_cv_prog_swig_found=no
+define Package/libcap-ng-dev
+  $(call Package/libcap-ng/Default)
+  TITLE += development files
+  DEPENDS:=+libcap-ng
+endef
 
-CONFIGURE_ARGS += \
-    --prefix=/usr \
-    --without-python \
-    --without-python3
-
-HOST_CONFIGURE_VARS += \
-    ac_cv_prog_swig_found=no
-
-HOST_CONFIGURE_ARGS += \
-    --without-python \
-    --without-python3
-
-HOST_PKG_BUILD_FLAGS:=lto
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcap-ng.{so*,a} $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+define Package/libcap-ng-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig $(1)/usr/share/aclocal
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcap-ng.so $(1)/usr/lib/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libcap-ng.pc $(1)/usr/lib/pkgconfig/
-	$(INSTALL_DIR) $(1)/usr/share/aclocal
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/aclocal/cap-ng.m4\
-	 $(1)/usr/share/aclocal
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/aclocal/cap-ng.m4 $(1)/usr/share/aclocal/
 endef
 
 define Package/libcap-ng/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcap-ng.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcap-ng.so.* $(1)/usr/lib/
 endef
 
 define Package/libcap-ng-bin/install
@@ -99,4 +83,4 @@ endef
 
 $(eval $(call BuildPackage,libcap-ng))
 $(eval $(call BuildPackage,libcap-ng-bin))
-$(eval $(call HostBuild))
+$(eval $(call BuildPackage,libcap-ng-dev))

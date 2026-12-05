@@ -1,142 +1,254 @@
 # SPDX-License-Identifier: GPL-2.0-only
-#
-# Copyright (C) 2023 Luca Barbato and Donald Hoskins
 
 include $(TOPDIR)/rules.mk
+include $(INCLUDE_DIR)/rust-values.mk
 
 PKG_NAME:=rust
-PKG_VERSION:=1.96.1
+PKG_VERSION:=$(RUST_VERSION)
 PKG_RELEASE:=1
-
 PKG_SOURCE:=rustc-$(PKG_VERSION)-src.tar.xz
 PKG_SOURCE_URL:=https://static.rust-lang.org/dist/
-PKG_HASH:=77a6ff3003a4ad0cb00697b043c879e3e1a15d945b1a1f63818903bfc3fa8b98
-HOST_BUILD_DIR:=$(BUILD_DIR)/host/rustc-$(PKG_VERSION)-src
-
-PKG_MAINTAINER:=Luca Barbato <lu_zero@luminem.org>
+PKG_HASH:=$(RUST_SRC_TARBALL_HASH)
+PKG_BUILD_DIR:=$(BUILD_DIR)/rustc-$(PKG_VERSION)-src
 PKG_LICENSE:=Apache-2.0 MIT
 PKG_LICENSE_FILES:=LICENSE-APACHE LICENSE-MIT
 PKG_CPE_ID:=cpe:/a:rust-lang:rust
 
-PKG_HOST_ONLY:=1
-PKG_BUILD_FLAGS:=no-mips16
+PKG_BUILD_PARALLEL:=1
+PKG_CONFIG_DEPENDS:=CONFIG_RUST_USE_SYSTEM_LLVM CONFIG_RUST_LLVM_TARGETS \
+	CONFIG_RUST_BUILD_CLIPPY CONFIG_RUST_BUILD_RUSTFMT CONFIG_RUST_BUILD_LLVM_TOOLS \
+	CONFIG_LLVM_PARALLEL_LINK_JOBS CONFIG_RUST_PANIC_IMMEDIATE_ABORT
 
-include $(INCLUDE_DIR)/host-build.mk
+NATIVE_DEV_DEPENDS:=libopenssl-dev libcurl-dev zlib-dev libzstd-dev libsqlite3-dev \
+	libnghttp2-dev RUST_USE_SYSTEM_LLVM:llvm-dev
+NATIVE_TOOL_DEPENDS:=cmake ninja python3
+
 include $(INCLUDE_DIR)/package.mk
-include ./rust-values.mk
 
-define Package/rust
+RUST_STAGE0_DATE:=2026-08-20
+RUST_STAGE0_VERSION:=1.98.0
+RUST_STAGE0_URL:=https://static.rust-lang.org/dist/$(RUST_STAGE0_DATE)
+RUST_STAGE0_TARGET:=x86_64-unknown-linux-gnu
+RUST_STAGE0_CACHE:=$(PKG_BUILD_DIR)/stage0-cache/$(RUST_STAGE0_DATE)
+rust_stage0_file = $(1)-$(RUST_STAGE0_VERSION)-$(RUST_STAGE0_TARGET).tar.xz
+
+RUST_STAGE0_HASH_rustc:=0e37cb339f447fc44d6d781073bacacebfdc5612f2600e4c7e84c266f5f3aced
+RUST_STAGE0_HASH_rust-std:=f5022e6c95a5ad23cca2513dc8281200f585fa188de6370aa37b128a43f876a3
+RUST_STAGE0_HASH_cargo:=2f512d170d3dd23e16ababcda32ee2e6d5172d861a7af1f504e0b1e270cafab9
+RUST_STAGE0_COMPONENTS:=rustc rust-std cargo
+
+define RustStage0Download
+  define Download/stage0-$(1)
+    FILE:=$(call rust_stage0_file,$(1))
+    URL:=$(RUST_STAGE0_URL)
+    HASH:=$(RUST_STAGE0_HASH_$(1))
+  endef
+  $$(eval $$(call Download,stage0-$(1)))
+endef
+$(foreach component,$(RUST_STAGE0_COMPONENTS),$(eval $(call RustStage0Download,$(component))))
+
+define Build/Prepare
+	printf '%s  %s\n' "$(PKG_HASH)" "$(DL_DIR)/$(PKG_SOURCE)" | sha256sum --check
+	$(Build/Prepare/Default)
+	$(INSTALL_DIR) "$(RUST_STAGE0_CACHE)"
+	printf '%s  %s\n' $(foreach c,$(RUST_STAGE0_COMPONENTS),$(RUST_STAGE0_HASH_$(c)) "$(DL_DIR)/$(call rust_stage0_file,$(c))") | sha256sum --check
+	$(CP) $(foreach c,$(RUST_STAGE0_COMPONENTS),"$(DL_DIR)/$(call rust_stage0_file,$(c))") "$(RUST_STAGE0_CACHE)/"
+endef
+
+RUST_COMPONENTS:=compiler/rustc library/std cargo src \
+	$(if $(CONFIG_RUST_BUILD_CLIPPY),clippy) $(if $(CONFIG_RUST_BUILD_RUSTFMT),rustfmt) \
+	$(if $(and $(CONFIG_RUST_BUILD_LLVM_TOOLS),$(if $(CONFIG_RUST_USE_SYSTEM_LLVM),,y)),llvm-tools)
+RUST_LIBDIR:=/usr/lib/rustlib/$(RUST_STAGE0_TARGET)/lib
+RUST_ABORT_LIBDIR:=$(RUST_ABORT_SYSROOT)/lib/rustlib/$(RUST_STAGE0_TARGET)/lib
+RUST_ABORT_BUILD:=/work/src/build/immediate-abort
+RUST_ABORT_STD:=libstd-immediate-abort-$(RUST_VERSION)
+RUST_SYSTEM_LLVM_TOOLS:=llvm-cov llvm-nm llvm-objcopy llvm-objdump llvm-profdata \
+	llvm-readobj llvm-size llvm-strip llvm-ar llvm-as llvm-dis llvm-link llc opt
+
+RUST_SANDBOX = $(NATIVE_PKG_RUN) \
+	$(if $(MAKE_JOBSERVER),--jobserver-auth="$(MAKE_JOBSERVER)") \
+	--env CARGO_HOME=/work/src/.cargo-home --env CARGO_NET_OFFLINE=true \
+	--env OPENSSL_NO_VENDOR=1 --env LIBSQLITE3_SYS_USE_PKG_CONFIG=1 \
+	--env LIBZ_SYS_STATIC=0
+
+define Build/Configure
+	+$(RUST_SANDBOX) -- /usr/bin/bash -ec '\
+		./configure --build=$(RUST_STAGE0_TARGET) --host=$(RUST_STAGE0_TARGET) \
+			--target=$(RUST_STAGE0_TARGET) --prefix=/usr --libdir=/usr/lib \
+			--sysconfdir=/etc --datadir=/usr/share --mandir=/usr/share/man \
+			--release-channel=stable --disable-sanitizers --tools="rustdoc,$(subst $(space),$(comma),$(strip $(filter-out compiler/rustc library/std,$(RUST_COMPONENTS))))" \
+			--set=build.bootstrap-cache-path=/work/src/stage0-cache \
+			--set=build.vendor=true --set=build.docs=false --set=build.extended=true \
+			--set=llvm.download-ci-llvm=false --set=llvm.link-shared=true \
+			--set=llvm.ninja=true --experimental-targets= \
+			--set=rust.download-rustc=false \
+			--set=target.$(RUST_STAGE0_TARGET).default-linker-linux-override=off \
+			--set=rust.default-linker=/usr/bin/gcc \
+			--set=llvm.link-jobs=$(or $(CONFIG_LLVM_PARALLEL_LINK_JOBS),2) \
+			$(if $(CONFIG_RUST_USE_SYSTEM_LLVM),\
+				--set=target.$(RUST_STAGE0_TARGET).llvm-config=/usr/bin/llvm-config,\
+				--set=llvm.targets="$(or $(call qstrip,$(CONFIG_RUST_LLVM_TARGETS)),X86)") \
+			--set=rust.remap-debuginfo=true --set=rust.lld=$(if $(filter llvm-tools,$(RUST_COMPONENTS)),true,false) \
+			--set=rust.llvm-tools=$(if $(filter llvm-tools,$(RUST_COMPONENTS)),true,false) \
+			--set=target.$(RUST_STAGE0_TARGET).cc=/usr/bin/gcc \
+			--set=target.$(RUST_STAGE0_TARGET).cxx=/usr/bin/g++ \
+			--set=target.$(RUST_STAGE0_TARGET).ar=/usr/bin/ar \
+			--set=target.$(RUST_STAGE0_TARGET).ranlib=/usr/bin/ranlib \
+			--set=target.$(RUST_STAGE0_TARGET).linker=/usr/bin/gcc \
+			--set=target.$(RUST_STAGE0_TARGET).crt-static=false; \
+		python3 ./x.py build --help >/dev/null; \
+		stage0=build/$(RUST_STAGE0_TARGET)/stage0/bin; \
+		"$$$$stage0/rustc" --version --verbose; \
+		"$$$$stage0/cargo" --version; \
+		printf "%s\n" "fn main() { println!(\"stage0 OK\"); }" | \
+			"$$$$stage0/rustc" - -o /work/src/build/stage0-probe; \
+		/work/src/build/stage0-probe'
+endef
+
+# Build an additional std with the stage2 compiler for panic=immediate-abort.
+# The ordinary sysroot must continue to support unwinding and the test harness.
+define Rust/BuildAbortStd
+	+$(RUST_SANDBOX) --env RUSTC=/work/destdir/usr/bin/rustc --env RUSTC_BOOTSTRAP=1 \
+		--env LD_LIBRARY_PATH=/work/destdir/usr/lib:/work/destdir$(RUST_LIBDIR) \
+		--env 'RUSTFLAGS=-Zforce-unstable-if-unmarked -Zunstable-options -Cpanic=immediate-abort -Cembed-bitcode=yes -Clink-arg=-Wl,-soname,$(RUST_ABORT_STD).so' \
+		-- /work/destdir/usr/bin/cargo build --release --offline --locked \
+			--target $(RUST_STAGE0_TARGET) --target-dir $(RUST_ABORT_BUILD) \
+			--manifest-path library/sysroot/Cargo.toml --no-default-features --features optimize_for_size \
+			$(if $(MAKE_JOBSERVER),,-j$(NATIVE_PKG_JOBS))
+endef
+
+RUST_ABORT_DEPS:=$(PKG_BUILD_DIR)/build/immediate-abort/$(RUST_STAGE0_TARGET)/release/deps
+define Rust/InstallAbortStd
+	$(INSTALL_DIR) $(1)$(RUST_ABORT_LIBDIR)
+	for lib in $(RUST_ABORT_DEPS)/lib*.rlib $(RUST_ABORT_DEPS)/lib*.rmeta; do \
+		case "$$$$lib" in */libsysroot-*|*/libstd.rlib) continue ;; esac; \
+		$(CP) "$$$$lib" $(1)$(RUST_ABORT_LIBDIR)/ || exit; \
+	done
+	$(INSTALL_DATA) $(RUST_ABORT_DEPS)/libstd.rlib $(1)$(RUST_ABORT_LIBDIR)/$(RUST_ABORT_STD).rlib
+endef
+
+define Rust/InstallAbortRuntime
+	$(INSTALL_DIR) $(1)$(RUST_ABORT_LIBDIR)
+	$(INSTALL_BIN) $(RUST_ABORT_DEPS)/libstd.so $(1)/usr/lib/$(RUST_ABORT_STD).so
+	ln -s /usr/lib/$(RUST_ABORT_STD).so $(1)$(RUST_ABORT_LIBDIR)/$(RUST_ABORT_STD).so
+endef
+
+define Build/Compile
+	+$(RUST_SANDBOX) --env DESTDIR=/work/destdir -- /usr/bin/python3 /work/src/x.py \
+		install --stage 2 $(if $(MAKE_JOBSERVER),,-j$(NATIVE_PKG_JOBS)) $(RUST_COMPONENTS)
+	$(if $(CONFIG_RUST_PANIC_IMMEDIATE_ABORT),$(call Rust/BuildAbortStd))
+endef
+
+define Package/rust/common
   SECTION:=lang
   CATEGORY:=Languages
   SUBMENU:=Rust
-  TITLE:=Rust Programming Language Compiler
   URL:=https://www.rust-lang.org/
-  DEPENDS:=$(RUST_ARCH_DEPENDS)
+  DEPENDS:=@TARGET_x86_64 @USE_GLIBC
 endef
 
-define Package/rust/description
-  Rust is a multi-paradigm, general-purpose programming language designed for performance
-  and safety, especially safe concurrency. Rust is syntactically similar to C++, but can
-  guarantee memory safety by using a borrow checker to validate references.
+define Package/rust
+  $(call Package/rust/common)
+  TITLE:=Rust compiler and documentation generator
+  DEPENDS+=+rust-std +gcc +binutils +libc-dev +libstdcpp +zlib +libzstd +RUST_USE_SYSTEM_LLVM:libllvm
 endef
 
-define Package/rust/config
-  source "$(SOURCE)/Config.in"
+define Package/cargo
+  $(call Package/rust/common)
+  TITLE:=Rust package manager and build driver
+  DEPENDS+=+rust +libopenssl3 +libcurl +zlib +libzstd +libsqlite3 +ca-bundle
 endef
 
-# Rust-lang has an uninstall script
-RUST_UNINSTALL:=$(STAGING_DIR)/host/lib/rustlib/uninstall.sh
-
-# Target Flags
-# When the Rust target triple is also the build host's (x86_64 with glibc,
-# where "openwrt" becomes "unknown"), bootstrap applies target.<triple> to the
-# compiler, cargo and LLVM it builds for the host as well, so one toolchain
-# builds both the host artifacts and the target libraries. It has to satisfy
-# both sides: the host artifacts have to load on the build host, and the
-# target libraries must not reference symbols the target lacks. glibc only
-# guarantees that for binaries linked against an older or equal libc, so use
-# the toolchain with the older libc: normally the build host's, and the
-# OpenWrt one once the build host has been upgraded past the target's glibc.
-RUSTC_TARGET_TOOLCHAIN_ARGS = \
-	--set=target.$(RUSTC_TARGET_ARCH).ar=$(TARGET_AR) \
-	--set=target.$(RUSTC_TARGET_ARCH).cc=$(TARGET_CC_NOCACHE) \
-	--set=target.$(RUSTC_TARGET_ARCH).cxx=$(TARGET_CXX_NOCACHE) \
-	--set=target.$(RUSTC_TARGET_ARCH).linker=$(TARGET_CC_NOCACHE) \
-	--set=target.$(RUSTC_TARGET_ARCH).ranlib=$(TARGET_RANLIB) \
-	$(if $(CONFIG_USE_MUSL),--set=target.$(RUSTC_TARGET_ARCH).musl-root=$(TOOLCHAIN_ROOT_DIR))
-
-ifeq ($(RUSTC_TARGET_ARCH),$(RUSTC_HOST_ARCH))
-  ifeq ($(CONFIG_USE_GLIBC),y)
-    # The installed libc is authoritative; the recipe version covers the
-    # package metadata pass, which runs before the toolchain is built.
-    RUSTC_HOST_LIBC_VERSION:=$(strip $(shell getconf GNU_LIBC_VERSION 2>/dev/null | sed -n 's/^glibc //p'))
-    RUSTC_TARGET_LIBC_VERSION:=$(shell strings $(TOOLCHAIN_DIR)/lib/libc.so.6 2>/dev/null | \
-	sed -n 's/^GNU C Library.*release version \([0-9][0-9.]*\)\.$$/\1/p' | head -n1)
-    RUSTC_TARGET_LIBC_VERSION:=$(strip $(or $(RUSTC_TARGET_LIBC_VERSION), \
-	$(shell sed -n 's/^PKG_VERSION:=//p' $(TOPDIR)/toolchain/glibc/common.mk 2>/dev/null)))
-    # Use the build host's toolchain only while its libc is not newer; leave
-    # the OpenWrt toolchain in place when either version is unknown.
-    RUSTC_USE_HOST_TOOLCHAIN:=$(shell \
-	[ -n '$(RUSTC_HOST_LIBC_VERSION)' ] && [ -n '$(RUSTC_TARGET_LIBC_VERSION)' ] && \
-	printf '%s\n%s\n' '$(RUSTC_HOST_LIBC_VERSION)' '$(RUSTC_TARGET_LIBC_VERSION)' | \
-		sort -V | head -n1 | grep -qxF '$(RUSTC_HOST_LIBC_VERSION)' && echo 1)
-  else
-    RUSTC_USE_HOST_TOOLCHAIN:=1
-  endif
-endif
-
-TARGET_CONFIGURE_ARGS = \
-	$(if $(RUSTC_USE_HOST_TOOLCHAIN),,$(RUSTC_TARGET_TOOLCHAIN_ARGS)) \
-	--set=target.$(RUSTC_TARGET_ARCH).crt-static=false
-
-# CARGO_HOME is an environmental
-HOST_CONFIGURE_VARS += CARGO_HOME="$(CARGO_HOME)"
-
-# Rust Configuration Arguments
-HOST_CONFIGURE_ARGS = \
-	--build=$(RUSTC_HOST_ARCH) \
-	--target=$(RUSTC_TARGET_ARCH),$(RUSTC_HOST_ARCH) \
-	--host=$(RUSTC_HOST_ARCH) \
-	--prefix=$(STAGING_DIR)/host \
-	--bindir=$(STAGING_DIR)/host/bin \
-	--libdir=$(STAGING_DIR)/host/lib \
-	--sysconfdir=$(STAGING_DIR)/host/etc \
-	--datadir=$(STAGING_DIR)/host/share \
-	--mandir=$(STAGING_DIR)/host/man \
-	--dist-compression-formats=gz \
-	--disable-sanitizers \
-	--release-channel=stable \
-	--enable-cargo-native-static \
-	--bootstrap-cache-path=$(DL_DIR)/rustc \
-	--set=llvm.download-ci-llvm=false \
-	$(TARGET_CONFIGURE_ARGS)
-
-define Host/Uninstall
-	# Call the Uninstall script
-	[ -f $(RUST_UNINSTALL) ] && \
-		$(BASH) $(RUST_UNINSTALL) || echo No Uninstall
+define Package/rust-std
+  $(call Package/rust/common)
+  TITLE:=Rust standard library and sysroot
+  DEPENDS+=+libstd-rust
 endef
 
-define Host/Compile
-	$(RUST_SCCACHE_VARS) \
-	CARGO_HOME=$(CARGO_HOME) \
-	TARGET_CFLAGS="$(TARGET_CFLAGS)" \
-	$(if $(RUSTC_TARGET_RUSTFLAGS),$(RUSTC_TARGET_CARGO_RUSTFLAGS)="$(RUSTC_TARGET_RUSTFLAGS)") \
-	$(PYTHON) $(HOST_BUILD_DIR)/x.py \
-		--build-dir $(HOST_BUILD_DIR)/build \
-		dist build-manifest rustc rust-std cargo llvm-tools rust-src
+define Package/libstd-rust
+  $(call Package/rust/common)
+  TITLE:=Rust shared standard library
+  DEPENDS+=+libgcc
 endef
 
-define Host/Install
-	( \
-		cd $(HOST_BUILD_DIR)/build/dist ; \
-		for targz in *.tar.gz; do \
-			$(STAGING_DIR_HOST)/bin/libdeflate-gzip -dc "$$$$targz" | tar -xf - ; \
-		done ; \
-		find . -mindepth 2 -maxdepth 2 -type f -name install.sh \
-			-execdir bash '{}' --prefix=$(STAGING_DIR)/host --disable-ldconfig \; ; \
-	)
+define Package/rust-src
+  $(call Package/rust/common)
+  TITLE:=Rust standard library source
+  PKGARCH:=all
 endef
 
-$(eval $(call HostBuild))
-$(eval $(call BuildPackage,rust))
+define Package/rust-clippy
+  $(call Package/rust/common)
+  TITLE:=Rust Clippy linting tools
+  DEPENDS+=@RUST_BUILD_CLIPPY +cargo
+endef
+
+define Package/rustfmt
+  $(call Package/rust/common)
+  TITLE:=Rust source code formatter
+  DEPENDS+=@RUST_BUILD_RUSTFMT +cargo
+endef
+
+define Package/rust-llvm-tools
+  $(call Package/rust/common)
+  TITLE:=Rust LLVM tools
+  DEPENDS+=@RUST_BUILD_LLVM_TOOLS +rust +RUST_USE_SYSTEM_LLVM:llvm-tools +RUST_USE_SYSTEM_LLVM:lld
+endef
+
+define Package/rust/install
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/lib
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/rustc $(PKG_INSTALL_DIR)/usr/bin/rustdoc $(1)/usr/bin/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/librustc_driver-*.so $(1)/usr/lib/
+	$(if $(CONFIG_RUST_USE_SYSTEM_LLVM),,$(CP) $(PKG_INSTALL_DIR)/usr/lib/libLLVM*.so* $(1)/usr/lib/)
+endef
+
+define Package/cargo/install
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/share/bash-completion/completions $(1)/usr/share/zsh/site-functions
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/cargo $(1)/usr/bin/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/etc/bash_completion.d/cargo $(1)/usr/share/bash-completion/completions/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/zsh/site-functions/_cargo $(1)/usr/share/zsh/site-functions/
+endef
+
+define Package/rust-std/install
+	$(INSTALL_DIR) $(1)$(RUST_LIBDIR)
+	$(CP) $(PKG_INSTALL_DIR)$(RUST_LIBDIR)/. $(1)$(RUST_LIBDIR)/
+	rm -f $(1)$(RUST_LIBDIR)/libstd-*.so $(1)$(RUST_LIBDIR)/libLLVM*.so*
+	$(if $(CONFIG_RUST_PANIC_IMMEDIATE_ABORT),$(call Rust/InstallAbortStd,$(1)))
+endef
+
+define Package/libstd-rust/install
+	$(INSTALL_DIR) $(1)/usr/lib $(1)$(RUST_LIBDIR)
+	for lib in $(PKG_INSTALL_DIR)$(RUST_LIBDIR)/libstd-*.so; do \
+		$(INSTALL_BIN) "$$$$lib" $(1)/usr/lib/ || exit; \
+		ln -s "../../../$$$$(basename "$$$$lib")" $(1)$(RUST_LIBDIR)/ || exit; \
+	done
+	$(if $(CONFIG_RUST_PANIC_IMMEDIATE_ABORT),$(call Rust/InstallAbortRuntime,$(1)))
+endef
+
+define Package/rust-src/install
+	$(INSTALL_DIR) $(1)/usr/lib/rustlib/src
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/rustlib/src/rust $(1)/usr/lib/rustlib/src/
+endef
+
+define Package/rust-clippy/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/cargo-clippy $(PKG_INSTALL_DIR)/usr/bin/clippy-driver $(1)/usr/bin/
+endef
+
+define Package/rustfmt/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/cargo-fmt $(PKG_INSTALL_DIR)/usr/bin/rustfmt $(1)/usr/bin/
+endef
+
+define Package/rust-llvm-tools/install
+	$(INSTALL_DIR) $(1)/usr/lib/rustlib/$(RUST_STAGE0_TARGET)/bin
+	$(if $(CONFIG_RUST_USE_SYSTEM_LLVM), \
+		ln -s /usr/bin/lld $(1)/usr/lib/rustlib/$(RUST_STAGE0_TARGET)/bin/rust-lld && \
+		$(foreach tool,$(RUST_SYSTEM_LLVM_TOOLS), \
+			ln -s /usr/bin/$(tool) $(1)/usr/lib/rustlib/$(RUST_STAGE0_TARGET)/bin/$(tool) &&) :, \
+		$(CP) $(PKG_INSTALL_DIR)/usr/lib/rustlib/$(RUST_STAGE0_TARGET)/bin/. \
+			$(1)/usr/lib/rustlib/$(RUST_STAGE0_TARGET)/bin/)
+endef
+
+$(foreach pkg,rust cargo rust-std libstd-rust rust-src rust-clippy rustfmt rust-llvm-tools,\
+	$(eval $(call BuildPackage,$(pkg))))
