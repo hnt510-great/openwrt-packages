@@ -18,7 +18,9 @@ PKG_HASH:=683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7
 PKG_MAINTAINER:=Darik Horn <dajhorn@vanadac.com>
 PKG_CPE_ID:=cpe:/a:lz4_project:lz4
 
+ifneq ($(NATIVE_BUILD),1)
 PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_lz4
+endif
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
@@ -66,6 +68,7 @@ define Package/lz4/description
   This package provides the lz4 binaries.
 endef
 
+ifneq ($(NATIVE_BUILD),1)
 MESON_ARGS += \
 	-Ddebug-level=0 \
 	-Dunstable=false \
@@ -74,6 +77,7 @@ MESON_ARGS += \
 	-Dcontrib=false \
 	-Dexamples=false \
 	-Db_lto=false
+endif
 
 ifeq ($(CONFIG_LZ4_OPTIMIZE_SPEED),y)
 	TARGET_CFLAGS := $(filter-out -O%,$(TARGET_CFLAGS)) -O3
