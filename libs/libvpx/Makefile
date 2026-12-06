@@ -42,9 +42,9 @@ define Package/libvpx/description
    libvpx is a VP8/VP9 Codec SDK.
 endef
 
-CONFIGURE_ARGS = \
-	--target=generic-gnu \
-	--prefix=$(CONFIGURE_PREFIX) \
+NATIVE_CONFIGURE_ARGS = \
+	--target=x86_64-linux-gcc \
+	--prefix=/usr \
 	--libdir=/usr/lib \
 	--enable-static \
 	--enable-shared \
@@ -52,22 +52,24 @@ CONFIGURE_ARGS = \
 	--disable-docs \
 	--disable-unit-tests \
 
-# Add --enable-small as openwrt gcc flags are overwritten
-ifneq ($(findstring -Os,$(TARGET_CFLAGS)),)
-CONFIGURE_ARGS += --enable-small
-endif
+NATIVE_TOOL_DEPENDS:=nasm
 
-# libvpx expects gcc as linker but uses $LD if provided
-# However, OpenWRT defines LD as *-uclibc-ld and not *-gcc
-CONFIGURE_VARS := $(filter-out LD=%,$(CONFIGURE_VARS)) LD="$(TARGET_CC)" \
-       CROSS=$(GNU_TARGET_NAME)
-MAKE_FLAGS := $(filter-out LD=%,$(MAKE_FLAGS)) LD="$(TARGET_CC)"
+define Build/Configure
+	$(NATIVE_PKG_RUN) --env LD=/usr/bin/gcc -- ./configure $(NATIVE_CONFIGURE_ARGS)
+endef
 
-define Build/InstallDev
+define Package/libvpx-dev
+  $(call Package/libvpx)
+  TITLE+= development files
+  ABI_VERSION:=
+  DEPENDS:=+libvpx
+endef
+
+define Package/libvpx-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/vpx/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/vpx/* $(1)/usr/include/vpx/
 	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.{so*,a} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libvpx.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/* $(1)/usr/lib/pkgconfig/
 endef
@@ -78,3 +80,5 @@ define Package/libvpx/install
 endef
 
 $(eval $(call BuildPackage,libvpx))
+
+$(eval $(call BuildPackage,libvpx-dev))

@@ -25,7 +25,8 @@ NATIVE_DEV_DEPENDS:=glib2-dev libsqlite3-dev libpsl-dev libidn2-dev libnghttp2-d
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
-PKG_CONFIG_DEPENDS+=CONFIG_PACKAGE_gtk4
+PKG_CONFIG_DEPENDS+=CONFIG_PACKAGE_gtk4 CONFIG_PACKAGE_gnome-calculator
+NATIVE_TOOL_DEPENDS+=PACKAGE_gnome-calculator:vala
 ifneq ($(CONFIG_PACKAGE_gtk4),)
 include $(INCLUDE_DIR)/gobject-introspection.mk
 endif
@@ -55,7 +56,7 @@ MESON_ARGS += \
 	-Dzstd=$(if $(CONFIG_LIBSOUP3_ZSTD),enabled,disabled) \
 	-Dtls_check=false \
 	-Dintrospection=$(if $(CONFIG_PACKAGE_gtk4),enabled,disabled) \
-	-Dvapi=disabled \
+	-Dvapi=$(if $(CONFIG_PACKAGE_gnome-calculator),enabled,disabled) \
 	-Dtests=false \
 	-Dinstalled_tests=false \
 	-Dsysprof=disabled
@@ -77,12 +78,20 @@ define Package/libsoup3-dev/install
 	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,libsoup-3.0) $(1)/usr/include/
 	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libsoup-3.0.so) $(1)/usr/lib/
 	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,libsoup-3.0.pc) $(1)/usr/lib/pkgconfig/
+ifneq ($(CONFIG_PACKAGE_gtk4),)
+	$(INSTALL_DIR) $(1)/usr/share/gir-1.0
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/gir-1.0/Soup-3.0.gir $(1)/usr/share/gir-1.0/
+endif
+ifneq ($(CONFIG_PACKAGE_gnome-calculator),)
+	$(INSTALL_DIR) $(1)/usr/share/vala
+	$(CP) $(PKG_INSTALL_DIR)/usr/share/vala/vapi $(1)/usr/share/vala/
+endif
 endef
 
 define Package/libsoup3/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libsoup-3.0.* \
+		$(PKG_INSTALL_DIR)/usr/lib/libsoup-3.0.so.* \
 		$(1)/usr/lib/
 ifneq ($(CONFIG_PACKAGE_gtk4),)
 	$(INSTALL_DIR) $(1)/usr/lib/girepository-1.0

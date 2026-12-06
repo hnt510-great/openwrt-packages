@@ -235,7 +235,8 @@ define Package/libpulse-dev
   CATEGORY:=Development
   SUBMENU:=Libraries
   TITLE:=Development files for libpulse
-  DEPENDS:=+libpulse +PACKAGE_libpulse-mainloop-glib:libpulse-mainloop-glib
+  DEPENDS:=+libpulse +PACKAGE_libpulse-mainloop-glib:libpulse-mainloop-glib \
+	+PACKAGE_libpulse-mainloop-glib:glib2-dev
 endef
 
 define Package/libpulse-dev/install

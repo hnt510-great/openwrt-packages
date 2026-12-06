@@ -13,6 +13,10 @@ PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:gnome:glib-networking
 
+PKG_INSTALL:=1
+NATIVE_DEV_DEPENDS:=glib2-dev libgnutls-dev libopenssl-dev
+NATIVE_TOOL_DEPENDS:=glib2-utils gettext-tools
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 include $(INCLUDE_DIR)/nls.mk

@@ -19,7 +19,7 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
 OPENWRT_VERBOSE:=c
 
-NATIVE_DEV_DEPENDS:=glib2-dev
+NATIVE_DEV_DEPENDS:=glib2-gir-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -28,7 +28,7 @@ define Package/json-glib
   CATEGORY:=Libraries
   TITLE:=JSON GLib Library
   URL:=https://wiki.gnome.org/Projects/JsonGlib
-  DEPENDS:=+glib2
+  DEPENDS:=+glib2-gir
   ABI_VERSION:=0
 endef
 
@@ -40,7 +40,7 @@ endef
 
 MESON_ARGS += \
 	-Dgtk_doc=disabled \
-	-Dintrospection=disabled \
+	-Dintrospection=enabled \
 	-Dtests=false
 
 define Build/Prepare
@@ -54,6 +54,8 @@ define Package/json-glib/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libjson-glib-1.0.so.$(ABI_VERSION)* \
 						$(1)/usr/lib
+	$(INSTALL_DIR) $(1)/usr/lib/girepository-1.0
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/girepository-1.0/Json-1.0.typelib $(1)/usr/lib/girepository-1.0/
 endef
 
 define Package/json-glib-dev
@@ -61,14 +63,15 @@ define Package/json-glib-dev
   CATEGORY:=Development
   SUBMENU:=Libraries
   TITLE:=Development files for json-glib
-  DEPENDS:=+json-glib
+  DEPENDS:=+json-glib +glib2-dev
 endef
 
 define Package/json-glib-dev/install
-	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig $(1)/usr/share/gir-1.0
 	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,json-glib-1.0) $(1)/usr/include/
 	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libjson-glib-1.0.so) $(1)/usr/lib/
 	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,json-glib-1.0.pc) $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/gir-1.0/Json-1.0.gir $(1)/usr/share/gir-1.0/
 endef
 
 $(eval $(call BuildPackage,json-glib))

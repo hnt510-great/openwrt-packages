@@ -49,11 +49,18 @@ CMAKE_OPTIONS += -DUPNPC_BUILD_TESTS=OFF
 TARGET_CFLAGS += $(FPIC)
 TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed
 
-define Build/InstallDev
+define Package/libminiupnpc-dev
+  $(call Package/libminiupnpc)
+  TITLE+= development files
+  ABI_VERSION:=
+  DEPENDS:=+libminiupnpc
+endef
+
+define Package/libminiupnpc-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/miniupnpc/ $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib*.{a,so*} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libminiupnpc.{a,so} $(1)/usr/lib/
 endef
 
 define Package/miniupnpc/install
@@ -69,3 +76,5 @@ endef
 
 $(eval $(call BuildPackage,miniupnpc))
 $(eval $(call BuildPackage,libminiupnpc))
+
+$(eval $(call BuildPackage,libminiupnpc-dev))

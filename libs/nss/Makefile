@@ -68,27 +68,16 @@ define Package/libnss/conffiles
 /etc/pki/nssdb
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) \
-	 $(2)/bin \
-	 $(1)/usr/bin \
-	 $(1)/usr/include/nss \
-	 $(1)/usr/lib \
-	 $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_BUILD_DIR)/dist/private/nss/*.h \
-	  $(1)/usr/include/nss/
-	$(CP) $(PKG_BUILD_DIR)/dist/public/nss/*.h \
-	  $(1)/usr/include/nss/
-	$(CP) $(PKG_BUILD_DIR)/dist/build_dir/lib/*.so \
-	  $(1)/usr/lib/
-	$(CP) $(PKG_BUILD_DIR)/nss/config/*.pc \
-	  $(1)/usr/lib/pkgconfig/
-	$(CP) $(PKG_BUILD_DIR)/nss/config/nss-config \
-	  $(1)/usr/bin/
-	$(SED) 's,^\(prefix\)=.*,\1=$(STAGING_DIR)/usr,g' \
-	  $(1)/usr/bin/nss-config
-	$(LN) ../../usr/bin/nss-config \
-	  $(2)/bin/
+define Package/libnss-dev
+  $(call Package/libnss)
+  TITLE+= development files
+  DEPENDS:=+libnss +nspr-dev
+endef
+
+define Package/libnss-dev/install
+	$(INSTALL_DIR) $(1)/usr/include/nss $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_BUILD_DIR)/dist/public/nss/*.h $(1)/usr/include/nss/
+	$(CP) $(PKG_BUILD_DIR)/nss/config/nss.pc $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/nss-utils/install
@@ -123,3 +112,5 @@ endef
 
 $(eval $(call BuildPackage,nss-utils))
 $(eval $(call BuildPackage,libnss))
+
+$(eval $(call BuildPackage,libnss-dev))

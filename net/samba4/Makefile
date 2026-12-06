@@ -19,9 +19,15 @@ PKG_LICENSE:=GPL-3.0-only
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:samba:samba
 
-# samba4=(asn1_compile,compile_et) rpcsvc-proto=(rpcgen)
-HOST_BUILD_DEPENDS:=python3/host rpcsvc-proto/host perl/host perl-parse-yapp/host
-PKG_BUILD_DEPENDS:=samba4/host libtasn1/host perl/host
+NATIVE_DEV_DEPENDS:=libcap-dev libgnutls-dev libopenssl-dev libpopt-dev \
+	libreadline-dev libtasn1-dev libtirpc-dev util-linux-dev zlib-dev libcrypt-compat-dev \
+	KERNEL_IO_URING:liburing-dev PACKAGE_icu:icu-dev \
+	SAMBA4_SERVER_AVAHI:avahi-dev SAMBA4_SERVER_AD_DC:python3-dev \
+	SAMBA4_SERVER_AD_DC:libarchive-dev SAMBA4_SERVER_AD_DC:libopenldap-dev
+NATIVE_TOOL_DEPENDS:=python3 perl perl-parse-yapp rpcsvc-proto
+NATIVE_EXTRA_CFLAGS:=-fPIC -std=gnu17
+NATIVE_EXTRA_LDFLAGS:=-Wl,--as-needed
+NATIVE_EXTRA_ENV:=PYTHONHASHSEED=1 WAF_NO_PREFORK=1 XSLTPROC=false
 
 PKG_CONFIG_DEPENDS:= \
 	CONFIG_OPENWRT_SYSTEMD \
@@ -38,10 +44,8 @@ PKG_CONFIG_DEPENDS:= \
 PYTHON3_PKG_BUILD:=0
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/kernel.mk
 include $(INCLUDE_DIR)/version.mk
-include ../../lang/python/python3-host.mk
 include ../../lang/python/python3-package.mk
 include ../../lang/perl/perlver.mk
 
@@ -145,133 +149,34 @@ define Package/samba4-utils/description
   Utilities collection
 endef
 
-TARGET_CFLAGS += $(FPIC) -std=gnu17
-TARGET_LDFLAGS += -Wl,--as-needed $(if $(filter arm armeb mips mipsel powerpc,$(ARCH)),-latomic)
-
-STRIP:=$(firstword $(TOOLCHAIN_BIN_DIRS))/$(TARGET_CROSS)strip
-RSTRIP:= \
-	NM="$(firstword $(TOOLCHAIN_BIN_DIRS))/$(TARGET_CROSS)nm" \
-	STRIP="$(STRIP)" \
-	STRIP_KMOD="$(STRIP) --strip-debug" \
-	$(SCRIPT_DIR)/rstrip.sh
-
-CONFIGURE_VARS += \
-	CPP="$(TARGET_CROSS)cpp" \
-	XSLTPROC=false \
-	WAF_NO_PREFORK=1
-
-CONFIGURE_CMD = ./buildtools/bin/waf
-HOST_CONFIGURE_CMD = ./buildtools/bin/waf
-
-# Strip options that WAF configure script does not recognize
-CONFIGURE_ARGS:=$(filter-out	\
-	--target=%			\
-	--host=%			\
-	--build=%			\
-	--program-prefix=%	\
-	--program-suffix=% 	\
-	--disable-nls		\
-	--disable-ipv6		\
-	, $(CONFIGURE_ARGS))
-
-HOST_CONFIGURE_ARGS:=$(filter-out	\
-	--target=%			\
-	--host=%			\
-	--build=%			\
-	--program-prefix=%	\
-	--program-suffix=% 	\
-	--disable-nls		\
-	--disable-ipv6		\
-	, $(HOST_CONFIGURE_ARGS))
-
-# Waf needs the "configure" argument
-CONFIGURE_ARGS:=configure $(CONFIGURE_ARGS)
-HOST_CONFIGURE_ARGS:=configure $(HOST_CONFIGURE_ARGS)
-
-CONFIGURE_ARGS += \
-	--cross-compile \
-	--cross-answers=cross-answers.txt \
-	--disable-cephfs \
-	--disable-cups \
-	--disable-fault-handling \
-	--disable-glusterfs \
-	--disable-iprint \
-	--disable-spotlight \
-	--enable-fhs \
-	--hostcc="$(HOSTCC)" \
-	--with-lockdir=/var/lock \
-	--with-logfilebase=/var/log \
-	--with-piddir=/var/run \
-	--with-privatedir=/etc/samba \
-	--without-automount \
-	--without-dmapi \
-	--without-fam \
-	--without-gettext \
-	--without-gpgme \
-	--without-iconv \
-	--without-kernel-keyring \
-	--without-lttng \
-	--without-pam \
-	--without-regedit \
-	--without-systemd \
-	--without-utmp
-
-HOST_CONFIGURE_ARGS += \
-	--enable-fhs \
-	--disable-avahi \
-	--disable-cups \
-	--disable-cephfs \
-	--disable-fault-handling \
-	--disable-glusterfs \
-	--disable-iprint \
-	--disable-python \
-	--disable-rpath \
-	--disable-rpath-install \
-	--disable-rpath-private-install \
-	--disable-spotlight \
-	--hostcc="$(HOSTCC)" \
-	--nopyc \
-	--nopyo \
-	--without-acl-support \
-	--without-ad-dc \
-	--without-ads \
-	--without-automount \
-	--without-dmapi \
-	--without-fam \
-	--without-gettext \
-	--without-gpgme \
-	--without-iconv \
-	--without-json \
-	--without-ldap \
-	--without-ldb-lmdb \
-	--without-libarchive \
-	--without-lttng \
-	--without-pam \
-	--without-quotas \
-	--without-regedit \
-	--without-systemd \
-	--without-utmp \
-	--without-winbind
+SAMBA_CONFIGURE_ARGS := \
+	--prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var \
+	--disable-cephfs --disable-cups --disable-fault-handling --disable-glusterfs \
+	--disable-iprint --disable-spotlight --enable-fhs \
+	--with-lockdir=/var/lock --with-logfilebase=/var/log --with-piddir=/var/run \
+	--with-privatedir=/etc/samba --without-automount --without-dmapi --without-fam \
+	--without-gettext --without-gpgme --without-iconv --without-kernel-keyring \
+	--without-lttng --without-pam --without-regedit --without-systemd --without-utmp
 
 # features
 ifeq ($(CONFIG_SAMBA4_SERVER_QUOTAS),y)
-	CONFIGURE_ARGS += --with-quotas
+	SAMBA_CONFIGURE_ARGS += --with-quotas
 else
-	CONFIGURE_ARGS += --without-quotas
+	SAMBA_CONFIGURE_ARGS += --without-quotas
 endif
 ifeq ($(CONFIG_SAMBA4_SERVER_AVAHI),y)
-	CONFIGURE_ARGS += --enable-avahi
+	SAMBA_CONFIGURE_ARGS += --enable-avahi
 else
-	CONFIGURE_ARGS += --disable-avahi
+	SAMBA_CONFIGURE_ARGS += --disable-avahi
 endif
 
 ifeq ($(CONFIG_SAMBA4_SERVER_AD_DC),y)
-	CONFIGURE_ARGS += \
+	SAMBA_CONFIGURE_ARGS += \
 		--with-acl-support \
 		--without-ldb-lmdb \
 		--without-winbind
 else
-	CONFIGURE_ARGS += \
+	SAMBA_CONFIGURE_ARGS += \
 		--disable-python \
 		--nopyc \
 		--nopyo \
@@ -320,18 +225,14 @@ endif
 SAMBA4_MODULES :=${SAMBA4_VFS_MODULES}${SAMBA4_AUTH_MODULES}${SAMBA4_PDB_MODULES}
 SAMBA4_MODULES_SHARDED :=${SAMBA4_VFS_MODULES_SHARED}
 
-CONFIGURE_ARGS += \
+SAMBA_CONFIGURE_ARGS += \
 		--with-static-modules=$(SAMBA4_MODULES)!DEFAULT,!FORCED \
 		--with-shared-modules=$(SAMBA4_MODULES_SHARDED)!DEFAULT,!FORCED
 
-HOST_CONFIGURE_ARGS += \
-		--with-static-modules=!DEFAULT,!FORCED \
-		--with-shared-modules=!DEFAULT,!FORCED
 
 # lib bundling
 PY_VER:=$(PYTHON3_VERSION_MAJOR)$(PYTHON3_VERSION_MINOR)
 # NOTE: bundle + make private, we want to avoid version configuration (build, link) conflicts
-HOST_CONFIGURE_ARGS += --builtin-libraries=replace --nonshared-binary=asn1_compile,compile_et
 SYSTEM_PRIVATE_BUNDLED_LIBS:=talloc,tevent,tevent-util,texpect,tdb,ldb,tdr,cmocka,replace,com_err
 SYSTEM_BUNDLED_LIBS:=
 PYTHON_BUNDLED_LIBS:=pytalloc-util.cpython-$(PY_VER),pyldb-util.cpython-$(PY_VER)
@@ -340,50 +241,11 @@ ifdef CONFIG_KERNEL_IO_URING
 	SYSTEM_BUNDLED_LIBS:=,uring
 endif
 ifeq ($(CONFIG_SAMBA4_SERVER_AD_DC),y)
-	CONFIGURE_ARGS += --bundled-libraries=$(SYSTEM_PRIVATE_BUNDLED_LIBS)$(SYSTEM_BUNDLED_LIBS),$(PYTHON_BUNDLED_LIBS)
+	SAMBA_CONFIGURE_ARGS += --bundled-libraries=$(SYSTEM_PRIVATE_BUNDLED_LIBS)$(SYSTEM_BUNDLED_LIBS),$(PYTHON_BUNDLED_LIBS)
 else
-	CONFIGURE_ARGS += --bundled-libraries=$(SYSTEM_PRIVATE_BUNDLED_LIBS)$(SYSTEM_BUNDLED_LIBS)
+	SAMBA_CONFIGURE_ARGS += --bundled-libraries=$(SYSTEM_PRIVATE_BUNDLED_LIBS)$(SYSTEM_BUNDLED_LIBS)
 endif
-CONFIGURE_ARGS += --private-libraries=$(SYSTEM_PRIVATE_BUNDLED_LIBS)
-
-export COMPILE_ET=$(STAGING_DIR_HOSTPKG)/bin/compile_et_samba
-export ASN1_COMPILE=$(STAGING_DIR_HOSTPKG)/bin/asn1_compile_samba
-export PYTHONHASHSEED=1
-
-# make sure we use the hostpkg build toolset and we need to find host 'yapp'
-HOST_CONFIGURE_VARS+= \
-	PATH="$(STAGING_DIR_HOSTPKG)/bin:$(STAGING_DIR_HOSTPKG)/usr/bin:$(PATH)"
-CONFIGURE_VARS += \
-	PATH="$(STAGING_DIR_HOSTPKG)/bin:$(STAGING_DIR_HOSTPKG)/usr/bin:$(PATH)"
-
-# we need hostpkg bin and target config
-ifeq ($(CONFIG_SAMBA4_SERVER_AD_DC),y)
-	CONFIGURE_VARS += \
-		PYTHON_CONFIG="$(STAGING_DIR)/host/bin/$(PYTHON3)-config"
-endif
-
-# we dont need GnuTLS for the host helpers
-define Host/Prepare
-	$(call Host/Prepare/Default)
-	$(SED) 's,mandatory=True,mandatory=False,g' $(HOST_BUILD_DIR)/wscript_configure_system_gnutls
-	$(SED) 's,gnutls_version =.*,gnutls_version = gnutls_min_required_version,g' $(HOST_BUILD_DIR)/wscript_configure_system_gnutls
-	$(SED) 's,gnutls_version_str =.*,gnutls_version_str = "3.8.10",g' $(HOST_BUILD_DIR)/wscript_configure_system_gnutls
-	$(SED) 's,(gnutls_version > .*,(parse_version(gnutls_version) > parse_version("3.6.10")):,g' $(HOST_BUILD_DIR)/wscript_configure_system_gnutls
-	$(SED) 's,(gnutls_version >= .*,(parse_version(gnutls_version) >= parse_version("3.5.2")):,g' $(HOST_BUILD_DIR)/wscript_configure_system_gnutls
-endef
-define Host/Compile
-	(cd $(HOST_BUILD_DIR); \
-		./buildtools/bin/waf build \
-		--targets=asn1_compile,compile_et \
-	)
-endef
-
-define Host/Install
-	$(INSTALL_DIR) $(STAGING_DIR_HOSTPKG)/bin/
-	# add host tools suffix, prevent conflicts with krb5
-	$(INSTALL_BIN) $(HOST_BUILD_DIR)/bin/asn1_compile $(STAGING_DIR_HOSTPKG)/bin/asn1_compile_samba
-	$(INSTALL_BIN) $(HOST_BUILD_DIR)/bin/compile_et $(STAGING_DIR_HOSTPKG)/bin/compile_et_samba
-endef
+SAMBA_CONFIGURE_ARGS += --private-libraries=$(SYSTEM_PRIVATE_BUNDLED_LIBS)
 
 define Build/Prepare
 	$(Build/Prepare/Default)
@@ -399,44 +261,33 @@ endif
 endef
 
 define Build/Configure
-	$(CP) ./waf-cross-answers/$(ARCH).txt $(PKG_BUILD_DIR)/cross-answers.txt
-	echo 'Checking uname sysname type: "$(VERSION_DIST)"' >> $(PKG_BUILD_DIR)/cross-answers.txt
-	echo 'Checking uname machine type: "$(ARCH)"' >> $(PKG_BUILD_DIR)/cross-answers.txt
-	echo 'Checking uname release type: "$(LINUX_VERSION)"' >> $(PKG_BUILD_DIR)/cross-answers.txt
-	echo 'Checking uname version type: "$(VERSION_DIST) Linux-$(LINUX_VERSION) $(shell date +%Y-%m-%d)"' >> $(PKG_BUILD_DIR)/cross-answers.txt
-	# NOTE: special answers for freeBSD/CircleCI
-	echo 'checking for clnt_create(): OK' >> $(PKG_BUILD_DIR)/cross-answers.txt
-	$(call Build/Configure/Default)
+	$(NATIVE_PKG_RUN) -- ./buildtools/bin/waf configure $(SAMBA_CONFIGURE_ARGS)
 endef
 
-# Build via "waf install", avoid the make wrapper. (Samba logic is 'waf install' = build + install)
 define Build/Compile
-	$(LN) $(STAGING_DIR_HOSTPKG)/bin/compile_et_samba $(PKG_BUILD_DIR)/bin/compile_et
-	$(LN) $(STAGING_DIR_HOSTPKG)/bin/asn1_compile_samba $(PKG_BUILD_DIR)/bin/asn1_compile
-	(cd $(PKG_BUILD_DIR); \
-		./buildtools/bin/waf install \
-		--jobs=$(shell nproc) \
-		--destdir="$(PKG_INSTALL_DIR)" \
-	)
+	$(NATIVE_PKG_RUN) -- ./buildtools/bin/waf install --jobs=$(NATIVE_PKG_JOBS) --destdir=/work/destdir
 endef
 
-# No default install see above
 define Build/Install
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/samba-4.0 $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/samba $(1)/usr/lib/
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
-	$(SED) 's|-Wl,-rpath,/usr/lib ||g' $(1)/usr/lib/pkgconfig/*.pc
+define Package/samba4-dev
+  $(call Package/samba4/Default)
+  TITLE+= libsmbclient development files
+  DEPENDS:=+samba4-libs
+endef
+
+define Package/samba4-dev/install
+	$(INSTALL_DIR) $(1)/usr/include/samba-4.0 $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/samba-4.0/libsmbclient.h $(1)/usr/include/samba-4.0/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsmbclient.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/smbclient.pc $(1)/usr/lib/pkgconfig/
+	$(SED) 's|-Wl,-rpath,/usr/lib ||g' $(1)/usr/lib/pkgconfig/smbclient.pc
 endef
 
 define Package/samba4-libs/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
-	# rpath-install
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so.* $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/samba $(1)/usr/lib/
 endef
 
@@ -520,9 +371,10 @@ define Package/samba4-server/conffiles
 /etc/krb5.conf
 endef
 
-$(eval $(call HostBuild))
 $(eval $(call BuildPackage,samba4-libs))
 $(eval $(call BuildPackage,samba4-server))
 $(eval $(call BuildPackage,samba4-client))
 $(eval $(call BuildPackage,samba4-admin))
 $(eval $(call BuildPackage,samba4-utils))
+
+$(eval $(call BuildPackage,samba4-dev))
