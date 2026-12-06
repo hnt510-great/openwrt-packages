@@ -21,7 +21,7 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 
 NATIVE_DEV_DEPENDS:=alsa-lib-dev libncurses-dev
-NATIVE_TOOL_DEPENDS:=autoconf automake libtool gettext-tools
+NATIVE_TOOL_DEPENDS:=gettext-tools
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
@@ -62,11 +62,6 @@ NATIVE_CONFIGURE_ARGS += \
 NATIVE_EXTRA_ENV:=ac_cv_header_samplerate_h=no
 
 NATIVE_EXTRA_LDFLAGS += -latopology
-
-define Build/Configure
-	$(NATIVE_PKG_RUN) -- /usr/bin/autoreconf -fi
-	$(call Build/Configure/Default)
-endef
 
 define Package/alsa-utils/install
 	$(INSTALL_DIR) $(1)/usr/sbin $(1)/usr/bin
