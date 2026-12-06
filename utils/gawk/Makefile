@@ -16,6 +16,7 @@ PKG_HASH:=b95e4909533b5f988c6b5e5539b3b3ddf76e7d7df02ca2e5b5b7d6f62db78e6a
 PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=COPYING
+PKG_CPE_ID:=cpe:/a:fossies:gawk
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
