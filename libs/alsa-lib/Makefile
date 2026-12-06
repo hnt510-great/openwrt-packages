@@ -65,7 +65,7 @@ NATIVE_CONFIGURE_ARGS+= \
 		--disable-python \
 		--disable-debug \
 		--without-debug \
-		--without-versioned \
+		--with-versioned \
 		$(SOFT_FLOAT_CONFIG_OPTION)
 
 define Package/alsa-lib-dev
