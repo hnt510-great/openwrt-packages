@@ -26,7 +26,10 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:nmap:nmap
 
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=python-setuptools/host
+NATIVE_DEV_DEPENDS:=libpcap-dev libpcre2-dev zlib-dev
+NATIVE_DEV_DEPENDS/ssl:=libopenssl-dev
+NATIVE_DEV_DEPENDS/full:=libopenssl-dev liblua-dev libssh2-dev
+NATIVE_TOOL_DEPENDS:=PACKAGE_ndiff:python3-build PACKAGE_ndiff:python3-installer PACKAGE_ndiff:python3-setuptools PACKAGE_ndiff:python3-wheel
 PKG_INSTALL:=1
 PYTHON3_PKG_BUILD:=0
 
@@ -108,16 +111,16 @@ endef
 
 define Package/ndiff
 $(call Package/nmap/default)
-  DEPENDS:=+python3-light +python3-xml
+  DEPENDS:=+python3
   TITLE:=Utility to compare the results of Nmap scans
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--with-libdnet=included \
 	--with-liblinear=included \
-	--with-libpcap="$(STAGING_DIR)/usr" \
-	--with-libpcre="$(STAGING_DIR)/usr" \
-	--with-libz="$(STAGING_DIR)/usr" \
+	--with-libpcap=/usr \
+	--with-libpcre=/usr \
+	--with-libz=/usr \
 	--with-ncat \
 	--without-localdirs \
 	--without-ndiff \
@@ -126,21 +129,21 @@ CONFIGURE_ARGS += \
 	# --with-libnsock=included
 
 ifeq ($(BUILD_VARIANT),full)
-  CONFIGURE_ARGS += \
-	--with-liblua="$(STAGING_DIR)/usr" \
-	--with-libssh2="$(STAGING_DIR)/usr" \
-	--with-openssl="$(STAGING_DIR)/usr" \
+  NATIVE_CONFIGURE_ARGS += \
+	--with-liblua=/usr \
+	--with-libssh2=/usr \
+	--with-openssl=/usr \
 	--without-nping
 
 else ifeq ($(BUILD_VARIANT),ssl)
-  CONFIGURE_ARGS += \
+  NATIVE_CONFIGURE_ARGS += \
 	--with-nping \
-	--with-openssl="$(STAGING_DIR)/usr" \
+	--with-openssl=/usr \
 	--without-liblua \
 	--without-libssh2
 
 else  # nossl
-  CONFIGURE_ARGS += \
+  NATIVE_CONFIGURE_ARGS += \
 	--with-nping \
 	--without-liblua \
 	--without-libssh2 \
@@ -155,12 +158,12 @@ PYTHON3_PKG_WHEEL_NAME:=ndiff
 
 define Build/Compile
 	$(call Build/Compile/Default,)
-	$(call Py3Build/Compile)
+	$(if $(CONFIG_PACKAGE_ndiff),$(call Py3Build/Compile))
 endef
 
 define Build/Install
 	$(call Build/Install/Default,)
-	$(call Py3Build/Install)
+	$(if $(CONFIG_PACKAGE_ndiff),$(call Py3Build/Install))
 endef
 
 define Package/nmap/install

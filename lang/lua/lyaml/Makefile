@@ -12,12 +12,10 @@ PKG_MAINTAINER:=Mathew McBride <matt@traverse.com.au>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=lua/host luarocks/host HOST_OS_MACOS:fakeuname/host
+NATIVE_DEV_DEPENDS:=liblua-dev libyaml-dev
+NATIVE_TOOL_DEPENDS:=lua
 
 include $(INCLUDE_DIR)/package.mk
-ifeq ($(CONFIG_HOST_OS_MACOS),y)
-    include ../../utils/fakeuname/fakeuname.mk
-endif
 
 define Package/lyaml
   SUBMENU:=Lua
@@ -32,29 +30,11 @@ define Package/lyaml/description
   Lua bindings for libyaml
 endef
 
-TARGET_CFLAGS += \
-	-I$(STAGING_DIR)/usr/include
-
-# Note: the duplicate environment exports are not a typo!
-# First is for luarocks, then the second is for the compilation
-# invoked by luarocks
-# (Same setup as luaposix)
 define Build/Compile
-	cd $(PKG_BUILD_DIR) && \
-	LUA_LIBDIR=$(STAGING_DIR)/usr/lib/lua \
-	LUA_PKGNAME=lua5.1 \
-	CFLAGS="$(TARGET_CFLAGS) $(FPIC)" \
-	LDFLAGS="$(TARGET_LDFLAGS)" \
-	CC="$(TARGET_CC)" LD="$(TARGET_CC)" \
-	$(if $(CONFIG_HOST_OS_MACOS),PATH=$(FAKEUNAME_PATH):$(TARGET_PATH_PKG)) \
-	luarocks make --pack-binary-rock lyaml-$(PKG_VERSION)-1.rockspec \
-		LUA_LIBDIR=$(STAGING_DIR)/usr/lib/lua \
-		YAML_DIR=$(STAGING_DIR)/usr \
-		LUA_INCDIR=$(STAGING_DIR)/usr/include \
-		LUA_PKGNAME=lua5.1 \
-		CFLAGS="$(TARGET_CFLAGS) $(FPIC)" \
-		LDFLAGS="$(TARGET_LDFLAGS)" \
-		CC="$(TARGET_CC)" LD="$(TARGET_CC)"
+	$(NATIVE_PKG_RUN) --script 'CC=gcc LD=gcc /usr/bin/lua build-aux/luke \
+		package=lyaml version=$(PKG_VERSION) LUA=/usr/bin/lua LUA_INCDIR=/usr/include \
+		YAML_DIR=/usr YAML_INCDIR=/usr/include YAML_LIBDIR=/usr/lib \
+		CFLAGS="$$$${CPPFLAGS-} $$$${CFLAGS-}" LIBFLAG=-shared LIB_EXTENSION=so OBJ_EXTENSION=o'
 endef
 
 define Package/lyaml/install

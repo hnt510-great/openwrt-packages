@@ -18,7 +18,7 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=Apache-2.0 BSD-3-Clause
 PKG_LICENSE_FILES:=AUTHORS.md LICENSE
 
-PKG_BUILD_DEPENDS:=python-setuptools-scm/host
+NATIVE_TOOL_DEPENDS:=python3-build python3-installer python3-setuptools python3-setuptools-scm python3-wheel
 
 include ../pypi.mk
 include $(INCLUDE_DIR)/package.mk

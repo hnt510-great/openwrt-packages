@@ -23,6 +23,8 @@ PKG_CPE_ID:=cpe:/a:samba:rsync
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libpopt-dev zlib-dev RSYNC_xattr:libattr-dev RSYNC_acl:libacl-dev RSYNC_idn:libidn2-dev RSYNC_zstd:libzstd-dev RSYNC_xxhash:libxxhash-dev RSYNC_lz4:liblz4-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -43,7 +45,7 @@ endef
 
 TARGET_CFLAGS += $(if $(CONFIG_IPV6),-DINET6,)
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-included-popt \
 	--without-included-zlib \
 	--disable-debug \

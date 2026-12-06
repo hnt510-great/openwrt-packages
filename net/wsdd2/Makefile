@@ -34,7 +34,8 @@ define Package/wsdd2/description
 endef
 
 define Build/Compile
-  $(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_LDFLAGS) $(PKG_BUILD_DIR)/{wsdd2.c,wsd.c,llmnr.c} -o $(PKG_BUILD_DIR)/wsdd2
+	$(NATIVE_PKG_RUN) --script 'gcc $$$${CPPFLAGS-} $$$${CFLAGS-} \
+		wsdd2.c wsd.c llmnr.c -o wsdd2 $$$${LDFLAGS-}'
 endef
 
 define Package/wsdd2/install

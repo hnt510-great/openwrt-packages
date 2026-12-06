@@ -21,6 +21,10 @@ PKG_CPE_ID:=cpe:/a:libzip:libzip
 
 CMAKE_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += zlib-dev
+NATIVE_DEV_DEPENDS/gnutls += libgnutls-dev
+NATIVE_DEV_DEPENDS/openssl += libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 

@@ -29,7 +29,7 @@ define Package/moreutils
   CATEGORY:=Utilities
   TITLE:=additional Unix utilities
   URL:=https://joeyh.name/code/moreutils/
-  DEPENDS:=+perl +perlbase-file +perlbase-getopt +perlbase-io +perlbase-ipc +perlbase-posix +perlbase-time
+  DEPENDS:=+perl
 endef
 
 define Package/moreutils/description

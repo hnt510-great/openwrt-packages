@@ -23,6 +23,8 @@ PKG_CPE_ID:=cpe:/a:gnu:nano
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/nano/Default

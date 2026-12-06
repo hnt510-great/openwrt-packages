@@ -16,6 +16,8 @@ PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS += glib2-dev libcap-dev libseccomp-dev libslirp-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 

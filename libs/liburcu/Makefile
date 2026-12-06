@@ -44,11 +44,18 @@ define Package/liburcu/description
 endef
 
 ifeq ($(CONFIG_arc),)
-define Build/InstallDev
+define Package/liburcu-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Userspace RCU development files
+  DEPENDS:=+liburcu
+endef
+
+define Package/liburcu-dev/install
 	$(INSTALL_DIR)						$(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/urcu*		$(1)/usr/include/
 	$(INSTALL_DIR)						$(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liburcu*.{a,so*}	$(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liburcu*.so	$(1)/usr/lib/
 	$(INSTALL_DIR)						$(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc		$(1)/usr/lib/pkgconfig/
 endef
@@ -60,3 +67,4 @@ define Package/liburcu/install
 endef
 
 $(eval $(call BuildPackage,liburcu))
+$(eval $(call BuildPackage,liburcu-dev))

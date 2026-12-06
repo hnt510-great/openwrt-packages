@@ -24,9 +24,11 @@ PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS += libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 
-CONFIGURE_ARGS += --enable-skill
+NATIVE_CONFIGURE_ARGS += --enable-skill
 
 # most of these have alternatives provided by busybox applets
 PROCPS_APPLETS := \

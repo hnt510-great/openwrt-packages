@@ -20,6 +20,8 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:ttyd_project:ttyd
 
+NATIVE_DEV_DEPENDS:=libcap-dev libopenssl-dev libjson-c-dev libuv-dev zlib-dev libwebsockets-full-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 

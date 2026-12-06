@@ -23,6 +23,8 @@ PKG_CPE_ID:=cpe:/a:vim:vim
 
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/host-build.mk
 
@@ -118,7 +120,7 @@ define Package/xxd/description
   a hex dump back to its original binary form.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-acl \
 	--disable-gtktest \
 	--disable-libsodium \
@@ -130,7 +132,7 @@ CONFIGURE_ARGS += \
 	--with-tlib=ncurses \
 	--with-wayland=no
 
-CONFIGURE_VARS += \
+NATIVE_EXTRA_ENV += \
 	vim_cv_getcwd_broken=no \
 	vim_cv_memmove_handles_overlap=yes \
 	vim_cv_stat_ignores_slash=yes \
@@ -152,8 +154,7 @@ define Build/Compile/vim
 	$(call Build/Configure/Default, \
 		--with-features=tiny \
 	)
-	+$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR) \
-		DESTDIR="$(PKG_INSTALL_DIR)/vim_tiny" all
+	$(call Build/Compile/Default,all)
 	$(CP) $(PKG_BUILD_DIR)/src/$(PKG_NAME) $(PKG_BUILD_DIR)/vim_tiny
 endef
 endif
@@ -163,8 +164,7 @@ define Build/Compile/vim-full
 	$(call Build/Configure/Default, \
 		--with-features=normal \
 	)
-	+$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR) \
-		DESTDIR="$(PKG_INSTALL_DIR)/vim_normal" all
+	$(call Build/Compile/Default,all)
 	$(CP) $(PKG_BUILD_DIR)/src/$(PKG_NAME) $(PKG_BUILD_DIR)/vim_normal
 endef
 endif
@@ -174,21 +174,19 @@ define Build/Compile/vim-fuller
 	$(call Build/Configure/Default, \
 		--with-features=huge \
 	)
-	+$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR) \
-		DESTDIR="$(PKG_INSTALL_DIR)/vim_huge" all
+	$(call Build/Compile/Default,all)
 	$(CP) $(PKG_BUILD_DIR)/src/$(PKG_NAME) $(PKG_BUILD_DIR)/vim_huge
 endef
 endif
 
 ifneq ($(CONFIG_PACKAGE_xxd),)
 define Build/Compile/xxd
-	+$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR) \
-		DESTDIR="$(PKG_INSTALL_DIR)" all
+	$(call Build/Compile/Default,-C src/xxd xxd)
 endef
 endif
 
 define Build/Compile/vim-runtime
-	$(MAKE) -C $(PKG_BUILD_DIR)/src DESTDIR="$(PKG_INSTALL_DIR)/vim_runtime" installrtbase
+	$(call Build/Compile/Default,-C src DESTDIR=/work/destdir/vim_runtime installrtbase)
 	(cd $(PKG_INSTALL_DIR)/vim_runtime && tar -cf $(PKG_BUILD_DIR)/docs.tar ./usr/share/vim/vim$(VIMVER)/doc)
 	$(RM) -r $(PKG_INSTALL_DIR)/vim_runtime/usr/share/vim/vim$(VIMVER)/doc
 	$(RM) -r $(PKG_INSTALL_DIR)/vim_runtime/usr/man

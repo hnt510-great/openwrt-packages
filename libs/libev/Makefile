@@ -43,18 +43,26 @@ CONFIGURE_ARGS += \
 	--enable-shared \
 	--enable-static \
 
-define Build/InstallDev
+define Package/libev-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Event loop library development files
+  DEPENDS:=+libev
+endef
+
+define Package/libev-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/event.h $(1)/usr/include/ev_event_compat.h
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/ev.h $(1)/usr/include/
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/ev++.h $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libev.{a,so*} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libev.so $(1)/usr/lib/
 endef
 
 define Package/libev/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libev.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libev.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libev))
+$(eval $(call BuildPackage,libev-dev))

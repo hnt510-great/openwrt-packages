@@ -86,6 +86,7 @@ define Package/coreutils
   $(call Package/coreutils/Default)
   TITLE:=The GNU core utilities
 DEPENDS:=+libacl +libattr +libcap +libgmp +libpthread +librt
+PROVIDES:=coreutils-timeout
 ALTERNATIVES:=$(foreach a,$(DIR_BIN),300:/usr/bin/$(a):/usr/libexec/$(a)-coreutils) \
   $(foreach a,$(DIR_USR_BIN),300:/usr/bin/$(a):/usr/libexec/$(a)-coreutils) \
   $(foreach a,$(DIR_USR_SBIN),300:/usr/sbin/$(a):/usr/libexec/$(a)-coreutils) \

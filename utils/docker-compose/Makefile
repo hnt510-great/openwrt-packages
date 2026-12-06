@@ -12,7 +12,6 @@ PKG_HASH:=5ed75d95a0aface6495a2aefc0a46c1fb56d0889abdf0840dc02c372a2ae7430
 
 PKG_MAINTAINER:=Javier Marcet <javier@marcet.info>
 
-PKG_BUILD_DEPENDS:=golang/host
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
 

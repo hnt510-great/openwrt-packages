@@ -89,7 +89,9 @@ define Package/findutils-xargs/install
 endef
 
 define Package/findutils-locate/install
-	$(INSTALL_DIR) $(1)/usr/bin $(1)/var/lib/locate
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_DIR) $(1)/usr/lib/tmpfiles.d
+	printf 'd /var/lib/locate 0755 root root -\n' > $(1)/usr/lib/tmpfiles.d/findutils-locate.conf
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/locate $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/updatedb $(1)/usr/bin/
 	if [ -d $(PKG_INSTALL_DIR)/usr/libexec ]; then \

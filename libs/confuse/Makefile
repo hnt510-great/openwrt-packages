@@ -56,11 +56,18 @@ CONFIGURE_ARGS += \
 	--disable-examples \
 	--with-pic
 
-define Build/InstallDev
+define Package/confuse-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=LibConfuse development files
+  DEPENDS:=+confuse
+endef
+
+define Package/confuse-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/confuse.h $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libconfuse.{a,so*} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libconfuse.so $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libconfuse.pc $(1)/usr/lib/pkgconfig/
 endef
 
@@ -70,3 +77,4 @@ define Package/confuse/install
 endef
 
 $(eval $(call BuildPackage,confuse))
+$(eval $(call BuildPackage,confuse-dev))

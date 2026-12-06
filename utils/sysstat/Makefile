@@ -32,7 +32,7 @@ define Package/sysstat
   CATEGORY:=Utilities
   TITLE:=Sysstat performance monitoring tools
   URL:=https://sysstat.github.io/
-  DEPENDS:=$(INTL_DEPENDS) +xz-utils +xz
+  DEPENDS:=$(INTL_DEPENDS) +xz
 endef
 
 define Package/sysstat/description
@@ -46,12 +46,10 @@ define Package/sysstat/conffiles
 /etc/sysstat/sysstat
 endef
 
-CONFIGURE_VARS+= \
-	sa_lib_dir="/usr/lib/sysstat" \
-	sa_dir="/var/log/sysstat" \
-	conf_dir="/etc/sysstat"
+NATIVE_EXTRA_ENV += sa_lib_dir=/usr/lib/sysstat sa_dir=/var/log/sysstat conf_dir=/etc/sysstat
 
-CONFIGURE_ARGS+= \
+NATIVE_MAKE_FLAGS += MANGRPARG=
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-documentation \
 	--disable-sensors
 

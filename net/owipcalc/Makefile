@@ -45,10 +45,9 @@ define Build/Configure
 endef
 
 define Build/Compile
-	$(TARGET_CC) $(TARGET_CFLAGS) \
-		-shared -fPIC -o $(PKG_BUILD_DIR)/libowipcalc.so $(PKG_BUILD_DIR)/owipcalc.c
-	$(TARGET_CC) $(TARGET_CFLAGS) \
-		-o $(PKG_BUILD_DIR)/owipcalc $(PKG_BUILD_DIR)/main.c -L$(PKG_BUILD_DIR)/ -lowipcalc
+	$(NATIVE_PKG_RUN) --script 'gcc $$$${CPPFLAGS-} $$$${CFLAGS-} -shared -fPIC \
+		-o libowipcalc.so owipcalc.c $$$${LDFLAGS-} && \
+		gcc $$$${CPPFLAGS-} $$$${CFLAGS-} -o owipcalc main.c -L. -lowipcalc $$$${LDFLAGS-}'
 endef
 
 define Build/InstallDev

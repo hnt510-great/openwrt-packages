@@ -22,6 +22,8 @@ PKG_LICENSE_FILES:=LICENSES/GPL-2.0-only.txt
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=systemd-dev libusb-1.0-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 

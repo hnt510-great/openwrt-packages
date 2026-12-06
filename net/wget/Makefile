@@ -23,7 +23,12 @@ PKG_CPE_ID:=cpe:/a:gnu:wget
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libpcre2-dev zlib-dev
+NATIVE_DEV_DEPENDS/ssl += libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
+
+NATIVE_CONFIGURE_ARGS += $(if $(filter ssl,$(BUILD_VARIANT)),--with-ssl=openssl,--without-ssl)
 
 define Package/wget/Default
   SECTION:=net

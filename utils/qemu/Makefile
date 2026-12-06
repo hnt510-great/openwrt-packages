@@ -95,8 +95,9 @@ define Package/qemu-bridge-helper
 endef
 
 define Package/qemu-bridge-helper/install
-	$(INSTALL_DIR) $(1)/usr/lib/
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/lib/qemu-bridge-helper $(1)/usr/lib
+	$(INSTALL_DIR) $(1)/usr/lib $(1)/usr/libexec
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/libexec/qemu-bridge-helper $(1)/usr/libexec/
+	$(LN) ../libexec/qemu-bridge-helper $(1)/usr/lib/qemu-bridge-helper
 	$(INSTALL_DIR) $(1)/etc/qemu
 	$(INSTALL_DATA) ./files/bridge.conf $(1)/etc/qemu
 endef

@@ -29,6 +29,8 @@ TARGET_CFLAGS += -Wno-error=discarded-qualifiers
 CMAKE_INSTALL:=1
 CMAKE_BINARY_SUBDIR:=build
 
+NATIVE_DEV_DEPENDS += libopenssl-dev zlib-dev libuv-dev libubox-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -106,7 +108,7 @@ endif
 
 define Package/libwebsockets/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libwebsockets*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libwebsockets.so.* $(1)/usr/lib/
 endef
 
 Package/libwebsockets-mbedtls/install = $(Package/libwebsockets/install)
@@ -114,9 +116,27 @@ Package/libwebsockets-openssl/install = $(Package/libwebsockets/install)
 
 define Package/libwebsockets-full/install
 	$(call Package/libwebsockets/install,$(1))
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libwebsockets-evlib_uv.so* $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libwebsockets-evlib_{uv,uloop}.so* $(1)/usr/lib
 endef
 
+define Package/libwebsockets-full-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Libwebsockets development files
+  DEPENDS:=+libwebsockets-full
+  VARIANT:=full
+endef
+
+define Package/libwebsockets-full-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/libwebsockets $(1)/usr/lib/cmake/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libwebsockets.{so,a} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libwebsockets*.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libwebsockets-full-dev))
 $(eval $(call BuildPackage,libwebsockets-openssl))
 $(eval $(call BuildPackage,libwebsockets-mbedtls))
 $(eval $(call BuildPackage,libwebsockets-full))

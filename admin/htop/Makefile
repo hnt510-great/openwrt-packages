@@ -27,6 +27,8 @@ PKG_INSTALL:=1
 PKG_CONFIG_DEPENDS:= CONFIG_HTOP_LMSENSORS
 PKG_BUILD_DEPENDS:= HTOP_LMSENSORS:lm-sensors
 
+NATIVE_DEV_DEPENDS += libncurses-dev HTOP_LMSENSORS:libsensors-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/htop

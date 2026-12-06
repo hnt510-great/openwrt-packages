@@ -23,6 +23,8 @@ PKG_CPE_ID:=cpe:/a:gnu:screen
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libncurses-dev libcrypt-compat-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/screen
@@ -39,7 +41,7 @@ define Package/screen/description
 	terminal between several processes, typically interactive shells.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-colors256 \
 	--disable-pam \
 	--with-sys-screenrc=/etc/screenrc \

@@ -32,12 +32,14 @@ define Package/lsof
   URL:=https://lsof.readthedocs.io/en/latest/
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
     --without-selinux \
     --without-libtirpc \
     --disable-liblsof
 
-MAKE_FLAGS += man8_MANS=
+define Build/Compile
+	$(call Build/Compile/Default,lsof)
+endef
 
 define Package/lsof/install
 	$(INSTALL_DIR) $(1)/usr/bin

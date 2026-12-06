@@ -36,7 +36,7 @@ define Package/libcgroup/description
   Helpers utils for working with cgroups.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-tools \
 	--enable-shared \
 	--disable-daemon \
