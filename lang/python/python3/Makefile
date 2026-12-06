@@ -148,6 +148,8 @@ define Build/Install
 			/work/destdir/usr/lib/python$(PYTHON3_VERSION)/config-*/Makefile \
 			/work/destdir/usr/lib/python$(PYTHON3_VERSION)/_sysconfigdata*.py \
 			/work/destdir/usr/lib/python$(PYTHON3_VERSION)/_sysconfig_vars*.json && \
+		/usr/bin/sed -i -e "/^[[:space:]]*\"userbase\":/d" \
+			/work/destdir/usr/lib/python$(PYTHON3_VERSION)/_sysconfig_vars*.json && \
 		LD_LIBRARY_PATH=/work/src \
 		PYTHONPATH=/work/destdir/usr/lib/python$(PYTHON3_VERSION) \
 		/work/src/python -Wi /work/destdir/usr/lib/python$(PYTHON3_VERSION)/compileall.py \
