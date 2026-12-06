@@ -72,6 +72,7 @@ RUST_SANDBOX = $(NATIVE_PKG_RUN) \
 	--env LIBZ_SYS_STATIC=0
 
 define Build/Configure
+	rm -f "$(PKG_BUILD_DIR)/bootstrap.toml"
 	+$(RUST_SANDBOX) -- /usr/bin/bash -ec '\
 		./configure --build=$(RUST_STAGE0_TARGET) --host=$(RUST_STAGE0_TARGET) \
 			--target=$(RUST_STAGE0_TARGET) --prefix=/usr --libdir=/usr/lib \
