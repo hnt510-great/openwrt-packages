@@ -108,6 +108,8 @@ define Package/zsh/install
 	$(INSTALL_DATA) $(ZSH_DEFAULTS_DIR)/skel/.zshrc $(1)/etc/skel/
 	$(INSTALL_DATA) $(ZSH_DEFAULTS_DIR)/uci-defaults/99-zsh-default $(1)/etc/uci-defaults/
 	$(CP) $(PKG_INSTALL_DIR)/$(CONFIGURE_PREFIX)/share/zsh/$(PKG_VERSION)/* $(1)/$(CONFIGURE_PREFIX)/share/zsh/$(PKG_VERSION)/
+	$(SED) '1s|^#!/usr/local/bin/zsh |#!$(CONFIGURE_PREFIX)/bin/zsh |' \
+		$(1)/$(CONFIGURE_PREFIX)/share/zsh/$(PKG_VERSION)/functions/VCS_Info/test-repo-git-rebase-{apply,merge}
 	$(CP) $(PKG_INSTALL_DIR)/$(CONFIGURE_PREFIX)/lib/zsh/$(PKG_VERSION)/zsh/* $(1)/$(CONFIGURE_PREFIX)/lib/zsh/$(PKG_VERSION)/zsh/
 	$(CP) $(PKG_INSTALL_DIR)/$(CONFIGURE_PREFIX)/lib/zsh/$(PKG_VERSION)/zsh/net/* $(1)/$(CONFIGURE_PREFIX)/lib/zsh/$(PKG_VERSION)/zsh/net/
 	$(CP) $(PKG_INSTALL_DIR)/$(CONFIGURE_PREFIX)/lib/zsh/$(PKG_VERSION)/zsh/param/* $(1)/$(CONFIGURE_PREFIX)/lib/zsh/$(PKG_VERSION)/zsh/param/
