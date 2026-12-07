@@ -18,7 +18,10 @@ PKG_MAINTAINER:=John Crispin <blogic@openwrt.org>, Hirokazu MORIKAWA <morikw2@gm
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_HOST_ONLY:=1
+PKG_INSTALL:=1
+PKG_BUILD_PARALLEL:=1
+NATIVE_DEV_DEPENDS:=libpcre2-dev
+
 HOST_BUILD_PARALLEL:=1
 HOST_BUILD_DEPENDS:=pcre2/host
 
@@ -30,14 +33,22 @@ define Package/swig
   CATEGORY:=Libraries
   TITLE:=swig binding generator
   URL:=https://swig.org/
-  BUILDONLY:=1
+  DEPENDS:=+libpcre2 +libstdcpp
 endef
 
 HOST_CONFIGURE_ARGS += \
 	--with-pcre
 
+NATIVE_CONFIGURE_ARGS += --without-alllang
+
 define Package/swig/description
   tool that generates bindings for various languages
+endef
+
+define Package/swig/install
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/share
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/swig $(1)/usr/bin/
+	$(CP) $(PKG_INSTALL_DIR)/usr/share/swig $(1)/usr/share/
 endef
 
 $(eval $(call HostBuild))
