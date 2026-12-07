@@ -300,7 +300,6 @@ endef
 ifeq ($(NATIVE_BUILD),1)
   NATIVE_GO_VERSION:=1.27
   NATIVE_GO:=/usr/lib/go-$(NATIVE_GO_VERSION)/bin/go
-  NATIVE_TOOL_DEPENDS += golang$(NATIVE_GO_VERSION)
   GO_PKG_BUILD_BIN_DIR := $(PKG_BUILD_DIR)/.go-bin
 
 # Prepare the checked module cache on the host using the signed Go tool.
@@ -344,7 +343,9 @@ ifneq ($(strip $(GO_PKG)),)
 
   Build/Configure=$(call GoPackage/Build/Configure)
   Build/Compile=$(call GoPackage/Build/Compile)
-  ifneq ($(NATIVE_BUILD),1)
+  ifeq ($(NATIVE_BUILD),1)
+    NATIVE_TOOL_DEPENDS += golang$(NATIVE_GO_VERSION)
+  else
     Hooks/Compile/Post+=Go/CacheCleanup
   endif
   Build/InstallDev=$(call GoPackage/Build/InstallDev,$(1))
