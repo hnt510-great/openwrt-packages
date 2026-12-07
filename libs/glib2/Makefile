@@ -145,7 +145,7 @@ define Package/glib2-dev/install
 		$(PKG_INSTALL_DIR)/usr/lib/libgobject-2.0.so \
 		$(PKG_INSTALL_DIR)/usr/lib/libgio-2.0.so \
 		$(1)/usr/lib/
-	$(INSTALL_DATA) $(filter-out %/girepository-2.0.pc,$(wildcard $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc)) $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DATA) $$(filter-out %/girepository-2.0.pc,$$(wildcard $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc)) $(1)/usr/lib/pkgconfig/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/aclocal/*.m4 $(1)/usr/share/aclocal/
 	$(CP) $(PKG_INSTALL_DIR)/usr/share/glib-2.0/codegen $(1)/usr/share/glib-2.0/
 endef
