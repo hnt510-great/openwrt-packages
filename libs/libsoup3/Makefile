@@ -26,10 +26,8 @@ include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
 PKG_CONFIG_DEPENDS+=CONFIG_PACKAGE_gtk4 CONFIG_PACKAGE_gnome-calculator
+NATIVE_DEV_DEPENDS+=PACKAGE_gtk4:glib2-gir-dev
 NATIVE_TOOL_DEPENDS+=PACKAGE_gnome-calculator:vala
-ifneq ($(CONFIG_PACKAGE_gtk4),)
-include $(INCLUDE_DIR)/gobject-introspection.mk
-endif
 
 define Package/libsoup3
   SECTION:=libs

@@ -22,10 +22,8 @@ PKG_CPE_ID:=cpe:/a:libical_project:libical
 
 CMAKE_INSTALL:=1
 PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_libical-glib
-ifneq ($(CONFIG_PACKAGE_libical-glib),)
-NATIVE_DEV_DEPENDS:=glib2-gir-dev libxml2-dev
-NATIVE_TOOL_DEPENDS:=glib2-utils
-endif
+NATIVE_DEV_DEPENDS:=PACKAGE_libical-glib:glib2-gir-dev PACKAGE_libical-glib:libxml2-dev
+NATIVE_TOOL_DEPENDS:=PACKAGE_libical-glib:glib2-utils
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
