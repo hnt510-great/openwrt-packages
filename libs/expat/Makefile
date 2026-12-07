@@ -7,7 +7,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=expat
 PKG_VERSION:=2.8.4
-PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),6)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://github.com/libexpat/libexpat/releases/download/R_$(subst .,_,$(PKG_VERSION))

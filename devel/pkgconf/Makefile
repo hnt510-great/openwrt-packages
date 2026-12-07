@@ -7,7 +7,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=pkgconf
 PKG_VERSION:=1.8.0
-PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),7)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://distfiles.ariadne.space/pkgconf

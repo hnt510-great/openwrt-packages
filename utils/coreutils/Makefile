@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=coreutils
 PKG_VERSION:=9.12
-PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),4)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
 PKG_BUILD_DEPENDS:=acl libcap gmp
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz

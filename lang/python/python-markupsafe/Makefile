@@ -6,7 +6,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-markupsafe
 PKG_VERSION:=3.0.4
-PKG_RELEASE:=6
+PKG_RELEASE:=1
 
 PYPI_NAME:=MarkupSafe
 PYPI_SOURCE_NAME:=markupsafe

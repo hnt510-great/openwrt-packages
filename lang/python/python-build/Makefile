@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-build
 PKG_VERSION:=1.6.1
-PKG_RELEASE:=2
+PKG_RELEASE:=1
 PKG_BUILD_DEPENDS:=python3 python-flit-core python-installer python-packaging python-pyproject-hooks
 
 PYPI_NAME:=build

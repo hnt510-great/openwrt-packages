@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=gst1-plugins-bad
 PKG_VERSION:=1.28.7
-PKG_RELEASE:=6
+PKG_RELEASE:=1
 
 PKG_SOURCE:=gst-plugins-bad-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://gstreamer.freedesktop.org/src/gst-plugins-bad/
@@ -43,7 +43,7 @@ define Package/gstreamer1-bad/Default
   TITLE:=GStreamer
   URL:=https://gstreamer.freedesktop.org/
   DEPENDS:= +gst1-plugins-base +libgstreamer1 +libgst1pbutils $(ICONV_DEPENDS)
-  EXTRA_DEPENDS:=libgst1video (>=1.28.7-r4)
+  EXTRA_DEPENDS:=libgst1video (>=1.28.7)
 endef
 
 define Package/gstreamer1-bad/description/Default

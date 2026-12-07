@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=diffutils
 PKG_VERSION:=3.10
-PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),7)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@GNU/diffutils

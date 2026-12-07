@@ -6,7 +6,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-jinja2
 PKG_VERSION:=3.1.6
-PKG_RELEASE:=2
+PKG_RELEASE:=1
 PKG_BUILD_DEPENDS:=python3 python-build python-installer python-flit-core
 
 PYPI_NAME:=Jinja2

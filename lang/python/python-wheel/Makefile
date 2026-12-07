@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-wheel
 PKG_VERSION:=0.48.0
-PKG_RELEASE:=2
+PKG_RELEASE:=1
 PKG_BUILD_DEPENDS:=python3 python-build python-installer python-flit-core
 
 PYPI_NAME:=wheel

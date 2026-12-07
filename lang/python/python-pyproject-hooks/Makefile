@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-pyproject-hooks
 PKG_VERSION:=1.3.3
-PKG_RELEASE:=2
+PKG_RELEASE:=1
 PKG_BUILD_DEPENDS:=python3 python-flit-core python-installer
 
 PYPI_NAME:=pyproject_hooks

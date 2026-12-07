@@ -8,7 +8,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-packaging
 PKG_VERSION:=26.3
-PKG_RELEASE:=2
+PKG_RELEASE:=1
 
 PYPI_NAME:=packaging
 PKG_HASH:=94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79

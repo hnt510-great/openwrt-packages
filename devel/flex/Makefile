@@ -6,7 +6,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=flex
 PKG_VERSION:=2.6.4
-PKG_RELEASE:=10
+PKG_RELEASE:=1
 PKG_FIXUP:=autoreconf
 PKG_BUILD_DEPENDS:=autoconf automake libtool bison perl gettext-full
 

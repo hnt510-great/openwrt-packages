@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=bash
 PKG_VERSION:=5.3
-PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),10)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
 PKG_BUILD_DEPENDS:=ncurses readline
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz

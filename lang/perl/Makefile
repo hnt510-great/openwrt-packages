@@ -11,7 +11,7 @@ include perlver.mk
 
 PKG_NAME:=perl
 PKG_VERSION:=$(PERL_VERSION)
-PKG_RELEASE:=$(if $(NATIVE_BOOTSTRAP_PERL),0,6)
+PKG_RELEASE:=$(if $(NATIVE_BOOTSTRAP_PERL),0,1)
 
 PKG_SOURCE_URL:=https://www.cpan.org/src/5.0
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz

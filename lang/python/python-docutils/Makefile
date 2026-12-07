@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-docutils
 PKG_VERSION:=0.23
-PKG_RELEASE:=2
+PKG_RELEASE:=1
 
 PYPI_NAME:=docutils
 PKG_HASH:=746f5060322511280a1e50eb76846ed6bf2342984b2ac04dc42caa1a8d78799e
