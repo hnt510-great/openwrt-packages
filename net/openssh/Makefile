@@ -34,6 +34,7 @@ NATIVE_DEV_DEPENDS/with-pam:=libpam-dev
 NATIVE_DEV_DEPENDS/with-gssapi:=krb5-dev
 NATIVE_DEV_DEPENDS/with-pam-gssapi:=libpam-dev krb5-dev
 
+# Keep the shared APKs on their existing native producer when variants coexist.
 define Package/openssh/Default
   SECTION:=net
   CATEGORY:=Network
@@ -42,6 +43,7 @@ define Package/openssh/Default
   MAINTAINER:=John Audia <therealgraysky@proton.me>
   URL:=https://www.openssh.com/
   SUBMENU:=SSH
+  VARIANT:=with-pam
 endef
 
 define Package/openssh-moduli
@@ -61,7 +63,6 @@ define Package/openssh-client
   ALTERNATIVES:=\
   	200:/usr/bin/ssh:/usr/libexec/ssh-openssh \
   	200:/usr/bin/scp:/usr/libexec/scp-openssh
-  VARIANT:=without-pam
   DEFAULT_VARIANT:=1
   CONFLICTS:=openssh-client-gssapi
 endef
