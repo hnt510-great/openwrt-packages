@@ -83,6 +83,9 @@ define Package/openssh-client-gssapi
   DEFAULT_VARIANT:=
   CONFLICTS:=
   PROVIDES:=openssh-client
+  ALTERNATIVES:=\
+    200:/usr/bin/ssh:/usr/libexec/ssh-openssh-gssapi \
+    200:/usr/bin/scp:/usr/libexec/scp-openssh-gssapi
 endef
 
 define Package/openssh-client-gssapi/description
@@ -168,6 +171,7 @@ define Package/openssh-server-gssapi
   DEFAULT_VARIANT:=
   CONFLICTS:=openssh-server-pam-gssapi
   PROVIDES:=openssh-server
+  ALTERNATIVES:=200:/usr/sbin/sshd:/usr/libexec/sshd-with-gssapi
 endef
 
 define Package/openssh-server-gssapi/description
@@ -187,6 +191,7 @@ define Package/openssh-server-pam-gssapi
   DEFAULT_VARIANT:=
   CONFLICTS:=
   PROVIDES:=openssh-server-pam
+  ALTERNATIVES:=200:/usr/sbin/sshd:/usr/libexec/sshd-with-pam-gssapi
 endef
 
 define Package/openssh-server-pam-gssapi/description
@@ -268,14 +273,22 @@ else
 NATIVE_CONFIGURE_ARGS += --without-pam
 endif
 
-ifneq ($(filter %-gssapi,$(BUILD_VARIANT)),)
+# Kerberos-linked executables have distinct paths in the native ELF inventory.
+OPENSSH_GSSAPI_SUFFIX := $(if $(filter %-gssapi,$(BUILD_VARIANT)),-$(BUILD_VARIANT))
+OPENSSH_SSHD_PATH := $(if $(OPENSSH_GSSAPI_SUFFIX),/usr/libexec/sshd$(OPENSSH_GSSAPI_SUFFIX),/usr/sbin/sshd)
+OPENSSH_SSHD_HELPERS := sshd-auth$(OPENSSH_GSSAPI_SUFFIX) sshd-session$(OPENSSH_GSSAPI_SUFFIX)
+
+ifneq ($(OPENSSH_GSSAPI_SUFFIX),)
 NATIVE_CONFIGURE_ARGS += --with-kerberos5=/usr
+NATIVE_MAKE_FLAGS += \
+	SSHD_AUTH=/usr/lib/sshd-auth$(OPENSSH_GSSAPI_SUFFIX) \
+	SSHD_SESSION=/usr/lib/sshd-session$(OPENSSH_GSSAPI_SUFFIX)
 else
 NATIVE_CONFIGURE_ARGS += --without-kerberos5
 endif
 
 NATIVE_EXTRA_ENV += PATH_PASSWD_PROG=/usr/bin/passwd
-NATIVE_MAKE_INSTALL_FLAGS += STRIP_OPT=
+NATIVE_MAKE_INSTALL_FLAGS += STRIP_OPT= $(NATIVE_MAKE_FLAGS)
 
 define Build/Install
 	$(call Build/Install/Default,install-nokeys)
@@ -290,11 +303,13 @@ define Package/openssh-client/install
 	install -d -m0755 $(1)/etc/ssh
 	$(CP) $(PKG_INSTALL_DIR)/etc/ssh/ssh_config $(1)/etc/ssh/
 	$(INSTALL_DIR) $(1)/usr/libexec
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/ssh $(1)/usr/libexec/ssh-openssh
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/scp $(1)/usr/libexec/scp-openssh
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/ssh $(1)/usr/libexec/ssh-openssh$(2)
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/scp $(1)/usr/libexec/scp-openssh$(2)
 endef
 
-Package/openssh-client-gssapi/install=$(Package/openssh-client/install)
+define Package/openssh-client-gssapi/install
+	$(call Package/openssh-client/install,$(1),-gssapi)
+endef
 
 define Package/openssh-client-utils/install
 	$(INSTALL_DIR) $(1)/usr/bin
@@ -326,11 +341,9 @@ define Package/openssh-server/install
 	$(INSTALL_BIN) ./files/$(if $(CONFIG_OPENWRT_SYSTEMD),sshd-native.init,sshd.init) $(1)/etc/init.d/sshd
 	$(INSTALL_DIR) $(1)/lib/preinit
 	$(INSTALL_BIN) ./files/sshd.failsafe $(1)/lib/preinit/99_10_failsafe_sshd
-	$(INSTALL_DIR) $(1)/usr/sbin
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/sshd $(1)/usr/sbin/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/lib/sshd-auth $(1)/usr/lib/
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/lib/sshd-session $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)$(dir $(OPENSSH_SSHD_PATH)) $(1)/usr/lib
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/sshd $(1)$(OPENSSH_SSHD_PATH)
+	$(INSTALL_BIN) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,$(OPENSSH_SSHD_HELPERS)) $(1)/usr/lib/
 	$(if $(CONFIG_OPENWRT_SYSTEMD),$(call Package/openssh-server/install-systemd,$(1)))
 endef
 
