@@ -8,7 +8,7 @@
 define Package/python3-ncurses
 $(call Package/python3/Default)
   TITLE+= ncurses module
-  DEPENDS:=+python3-light +libncursesw
+  DEPENDS:=+python3-light +PACKAGE_python3-ncurses:libncursesw
 endef
 
 define Package/python3-ncurses/description
@@ -19,6 +19,8 @@ endef
 
 $(eval $(call Py3BasePackage,python3-ncurses, \
 	/usr/lib/python$(PYTHON3_VERSION)/curses \
-	/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_curses.$(PYTHON3_SO_SUFFIX) \
-	/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_curses_panel.$(PYTHON3_SO_SUFFIX) \
+	$(if $(CONFIG_PACKAGE_python3-ncurses), \
+		/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_curses.$(PYTHON3_SO_SUFFIX) \
+		/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_curses_panel.$(PYTHON3_SO_SUFFIX) \
+	) \
 ))

@@ -13,7 +13,8 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:unbit:uwsgi
 PKG_MAINTAINER:=Christian Marangi <ansuelsmth@gmail.com>
 
-PKG_BUILD_DEPENDS:=python3/host
+NATIVE_TOOL_DEPENDS:=python3
+NATIVE_DEV_DEPENDS:=libpcre2-dev libcap-dev util-linux-dev PACKAGE_uwsgi-python3-plugin:python3-dev
 PYTHON3_PKG_BUILD:=0
 
 PKG_CONFIG_DEPENDS:= \
@@ -67,7 +68,7 @@ define Package/uwsgi-python3-plugin
   CATEGORY:=Network
   SUBMENU:=Web Servers/Proxies
   TITLE:=The Python3 plugin for the uWSGI server
-  DEPENDS:=uwsgi +python3-light
+  DEPENDS:=uwsgi +python3
 endef
 
 define Package/uwsgi-luci-support
@@ -102,11 +103,7 @@ define Package/uwsgi-luci-support/description
 	Support files for LuCI on Nginx
 endef
 
-MAKE_VARS+= \
-	CPP=$(TARGET_CROSS)cpp \
-	LINUX_UNAME_VERSION=$(LINUX_UNAME_VERSION)
-
-MAKE_FLAGS+= PROFILE=openwrt
+NATIVE_MAKE_FLAGS += CPP=cpp LINUX_UNAME_VERSION=$(LINUX_UNAME_VERSION) PROFILE=openwrt
 
 define Build/Compile
 	$(call Build/Compile/Default)
@@ -124,12 +121,8 @@ define Build/Compile
   endif
 
   ifneq ($(CONFIG_PACKAGE_uwsgi-python3-plugin),)
-	$(call Python3/Run, \
-		$(PKG_BUILD_DIR), \
-		uwsgiconfig.py --plugin plugins/python openwrt, \
-		$(MAKE_VARS) \
-		CFLAGS="$(TARGET_CPPFLAGS) -I$(PYTHON3_INC_DIR) $(TARGET_CFLAGS)" \
-	)
+	$(NATIVE_PKG_RUN) --env CPP=cpp --env LINUX_UNAME_VERSION=$(LINUX_UNAME_VERSION) \
+		-- /usr/bin/python3 uwsgiconfig.py --plugin plugins/python openwrt
   endif
 endef
 

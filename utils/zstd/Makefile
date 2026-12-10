@@ -2,7 +2,13 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=zstd
 PKG_VERSION:=1.6.0
-PKG_RELEASE:=1
+ZSTD_LIB_RELEASE:=1
+ifeq ($(NATIVE_BOOTSTRAP_STAGE),m1)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),$(ZSTD_LIB_RELEASE))
+else
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
+PKG_BUILD_DEPENDS:=xz liblz4
+endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://github.com/facebook/zstd/releases/download/v$(PKG_VERSION)
@@ -14,7 +20,6 @@ PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:facebook:zstandard
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/meson.mk
 
 MESON_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)/build/meson/openwrt-build
 
@@ -45,11 +50,26 @@ define Package/libzstd/config
 			This enables additional optimizations using the -O3 compilation flag.
 endef
 
+define Package/libzstd-dev
+$(call Package/zstd/Default)
+  SECTION:=devel
+  CATEGORY:=Development
+  DEPENDS:=+libzstd
+  EXTRA_DEPENDS:=libzstd (=$(PKG_VERSION)-r$(ZSTD_LIB_RELEASE))
+  TITLE:=zstd library development files
+endef
+
+define Package/libzstd-dev/description
+  Zstandard - Fast real-time compression algorithm.
+  This package provides headers and pkg-config files for libzstd.
+endef
+
 define Package/zstd
 $(call Package/zstd/Default)
   SECTION:=utils
   CATEGORY:=Utilities
-  DEPENDS:=+libzstd
+  DEPENDS:=+libzstd +zlib +liblzma +liblz4
+  EXTRA_DEPENDS:=libzstd (=$(PKG_VERSION)-r$(ZSTD_LIB_RELEASE))
   TITLE:=Fast real-time compression algorithm.
 endef
 
@@ -70,18 +90,40 @@ MESON_ARGS += \
 	-Dlz4=disabled \
 	-Db_lto=true
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libzstd.so* $(1)/usr/lib
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libzstd.pc $(1)/usr/lib/pkgconfig
+NATIVE_FLAGS_PROFILE:=opt-o3
+ifeq ($(NATIVE_BOOTSTRAP_STAGE),m1)
+include $(CURDIR)/bootstrap.mk
+NATIVE_INPUT_FILES += $(CURDIR)/bootstrap.mk
+else
+NATIVE_DEV_DEPENDS:=libzstd-dev zlib-dev liblzma-dev liblz4-dev
+
+define Build/Configure
+	:
 endef
+
+define Build/Compile
+	$(call Build/Compile/Default,-C programs PREFIX=/usr LIB_BINDIR=/usr/lib \
+		ZSTD_LEGACY_SUPPORT=7 HAVE_ZLIB=1 HAVE_LZMA=1 HAVE_LZ4=1 zstd-dll)
+endef
+
+define Build/Install
+	$(NATIVE_PKG_RUN) --script '/usr/bin/make -C programs DESTDIR=/work/destdir PREFIX=/usr install'
+endef
+endif
 
 define Package/libzstd/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libzstd.so* $(1)/usr/lib
+endef
+
+define Package/libzstd-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/zstd.h \
+		$(PKG_INSTALL_DIR)/usr/include/zdict.h \
+		$(PKG_INSTALL_DIR)/usr/include/zstd_errors.h \
+		$(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libzstd.pc $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/zstd/install
@@ -89,5 +131,13 @@ define Package/zstd/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/bin/{unzstd,zstd,zstdcat,zstdgrep,zstdless,zstdmt} $(1)/usr/bin
 endef
 
+ifneq ($(DUMP),)
 $(eval $(call BuildPackage,libzstd))
+$(eval $(call BuildPackage,libzstd-dev))
 $(eval $(call BuildPackage,zstd))
+else ifeq ($(NATIVE_BOOTSTRAP_STAGE),m1)
+$(eval $(call BuildPackage,libzstd))
+$(eval $(call BuildPackage,libzstd-dev))
+else
+$(eval $(call BuildPackage,zstd))
+endif

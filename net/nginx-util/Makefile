@@ -3,8 +3,10 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=nginx-util
 PKG_VERSION:=1.7
 # r4 is already allocated by the local APK migration ledger.
-PKG_RELEASE:=7
+PKG_RELEASE:=1
 PKG_MAINTAINER:=Peter Stadler <peter.stadler@student.uibk.ac.at>
+
+NATIVE_DEV_DEPENDS:=libuci-dev libubus-dev libubox-dev libopenssl-dev libpcre2-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -76,14 +78,14 @@ endef
 define Package/nginx-ssl-util/install
 	$(call Package/nginx-ssl-util/install/default, $(1))
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/nginx-ssl-util $(1)/usr/bin/nginx-util
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/nginx-ssl-util $(1)/usr/bin/nginx-util
 endef
 
 
 define Package/nginx-ssl-util-nopcre/install
 	$(call Package/nginx-ssl-util/install/default, $(1))
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/nginx-ssl-util-nopcre \
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/nginx-ssl-util-nopcre \
 		$(1)/usr/bin/nginx-util
 endef
 

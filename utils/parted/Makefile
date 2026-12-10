@@ -22,6 +22,8 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_PARTED_LVM2 \
 	CONFIG_PARTED_READLINE
 
+NATIVE_DEV_DEPENDS += util-linux-dev libreadline-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libparted
@@ -53,7 +55,7 @@ define Package/parted/config
   source "$(SOURCE)/Config.in"
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	$(if $(CONFIG_PARTED_READLINE),--with-readline,--without-readline) \
 	$(if $(CONFIG_PARTED_LVM2),--enable-device-mapper,--disable-device-mapper)
 

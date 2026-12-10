@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=gst1-plugins-bad
 PKG_VERSION:=1.28.7
-PKG_RELEASE:=6
+PKG_RELEASE:=1
 
 PKG_SOURCE:=gst-plugins-bad-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://gstreamer.freedesktop.org/src/gst-plugins-bad/
@@ -24,6 +24,12 @@ PKG_CPE_ID:=cpe:/a:freedesktop:gst-plugins-bad
 
 PKG_CONFIG_DEPENDS += CONFIG_PACKAGE_gst1-mod-unixfd
 
+NATIVE_DEV_DEPENDS:=gst1-plugins-base-dev PACKAGE_gst1-mod-faad:libfaad2-dev \
+	PACKAGE_libgst1gl:libmesa-dev PACKAGE_libgst1gl:libwayland-dev \
+	PACKAGE_libgst1gl:wayland-protocols-dev PACKAGE_libgst1gl:libgudev-dev \
+	TARGET_x86:libva-dev TARGET_x86:libdrm-dev
+NATIVE_TOOL_DEPENDS:=gettext-tools PACKAGE_libgst1gl:wayland-scanner
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -37,7 +43,7 @@ define Package/gstreamer1-bad/Default
   TITLE:=GStreamer
   URL:=https://gstreamer.freedesktop.org/
   DEPENDS:= +gst1-plugins-base +libgstreamer1 +libgst1pbutils $(ICONV_DEPENDS)
-  EXTRA_DEPENDS:=libgst1video (>=1.28.7-r4)
+  EXTRA_DEPENDS:=libgst1video (>=1.28.7)
 endef
 
 define Package/gstreamer1-bad/description/Default
@@ -63,6 +69,10 @@ define Package/gstreamer1-plugins-bad
   $(call Package/gstreamer1-bad/Default)
   TITLE+= plugins collection (bad)
   DEPENDS:=+ALL:gst1-plugins-bad +gstreamer1-plugins-base
+endef
+
+define Package/gstreamer1-plugins-bad/install
+	true
 endef
 
 define Package/gstreamer1-plugins-bad/config

@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=nlbwmon
-PKG_RELEASE:=8
+PKG_RELEASE:=1
 
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=https://github.com/jow-/nlbwmon.git
@@ -15,13 +15,15 @@ PKG_MAINTAINER:=Jo-Philipp Wich <jo@mein.io>
 PKG_LICENSE:=ISC
 PKG_LICENSE_FILES:=COPYING
 
+NATIVE_DEV_DEPENDS += libubox-dev libnl-tiny-dev zlib-dev
+NATIVE_EXTRA_CFLAGS += -I/usr/include/libnl-tiny
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
 PKG_CONFIG_DEPENDS:=CONFIG_OPENWRT_SYSTEMD
 
 CMAKE_OPTIONS += -DLIBNL_LIBRARY_TINY=ON
-TARGET_CFLAGS += -I$(STAGING_DIR)/usr/include/libnl-tiny
 
 define Package/nlbwmon
   SECTION:=net

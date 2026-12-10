@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=gdbm
 PKG_VERSION:=1.25
-PKG_RELEASE:=1
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=@GNU/gdbm
@@ -20,7 +20,8 @@ PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=COPYING
 
 PKG_INSTALL:=1
-PKG_BUILD_PARALLEL:=0
+PKG_BUILD_PARALLEL:=1
+PKG_BUILD_DEPENDS:=readline ncurses
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -42,27 +43,51 @@ CONFIGURE_ARGS += \
 	--enable-shared \
 	--without-readline
 
-define Build/Compile
-	+$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR) \
-		BINOWN=`id -u` \
-		BINGRP=`id -g` \
-		DESTDIR="$(PKG_INSTALL_DIR)" \
-		SUBDIRS=src \
-		all install
+define Package/gdbm
+  SECTION:=utils
+  CATEGORY:=Utilities
+  TITLE:=GNU database manager utilities
+  URL:=https://www.gnu.org/software/gdbm/
+  DEPENDS:=+libgdbm +libreadline +libncurses
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/{gdbm,ndbm}.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgdbm.so* $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgdbm_compat.so* $(1)/usr/lib/
+define Package/libgdbm-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for GNU database manager
+  URL:=https://www.gnu.org/software/gdbm/
+  DEPENDS:=+libgdbm
+  EXTRA_DEPENDS:=libgdbm (=$(PKG_VERSION)-r$(PKG_RELEASE))
+endef
+
+NATIVE_DEV_DEPENDS:=libreadline-dev libncurses-dev
+NATIVE_EXTRA_CPPFLAGS += -DGDBM_OMIT_BUILD_TIMESTAMP
+NATIVE_CONFIGURE_ARGS += \
+	--enable-shared \
+	--disable-static \
+	--enable-libgdbm-compat \
+	--with-readline \
+	--disable-nls
+
+define Package/gdbm/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/gdbm* $(1)/usr/bin/
+endef
+
+define Package/libgdbm-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgdbm.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgdbm_compat.so $(1)/usr/lib/
 endef
 
 define Package/libgdbm/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgdbm.so.* $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgdbm_compat.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgdbm_compat.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libgdbm))
+$(eval $(call BuildPackage,libgdbm-dev))
+$(eval $(call BuildPackage,gdbm))

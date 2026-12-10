@@ -18,22 +18,12 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE.txt
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_HOST_ONLY:=1
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-build/host \
-	python-setuptools/host \
-	python-installer/host \
-	python-packaging/host \
-	python-pathspec/host \
-	python-pluggy/host \
-	python-trove-classifiers/host
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-pathspec python3-pluggy python3-trove-classifiers python3-packaging
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-hatchling
   SECTION:=lang
@@ -42,13 +32,12 @@ define Package/python3-hatchling
   TITLE:=Modern, extensible Python build backend
   URL:=https://hatch.pypa.io/latest/
   DEPENDS:= \
-      +python3-light \
-      +python3-urllib \
+      +python3 \
       +python3-packaging \
       +python3-pathspec \
       +python3-pluggy \
       +python3-trove-classifiers
-  BUILDONLY:=1
+
 endef
 
 define Package/python3-hatchling/description
@@ -58,4 +47,3 @@ endef
 $(eval $(call Py3Package,python3-hatchling))
 $(eval $(call BuildPackage,python3-hatchling))
 $(eval $(call BuildPackage,python3-hatchling-src))
-$(eval $(call HostBuild))

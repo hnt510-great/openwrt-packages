@@ -8,7 +8,7 @@
 define Package/python3-sqlite3
 $(call Package/python3/Default)
   TITLE+= sqlite3 module
-  DEPENDS:=+python3-light +libsqlite3
+  DEPENDS:=+python3-light +PACKAGE_python3-sqlite3:libsqlite3
 endef
 
 define Package/python3-sqlite3/description
@@ -18,6 +18,6 @@ This package contains the sqlite3 module.
 endef
 
 $(eval $(call Py3BasePackage,python3-sqlite3, \
-	/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_sqlite3.$(PYTHON3_SO_SUFFIX) \
 	/usr/lib/python$(PYTHON3_VERSION)/sqlite3 \
+	$(if $(CONFIG_PACKAGE_python3-sqlite3),/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_sqlite3.$(PYTHON3_SO_SUFFIX)) \
 ))

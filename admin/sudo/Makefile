@@ -10,7 +10,7 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=sudo
 PKG_REALVERSION:=1.9.17p2
 PKG_VERSION:=$(subst p,_p,$(PKG_REALVERSION))
-PKG_RELEASE:=3
+PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_REALVERSION).tar.gz
 PKG_SOURCE_URL:=https://www.sudo.ws/dist
@@ -25,13 +25,14 @@ PKG_CPE_ID:=cpe:/a:sudo_project:sudo
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_FLAGS:=no-mips16
 
 include $(INCLUDE_DIR)/package.mk
 
+NATIVE_DEV_DEPENDS:=libcrypt-compat-dev
+
 # Skip the install-time chown, which fails during the unprivileged staged
 # install; sudo propagates INSTALL_OWNER into every sub-make.
-MAKE_INSTALL_FLAGS += INSTALL_OWNER=
+NATIVE_MAKE_INSTALL_FLAGS += INSTALL_OWNER=
 
 define Package/sudo
   SECTION:=admin
@@ -39,7 +40,7 @@ define Package/sudo
   TITLE:=Delegate authority to run commands
   URL:=https://www.sudo.ws/
   USERID:=:sudo
-  DEPENDS:= +USE_GLIBC:libcrypt-compat
+  DEPENDS:=+USE_GLIBC:libcrypt-compat
 endef
 
 define Package/sudo/description
@@ -54,7 +55,8 @@ define Package/sudo/conffiles
 /etc/sudoers.d/
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
+	--libexecdir=/usr/lib \
 	--without-pam \
 	--disable-pam-session \
 	--with-editor=/bin/vi \
@@ -63,10 +65,6 @@ CONFIGURE_ARGS += \
 	--disable-openssl \
 	--with-rundir=/var/lib/sudo \
 	--with-vardir=/var/lib/sudo
-
-CONFIGURE_VARS += \
-	sudo_cv_uid_t_len=10 \
-	sudo_cv_func_unsetenv_void=no
 
 define Package/sudo/install
 	$(INSTALL_DIR) \

@@ -19,6 +19,8 @@ PKG_MAINTAINER:=Lukas Voegl <lvoegl@tdt.de>
 PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS:=glib2-dev LIBXMLB_LZMA:liblzma-dev LIBXMLB_ZSTD:libzstd-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -51,27 +53,29 @@ MESON_ARGS += \
 	-Dlzma=$(if $(CONFIG_LIBXMLB_LZMA),enabled,disabled) \
 	-Dzstd=$(if $(CONFIG_LIBXMLB_ZSTD),enabled,disabled)
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/libxmlb-2
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/libxmlb-2/xmlb.h $(1)/usr/include/libxmlb-2
-
-	$(INSTALL_DIR) $(1)/usr/include/libxmlb-2/libxmlb
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/libxmlb-2/libxmlb/*.h $(1)/usr/include/libxmlb-2/libxmlb
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libxmlb.so* $(1)/usr/lib
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/xmlb.pc $(1)/usr/lib/pkgconfig
-endef
-
 define Package/libxmlb/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libxmlb.so* $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libxmlb.so.* $(1)/usr/lib
 
 	$(if $(CONFIG_LIBXMLB_CLI), \
 		$(INSTALL_DIR) $(1)/usr/bin; \
 		$(CP) $(PKG_INSTALL_DIR)/usr/bin/xb-tool $(1)/usr/bin)
 endef
 
+define Package/libxmlb-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libxmlb
+  DEPENDS:=+libxmlb
+endef
+
+define Package/libxmlb-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,libxmlb-2) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libxmlb.so) $(1)/usr/lib/
+	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,xmlb.pc) $(1)/usr/lib/pkgconfig/
+endef
+
 $(eval $(call BuildPackage,libxmlb))
+$(eval $(call BuildPackage,libxmlb-dev))

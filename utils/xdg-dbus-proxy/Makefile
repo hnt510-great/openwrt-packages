@@ -12,9 +12,10 @@ PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
 PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 
+NATIVE_DEV_DEPENDS:=glib2-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
-include $(INCLUDE_DIR)/nls.mk
 
 MESON_ARGS += \
 	-Dinstalled_tests=false \

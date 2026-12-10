@@ -10,6 +10,7 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=python-flit-core
 PKG_VERSION:=3.12.0
 PKG_RELEASE:=1
+PKG_BUILD_DEPENDS:=python3
 
 PYPI_NAME:=flit-core
 PYPI_SOURCE_NAME:=flit_core
@@ -19,14 +20,9 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_HOST_ONLY:=1
-HOST_BUILD_DEPENDS:=python3/host
-
 include ../pypi.mk
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-flit-core
   SECTION:=lang
@@ -34,8 +30,25 @@ define Package/python3-flit-core
   SUBMENU:=Python
   TITLE:=Distribution-building parts of Flit
   URL:=https://github.com/pypa/flit
-  DEPENDS:=+python3-light +python3-urllib +python3-logging
-  BUILDONLY:=1
+DEPENDS:=+python3
+endef
+
+NATIVE_TOOL_DEPENDS:=python3
+
+define Build/Compile
+	$(NATIVE_PKG_RUN) -- /usr/bin/python3 -m flit_core.wheel \
+		--outdir /work/src/openwrt-build \
+		/work/src
+endef
+
+define Build/Install
+	$(NATIVE_PKG_RUN) --script ' \
+		/usr/bin/python3 bootstrap_install.py \
+			--installdir /work/destdir/usr/lib/python$(PYTHON3_VERSION)/site-packages \
+			/work/src/openwrt-build/$(PYPI_SOURCE_NAME)-$(PKG_VERSION)-*.whl && \
+		/usr/bin/python3 -m compileall -q -d /usr/lib/python$(PYTHON3_VERSION)/site-packages \
+			/work/destdir/usr/lib/python$(PYTHON3_VERSION)/site-packages \
+	'
 endef
 
 define Package/python3-flit-core/description
@@ -52,9 +65,5 @@ define Py3Host/Install/Installer
 	)
 endef
 
-Host/Compile=$(Py3Host/Compile/Bootstrap)
-
 $(eval $(call Py3Package,python3-flit-core))
 $(eval $(call BuildPackage,python3-flit-core))
-$(eval $(call BuildPackage,python3-flit-core-src))
-$(eval $(call HostBuild))

@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=mpc
 PKG_VERSION:=1.4.1
-PKG_RELEASE:=1
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
 
 PKG_SOURCE_URL:=@GNU/mpc/
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
@@ -20,7 +20,6 @@ PKG_LICENSE_FILES:=COPYING.LESSER
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
 PKG_BUILD_PARALLEL:=1
-PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 # Build/install only the library; skip the tests, doc and tools subdirs.
 PKG_SUBDIRS:=src
@@ -43,17 +42,31 @@ a multiprecision equivalent of the C99 standard. It builds upon the GNU
 MP and the GNU MPFR libraries.
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/mpc* $(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmpc.{a,so*} $(1)/usr/lib/
-endef
-
 define Package/libmpc/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmpc.so.* $(1)/usr/lib/
 endef
 
+define Package/libmpc-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for GNU MPC library
+  URL:=https://www.multiprecision.org/mpc/
+  DEPENDS:=+libmpc +libgmp-dev +libmpfr-dev
+  EXTRA_DEPENDS:=libmpc3 (=$(PKG_VERSION)-r$(PKG_RELEASE))
+endef
+
+NATIVE_DEV_DEPENDS:=libgmp-dev libmpfr-dev
+NATIVE_CONFIGURE_ARGS += \
+	--enable-shared \
+	--disable-static
+
+define Package/libmpc-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/mpc*.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmpc.so $(1)/usr/lib/
+endef
+
 $(eval $(call BuildPackage,libmpc))
+$(eval $(call BuildPackage,libmpc-dev))

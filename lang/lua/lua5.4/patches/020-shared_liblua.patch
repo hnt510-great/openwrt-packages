@@ -103,10 +103,10 @@
 +	ln -fs $@ liblua$V.so
 +
 +$(LUA_T): $(LUA_O) $(LUA_SO)
-+	$(CC) -o $@ -L. -llua$V $(MYLDFLAGS) $(LUA_O) $(LIBS)
++	$(CC) -o $@ $(MYLDFLAGS) $(LUA_O) -L. -llua$V $(LIBS)
 +
 +$(LUAC_T): $(LUAC_O) $(LUA_SO)
-+	$(CC) -o $@ -L. -llua$V $(MYLDFLAGS) $(LUAC_O) $(LIBS)
++	$(CC) -o $@ $(MYLDFLAGS) $(LUAC_O) -L. -llua$V $(LIBS)
  
 -$(LUAC_T): $(LUAC_O) $(LUA_A)
 +$(LUAC_T)-host: $(LUAC_O) $(LUA_A)

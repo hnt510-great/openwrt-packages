@@ -86,16 +86,8 @@ MESON_ARGS += \
 	-Dudevrulesdir=/dev/null \
 	-Dutils=$(if $(CONFIG_PACKAGE_fuse3-utils),true,false) \
 	-Dexamples=false \
-	-Duseroot=false
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/fuse3
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/fuse3/*.h $(1)/usr/include/fuse3
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfuse3.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/fuse3.pc $(1)/usr/lib/pkgconfig/
-endef
+	-Duseroot=false \
+	-Dtests=false
 
 define Package/libfuse3/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -110,5 +102,21 @@ define Package/fuse3-utils/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/sbin/mount.fuse3 $(1)/usr/sbin/
 endef
 
+define Package/libfuse3-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libfuse3
+  DEPENDS:=+libfuse3
+endef
+
+define Package/libfuse3-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/fuse3 $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfuse3.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/fuse3.pc $(1)/usr/lib/pkgconfig/
+endef
+
 $(eval $(call BuildPackage,libfuse3))
+$(eval $(call BuildPackage,libfuse3-dev))
 $(eval $(call BuildPackage,fuse3-utils))

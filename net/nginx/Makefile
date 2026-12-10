@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=nginx
 PKG_VERSION:=1.30.7
-PKG_RELEASE:=3
+PKG_RELEASE:=1
 
 PKG_SOURCE:=nginx-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://nginx.org/download/
@@ -428,18 +428,10 @@ define BuildModule
   $$(eval $$(call BuildPackage,nginx-mod-$(1)))
 endef
 
-TARGET_CFLAGS += -DNGX_LUA_NO_BY_LUA_BLOCK
+NATIVE_DEV_DEPENDS:=libopenssl-dev zlib-dev NGINX_PCRE:libpcre2-dev
+NATIVE_EXTRA_CFLAGS += -DNGX_LUA_NO_BY_LUA_BLOCK
 
-ifneq ($(CONFIG_PACKAGE_nginx-mod-lua),)
-  CONFIGURE_VARS += LUAJIT_INC=$(STAGING_DIR)/usr/include/luajit-* \
-					LUAJIT_LIB=$(STAGING_DIR)/usr/lib
-endif
-
-CONFIGURE_VARS += LIBXML2_INC=$(STAGING_DIR)/usr/include/libxml2 \
-			CONFIG_BIG_ENDIAN=$(CONFIG_BIG_ENDIAN)
-
-CONFIGURE_ARGS += \
-	--crossbuild=Linux::$(ARCH) \
+NGINX_CONFIGURE_ARGS := \
 	--prefix=/usr \
 	--conf-path=/etc/nginx/nginx.conf \
 	--modules-path=/usr/lib/nginx/modules \
@@ -450,8 +442,6 @@ CONFIGURE_ARGS += \
 	--http-client-body-temp-path=/var/lib/nginx/body \
 	--http-proxy-temp-path=/var/lib/nginx/proxy \
 	--http-fastcgi-temp-path=/var/lib/nginx/fastcgi \
-	--with-cc="$(TARGET_CC)" \
-	--with-ld-opt="$(TARGET_LDFLAGS)" \
 	--without-http_upstream_zone_module \
 	--with-compat \
 	--with-http_ssl_module \
@@ -495,10 +485,15 @@ CONFIGURE_ARGS += \
 	$(if $(call IsEnabled,NGINX_HTTP_SUB),--with-http_sub_module) \
 	$(if $(CONFIG_PACKAGE_nginx-mod-stream),--with-stream=dynamic --with-stream_ssl_module --with-stream_ssl_preread_module) \
 	$(if $(call IsEnabled,NGINX_STREAM_REAL_IP),--with-stream_realip_module) \
-	$(if $(CONFIG_PACKAGE_nginx-mod-naxsi),--add-dynamic-module=$(PKG_BUILD_DIR)/nginx-mod-naxsi/naxsi_src) \
-	$(if $(CONFIG_PACKAGE_nginx-mod-njs),--add-dynamic-module=$(PKG_BUILD_DIR)/nginx-mod-njs/nginx) \
+	$(if $(CONFIG_PACKAGE_nginx-mod-naxsi),--add-dynamic-module=/work/src/nginx-mod-naxsi/naxsi_src) \
+	$(if $(CONFIG_PACKAGE_nginx-mod-njs),--add-dynamic-module=/work/src/nginx-mod-njs/nginx) \
 	$(foreach m,$(filter-out lua-resty-core lua-resty-lrucache naxsi njs,$(PKG_MOD_EXTRA)), \
-		$(if $(CONFIG_PACKAGE_nginx-mod-$(m)),--add-dynamic-module=$(PKG_BUILD_DIR)/nginx-mod-$(m)))
+		$(if $(CONFIG_PACKAGE_nginx-mod-$(m)),--add-dynamic-module=/work/src/nginx-mod-$(m)))
+
+define Build/Configure
+	$(NATIVE_PKG_RUN) --script './configure $(NGINX_CONFIGURE_ARGS) --with-cc=gcc \
+		--with-cc-opt="$$$${CPPFLAGS-} $$$${CFLAGS-}" --with-ld-opt="$$$${LDFLAGS-}"'
+endef
 
 $(eval $(call BuildPackage,nginx-ssl))
 $(eval $(call BuildPackage,nginx-full))

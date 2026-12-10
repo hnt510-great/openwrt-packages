@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=gst1-plugins-base
 PKG_VERSION:=1.28.7
-PKG_RELEASE:=7
+PKG_RELEASE:=1
 
 PKG_SOURCE:=gst-plugins-base-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://gstreamer.freedesktop.org/src/gst-plugins-base
@@ -22,8 +22,13 @@ PKG_LICENSE:=LGPL-2.1-or-later GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING.LIB COPYING
 PKG_CPE_ID:=cpe:/a:gstreamer:gst-plugins-base
 
+NATIVE_DEV_DEPENDS:=gstreamer1-dev PACKAGE_gst1-mod-pango:libpango-dev \
+	PACKAGE_libgst1gl:libmesa-dev PACKAGE_libgst1gl:libpng-dev PACKAGE_libgst1gl:libjpeg-turbo-dev \
+	PACKAGE_gst1-mod-alsa:alsa-lib-dev PACKAGE_gst1-mod-ogg:libogg-dev \
+	PACKAGE_gst1-mod-vorbis:libvorbis-dev PACKAGE_gst1-mod-opus:libopus-dev \
+	PACKAGE_gst1-mod-theora:libtheora-dev PACKAGE_gst1-mod-ivorbisdec:libvorbisidec-dev
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
 
 PKG_CONFIG_DEPENDS:= \
@@ -58,7 +63,7 @@ define Package/gstreamer1-base/Default
   SECTION:=multimedia
   TITLE:=GStreamer
   URL:=https://gstreamer.freedesktop.org/
-  DEPENDS:= +libgstreamer1 $(ICONV_DEPENDS)
+  DEPENDS:= +libgstreamer1
 endef
 
 define Package/gstreamer1-base/description/Default
@@ -183,47 +188,31 @@ MESON_ARGS += \
 	-Dtests=disabled \
 	-Dtools=$(if $(CONFIG_PACKAGE_gst1-device-monitor),en,dis)abled \
 	-Dintrospection=disabled \
-	-Dnls=enabled \
+	-Dnls=disabled \
 	-Dorc=disabled \
 	-Dgobject-cast-checks=disabled \
 	-Dglib-asserts=disabled \
 	-Dglib-checks=disabled \
 	-Ddoc=disabled
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/gstreamer-$(GST_VERSION)
-	( cd $(PKG_INSTALL_DIR); $(CP) \
-		./usr/include/gstreamer-$(GST_VERSION)/* \
-		$(1)/usr/include/gstreamer-$(GST_VERSION)/ \
-	)
-	$(INSTALL_DIR) $(1)/usr/lib
-	( cd $(PKG_INSTALL_DIR); $(CP) \
-		./usr/lib/libgst*-$(GST_VERSION).so* \
-		$(1)/usr/lib/ \
-	)
-	if [ -d $(PKG_INSTALL_DIR)/usr/lib/gstreamer-$(GST_VERSION)/ ]; then \
-		$(INSTALL_DIR) $(1)/usr/lib/gstreamer-$(GST_VERSION); \
-		( cd $(PKG_INSTALL_DIR); $(FIND) \
-			./usr/lib/gstreamer-$(GST_VERSION)/ -name libgst*.so -print0 | \
-			xargs --null --no-run-if-empty $(CP) \
-			--target-directory=$(1)/usr/lib/gstreamer-$(GST_VERSION)/ \
-		) \
-	fi
-	if [ -d $(PKG_INSTALL_DIR)/usr/lib/gstreamer-$(GST_VERSION)/include/gst/gl ]; then \
-		$(INSTALL_DIR) $(1)/usr/lib/gstreamer-$(GST_VERSION)/include/gst/gl; \
-		( cd $(PKG_INSTALL_DIR); $(FIND) \
-			./usr/lib/gstreamer-$(GST_VERSION)/include/gst/gl -name *.h -print0 | \
-			xargs --null --no-run-if-empty $(CP) \
-			--target-directory=$(1)/usr/lib/gstreamer-$(GST_VERSION)/include/gst/gl \
-		) \
-	fi
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	( cd $(PKG_INSTALL_DIR); $(CP) \
-		./usr/lib/pkgconfig/gstreamer*-$(GST_VERSION).pc \
-		$(1)/usr/lib/pkgconfig/ \
-	)
+define Package/gst1-plugins-base-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=GStreamer base libraries development files
+  DEPENDS:=+gstreamer1-dev +libdrm-dev +zlib-dev +libgst1app +libgst1audio +libgst1pbutils +libgst1video +libgst1allocators \
+	+libgst1fft +libgst1riff +libgst1rtp +libgst1rtsp +libgst1sdp +libgst1tag \
+	+PACKAGE_libgst1gl:libgst1gl +PACKAGE_libgst1gl:libglvnd-dev
 endef
 
+define Package/gst1-plugins-base-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/gstreamer-$(GST_VERSION) $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgst*-$(GST_VERSION).so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/gstreamer*-$(GST_VERSION).pc $(1)/usr/lib/pkgconfig/
+	[ ! -d $(PKG_INSTALL_DIR)/usr/lib/gstreamer-$(GST_VERSION)/include ] || \
+		(cd $(PKG_INSTALL_DIR) && $(CP) --parents usr/lib/gstreamer-$(GST_VERSION)/include $(1)/)
+endef
 
 define Package/gst1-plugins-base/install
   true
@@ -357,3 +346,5 @@ $(eval $(call GstBuildPlugin,vorbis,Vorbis,audio tag,ogg,+libvorbis))
 $(eval $(call BuildPackage,gstreamer1-plugins-base))
 $(eval $(call BuildPackage,gst1-plugins-base))
 $(eval $(call BuildPackage,gst1-device-monitor))
+
+$(eval $(call BuildPackage,gst1-plugins-base-dev))

@@ -2,9 +2,9 @@
 set -eu
 [ ! -d /usr/share/glib-2.0/schemas ] || glib-compile-schemas /usr/share/glib-2.0/schemas
 [ ! -d /usr/lib/gio/modules ] || gio-querymodules /usr/lib/gio/modules
-if [ -x /usr/lib/gdk-pixbuf-query-loaders ] &&
+if [ -x /usr/bin/gdk-pixbuf-query-loaders ] &&
    [ -d /usr/lib/gdk-pixbuf-2.0/2.10.0/loaders ]; then
-	/usr/lib/gdk-pixbuf-query-loaders --update-cache
+	/usr/bin/gdk-pixbuf-query-loaders --update-cache
 fi
 if command -v gtk-query-immodules-3.0 >/dev/null 2>&1; then
 	gtk-query-immodules-3.0 --update-cache

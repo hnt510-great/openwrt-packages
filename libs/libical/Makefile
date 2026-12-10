@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=libical
 PKG_VERSION:=3.0.20
-PKG_RELEASE:=2
+PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_HASH:=e73de92f5a6ce84c1b00306446b290a2b08cdf0a80988eca0a2c9d5c3510b4c2
@@ -22,9 +22,8 @@ PKG_CPE_ID:=cpe:/a:libical_project:libical
 
 CMAKE_INSTALL:=1
 PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_libical-glib
-ifneq ($(CONFIG_PACKAGE_libical-glib),)
-PKG_BUILD_DEPENDS:=glib2/host glib2-gir gobject-introspection/host gobject-introspection libxml2
-endif
+NATIVE_DEV_DEPENDS:=PACKAGE_libical-glib:glib2-gir-dev PACKAGE_libical-glib:libxml2-dev
+NATIVE_TOOL_DEPENDS:=PACKAGE_libical-glib:glib2-utils
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -47,8 +46,7 @@ endef
 
 CMAKE_OPTIONS += -DWITH_CXX_BINDINGS=false -DICAL_BUILD_DOCS=false -DICAL_GLIB=$(if $(CONFIG_PACKAGE_libical-glib),true,false) \
 	-DGOBJECT_INTROSPECTION=$(if $(CONFIG_PACKAGE_libical-glib),true,false) \
-	-DICAL_GLIB_VAPI=false -DLIBICAL_BUILD_TESTING=false \
-	-DCMAKE_CROSSCOMPILING_EMULATOR=$(TOPDIR)/scripts/gi-target-runner
+	-DICAL_GLIB_VAPI=false -DLIBICAL_BUILD_TESTING=false
 
 define Package/libical-glib
   SECTION:=libs
@@ -71,3 +69,19 @@ endef
 $(eval $(call BuildPackage,libical))
 
 $(eval $(call BuildPackage,libical-glib))
+
+define Package/libical-glib-dev
+  $(call Package/libical-glib)
+  TITLE+= development files
+  DEPENDS:=+libical-glib +glib2-dev
+endef
+
+define Package/libical-glib-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig $(1)/usr/share/gir-1.0
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/. $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libical{,-glib,ss,vcal}.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libical*.pc $(1)/usr/lib/pkgconfig/
+	$(CP) $(PKG_INSTALL_DIR)/usr/share/gir-1.0/*.gir $(1)/usr/share/gir-1.0/
+endef
+
+$(eval $(call BuildPackage,libical-glib-dev))

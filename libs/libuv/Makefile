@@ -43,17 +43,25 @@ endef
 
 CMAKE_OPTIONS += -DBUILD_TESTING=OFF
 
-define Build/InstallDev
-	$(call Build/InstallDev/cmake,$(1))
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/libuv.pc
-	$(SED) 's,/usr/lib,$$$${prefix}/lib,g' $(1)/usr/lib/pkgconfig/libuv.pc
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/libuv-static.pc
-	$(SED) 's,/usr/lib,$$$${prefix}/lib,g' $(1)/usr/lib/pkgconfig/libuv-static.pc
+define Package/libuv-dev
+  $(call Package/libuv)
+  TITLE+= development files
+  DEPENDS:=+libuv
+  ABI_VERSION:=
+endef
+
+define Package/libuv-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/cmake $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/. $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libuv.so $(PKG_INSTALL_DIR)/usr/lib/libuv.a $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/libuv $(1)/usr/lib/cmake/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libuv*.pc $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/libuv/install
 	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libuv.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libuv.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libuv))
+$(eval $(call BuildPackage,libuv-dev))

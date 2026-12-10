@@ -70,11 +70,18 @@ endef
 
 MAKE_FLAGS += PREFIX=/usr
 
-define Build/InstallDev
+define Package/libxxhash-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=xxHash development files
+  DEPENDS:=+libxxhash
+endef
+
+define Package/libxxhash-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libxxhash.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libxxhash.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libxxhash.pc $(1)/usr/lib/pkgconfig/
 endef
@@ -90,4 +97,5 @@ define Package/xxhash/install
 endef
 
 $(eval $(call BuildPackage,libxxhash))
+$(eval $(call BuildPackage,libxxhash-dev))
 $(eval $(call BuildPackage,xxhash))

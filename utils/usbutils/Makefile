@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=usbutils
 PKG_VERSION:=020
-PKG_RELEASE:=4
+PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@KERNEL/linux/utils/usb/usbutils
@@ -21,6 +21,8 @@ PKG_LICENSE_FILES:=LICENSES/GPL-2.0-only.txt
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
+
+NATIVE_DEV_DEPENDS:=systemd-dev libusb-1.0-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk

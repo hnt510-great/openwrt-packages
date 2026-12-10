@@ -18,7 +18,6 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:abseil:common_libraries
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/cmake.mk
 
 define Package/abseil-cpp
@@ -35,28 +34,33 @@ endef
 
 CMAKE_INSTALL:=1
 
-CMAKE_HOST_OPTIONS += \
-	-DABSL_PROPAGATE_CXX_STD=ON \
-	-DABSL_ENABLE_INSTALL=ON \
-	-DABSL_USE_GOOGLETEST_HEAD=OFF
-
 CMAKE_OPTIONS += \
+	-DCMAKE_CXX_STANDARD=17 \
+	-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
 	-DABSL_PROPAGATE_CXX_STD=ON \
 	-DABSL_ENABLE_INSTALL=ON \
 	-DABSL_USE_GOOGLETEST_HEAD=OFF
 
 TARGET_CFLAGS += $(FPIC)
 
+define Package/abseil-cpp-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for abseil-cpp
+  DEPENDS:=+abseil-cpp
+endef
+
+define Package/abseil-cpp-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/absl $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/{cmake,pkgconfig} $(1)/usr/lib/
+endef
+
 define Package/abseil-cpp/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/*.a $(1)/usr/lib/
 endef
 
-define Build/InstallDev
-	$(call Build/InstallDev/cmake,$(1))
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/absl_*.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/absl_*.pc
-endef
-
 $(eval $(call BuildPackage,abseil-cpp))
-$(eval $(call HostBuild))
+$(eval $(call BuildPackage,abseil-cpp-dev))

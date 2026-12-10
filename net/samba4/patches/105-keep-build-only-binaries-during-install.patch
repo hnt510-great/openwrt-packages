@@ -1,0 +1,24 @@
+--- a/buildtools/wafsamba/samba_install.py
++++ b/buildtools/wafsamba/samba_install.py
+@@ -19,8 +19,8 @@ def install_binary(self):
+     install_ldflags = install_rpath(self)
+     build_ldflags   = build_rpath(bld)
+ 
+-    if not self.bld.is_install:
+-        # just need to set rpath if we are not installing
++    if not self.bld.is_install or not self.samba_install:
++        # Build-only programs are run by generators even during waf install.
+         self.env.RPATH = build_ldflags
+         return
+ 
+@@ -39,10 +39,6 @@ def install_binary(self):
+     # setup the right rpath link flags for the install
+     self.env.RPATH = install_ldflags
+ 
+-    if not self.samba_install:
+-        # this binary is marked not to be installed
+-        return
+-
+     # tell waf to install the right binary
+     bld.install_as(os.path.join(install_path, orig_target),
+                    self.path.find_or_declare(self.target),

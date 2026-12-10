@@ -9,7 +9,8 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=bash
 PKG_VERSION:=5.3
-PKG_RELEASE:=5
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
+PKG_BUILD_DEPENDS:=ncurses readline
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=@GNU/bash
@@ -91,10 +92,27 @@ grep -q bash "$${IPKG_INSTROOT}/etc/shells" || {
 }
 endef
 
+NATIVE_DEV_DEPENDS:=libncurses-dev libreadline-dev
+NATIVE_EXTRA_CFLAGS := -std=gnu17
+NATIVE_MAKE_FLAGS += AUTOCONF=true
+NATIVE_CONFIGURE_ARGS += \
+	--bindir=/usr/bin \
+	--disable-rpath \
+	--enable-direxpand-default \
+	--enable-job-control \
+	--enable-readline \
+	--with-curses \
+	--without-bash-malloc
+
+define Build/Configure
+	touch $(PKG_BUILD_DIR)/configure
+	$(call Build/Configure/Default,)
+endef
+
 define Package/bash/install
-	$(INSTALL_DIR) $(1)/bin
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/bin/bash $(1)/bin/
-	$(LN) bash $(1)/bin/rbash
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/bash $(1)/usr/bin/
+	$(LN) bash $(1)/usr/bin/rbash
 	$(CP) ./files/* $(1)/
 endef
 

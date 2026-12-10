@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=dbus
 PKG_VERSION:=1.16.2
-PKG_RELEASE:=11
+PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://dbus.freedesktop.org/releases/dbus
@@ -83,6 +83,25 @@ define Package/dbus/config
   source "$(SOURCE)/Config.in"
 endef
 
+NATIVE_DEV_DEPENDS:=libexpat-dev OPENWRT_SYSTEMD:systemd-dev
+
+define Package/dbus-dev
+$(call Package/dbus/Default)
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE+= (development files)
+  DEPENDS:=+libdbus +libexpat-dev +OPENWRT_SYSTEMD:systemd-dev
+endef
+
+define Package/dbus-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/dbus-1.0/include/dbus $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/dbus-1.0 $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/dbus-1.0 $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdbus-1.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/dbus-1.pc $(1)/usr/lib/pkgconfig/
+endef
+
 MESON_ARGS += \
 	-Ddbus_user=root \
 	-Dsession_socket_dir=/tmp \
@@ -113,22 +132,6 @@ ifeq ($(CONFIG_DBUS_VERBOSE),y)
 else
   MESON_ARGS += -Dverbose_mode=false
 endif
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/dbus-1.0 $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib/dbus-1.0/include/dbus/
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/lib/dbus-1.0/include/dbus/*.h \
-		$(1)/usr/lib/dbus-1.0/include/dbus/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdbus-1.so* \
-		$(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/dbus-1.0 $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/dbus-1.pc \
-		$(1)/usr/lib/pkgconfig/
-endef
 
 define Package/libdbus/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -164,3 +167,4 @@ endef
 $(eval $(call BuildPackage,libdbus))
 $(eval $(call BuildPackage,dbus))
 $(eval $(call BuildPackage,dbus-utils))
+$(eval $(call BuildPackage,dbus-dev))

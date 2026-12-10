@@ -24,7 +24,6 @@ PKG_CPE_ID:=cpe:/a:libseccomp_project:libseccomp
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=gperf/host
 PKG_LIBTOOL_PATHS:=. lib
 
 PKG_CONFIG_DEPENDS:= \
@@ -69,17 +68,22 @@ define Package/libseccomp/description
  This package contains the seccomp library.
 endef
 
-define Build/InstallDev
+NATIVE_CONFIGURE_ARGS += --disable-static
+
+define Package/libseccomp-dev
+$(call Package/libseccomp/Default)
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE+= (development files)
+  DEPENDS:=+libseccomp
+endef
+
+define Package/libseccomp-dev/install
 	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/include/seccomp*.h \
-		$(1)/usr/include/
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libseccomp.{a,so*} \
-		$(1)/usr/lib/
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libseccomp.pc \
-		$(1)/usr/lib/pkgconfig/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/seccomp*.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libseccomp.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libseccomp.pc $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/libseccomp/install
@@ -94,3 +98,4 @@ endef
 
 $(eval $(call BuildPackage,libseccomp))
 $(eval $(call BuildPackage,scmp_sys_resolver))
+$(eval $(call BuildPackage,libseccomp-dev))

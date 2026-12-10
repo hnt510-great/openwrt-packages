@@ -26,6 +26,8 @@ PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 PYTHON3_PKG_BUILD:=0
 
+NATIVE_DEV_DEPENDS += libslang2-dev libpopt-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include ../../lang/python/python3-package.mk

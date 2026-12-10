@@ -17,13 +17,12 @@ PKG_HASH:=3810e998308fba2e0f4f26043035032b027ce51ce5c8a52a8b8e340ca65f13e5
 
 PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 
-HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/perl/Parse-Yapp-$(PKG_VERSION)
-HOST_BUILD_DEPENDS:=perl/host
 PKG_BUILD_DIR:=$(BUILD_DIR)/perl/Parse-Yapp-$(PKG_VERSION)
+PKG_INSTALL:=1
+NATIVE_DEV_DEPENDS:=perl-dev
+NATIVE_TOOL_DEPENDS:=perl
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
-include ../perlmod.mk
 
 define Package/perl-parse-yapp
   SUBMENU:=Perl
@@ -31,33 +30,18 @@ define Package/perl-parse-yapp
   CATEGORY:=Languages
   TITLE:=Yet Another Parser Parser For Perl
   URL:=https://metacpan.org/dist/Parse-Yapp/
-  DEPENDS:=perl +perlbase-essential +perlbase-test
-endef
-
-define Host/Configure
-        $(call perlmod/host/Configure,,,)
-endef
-
-define Host/Compile
-        $(call perlmod/host/Compile,,)
-endef
-
-define Host/Install
-        $(call perlmod/host/Install,$(1),)
+  DEPENDS:=+perl
 endef
 
 define Build/Configure
-        $(call perlmod/Configure,,)
-endef
-
-define Build/Compile
-        $(call perlmod/Compile,,)
+	$(NATIVE_PKG_RUN) -- /usr/bin/perl Makefile.PL INSTALLDIRS=vendor
 endef
 
 define Package/perl-parse-yapp/install
-        $(call perlmod/Install,$(1),Parse auto/Parse)
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/lib/perl5
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/yapp $(1)/usr/bin/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/perl5/vendor_perl $(1)/usr/lib/perl5/
+	find $(1)/usr/lib/perl5 -name .packlist -delete
 endef
 
-
 $(eval $(call BuildPackage,perl-parse-yapp))
-$(eval $(call HostBuild))

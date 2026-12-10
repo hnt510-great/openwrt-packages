@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-vcs-versioning
 PKG_VERSION:=2.6.0
-PKG_RELEASE:=2
+PKG_RELEASE:=1
 
 PYPI_NAME:=vcs-versioning
 PYPI_SOURCE_NAME:=vcs_versioning
@@ -19,20 +19,12 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_HOST_ONLY:=1
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-build/host \
-	python-setuptools/host \
-	python-installer/host \
-	python-packaging/host \
-	python-typing-extensions/host
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-packaging
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-vcs-versioning
   SECTION:=lang
@@ -41,10 +33,10 @@ define Package/python3-vcs-versioning
   TITLE:=core version inference logic for VCS-based versioning
   URL:=https://github.com/pypa/setuptools-scm
   DEPENDS:= \
-      +python3-light \
+      +python3 \
       +python3-packaging \
       +python3-typing-extensions
-  BUILDONLY:=1
+
 endef
 
 define Package/python3-vcs-versioning/description
@@ -56,4 +48,3 @@ endef
 $(eval $(call Py3Package,python3-vcs-versioning))
 $(eval $(call BuildPackage,python3-vcs-versioning))
 $(eval $(call BuildPackage,python3-vcs-versioning-src))
-$(eval $(call HostBuild))

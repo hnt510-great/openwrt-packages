@@ -25,7 +25,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=ffmpeg
 PKG_VERSION:=9.1
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://ffmpeg.org/releases/
@@ -38,6 +38,19 @@ PKG_LICENSE_FILES:=COPYING.GPLv2 COPYING.GPLv3 COPYING.LGPLv2.1 COPYING.LGPLv3
 PKG_CPE_ID:=cpe:/a:ffmpeg:ffmpeg
 
 PKG_BUILD_PARALLEL:=1
+PKG_INSTALL:=1
+
+NATIVE_DEV_DEPENDS:=zlib-dev
+NATIVE_DEV_DEPENDS/default:=FFMPEG_BZLIB:libbz2-dev FFMPEG_LZMA:liblzma-dev \
+	FFMPEG_LIBDRM:libdrm-dev FFMPEG_V4L2_REQUEST:libdrm-dev \
+	FFMPEG_V4L2_REQUEST:systemd-dev FFMPEG_VAAPI:libva-dev FFMPEG_LIBV4L2:libv4l-dev \
+	FFMPEG_TLS_GNUTLS:libgnutls-dev FFMPEG_TLS_OPENSSL:libopenssl-dev \
+	FFMPEG_TLS_MBEDTLS:libmbedtls-dev FFMPEG_LIBOPUS:libopus-dev \
+	FFMPEG_LIBVORBIS:libvorbis-dev FFMPEG_LIBVPX:libvpx-dev \
+	FFMPEG_LIBWEBP:libwebp-dev FFMPEG_LIBSPEEX:libspeex-dev FFMPEG_LIBXML2:libxml2-dev \
+	FFMPEG_LAME:lame-lib-dev FFMPEG_SHINE:shine-dev FFMPEG_LIBX264:libx264-dev \
+	FFMPEG_FDK_AAC:fdk-aac-dev
+NATIVE_TOOL_DEPENDS:=FFMPEG_X86ASM:nasm
 
 FFMPEG_ENCODERS:= \
 	ac3 \
@@ -320,8 +333,9 @@ $(call Package/libffmpeg/Default)
   # Prepared, disabled until libdav1d exists in the feeds:
   #	+FFMPEG_LIBDAV1D:libdav1d
   VARIANT:=default
+  # libffmpeg is a superset of libffmpeg-mini, so let it provide that and
   # transitional aliases for packages still depending on the now gone ones
-  PROVIDES:=libffmpeg-full libffmpeg-audio-dec
+  PROVIDES:=libffmpeg-mini libffmpeg-full libffmpeg-audio-dec
 endef
 
 # The menu is not guarded by PACKAGE_libffmpeg: its options pull their
@@ -343,6 +357,7 @@ $(call Package/libffmpeg/Default)
   TITLE+= (mini)
   VARIANT:=mini
   CONFLICTS:=libffmpeg
+  DEFAULT_VARIANT:=1
 endef
 
 define Package/libffmpeg-mini/description
@@ -366,11 +381,7 @@ REAL_CPU_TYPE:=$(subst octeonplus,octeon+,$(REAL_CPU_TYPE))
 # is requested explicitly below; a requested but missing library is a
 # configure error rather than a silently missing feature.
 FFMPEG_CONFIGURE:= \
-	CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS) $(FPIC)" \
-	LDFLAGS="$(TARGET_LDFLAGS)" \
-	./configure \
-	--enable-cross-compile \
-	--cross-prefix="$(TARGET_CROSS)" \
+	--enable-pic \
 	--arch="$(ARCH)" \
 	$(if $(REAL_CPU_TYPE),--cpu=$(REAL_CPU_TYPE),) \
 	--target-os=linux \
@@ -616,42 +627,26 @@ ifneq ($(CONFIG_TARGET_x86),)
 endif
 
 define Build/Configure
-	( cd $(PKG_BUILD_DIR); $(FFMPEG_CONFIGURE) )
+	$(NATIVE_PKG_RUN) -- ./configure $(FFMPEG_CONFIGURE)
 endef
 
-define Build/Compile
-	+$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR) \
-		DESTDIR="$(PKG_INSTALL_DIR)" \
-		all install
+define Package/libffmpeg-dev
+  $(call Package/libffmpeg/Default)
+  TITLE+= development files
+  DEPENDS:=+libffmpeg
+  VARIANT:=default
 endef
 
-# stage whatever the variant built - headers, static and shared libraries,
-# .pc files - so there is no per-variant library list to keep in sync
-define Build/InstallDev/Default
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib*.{a,so*} $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+define Package/libffmpeg-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/. $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib*.so $(PKG_INSTALL_DIR)/usr/lib/lib*.a $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
-	# Sunshine's CBS adapter must use headers matching this exact target archive.
 	$(INSTALL_DIR) $(1)/usr/include/ffmpeg-private
 	(cd $(PKG_BUILD_DIR); find libavcodec libavutil -type f -name '*.h' | \
 		$(TAR) -cf - -T -) | $(TAR) -xf - -C $(1)/usr/include/ffmpeg-private
 	$(CP) $(PKG_BUILD_DIR)/config.h $(1)/usr/include/ffmpeg-private/
 endef
-
-# Both variants stage into the same directory; libffmpeg takes precedence,
-# mini is staged only when libffmpeg is not selected (the two conflict at
-# install time).
-ifeq ($(BUILD_VARIANT),default)
-  Build/InstallDev = $(Build/InstallDev/Default)
-endif
-ifeq ($(BUILD_VARIANT),mini)
-  ifeq ($(CONFIG_PACKAGE_libffmpeg),)
-    Build/InstallDev = $(Build/InstallDev/Default)
-  endif
-endif
 
 define Package/ffmpeg/install
 	$(INSTALL_DIR) $(1)/usr/bin
@@ -675,4 +670,5 @@ Package/libffmpeg-mini/install = $(Package/libffmpeg/install/Default)
 $(eval $(call BuildPackage,ffmpeg))
 $(eval $(call BuildPackage,ffprobe))
 $(eval $(call BuildPackage,libffmpeg))
+$(eval $(call BuildPackage,libffmpeg-dev))
 $(eval $(call BuildPackage,libffmpeg-mini))

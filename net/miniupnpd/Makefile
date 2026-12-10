@@ -23,6 +23,9 @@ PKG_CPE_ID:=cpe:/a:miniupnp_project:miniupnpd
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libcap-ng-dev libmnl-dev util-linux-dev
+NATIVE_DEV_DEPENDS/nftables:=libnftnl-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/version.mk
 
@@ -73,7 +76,7 @@ define Build/Prepare
 	echo "$(VERSION_NUMBER)" | tr '() ' '_' >$(PKG_BUILD_DIR)/os.openwrt
 endef
 
-CONFIGURE_ARGS = \
+NATIVE_CONFIGURE_ARGS = \
 	--disable-fork \
 	--disable-pppconn \
 	--firewall=$(BUILD_VARIANT) \

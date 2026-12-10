@@ -10,6 +10,7 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=python-pyproject-hooks
 PKG_VERSION:=1.3.3
 PKG_RELEASE:=1
+PKG_BUILD_DEPENDS:=python3 python-flit-core python-installer
 
 PYPI_NAME:=pyproject_hooks
 PKG_HASH:=defda19b854fa0d3bd4f76ea4ddcba8abd7dcfcdd585a6690ade050744fc5f43
@@ -18,17 +19,9 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_HOST_ONLY:=1
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-flit-core/host \
-	python-installer/host
-
 include ../pypi.mk
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-pyproject-hooks
   SECTION:=lang
@@ -36,8 +29,15 @@ define Package/python3-pyproject-hooks
   SUBMENU:=Python
   TITLE:=Wrappers to call pyproject.toml-based build backend hooks
   URL:=https://github.com/pypa/pyproject-hooks
-  DEPENDS:=+python3-light
-  BUILDONLY:=1
+DEPENDS:=+python3
+endef
+
+NATIVE_TOOL_DEPENDS:=python3 python3-flit-core python3-installer
+
+define Build/Compile
+	$(NATIVE_PKG_RUN) -- /usr/bin/python3 -m flit_core.wheel \
+		--outdir /work/src/openwrt-build \
+		/work/src
 endef
 
 define Package/python3-pyproject-hooks/description
@@ -47,9 +47,5 @@ help write tooling that generates distribution files from Python
 projects.
 endef
 
-Host/Compile=$(Py3Host/Compile/Bootstrap)
-
 $(eval $(call Py3Package,python3-pyproject-hooks))
 $(eval $(call BuildPackage,python3-pyproject-hooks))
-$(eval $(call BuildPackage,python3-pyproject-hooks-src))
-$(eval $(call HostBuild))

@@ -8,7 +8,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=findutils
 PKG_VERSION:=4.10.0
-PKG_RELEASE:=1
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@GNU/$(PKG_NAME)
@@ -39,11 +39,10 @@ endef
 
 define Package/findutils
 	$(call Package/findutils/Default)
-	TITLE+= (all)
-	DEPENDS:= \
-	+findutils-find \
-	+findutils-xargs \
-	+findutils-locate
+	TITLE+= (find and xargs)
+	ALTERNATIVES:=\
+		300:/usr/bin/find:/usr/libexec/find-findutils \
+		300:/usr/bin/xargs:/usr/libexec/xargs-findutils
 endef
 
 define Package/findutils-find
@@ -68,8 +67,15 @@ CONFIGURE_ARGS += \
 	--without-selinux
 CONFIGURE_VARS += ac_cv_path_SORT=sort
 
+NATIVE_CONFIGURE_ARGS += \
+	--localstatedir=/var/lib/locate \
+	--without-selinux \
+	--disable-nls
+
 define Package/findutils/install
-	true
+	$(INSTALL_DIR) $(1)/usr/libexec
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/find $(1)/usr/libexec/find-findutils
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/xargs $(1)/usr/libexec/xargs-findutils
 endef
 
 define Package/findutils-find/install
@@ -83,13 +89,16 @@ define Package/findutils-xargs/install
 endef
 
 define Package/findutils-locate/install
-	$(INSTALL_DIR) $(1)/usr/bin $(1)/srv/var
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_DIR) $(1)/usr/lib/tmpfiles.d
+	printf 'd /var/lib/locate 0755 root root -\n' > $(1)/usr/lib/tmpfiles.d/findutils-locate.conf
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/locate $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/updatedb $(1)/usr/bin/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib $(1)/usr/
+	if [ -d $(PKG_INSTALL_DIR)/usr/libexec ]; then \
+		$(INSTALL_DIR) $(1)/usr/libexec; \
+		$(CP) $(PKG_INSTALL_DIR)/usr/libexec/* $(1)/usr/libexec/; \
+	fi
 endef
 
 $(eval $(call BuildPackage,findutils))
-$(eval $(call BuildPackage,findutils-find))
 $(eval $(call BuildPackage,findutils-locate))
-$(eval $(call BuildPackage,findutils-xargs))

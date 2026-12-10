@@ -9,7 +9,8 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=coreutils
 PKG_VERSION:=9.12
-PKG_RELEASE:=1
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
+PKG_BUILD_DEPENDS:=acl libcap gmp
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@GNU/coreutils
@@ -84,7 +85,12 @@ endef
 define Package/coreutils
   $(call Package/coreutils/Default)
   TITLE:=The GNU core utilities
-  MENU:=1
+DEPENDS:=+libacl +libattr +libcap +libgmp +libpthread +librt
+PROVIDES:=coreutils-timeout
+ALTERNATIVES:=$(foreach a,$(DIR_BIN),300:/usr/bin/$(a):/usr/libexec/$(a)-coreutils) \
+  $(foreach a,$(DIR_USR_BIN),300:/usr/bin/$(a):/usr/libexec/$(a)-coreutils) \
+  $(foreach a,$(DIR_USR_SBIN),300:/usr/sbin/$(a):/usr/libexec/$(a)-coreutils) \
+  300:/usr/bin/[:/usr/libexec/[-coreutils
 endef
 
 define Package/coreutils/description
@@ -105,8 +111,6 @@ define GenPlugin
   Full version of standard GNU $(2) utility.
  endef
 endef
-
-$(foreach a,$(COREUTILS_APPLETS),$(eval $(call GenPlugin,coreutils-$(a),$(a))))
 
 CONFIGURE_VARS += \
 	gl_cv_func_mbrtowc_incomplete_state=yes \
@@ -133,8 +137,34 @@ CONFIGURE_ARGS += \
 
 TARGET_CFLAGS += -std=gnu17
 
+NATIVE_DEV_DEPENDS:=libacl-dev libcap-dev libgmp-dev
+NATIVE_EXTRA_CFLAGS := -std=gnu17
+NATIVE_MAKE_FLAGS += MAKEINFO=true
+NATIVE_MAKE_INSTALL_FLAGS += MAKEINFO=true
+NATIVE_CONFIGURE_ARGS += \
+	--enable-threads=posix \
+	--enable-acl \
+	--enable-libcap \
+	--with-gmp \
+	--without-openssl \
+	--without-selinux \
+	--disable-assert \
+	--disable-rpath \
+	--disable-libsmack \
+	--without-linux-crypto \
+	--without-included-regex \
+	--enable-install-program=kill,uptime
+
 define Package/coreutils/install
-	true
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/libexec/coreutils
+	for a in $(DIR_BIN) $(DIR_USR_BIN) $(DIR_USR_SBIN); do \
+		$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/$$$$a $(1)/usr/libexec/$$$$a-coreutils; \
+	done
+	for a in $(DIR_OTHERS); do \
+		$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/$$$$a $(1)/usr/bin/$$$$a; \
+	done
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/[ $(1)/usr/libexec/[-coreutils
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/libexec/coreutils/libstdbuf.so $(1)/usr/libexec/coreutils/libstdbuf.so
 endef
 
 define BuildPlugin
@@ -151,5 +181,3 @@ define BuildPlugin
 endef
 
 $(eval $(call BuildPackage,coreutils))
-
-$(foreach a,$(COREUTILS_APPLETS),$(eval $(call BuildPlugin,coreutils-$(a),$(a))))

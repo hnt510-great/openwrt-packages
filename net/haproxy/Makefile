@@ -10,18 +10,21 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=haproxy
-PKG_VERSION:=3.4.6
+PKG_VERSION:=3.4.9
 PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://www.haproxy.org/download/3.4/src
-PKG_HASH:=791e1815f8af6e8b850a227a9a0a190f3d3478c9e8d38a0f51c98b7f4bfe368b
+PKG_HASH:=896c55b6029ec2a841617e92a327a335f36a8968e7d51a47eada159673c2f320
 
 PKG_MAINTAINER:=Thomas Heil <heil@terminal-consulting.de>, \
 		Christian Lachner <gladiac@gmail.com>
 PKG_LICENSE:=GPL-2.0-only
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:haproxy:haproxy
+
+NATIVE_DEV_DEPENDS:=libpcre2-dev zlib-dev liblua5.4-dev libcrypt-compat-dev
+NATIVE_DEV_DEPENDS/ssl:=libopenssl-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -82,32 +85,13 @@ ifeq ($(BUILD_VARIANT),ssl)
 endif
 
 define Build/Compile
-	$(MAKE) TARGET=$(TARGET) -C $(PKG_BUILD_DIR) \
-		DESTDIR="$(PKG_INSTALL_DIR)" \
-		CC="$(TARGET_CC)" \
-		PCREDIR="$(STAGING_DIR)/usr/" \
-		USE_LUA=1 LUA_LIB_NAME="lua5.4" LUA_INC="$(STAGING_DIR)/usr/include/lua5.4" LUA_LIB="$(STAGING_DIR)/usr/lib" \
+	$(call Build/Compile/Default,TARGET=$(TARGET) CC=gcc LD=gcc \
+		PCREDIR=/usr USE_LUA=1 LUA_LIB_NAME=lua5.4 LUA_INC=/usr/include/lua5.4 LUA_LIB=/usr/lib \
 		USE_ZLIB=1 USE_PCRE2=1 USE_PCRE2_JIT=1 USE_LIBATOMIC=1 USE_PROMEX=1 \
-		VERSION="$(PKG_VERSION)" SUBVERS="-$(PKG_RELEASE)" \
-		VERDATE="$(shell date -d @$(SOURCE_DATE_EPOCH) '+%Y/%m/%d')" IGNOREGIT=1 \
-		$(ADDON) \
-		CFLAGS="$(filter-out -ffile-prefix-map=% -fmacro-prefix-map=%,$(TARGET_CFLAGS)) -fno-strict-aliasing -Wdeclaration-after-statement -Wno-unused-label -Wno-sign-compare -Wno-unused-parameter -Wno-clobbered -Wno-missing-field-initializers -Wno-cast-function-type -Wno-address-of-packed-member -Wtype-limits -Wshift-negative-value -Wshift-overflow=2 -Wduplicated-cond -Wnull-dereference -fwrapv -fasynchronous-unwind-tables -Wno-null-dereference" \
-		LD="$(TARGET_CC)" \
-		LDFLAGS="$(TARGET_LDFLAGS)"
-
-	$(MAKE_VARS) $(MAKE) -C $(PKG_BUILD_DIR) \
-		DESTDIR="$(PKG_INSTALL_DIR)" \
-		LD="$(TARGET_CC)" \
-		LDFLAGS="$(TARGET_LDFLAGS)" \
-		$(MAKE_FLAGS) \
-		install
-
-	$(MAKE_VARS) $(MAKE) -C $(PKG_BUILD_DIR) \
-		DESTDIR="$(PKG_INSTALL_DIR)" \
-		CC="$(TARGET_CC)" \
-		CFLAGS="$(TARGET_CFLAGS) -Wno-address-of-packed-member -DHALOG_VERSION='$(PKG_VERSION)-$(PKG_RELEASE)'" \
-		LDFLAGS="$(TARGET_LDFLAGS)" \
-		admin/halog/halog
+		VERSION=$(PKG_VERSION) SUBVERS=-$(PKG_RELEASE) \
+		VERDATE=$(shell date -d @$(SOURCE_DATE_EPOCH) '+%Y/%m/%d') IGNOREGIT=1 \
+		$(ADDON) haproxy)
+	$(if $(CONFIG_PACKAGE_halog),$(call Build/Compile/Default,CC=gcc admin/halog/halog))
 endef
 
 define Package/haproxy/install

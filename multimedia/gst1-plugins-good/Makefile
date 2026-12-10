@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=gst1-plugins-good
 PKG_VERSION:=1.28.7
-PKG_RELEASE:=6
+PKG_RELEASE:=1
 
 PKG_SOURCE:=gst-plugins-good-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://gstreamer.freedesktop.org/src/gst-plugins-good/
@@ -22,8 +22,11 @@ PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:gstreamer:good_plug-ins
 
+NATIVE_DEV_DEPENDS:=PACKAGE_gst1-mod-vpx:libvpx-dev gst1-plugins-base-dev libdrm-dev PACKAGE_gst1-mod-pulse:libpulse-dev \
+	PACKAGE_gst1-mod-flac:libflac-dev PACKAGE_gst1-mod-mpg123:libmpg123-dev \
+	PACKAGE_gst1-mod-adaptivedemux2:libnettle-dev
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
 
 PKG_CONFIG_DEPENDS:= \
@@ -39,7 +42,7 @@ define Package/gstreamer1-good/Default
   SECTION:=multimedia
   TITLE:=GStreamer
   URL:=https://gstreamer.freedesktop.org/
-  DEPENDS:= +libgstreamer1 +libgst1pbutils $(ICONV_DEPENDS)
+  DEPENDS:= +libgstreamer1 +libgst1pbutils
 endef
 
 define Package/gstreamer1-good/description/Default
@@ -66,6 +69,10 @@ define Package/gstreamer1-plugins-good
   $(call Package/gstreamer1-good/Default)
   TITLE+= plugins collection (good)
   DEPENDS:=+ALL:gst1-plugins-good +gstreamer1-plugins-base
+endef
+
+define Package/gstreamer1-plugins-good/install
+	true
 endef
 
 define Package/gstreamer1-plugins-good/config
@@ -97,7 +104,7 @@ GST_VERSION:=1.0
 
 MESON_ARGS += \
 	$(call GST_COND_SELECT,adaptivedemux2) \
-	-Dhls-crypto=nettle \
+	-Dhls-crypto=$(if $(CONFIG_PACKAGE_gst1-mod-adaptivedemux2),nettle,auto) \
 	$(call GST_COND_SELECT,alpha) \
 	$(call GST_COND_SELECT,apetag) \
 	$(call GST_COND_SELECT,audiofx) \
@@ -177,7 +184,7 @@ MESON_ARGS += \
 	-Dv4l2-gudev=disabled \
 	-Dexamples=disabled \
 	-Dtests=disabled \
-	-Dnls=enabled \
+	-Dnls=disabled \
 	-Dorc=disabled \
 	-Dgobject-cast-checks=disabled \
 	-Dglib-asserts=disabled \

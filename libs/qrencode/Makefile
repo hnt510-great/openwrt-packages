@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=qrencode
 PKG_VERSION:=4.1.1
-PKG_RELEASE:=2
+PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.bz2
 PKG_SOURCE_URL:=https://fukuchi.org/works/qrencode
@@ -23,6 +23,8 @@ PKG_CPE_ID:=cpe:/a:qrencode_project:qrencode
 PKG_CONFIG_DEPENDS:=CONFIG_QRENCODE_PNG
 
 PKG_BUILD_FLAGS:=lto
+
+NATIVE_DEV_DEPENDS:=QRENCODE_PNG:libpng-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -75,10 +77,16 @@ CMAKE_OPTIONS += \
 
 TARGET_LDFLAGS += -Wl,--gc-sections
 
-define Build/InstallDev
+define Package/libqrencode-dev
+  $(call Package/libqrencode)
+  TITLE+= development files
+  DEPENDS:=+libqrencode
+endef
+
+define Package/libqrencode-dev/install
 	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/qrencode.h $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libqrencode.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libqrencode.so $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libqrencode.pc $(1)/usr/lib/pkgconfig/
 	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/libqrencode.pc
 	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/libqrencode.pc
@@ -86,7 +94,7 @@ endef
 
 define Package/libqrencode/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libqrencode.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libqrencode.so.* $(1)/usr/lib/
 endef
 
 define Package/qrencode/install
@@ -96,3 +104,4 @@ endef
 
 $(eval $(call BuildPackage,libqrencode))
 $(eval $(call BuildPackage,qrencode))
+$(eval $(call BuildPackage,libqrencode-dev))

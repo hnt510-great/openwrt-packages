@@ -297,6 +297,45 @@ define GoPackage/Package/Install
 endef
 
 
+ifeq ($(NATIVE_BUILD),1)
+  NATIVE_GO_VERSION:=1.27
+  NATIVE_GO:=/usr/lib/go-$(NATIVE_GO_VERSION)/bin/go
+  GO_PKG_BUILD_BIN_DIR := $(PKG_BUILD_DIR)/.go-bin
+
+# Prepare the checked module cache on the host using the signed Go tool.
+# Compiles and generators use that cache read-only in the networkless root.
+define GoPackage/Download/Modules
+	cd "$(PKG_BUILD_DIR)/$(1)" && \
+		GOTOOLCHAIN=local GOENV=off GOFLAGS= GOWORK=off \
+		GOMODCACHE="$(GO_MOD_CACHE_DIR)" \
+		"$(NATIVE_OVERLAY_DIR)/upper$(NATIVE_GO)" mod download all
+endef
+
+define GoPackage/Build/Configure
+	$(call GoPackage/Download/Modules)
+endef
+
+NATIVE_GO_RUN = $(NATIVE_PKG_RUN) --extra-ro-bind "$(GO_MOD_CACHE_DIR):/work/go-mod" \
+	--env GOTOOLCHAIN=local --env GOENV=off --env GOWORK=off \
+	--env GOPROXY=off --env GOSUMDB=off --env GOMODCACHE=/work/go-mod \
+	--env GOCACHE=/work/build/.go-cache --env GOMAXPROCS=$(NATIVE_PKG_JOBS) \
+	--env GOAMD64=v1 --env CGO_ENABLED=1
+
+define GoPackage/Build/Compile
+	$(NATIVE_GO_RUN) --env GOBIN=/work/src/.go-bin -- /usr/bin/bash -ec '\
+		export CGO_CFLAGS="$$$${CFLAGS-}" CGO_CPPFLAGS="$$$${CPPFLAGS-}" CGO_LDFLAGS="$$$${LDFLAGS-}"; \
+		exec "$$$$@"' go-native "$(NATIVE_GO)" install -mod=readonly -trimpath -buildvcs=false \
+		$(if $(GO_PKG_TAGS),-tags "$(GO_PKG_TAGS)") \
+		$(if $(strip $(GO_PKG_CUSTOM_LDFLAGS)),-ldflags "$(strip $(GO_PKG_CUSTOM_LDFLAGS))") \
+		$(1) $(GO_PKG_BUILD_PKG)
+endef
+
+define GoPackage/Package/Install/Bin
+	$(INSTALL_DIR) "$(1)$(GO_PKG_INSTALL_BIN_PATH)"
+	$(INSTALL_BIN) "$(GO_PKG_BUILD_BIN_DIR)"/* "$(1)$(GO_PKG_INSTALL_BIN_PATH)/"
+endef
+endif
+
 ifneq ($(strip $(GO_PKG)),)
   ifeq ($(GO_TARGET_SPECTRE_SUPPORTED),1)
     PKG_CONFIG_DEPENDS+=CONFIG_GOLANG_SPECTRE
@@ -304,7 +343,11 @@ ifneq ($(strip $(GO_PKG)),)
 
   Build/Configure=$(call GoPackage/Build/Configure)
   Build/Compile=$(call GoPackage/Build/Compile)
-  Hooks/Compile/Post+=Go/CacheCleanup
+  ifeq ($(NATIVE_BUILD),1)
+    NATIVE_TOOL_DEPENDS += golang$(NATIVE_GO_VERSION)
+  else
+    Hooks/Compile/Post+=Go/CacheCleanup
+  endif
   Build/InstallDev=$(call GoPackage/Build/InstallDev,$(1))
 endif
 

@@ -7,7 +7,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=avahi
 PKG_VERSION:=0.9_rc5
-PKG_RELEASE:=8
+PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-0.9-rc5.tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/avahi/avahi/tar.gz/v0.9-rc5?
@@ -22,6 +22,10 @@ PKG_CPE_ID:=cpe:/a:avahi:avahi
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
+
+NATIVE_DEV_DEPENDS:=libdaemon-dev libexpat-dev libgdbm-dev
+NATIVE_DEV_DEPENDS/dbus:=dbus-dev glib2-dev
+NATIVE_TOOL_DEPENDS:=gettext-tools
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -261,7 +265,9 @@ endef
 
 TARGET_CFLAGS += $(FPIC) -DGETTEXT_PACKAGE
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
+	--localstatedir=/var \
+	--runstatedir=/run \
 	--enable-shared \
 	--enable-static \
 	--disable-gobject \
@@ -303,26 +309,30 @@ CONFIGURE_ARGS += \
 	--with-autoipd-group=avahi
 
 ifeq ($(BUILD_VARIANT),dbus)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-dbus \
 	$(if $(CONFIG_PACKAGE_libavahi-glib),--enable-glib,--disable-glib)
 else
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-dbus \
 	--disable-glib
 endif
 
-CONFIGURE_VARS+= \
-	CFLAGS="$$$$CFLAGS -DNDEBUG -DDISABLE_SYSTEMD" \
-	ac_cv_header_sys_capability_h=no
+NATIVE_EXTRA_CFLAGS:=-DNDEBUG -DDISABLE_SYSTEMD
+NATIVE_EXTRA_ENV:=ac_cv_header_sys_capability_h=no
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libavahi-* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/* $(1)/usr/lib/pkgconfig/
+define Package/avahi-dev
+  $(call Package/avahi/Default)
+  TITLE+= development files for D-Bus clients
+  VARIANT:=dbus
+  DEPENDS:=+libavahi-client +libavahi-glib +glib2-dev +dbus-dev
+endef
+
+define Package/avahi-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/. $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libavahi-*.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/libavahi/install
@@ -426,3 +436,5 @@ $(eval $(call BuildPackage,avahi-nodbus-daemon))
 $(eval $(call BuildPackage,avahi-daemon-service-http))
 $(eval $(call BuildPackage,avahi-daemon-service-ssh))
 $(eval $(call BuildPackage,avahi-dnsconfd))
+
+$(eval $(call BuildPackage,avahi-dev))

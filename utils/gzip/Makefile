@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=gzip
 PKG_VERSION:=1.15
-PKG_RELEASE:=1
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@GNU/gzip
@@ -32,16 +32,18 @@ define Package/gzip
   URL:=https://www.gnu.org/software/gzip/
   MAINTAINER:=Christian Beier <dontmind@freeshell.org>
   ALTERNATIVES:=\
-    300:/bin/gunzip:/usr/libexec/gunzip-gnu \
-    300:/bin/gzip:/usr/libexec/gzip-gnu \
-    300:/bin/zcat:/usr/libexec/zcat-gnu
+    300:/usr/bin/gunzip:/usr/libexec/gunzip-gnu \
+    300:/usr/bin/gzip:/usr/libexec/gzip-gnu \
+    300:/usr/bin/zcat:/usr/libexec/zcat-gnu
 endef
+
+NATIVE_EXTRA_CFLAGS := -std=gnu17
+NATIVE_CONFIGURE_ARGS += --disable-nls
 
 define Package/gzip/description
 	gzip (GNU zip) is a compression utility designed to be a \
 	replacement for compress.
 endef
-
 
 TARGET_CFLAGS += -std=gnu17
 

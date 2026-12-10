@@ -21,6 +21,8 @@ PKG_SOURCE_URL:=https://codeload.github.com/plougher/squashfs-tools/tar.gz/${PKG
 PKG_HASH:=547b7b7f4d2e44bf91b6fc554664850c69563701deab9fd9cd7e21f694c88ea6
 
 PKG_BUILD_PARALLEL:=1
+NATIVE_DEV_DEPENDS:=SQUASHFS_TOOLS_GZIP_SUPPORT:zlib-dev SQUASHFS_TOOLS_XZ_SUPPORT:liblzma-dev SQUASHFS_TOOLS_LZO_SUPPORT:liblzo-dev SQUASHFS_TOOLS_LZ4_SUPPORT:liblz4-dev SQUASHFS_TOOLS_ZSTD_SUPPORT:libzstd-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/squashfs-tools/Default
@@ -53,7 +55,7 @@ endef
 
 Build/Configure:=
 
-MAKE_FLAGS += \
+NATIVE_MAKE_FLAGS += \
 	CONFIG=1 \
 	SMALL_READER_THREADS=4 \
 	BLOCK_READER_THREADS=4 \
@@ -65,12 +67,7 @@ MAKE_FLAGS += \
 	ZSTD_SUPPORT=$(if $(CONFIG_SQUASHFS_TOOLS_ZSTD_SUPPORT),1,0) \
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR)/squashfs-tools \
-		CC="$(TARGET_CC)" \
-		EXTRA_CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS)" \
-		EXTRA_LDFLAGS="$(TARGET_LDFLAGS)" \
-		$(MAKE_FLAGS) \
-		mksquashfs unsquashfs
+	$(call Build/Compile/Default,-C squashfs-tools mksquashfs unsquashfs)
 endef
 
 define Package/squashfs-tools-mksquashfs/install

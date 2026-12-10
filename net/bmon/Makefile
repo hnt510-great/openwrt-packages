@@ -18,6 +18,8 @@ PKG_HASH:=02fdc312b8ceeb5786b28bf905f54328f414040ff42f45c83007f24b76cc9f7a
 PKG_MAINTAINER:=Baptiste Jonglez <openwrt-pkg@bitsofnetworks.org>
 PKG_LICENSE:=MIT
 
+NATIVE_DEV_DEPENDS += libncurses-dev libnl-dev confuse-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/bmon

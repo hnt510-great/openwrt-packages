@@ -20,7 +20,8 @@ PKG_LICENSE:=libtiff
 PKG_LICENSE_FILES:=LICENSE.md
 PKG_CPE_ID:=cpe:/a:libtiff:libtiff
 
-include $(INCLUDE_DIR)/host-build.mk
+NATIVE_DEV_DEPENDS:=zlib-dev libjpeg-turbo-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -47,18 +48,6 @@ $(call Package/tiff/Default)
   DEPENDS:=+libtiff +libstdcpp
 endef
 
-CMAKE_HOST_OPTIONS += \
-	-DCMAKE_REQUIRED_LIBRARIES="-lm" \
-	-Dld-version-script=OFF \
-	-Dold-jpeg=OFF \
-	-Djbig=OFF \
-	-Dlzma=OFF \
-	-Dzstd=OFF \
-	-Dwebp=OFF \
-	-Djpeg12=OFF \
-	-Dcxx=OFF \
-	-Dlibdeflate=OFF
-
 CMAKE_OPTIONS += \
 	-Dld-version-script=OFF \
 	-Dold-jpeg=OFF \
@@ -70,10 +59,19 @@ CMAKE_OPTIONS += \
 	-Dcxx=OFF \
 	-Dlibdeflate=OFF
 
-define Build/InstallDev
-	$(call Build/InstallDev/cmake,$(1))
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/libtiff-4.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/libtiff-4.pc
+define Package/libtiff-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libtiff
+  DEPENDS:=+libtiff
+endef
+
+define Package/libtiff-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,*.h) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libtiff.so) $(1)/usr/lib/
+	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,libtiff-4.pc) $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/libtiff/install
@@ -86,6 +84,6 @@ define Package/tiff-utils/install
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/* $(1)/usr/bin/
 endef
 
-$(eval $(call HostBuild))
 $(eval $(call BuildPackage,libtiff))
+$(eval $(call BuildPackage,libtiff-dev))
 $(eval $(call BuildPackage,tiff-utils))

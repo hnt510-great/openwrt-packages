@@ -9,7 +9,9 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=bc
 PKG_VERSION:=1.08.2
-PKG_RELEASE:=2
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
+PKG_BUILD_PARALLEL:=1
+PKG_BUILD_DEPENDS:=readline ncurses
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=@GNU/bc
@@ -55,9 +57,13 @@ endef
 
 CONFIGURE_ARGS += --with-readline
 
+NATIVE_DEV_DEPENDS:=libreadline-dev libncurses-dev
+NATIVE_CONFIGURE_ARGS += --with-readline LEX=flex LEXLIB="" ac_cv_prog_lex_root=lex.yy ac_cv_prog_lex_yytext_pointer=yes
+
 define Package/bc/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/bc/bc $(1)/usr/bin/
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/dc/dc $(1)/usr/bin/
 endef
 
 define Package/dc/install
@@ -66,4 +72,3 @@ define Package/dc/install
 endef
 
 $(eval $(call BuildPackage,bc))
-$(eval $(call BuildPackage,dc))

@@ -9,7 +9,7 @@ PKG_SOURCE_VERSION:=v$(PKG_VERSION)
 PKG_SOURCE_URL:=https://github.com/rfc1036/whois
 PKG_MIRROR_HASH:=a9ab1f2de66ff852810728544c33f331273a1a4714c01239101b75728276032e
 
-PKG_BUILD_DEPENDS:=perl/host
+NATIVE_TOOL_DEPENDS:=perl
 
 PKG_MAINTAINER:=Paul Spooren <mail@aparcar.org>
 PKG_LICENSE:=GPL-2.0-only
@@ -36,8 +36,8 @@ please send me any information you have regarding domains and network resources
 which are not correctly handled by the program.
 endef
 
-EXTRA_CFLAGS+=-DHAVE_GETOPT_LONG
-MAKE_FLAGS += PERL=$(STAGING_DIR_HOSTPKG)/usr/bin/perl
+NATIVE_EXTRA_CFLAGS += -DHAVE_GETOPT_LONG
+NATIVE_MAKE_FLAGS += PERL=/usr/bin/perl
 
 define Package/whois/install
 	$(INSTALL_DIR) $(1)/usr/bin

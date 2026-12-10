@@ -18,33 +18,20 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:= \
-	python3/host \
-	python-setuptools/host \
-	python-setuptools-scm/host
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-build/host \
-	python-installer/host \
-	python-setuptools/host \
-	python-wheel/host
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
-# Break circular dependency:
-#   pluggy/host -> setuptools-scm/host -> vcs-versioning/host -> hatchling/host -> pluggy/host
-# Skip the setuptools-scm dependency check and
-# set the version statically via setup.cfg fallback.
-PYTHON3_HOST_BUILD_ARGS:=--skip-dependency-check
-
-define Host/Compile
-	printf '[metadata]\nversion = $(PKG_VERSION)\n' > $(HOST_BUILD_DIR)/setup.cfg
-	$(Py3Host/Compile)
+# Use the release version directly so bootstrap does not need setuptools-scm.
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	printf '[metadata]\nversion = $(PKG_VERSION)\n' > $(PKG_BUILD_DIR)/setup.cfg
 endef
+
+PYTHON3_PKG_BUILD_ARGS += --skip-dependency-check
 
 define Package/python3-pluggy
   SUBMENU:=Python
@@ -52,7 +39,7 @@ define Package/python3-pluggy
   CATEGORY:=Languages
   TITLE:=Plugin and hook calling mechanisms for Python
   URL:=https://github.com/pytest-dev/pluggy
-  DEPENDS:=+python3-light +python3-urllib
+  DEPENDS:=+python3
 endef
 
 define Package/python3-pluggy/description
@@ -62,4 +49,3 @@ endef
 $(eval $(call Py3Package,python3-pluggy))
 $(eval $(call BuildPackage,python3-pluggy))
 $(eval $(call BuildPackage,python3-pluggy-src))
-$(eval $(call HostBuild))

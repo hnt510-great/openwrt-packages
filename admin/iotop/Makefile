@@ -11,6 +11,8 @@ PKG_HASH:=862e3d3d0263e4171aa9c5aaed2dd7d76ca746afa58ecbb6eca002717e9fa240
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS:=libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/iotop
@@ -30,10 +32,7 @@ define Package/iotop/description
 endef
 
 define Build/Compile
-	$(MAKE) -C "$(PKG_BUILD_DIR)" \
-		CC="$(TARGET_CC)" \
-		CFLAGS="$(TARGET_CFLAGS)" \
-		LDFLAGS="$(TARGET_LDFLAGS)"
+	$(call Build/Compile/Default,CC=gcc iotop)
 endef
 
 define Package/iotop/install

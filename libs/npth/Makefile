@@ -48,29 +48,19 @@ CONFIGURE_ARGS = \
 		--mandir=$(CONFIGURE_PREFIX)/man \
 		--infodir=$(CONFIGURE_PREFIX)/info
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/npth.pc \
-		$(1)/usr/lib/pkgconfig
-	$(SED) \
-		's,^\(prefix\|exec_prefix\)=.*,\1=$(STAGING_DIR)/usr,g' \
-		$(1)/usr/lib/pkgconfig/npth.pc \
+define Package/libnpth-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libnpth
+  DEPENDS:=+libnpth
+endef
 
-	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/include/npth.h \
-		$(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libnpth.{la,so*} \
-		$(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/share/aclocal
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/share/aclocal/npth.m4 \
-		$(1)/usr/share/aclocal/
+define Package/libnpth-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/npth.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnpth.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/npth.pc $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/libnpth/install
@@ -81,3 +71,4 @@ define Package/libnpth/install
 endef
 
 $(eval $(call BuildPackage,libnpth))
+$(eval $(call BuildPackage,libnpth-dev))

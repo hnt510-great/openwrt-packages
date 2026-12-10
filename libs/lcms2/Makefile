@@ -31,17 +31,23 @@ define Package/liblcms2/description
   Color Consortium standard (ICC) to perform colour management.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-static \
 	--without-jpeg \
 	--without-tiff \
 	--without-zlib
 
-define Build/InstallDev
+define Package/liblcms2-dev
+  $(call Package/liblcms2)
+  TITLE+= development files
+  DEPENDS:=+liblcms2
+endef
+
+define Package/liblcms2-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/lcms2*.h $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liblcms2.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liblcms2.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/lcms2.pc $(1)/usr/lib/pkgconfig/
 endef
@@ -52,3 +58,4 @@ define Package/liblcms2/install
 endef
 
 $(eval $(call BuildPackage,liblcms2))
+$(eval $(call BuildPackage,liblcms2-dev))

@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=libdaemon
 PKG_VERSION:=0.14
-PKG_RELEASE:=5
+PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://0pointer.de/lennart/projects/libdaemon/
@@ -55,12 +55,19 @@ endef
 
 TARGET_CFLAGS += $(FPIC)
 
-define Build/InstallDev
+define Package/libdaemon-dev
+  $(call Package/libdaemon)
+  TITLE+= development files
+  ABI_VERSION:=
+  DEPENDS:=+libdaemon
+endef
+
+define Package/libdaemon-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/libdaemon $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdaemon.a $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdaemon.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdaemon.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libdaemon.pc $(1)/usr/lib/pkgconfig/
 endef
@@ -71,3 +78,5 @@ define Package/libdaemon/install
 endef
 
 $(eval $(call BuildPackage,libdaemon))
+
+$(eval $(call BuildPackage,libdaemon-dev))

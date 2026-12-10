@@ -1,27 +1,22 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-docutils
-PKG_VERSION:=0.23
-PKG_RELEASE:=2
+PKG_VERSION:=0.23.1
+PKG_RELEASE:=1
 
 PYPI_NAME:=docutils
-PKG_HASH:=746f5060322511280a1e50eb76846ed6bf2342984b2ac04dc42caa1a8d78799e
+PKG_HASH:=8a83ac8810e41228b6f20e96a183abd2460a1757f78e2603e3d4b31fe7d29622
 
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=Public-Domain BSD-2-Clause Python-2.0.1 GPL-3.0-or-later
 PKG_LICENSE_FILES:=COPYING.txt licenses/BSD-2-Clause.txt licenses/python-2-1-1.txt licenses/gpl-3-0.txt
 
 include ../pypi.mk
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-build/host \
-	python-installer/host \
-	python-flit-core/host
+
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-flit-core
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-docutils
   SUBMENU:=Python
@@ -42,5 +37,3 @@ endef
 $(eval $(call Py3Package,python3-docutils))
 $(eval $(call BuildPackage,python3-docutils))
 $(eval $(call BuildPackage,python3-docutils-src))
-
-$(eval $(call HostBuild))

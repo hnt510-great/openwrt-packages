@@ -17,14 +17,11 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=Apache-2.0 BSD-2-Clause
 PKG_LICENSE_FILES:=LICENSE.APACHE LICENSE.BSD
 
-PKG_BUILD_DEPENDS:=python-flit-core/host
-HOST_BUILD_DEPENDS:=python3/host python-flit-core/host python-installer/host
+PKG_BUILD_DEPENDS:=python3 python-flit-core python-installer
 
 include ../pypi.mk
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-packaging
   SECTION:=lang
@@ -32,7 +29,15 @@ define Package/python3-packaging
   SUBMENU:=Python
   TITLE:=Core utilities for Python packages
   URL:=https://github.com/pypa/packaging
-  DEPENDS:=+python3-light +python3-urllib +python3-logging
+DEPENDS:=+python3
+endef
+
+NATIVE_TOOL_DEPENDS:=python3 python3-flit-core python3-installer
+
+define Build/Compile
+	$(NATIVE_PKG_RUN) -- /usr/bin/python3 -m flit_core.wheel \
+		--outdir /work/src/openwrt-build \
+		/work/src
 endef
 
 define Package/python3-packaging/description
@@ -40,9 +45,5 @@ define Package/python3-packaging/description
   markers, requirements, tags, utilities.
 endef
 
-Host/Compile=$(Py3Host/Compile/Bootstrap)
-
 $(eval $(call Py3Package,python3-packaging))
 $(eval $(call BuildPackage,python3-packaging))
-$(eval $(call BuildPackage,python3-packaging-src))
-$(eval $(call HostBuild))

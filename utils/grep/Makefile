@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=grep
 PKG_VERSION:=3.12
-PKG_RELEASE:=2
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@GNU/grep
@@ -26,8 +26,10 @@ PKG_SUBDIRS:=po lib src
 
 include $(INCLUDE_DIR)/package.mk
 
-MAKE_FLAGS += SHELL="/bin/sh"
-TARGET_CFLAGS += -std=c17
+NATIVE_DEV_DEPENDS:=libpcre2-dev
+NATIVE_EXTRA_CFLAGS:=-std=gnu17
+NATIVE_CONFIGURE_ARGS += --enable-perl-regexp
+NATIVE_MAKE_FLAGS += SHELL="/bin/sh"
 
 define Package/grep
   SECTION:=utils

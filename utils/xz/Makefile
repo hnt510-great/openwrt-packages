@@ -9,13 +9,13 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=xz
-PKG_VERSION:=5.8.4
-PKG_RELEASE:=2
+PKG_VERSION:=5.8.5
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.bz2
 PKG_SOURCE_URL:=https://github.com/tukaani-project/xz/releases/download/v$(PKG_VERSION) \
 		@SF/lzmautils
-PKG_HASH:=3340ae48f88665abc78d71dc43446fb3f7e70b48fd59844ac0e14958cef6e00b
+PKG_HASH:=68510a9bfaf7ab6b76d2020dcbe1500d8d242b2f5fcb1402e18d31e3b8b58273
 
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=LGPL-2.1-or-later 0BSD
@@ -57,7 +57,7 @@ define BuildSubPackage
 
   define Package/$(1)
   $(call Package/xz/Default)
-    DEPENDS:=xz-utils $(2)
+  DEPENDS:=$(2)
     TITLE:=$(1) utility from XZ Utils
     $(if $(3),ALTERNATIVES:=$(foreach f,$(1) $(3),300:/usr/bin/$(f):/usr/libexec/$(1)-lzmautils))
   endef
@@ -90,24 +90,6 @@ CONFIGURE_ARGS += \
 CONFIGURE_VARS += \
 	gl_cv_posix_shell=/bin/sh
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/include/lzma{,.h} \
-		$(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/liblzma.{a,so*} \
-		$(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/liblzma.pc \
-		$(1)/usr/lib/pkgconfig/
-	$(SED) \
-		's,^libdir=.*,libdir=$$$${exec_prefix}/lib,;s,^includedir=.*,includedir=$$$${prefix}/include,' \
-		$(1)/usr/lib/pkgconfig/liblzma.pc
-endef
-
 define Package/xz-utils/install
 	true
 endef
@@ -117,9 +99,35 @@ define Package/liblzma/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liblzma.so.* $(1)/usr/lib/
 endef
 
+define Package/liblzma-dev
+$(call Package/xz/Default)
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for liblzma
+  DEPENDS:=+liblzma
+  EXTRA_DEPENDS:=liblzma (=$(PKG_VERSION)-r$(PKG_RELEASE))
+endef
 
-$(eval $(call BuildPackage,xz-utils))
+NATIVE_CONFIGURE_ARGS += \
+	--enable-threads=posix \
+	--disable-debug \
+	--disable-doc \
+	--disable-rpath \
+	--disable-werror \
+	--with-pic \
+	--enable-shared \
+	--disable-static
+
+define Package/liblzma-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/lzma{,.h} $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liblzma.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/liblzma.pc $(1)/usr/lib/pkgconfig/
+endef
+
 $(eval $(call BuildPackage,liblzma))
+$(eval $(call BuildPackage,liblzma-dev))
 $(eval $(call BuildSubPackage,lzmadec, +liblzma,))
 $(eval $(call BuildSubPackage,lzmainfo, +liblzma,))
 $(eval $(call BuildSubPackage,xz, +liblzma, lzcat lzma unlzma unxz xzcat))

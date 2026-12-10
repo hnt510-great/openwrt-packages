@@ -173,6 +173,17 @@ define Py3Package
   endif
 
   ifndef Package/$(1)/install
+    ifeq ($(NATIVE_BUILD),1)
+    define Package/$(1)/install
+	$$(call Py3Package/$(1)/install,$$(1))
+	$$(call Py3Package/ProcessFilespec,$(1),$(PKG_INSTALL_DIR),$$(1))
+	$(FIND) $$(1) -name '*.exe' -delete
+	$$(call Python3/DeleteEmptyDirs,$$(1))
+	if [ -d "$$(1)/usr/bin" ]; then \
+		$$(call Python3/FixShebang,$$(1)/usr/bin/*) ; \
+	fi
+    endef
+    else
     define Package/$(1)/install
 	$$(call Py3Package/$(1)/install,$$(1))
 	$$(call Py3Package/ProcessFilespec,$(1),$(PKG_INSTALL_DIR),$$(1))
@@ -191,6 +202,7 @@ define Py3Package
 	$$(call Python3/DeleteNonSourceFiles,$$(1))
 	$$(call Python3/DeleteEmptyDirs,$$(1))
     endef
+    endif
   endif # Package/$(1)/install
 endef
 
@@ -264,6 +276,31 @@ define Py3Build/Compile/Distutils
 	)
 endef
 
+ifeq ($(NATIVE_BUILD),1)
+NATIVE_PY3_BUILD_SUBDIR = $(if $(strip $(PYTHON3_PKG_BUILD_PATH)),/$(strip $(PYTHON3_PKG_BUILD_PATH)))
+
+define Py3Build/Compile/Default
+	$(NATIVE_PKG_RUN) $(if $(PYTHON3_PKG_BUILD_VARS),--env-list '$(subst ','\'',$(PYTHON3_PKG_BUILD_VARS))') -- \
+		/usr/bin/python3 -m build \
+			--no-isolation \
+			--outdir /work/src$(NATIVE_PY3_BUILD_SUBDIR)/openwrt-build \
+			--wheel \
+			$(foreach setting,$(PYTHON3_PKG_BUILD_CONFIG_SETTINGS),--config-setting=$(setting)) \
+			$(PYTHON3_PKG_BUILD_ARGS) \
+			/work/src$(NATIVE_PY3_BUILD_SUBDIR)
+endef
+
+define Py3Build/Install/Default
+	$(NATIVE_PKG_RUN) $(if $(PYTHON3_PKG_INSTALL_VARS),--env-list '$(subst ','\'',$(PYTHON3_PKG_INSTALL_VARS))') --script ' \
+		/usr/bin/python3 -m installer \
+			--overwrite-existing \
+			--destdir /work/destdir \
+			--compile-bytecode 0 \
+			--prefix /usr \
+			/work/src$(NATIVE_PY3_BUILD_SUBDIR)/openwrt-build/$(PYTHON3_PKG_WHEEL_NAME)-$(PYTHON3_PKG_WHEEL_VERSION)-*.whl \
+	'
+endef
+else
 define Py3Build/Compile/Default
 	$(call Py3Build/InstallBuildDepends)
 	$(call Python3/Run, \
@@ -294,6 +331,7 @@ define Py3Build/Install/Default
 		$(PYTHON3_PKG_INSTALL_VARS) \
 	)
 endef
+endif
 
 Py3Build/Compile=$(Py3Build/Compile/Default)
 Py3Build/Install=$(Py3Build/Install/Default)
@@ -304,10 +342,12 @@ ifeq ($(strip $(PYTHON3_PKG_FORCE_DISTUTILS_SETUP)),1)
 endif
 
 ifeq ($(strip $(PYTHON3_PKG_BUILD)),1)
-  ifeq ($(PY3),stdlib)
-    Hooks/Configure/Post+=Py3Build/FindStdlibDepends
+  ifneq ($(NATIVE_BUILD),1)
+    ifeq ($(PY3),stdlib)
+      Hooks/Configure/Post+=Py3Build/FindStdlibDepends
+    endif
+    Hooks/Configure/Post+=Py3Build/CheckHostPipVersionMatch
   endif
-  Hooks/Configure/Post+=Py3Build/CheckHostPipVersionMatch
   Build/Compile=$(Py3Build/Compile)
   Build/Install=$(Py3Build/Install)
 endif

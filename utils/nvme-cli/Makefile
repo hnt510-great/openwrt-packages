@@ -16,6 +16,8 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Luca Barbato <lu_zero@luminem.org>
 
+NATIVE_DEV_DEPENDS += libnvme-dev libjson-c-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 

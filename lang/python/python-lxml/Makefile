@@ -19,7 +19,8 @@ PKG_LICENSE_FILES:=LICENSES.txt
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_CPE_ID:=cpe:/a:lxml:lxml
 
-PKG_BUILD_DEPENDS:=python-cython/host
+NATIVE_DEV_DEPENDS:=python3-dev libxml2-dev libxslt-dev
+NATIVE_TOOL_DEPENDS:=python3-build python3-installer python3-cython python3-setuptools python3-wheel
 
 include ../pypi.mk
 include $(INCLUDE_DIR)/package.mk
@@ -31,7 +32,7 @@ define Package/python3-lxml
   SUBMENU:=Python
   TITLE:=Pythonic XML processing library
   URL:=https://lxml.de
-  DEPENDS:=+libxml2 +libxslt +libexslt +python3-light
+  DEPENDS:=+libxml2 +libxslt +libexslt +python3
 endef
 
 define Package/python3-lxml/description

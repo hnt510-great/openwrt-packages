@@ -10,7 +10,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=qemu
 PKG_VERSION:=11.1.3
-PKG_RELEASE:=6
+PKG_RELEASE:=1
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://download.qemu.org/
 PKG_HASH:=5a8289c7940dc77d3873c81a6c29ba3afe1446fc9d36e77fa1658cdbecb84b22
@@ -23,18 +23,19 @@ PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 PKG_BUILD_FLAGS:=no-mips16
 
-PKG_BUILD_DEPENDS+=spice-protocol
-PKG_BUILD_DEPENDS+=python3/host
-PKG_BUILD_DEPENDS+=python-setuptools/host
+NATIVE_TOOL_DEPENDS:=python3 python3-pip python3-setuptools meson ninja
+NATIVE_DEV_DEPENDS:=glib2-dev zlib-dev libbpf-dev libncurses-dev libfdt-dev libslirp-dev systemd-dev pixman-dev \
+	QEMU_UI_VNC:libpng-dev QEMU_UI_VNC_JPEG:libjpeg-turbo-dev QEMU_UI_VNC_SASL:libsasl2-dev \
+	QEMU_UI_SPICE:libspice-server-dev QEMU_UI_SPICE:spice-protocol QEMU_UI_SPICE:libopenssl-dev QEMU_UI_SPICE:libjpeg-turbo-dev \
+	QEMU_AUDIO_PIPEWIRE:libpipewire-dev QEMU_OPENGL:libepoxy-dev QEMU_OPENGL:libmesa-dev \
+	QEMU_VIRGLRENDERER:virglrenderer-dev QEMU_DEV_USB:libusb-1.0-dev \
+	QEMU_SECCOMP:libseccomp-dev QEMU_ZSTD:libzstd-dev QEMU_LINUX_AIO:libaio-dev QEMU_IO_URING:liburing-dev
 
-include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/package.mk
-include ../../lang/python/python3-host.mk
 
 QEMU_DEPS_IN_GUEST :=@(TARGET_x86_64||TARGET_armsr_armv8||TARGET_malta_le64||TARGET_malta_be64)
 QEMU_DEPS_IN_HOST :=@(TARGET_x86_64||TARGET_armsr_armv8||TARGET_sunxi_cortexa53||TARGET_rockchip_armv8)
 QEMU_DEPS_IN_HOST +=+libstdcpp
-QEMU_DEPS_IN_HOST +=$(ICONV_DEPENDS)
 # Block-layer AIO engines are linked into the system emulators, qemu-img and qemu-nbd.
 QEMU_BLOCK_AIO_DEPS :=+QEMU_LINUX_AIO:libaio +QEMU_IO_URING:liburing
 
@@ -94,8 +95,9 @@ define Package/qemu-bridge-helper
 endef
 
 define Package/qemu-bridge-helper/install
-	$(INSTALL_DIR) $(1)/usr/lib/
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/lib/qemu-bridge-helper $(1)/usr/lib
+	$(INSTALL_DIR) $(1)/usr/lib $(1)/usr/libexec
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/libexec/qemu-bridge-helper $(1)/usr/libexec/
+	$(LN) ../libexec/qemu-bridge-helper $(1)/usr/lib/qemu-bridge-helper
 	$(INSTALL_DIR) $(1)/etc/qemu
 	$(INSTALL_DATA) ./files/bridge.conf $(1)/etc/qemu
 endef
@@ -219,7 +221,7 @@ define qemu-target
 	+QEMU_SECCOMP:libseccomp \
 	+QEMU_ZSTD:libzstd \
 	$(QEMU_BLOCK_AIO_DEPS) \
-	$(if $(filter %-softmmu,$(1)),+libncurses +libfdt +libslirp +libudev +pixman +qemu-firmware-efi $(ICONV_DEPENDS))
+	$(if $(filter %-softmmu,$(1)),+libncurses +libfdt +libslirp +libudev +pixman +qemu-firmware-efi )
   endef
 
   define Package/qemu-$(1)/description
@@ -371,31 +373,12 @@ PKG_CONFIG_DEPENDS += \
 	CONFIG_QEMU_IO_URING \
 
 
-# QEMU configure script does not recognize these options
-CONFIGURE_ARGS:=$(filter-out	\
-	--target=%		\
-	--host=%		\
-	--build=%		\
-	--program-prefix=%	\
-	--program-suffix=%	\
-	--exec-prefix=%		\
-	$(DISABLE_NLS)		\
-	$(DISABLE_IPV6)		\
-	, $(CONFIGURE_ARGS))
-
-# Tell build system of qemu to not add _FORTIFY_SOURCE options and let the base
-# build system decide flavor of fortify_source to use
-CONFIGURE_ARGS +=			\
-	--cross-prefix=$(TARGET_CROSS)	\
-	--host-cc="$(HOSTCC)"		\
-	--disable-fortify-source	\
-	--disable-stack-protector	\
-	--extra-cflags="$(TARGET_CFLAGS) $(EXTRA_CFLAGS)"	\
-	--extra-cxxflags="$(TARGET_CXXFLAGS) $(EXTRA_CXXFLAGS)"	\
-	--extra-ldflags="$(TARGET_LDFLAGS) $(EXTRA_LDFLAGS)"	\
+NATIVE_CONFIGURE_ARGS = --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc \
+	--disable-download --python=/usr/bin/python3 --cc=/usr/bin/gcc --cxx=/usr/bin/g++ \
+	--host-cc=/usr/bin/gcc --disable-fortify-source --disable-stack-protector
 
 # VHost features
-CONFIGURE_ARGS +=			\
+NATIVE_CONFIGURE_ARGS +=			\
 	--enable-vhost-crypto		\
 	--enable-vhost-kernel		\
 	--enable-vhost-net		\
@@ -404,7 +387,7 @@ CONFIGURE_ARGS +=			\
 	--enable-vhost-vdpa		\
 
 # Image formats support
-CONFIGURE_ARGS +=			\
+NATIVE_CONFIGURE_ARGS +=			\
 	--disable-bochs			\
 	--disable-cloop			\
 	--disable-dmg			\
@@ -415,14 +398,14 @@ CONFIGURE_ARGS +=			\
 	--disable-parallels		\
 
 # system/user-mode emulation
-CONFIGURE_ARGS +=			\
+NATIVE_CONFIGURE_ARGS +=			\
 	--disable-user			\
 	--disable-bsd-user		\
 	--disable-linux-user		\
 	--enable-system			\
 
 # accel
-CONFIGURE_ARGS +=			\
+NATIVE_CONFIGURE_ARGS +=			\
 	--disable-hvf			\
 	--disable-whpx			\
 	--disable-xen			\
@@ -430,7 +413,7 @@ CONFIGURE_ARGS +=			\
 	--enable-tcg			\
 
 # UI
-CONFIGURE_ARGS +=			\
+NATIVE_CONFIGURE_ARGS +=			\
 	--disable-cocoa			\
 	--disable-gtk			\
 	--disable-sdl			\
@@ -446,7 +429,7 @@ CONFIGURE_ARGS +=			\
 	--enable-iconv			\
 
 # Features for performance & no external dependency
-CONFIGURE_ARGS +=			\
+NATIVE_CONFIGURE_ARGS +=			\
 	--enable-coroutine-pool		\
 	--enable-crypto-afalg		\
 	--enable-membarrier		\
@@ -462,7 +445,7 @@ CONFIGURE_ARGS +=			\
 #	  grep -qE "(--enable|--disable)${arg#--disable}" "$openwrt_makefile" || echo "$arg"
 #	done
 #
-CONFIGURE_ARGS +=			\
+NATIVE_CONFIGURE_ARGS +=			\
 	--audio-drv-list=''		\
 	--disable-af-xdp                \
 	--disable-attr			\
@@ -532,16 +515,16 @@ CONFIGURE_ARGS +=			\
 	--disable-vduse-blk-export	\
 	--disable-libdw			\
 
-CONFIGURE_ARGS += --target-list='$(foreach target,$(qemu-target-list),$(if $(CONFIG_PACKAGE_qemu-$(target)),$(target)))'
-CONFIGURE_ARGS += $(if $(CONFIG_PACKAGE_qemu-ga),--enable-guest-agent)
+NATIVE_CONFIGURE_ARGS += --target-list='$(foreach target,$(qemu-target-list),$(if $(CONFIG_PACKAGE_qemu-$(target)),$(target)))'
+NATIVE_CONFIGURE_ARGS += $(if $(CONFIG_PACKAGE_qemu-ga),--enable-guest-agent)
 
-TARGET_LDFLAGS += -Wl,--as-needed
-MAKE_VARS += V=1
-# ARCH is special in qemu's build system, e.g. ARCH mips64 will be translated
-# there to mips and stored in config-host.mak
-MAKE_FLAGS:=$(filter-out	\
-	ARCH=%			\
-	,$(MAKE_FLAGS))
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
+
+define Build/Configure
+	$(NATIVE_PKG_RUN) -- /usr/bin/bash -ec 'exec ./configure \
+		--extra-cflags="$$$$CFLAGS $$$${CPPFLAGS:-}" --extra-cxxflags="$$$$CXXFLAGS $$$${CPPFLAGS:-}" \
+		--extra-ldflags="$$$$LDFLAGS" "$$$$@"' qemu $(NATIVE_CONFIGURE_ARGS)
+endef
 
 $(eval $(call BuildPackage,virtio-console-helper))
 $(eval $(call BuildPackage,qemu-ga))

@@ -10,7 +10,7 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=unzip
 PKG_REV:=60
 PKG_VERSION:=6.0
-PKG_RELEASE:=9
+PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)$(PKG_REV).tar.gz
 PKG_SOURCE_URL:=@SF/infozip
@@ -45,7 +45,9 @@ endef
 define Build/Configure
 endef
 
-TARGET_CFLAGS += \
+NATIVE_EXTRA_CFLAGS += \
+	-Wno-error=format-security \
+	-std=gnu17 \
 	-DNO_LCHMOD \
 	-DLARGE_FILE_SUPPORT \
 	-DUNICODE_WCHAR \
@@ -54,14 +56,11 @@ TARGET_CFLAGS += \
 	-DZIP64_SUPPORT
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) -f unix/Makefile unzips \
-		$(TARGET_CONFIGURE_OPTS) \
-		prefix="$(PKG_INSTALL_DIR)/usr" \
-		CFLAGS="$(TARGET_CFLAGS)" \
-		CF="$(TARGET_CFLAGS) -O $(TARGET_CPPFLAGS) -I. -DUNIX" \
-		CC="$(TARGET_CC)" \
-		LD="$(TARGET_CC) $(TARGET_LDFLAGS)" \
-		install
+	+$(NATIVE_PKG_RUN) $(if $(MAKE_JOBSERVER),--jobserver-auth="$(MAKE_JOBSERVER)") \
+		--script 'make -f unix/Makefile $(NATIVE_MAKE_JOB_ARG) \
+		CF="$$$${CFLAGS-} $$$${CPPFLAGS-} -I. -DUNIX" \
+		CC=gcc LD="gcc $$$${LDFLAGS-}" unzips && \
+		make -f unix/Makefile prefix=/work/destdir/usr install'
 endef
 
 define Package/unzip/install

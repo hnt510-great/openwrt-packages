@@ -27,33 +27,20 @@ PKG_BUILD_FLAGS:=lto
 include $(INCLUDE_DIR)/package.mk
 
 CONFIGURE_PATH = ./nspr
-MAKE_PATH = ./nspr
 PKG_AUTOMAKE_PATHS = $(PKG_BUILD_DIR)/nspr
-LBITS = $(shell $(TARGET_CC) -dM -E - </dev/null | grep -q "__LP64__" && echo 64 || echo 32)
 
-ifeq ($(LBITS),64)
-    conf=--enable-64bit
-endif
+NATIVE_CONFIGURE_ARGS += --disable-debug --with-pthreads --enable-ipv6 --enable-64bit
 
-export MUSL=$(if $(CONFIG_LIBC_USE_GLIBC),0,1)
-TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed $(FPIC)
-ifneq ($(CONFIG_USE_MUSL),)
-  TARGET_CFLAGS += -D_LARGEFILE64_SOURCE
-endif
-
-CONFIGURE_ARGS += \
-    --build=$(GNU_HOST_NAME) \
-    --host=$(GNU_HOST_NAME) \
-    --target=$(REAL_GNU_TARGET_NAME) \
-    --disable-debug \
-    --with-pthreads \
-    $(if $(CONFIG_IPV6),--enable-ipv6,--disable-ipv6) \
-    $(conf)
+define Build/Configure
+	$(NATIVE_PKG_RUN) --chdir /work/src/nspr -- ./configure $(NATIVE_CONFIGURE_ARGS)
+endef
 
 define Build/Compile
-	CROSS_COMPILE=1 CFLAGS="-DXP_UNIX $(HOST_CFLAGS)" LDFLAGS="" CC="$(HOSTCC)" \
-	    $(MAKE) -C $(PKG_BUILD_DIR)/nspr/config
-	$(call Build/Compile/Default)
+	$(call Build/Compile/Default,-C nspr)
+endef
+
+define Build/Install
+	$(call Build/Install/Default,-C nspr install)
 endef
 
 define Package/nspr
@@ -70,7 +57,15 @@ define Package/nspr/description
   of Red Hat's and Oracle's server applications, and other software offerings.
 endef
 
-define Build/InstallDev
+define Package/nspr-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for NSPR
+  DEPENDS:=+nspr
+endef
+
+define Package/nspr-dev/install
 	$(INSTALL_DIR) \
 	    $(1)/usr/include \
 	    $(1)/usr/lib/ \
@@ -78,7 +73,6 @@ define Build/InstallDev
 	    $(1)/usr/share/aclocal/
 
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/nspr $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/* $(1)/usr/lib/pkgconfig/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/aclocal/* $(1)/usr/share/aclocal/
 endef
@@ -89,3 +83,4 @@ define Package/nspr/install
 endef
 
 $(eval $(call BuildPackage,nspr))
+$(eval $(call BuildPackage,nspr-dev))

@@ -5,16 +5,18 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=gawk
-PKG_VERSION:=5.4.1
-PKG_RELEASE:=1
+PKG_VERSION:=5.4.2
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
+PKG_BUILD_DEPENDS:=ncurses readline mpfr gmp
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@GNU/gawk
-PKG_HASH:=07f6f7342b7febe4313fc2c2542ad93d64fe20ad8717200109f105a826f5fd37
+PKG_HASH:=b95e4909533b5f988c6b5e5539b3b3ddf76e7d7df02ca2e5b5b7d6f62db78e6a
 
 PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=COPYING
+PKG_CPE_ID:=cpe:/a:fossies:gawk
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
@@ -26,9 +28,15 @@ define Package/gawk
   CATEGORY:=Utilities
   URL:=https://www.gnu.org/software/gawk/
   TITLE:=GNU awk
-  DEPENDS:=+libncursesw +libreadline
+DEPENDS:=+libncursesw +libreadline +libmpfr +libgmp
   ALTERNATIVES:=200:/usr/bin/awk:/usr/bin/gawk
 endef
+
+NATIVE_DEV_DEPENDS:=libncurses-dev libreadline-dev libmpfr-dev libgmp-dev
+NATIVE_CONFIGURE_ARGS += \
+	--libexecdir=/usr/lib \
+	--with-mpfr \
+	--disable-nls
 
 CONFIGURE_ARGS+= --disable-mpfr
 

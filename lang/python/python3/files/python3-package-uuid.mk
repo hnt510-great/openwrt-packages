@@ -8,7 +8,7 @@
 define Package/python3-uuid
 $(call Package/python3/Default)
   TITLE+= uuid module
-  DEPENDS:=+python3-light +libuuid
+  DEPENDS:=+python3-light +PACKAGE_python3-uuid:libuuid
 endef
 
 define Package/python3-uuid/description
@@ -19,5 +19,5 @@ endef
 
 $(eval $(call Py3BasePackage,python3-uuid, \
 	/usr/lib/python$(PYTHON3_VERSION)/uuid.py \
-	/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_uuid.$(PYTHON3_SO_SUFFIX) \
+	$(if $(CONFIG_PACKAGE_python3-uuid),/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_uuid.$(PYTHON3_SO_SUFFIX)) \
 ))

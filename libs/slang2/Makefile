@@ -11,7 +11,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=slang
 PKG_VERSION:=2.3.3
-PKG_RELEASE:=2
+PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.bz2
 PKG_SOURCE_URL:=https://www.jedsoft.org/releases/slang \
@@ -137,12 +137,19 @@ define Build/Install
 	$(call Build/Install/Default,)
 endef
 
-define Build/InstallDev
+define Package/libslang2-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=S-Lang library development files
+  DEPENDS:=+libslang2
+endef
+
+define Package/libslang2-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
 
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libslang.{a,so*} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libslang.so $(1)/usr/lib/
 
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/slang.pc $(1)/usr/lib/pkgconfig/
@@ -150,7 +157,7 @@ endef
 
 define Package/libslang2/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libslang.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libslang.so.* $(1)/usr/lib/
 endef
 
 Package/libslang2-modules/install:=:
@@ -193,3 +200,5 @@ $(foreach mod,$(SLANG_MODULES),$(eval $(call BuildModule,$(mod))))
 $(eval $(call BuildPackage,libslang2))
 $(eval $(call BuildPackage,libslang2-modules))
 $(eval $(call BuildPackage,slsh))
+
+$(eval $(call BuildPackage,libslang2-dev))

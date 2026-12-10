@@ -15,7 +15,6 @@ PKG_RELEASE:=1
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=@SF/lame
 PKG_HASH:=ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e
-PKG_FIXUP:=autoreconf
 
 PKG_MAINTAINER:=Ted Hess <thess@kitschensync.net>
 
@@ -64,10 +63,10 @@ TARGET_CFLAGS+=-msse
 endif
 
 ifeq ($(CONFIG_LAME-LIB_OPTIMIZE_SPEED),y)
-	TARGET_CFLAGS := $(filter-out -O%,$(TARGET_CFLAGS)) -O3 -ffast-math
+	NATIVE_EXTRA_CFLAGS += -O3 -ffast-math
 endif
 
-CONFIGURE_ARGS += --disable-gtktest --disable-static
+NATIVE_CONFIGURE_ARGS += --disable-gtktest --disable-static
 
 define Package/lame/install
 	$(INSTALL_DIR) $(1)/usr/bin
@@ -79,16 +78,20 @@ define Package/lame-lib/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib*so* $(1)/usr/lib/
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/lame
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/include/lame/*.h \
-		$(1)/usr/include/lame/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/*.{la,so*} \
-		$(1)/usr/lib/
+define Package/lame-lib-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for lame-lib
+  DEPENDS:=+lame-lib
+endef
+
+define Package/lame-lib-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,lame) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libmp3lame.so) $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,lame-lib))
+$(eval $(call BuildPackage,lame-lib-dev))
 $(eval $(call BuildPackage,lame))

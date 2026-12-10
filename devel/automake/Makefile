@@ -8,12 +8,13 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=automake
-PKG_VERSION:=1.16.5
+PKG_VERSION:=1.18.1
 PKG_RELEASE:=1
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+PKG_HASH:=63e585246d0fc8772dffdee0724f2f988146d1a3f1c756a3dc5cfbefa3c01915
+PKG_BUILD_DEPENDS:=autoconf perl
 
 PKG_SOURCE_URL:=@GNU/automake
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
-PKG_HASH:=f01d58cd6d9d77fbdca9eb4bbd5ead1988228fdb73d6f7a201f5f8d6b118b469
 
 PKG_MAINTAINER:=Heinrich Schuchardt <xypron.glpk@gmx.de>
 PKG_LICENSE:=GPL-2.0-or-later
@@ -30,8 +31,11 @@ define Package/automake
   CATEGORY:=Development
   TITLE:=automake
   URL:=https://www.gnu.org/software/automake/
-  DEPENDS:=+autoconf +perlbase-thread +perlbase-attributes
+DEPENDS:=+autoconf +perl
 endef
+
+NATIVE_TOOL_DEPENDS:=autoconf perl
+NATIVE_EXTRA_ENV:=PERL=/usr/bin/perl
 
 define Package/automake/description
   Automake is a tool for automatically generating Makefile.in files compliant
@@ -50,6 +54,8 @@ define Package/automake/install
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/aclocal-$(AM_VERSION) \
 	  $(1)/usr/bin/aclocal-$(AM_VERSION)
 	$(LN) aclocal-$(AM_VERSION) $(1)/usr/bin/aclocal
+	$(LN) aclocal-$(AM_VERSION) $(1)/usr/bin/aclocal-1.16
+	$(LN) aclocal-$(AM_VERSION) $(1)/usr/bin/aclocal-1.17
 	$(FIX_PATHS) $(1)/usr/bin/automake-$(AM_VERSION)
 	$(FIX_PATHS) $(1)/usr/bin/aclocal-$(AM_VERSION)
 	$(INSTALL_DIR) $(1)/usr/share/automake-$(AM_VERSION)

@@ -16,6 +16,8 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Luca Barbato <lu_zero@luminem.org>
 
+NATIVE_DEV_DEPENDS += libjson-c-dev liburing-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 
@@ -40,17 +42,26 @@ MESON_ARGS += \
 
 define Package/libnvme/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnvme*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnvme*.so.* $(1)/usr/lib/
 endef
 
-define Build/InstallDev
+define Package/libnvme-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=NVMe library development files
+  DEPENDS:=+libnvme
+endef
+
+define Package/libnvme-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/nvme
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/nvme/*.h $(1)/usr/include/nvme
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnvme*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnvme*.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libnvme*.pc $(1)/usr/lib/pkgconfig/
 endef
 
 $(eval $(call BuildPackage,libnvme))
+
+$(eval $(call BuildPackage,libnvme-dev))

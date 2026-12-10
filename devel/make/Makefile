@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=make
 PKG_VERSION:=4.4.1
-PKG_RELEASE:=2
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
 
 PKG_SOURCE_URL:=@GNU/make
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
@@ -36,7 +36,15 @@ define Package/make/description
   The Make package contains a tool to create executables from source files.
 endef
 
-TARGET_CFLAGS += -D__GNU_LIBRARY__
+NATIVE_FLAGS_PROFILE:=default
+NATIVE_EXTRA_CFLAGS:=-D__GNU_LIBRARY__
+NATIVE_CONFIGURE_ARGS:= \
+	--build=x86_64-openwrt-linux-gnu \
+	--host=x86_64-openwrt-linux-gnu \
+	--prefix=/usr \
+	--disable-nls \
+	--without-guile \
+	ac_cv_lib_elf_elf_begin=no
 
 define Package/make/install
 	$(INSTALL_DIR) $(1)/usr/bin
@@ -46,9 +54,4 @@ endef
 CONFIGURE_VARS += ac_cv_lib_elf_elf_begin=no
 
 # provide gnumake.h at build time for other packages
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/gnumake.h $(1)/usr/include/
-endef
-
 $(eval $(call BuildPackage,make))

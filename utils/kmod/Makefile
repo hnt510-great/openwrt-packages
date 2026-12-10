@@ -31,9 +31,8 @@ define Package/kmod/Default
   CATEGORY:=Utilities
   TITLE:=Linux kernel module handling
   URL:=https://www.kernel.org/pub/linux/utils/kernel/kmod/
-  DEPENDS:=+zlib
+DEPENDS:=+zlib +liblzma +libzstd
 endef
-
 
 define Package/kmod
 $(call Package/kmod/Default)
@@ -58,7 +57,6 @@ define Package/kmod/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/bin/kmod $(1)/sbin
 endef
 
-
 define Package/libkmod
 $(call Package/kmod/Default)
   SECTION:=libs
@@ -66,31 +64,36 @@ $(call Package/kmod/Default)
   TITLE+= (library)
 endef
 
+NATIVE_DEV_DEPENDS:=zlib-dev liblzma-dev libzstd-dev
+
 MESON_ARGS += \
 	-Dmanpages=false \
 	-Dopenssl=disabled \
-	-Dxz=disabled \
-	-Dzstd=disabled
+	-Dzlib=enabled \
+	-Dxz=enabled \
+	-Dzstd=enabled
+
+define Package/libkmod-dev
+$(call Package/kmod/Default)
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE+= (development files)
+  DEPENDS:=+libkmod +zlib-dev +liblzma-dev +libzstd-dev
+endef
+
+define Package/libkmod-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libkmod.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libkmod.pc $(1)/usr/lib/pkgconfig/
+endef
 
 define Package/libkmod/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libkmod.so.* $(1)/usr/lib/
 endef
 
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include $(1)/usr/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libkmod.so* $(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libkmod.pc $(1)/usr/lib/pkgconfig/
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/libkmod.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/libkmod.pc
-endef
-
-
 $(eval $(call BuildPackage,kmod))
 $(eval $(call BuildPackage,libkmod))
+$(eval $(call BuildPackage,libkmod-dev))

@@ -37,8 +37,7 @@ define Package/dmidecode/description
 	standard.
 endef
 
-MAKE_FLAGS += \
-	prefix="/usr"
+NATIVE_MAKE_INSTALL_FLAGS += prefix=/usr
 
 define Package/dmidecode/install
 	$(INSTALL_DIR) $(1)/usr/sbin

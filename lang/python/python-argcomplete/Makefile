@@ -8,20 +8,22 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-argcomplete
-PKG_VERSION:=3.7.2
+PKG_VERSION:=3.8.0
 PKG_RELEASE:=1
 
 PYPI_NAME:=argcomplete
-PKG_HASH:=aad8b69a0b9969edb62db0d1752354c0d50717b10e0cbb00e2a958381b9fc6b9
+PKG_HASH:=0114d634013e11ac92cc329b3a7d886c3506e98ddc7bb23c99b1782aacc8b8bd
 
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE.rst
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_BUILD_DEPENDS:=python-hatchling/host python-hatch-vcs/host
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling python3-hatch-vcs python3-vcs-versioning
+
 include $(INCLUDE_DIR)/package.mk
+PYTHON3_PKG_BUILD_VARS += SETUPTOOLS_SCM_PRETEND_VERSION=$(PKG_VERSION)
 include ../python3-package.mk
 
 define Package/python3-argcomplete
@@ -30,7 +32,7 @@ define Package/python3-argcomplete
   SUBMENU:=Python
   TITLE:=Bash tab completion for argparse
   URL:=https://github.com/kislyuk/argcomplete
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-argcomplete/description

@@ -19,9 +19,10 @@ PKG_LICENSE_FILES:=LICENSE.txt
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_CPE_ID:=cpe:/a:pypa:pip
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-flit-core
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 

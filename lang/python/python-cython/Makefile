@@ -19,20 +19,13 @@ PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE.txt
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_HOST_ONLY:=1
-HOST_BUILD_DEPENDS:= \
-        python3/host \
-        python-build/host \
-        python-installer/host \
-        python-wheel/host \
-        python-setuptools/host \
-        python-packaging/host
-
 include ../pypi.mk
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
+
+NATIVE_DEV_DEPENDS:=python3-dev
+
+NATIVE_TOOL_DEPENDS:=python3-build python3-installer python3-setuptools python3-wheel
 
 define Package/python3-cython
   SECTION:=lang
@@ -41,7 +34,6 @@ define Package/python3-cython
   TITLE:=Cython compiler for writing C extensions
   URL:=https://cython.org/
   DEPENDS:=+python3
-  BUILDONLY:=1
 endef
 
 define Package/python3-cython/description
@@ -58,7 +50,10 @@ This makes Cython the ideal language for wrapping external C libraries,
 and for fast C modules that speed up the execution of Python code.
 endef
 
+define Py3Package/python3-cython/filespec
++|$(PYTHON3_PKG_DIR)
++|/usr/bin
+endef
+
 $(eval $(call Py3Package,python3-cython))
 $(eval $(call BuildPackage,python3-cython))
-$(eval $(call BuildPackage,python3-cython-src))
-$(eval $(call HostBuild))

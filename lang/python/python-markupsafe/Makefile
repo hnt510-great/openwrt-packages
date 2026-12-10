@@ -16,19 +16,11 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE.rst
 
-PKG_BUILD_DEPENDS:=python3/host python-setuptools/host
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-setuptools/host \
-	python-build/host \
-	python-installer/host \
-	python-wheel/host
+PKG_BUILD_DEPENDS:=python3 python-build python-installer python-setuptools python-wheel
 
 include ../pypi.mk
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-markupsafe
   SECTION:=lang
@@ -36,8 +28,11 @@ define Package/python3-markupsafe
   SUBMENU:=Python
   TITLE:=Safely add untrusted strings to HTML/XML markup
   URL:=https://palletsprojects.com/p/markupsafe/
-  DEPENDS:=+python3-light
+DEPENDS:=+python3
 endef
+
+NATIVE_DEV_DEPENDS:=python3-dev
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-wheel
 
 define Package/python3-markupsafe/description
 MarkupSafe implements a text object that escapes characters so it is
@@ -49,5 +44,3 @@ endef
 
 $(eval $(call Py3Package,python3-markupsafe))
 $(eval $(call BuildPackage,python3-markupsafe))
-$(eval $(call BuildPackage,python3-markupsafe-src))
-$(eval $(call HostBuild))

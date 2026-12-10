@@ -9,7 +9,8 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=file
 PKG_VERSION:=5.45
-PKG_RELEASE:=1
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
+PKG_BUILD_DEPENDS:=bzip2 xz
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=http://download.openpkg.org/components/cache/file/ \
@@ -44,7 +45,35 @@ $(call Package/file/Default)
   SECTION:=libs
   CATEGORY:=Libraries
   TITLE+= library
-  DEPENDS:=+zlib +liblzma +libbz2
+DEPENDS:=+zlib +liblzma +libbz2 +libzstd
+endef
+
+define Package/libmagic-dev
+$(call Package/file/Default)
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE+= development files
+  DEPENDS:=+libmagic
+  EXTRA_DEPENDS:=libmagic (=$(PKG_VERSION)-r$(PKG_RELEASE))
+endef
+
+NATIVE_DEV_DEPENDS:=zlib-dev libbz2-dev liblzma-dev libzstd-dev
+NATIVE_CONFIGURE_ARGS += \
+	--enable-shared \
+	--disable-static \
+	--enable-zlib \
+	--enable-bzlib \
+	--enable-xzlib \
+	--enable-zstdlib \
+	--disable-libseccomp \
+	--disable-lzlib
+
+define Package/libmagic-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/magic.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmagic.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libmagic.pc $(1)/usr/lib/pkgconfig/
 endef
 
 TARGET_CFLAGS += $(FPIC)
@@ -61,45 +90,17 @@ CONFIGURE_ARGS += \
 	--disable-zstdlib \
 	--without-pic
 
-MAKE_PATH := src
-
-define Build/Compile/magic
-	( cd $(PKG_BUILD_DIR)/magic/Magdir; \
-		for f in `ls`; do \
-			cat $$$${f}; \
-		done \
-	) > $(PKG_BUILD_DIR)/magic/magic
-endef
-Hooks/Compile/Post += Build/Compile/magic
-
-define Build/Install/magic
-	$(INSTALL_DIR) $(PKG_INSTALL_DIR)/usr/share/file
-	$(INSTALL_DATA) $(PKG_BUILD_DIR)/magic/magic $(PKG_INSTALL_DIR)/usr/share/file/
-endef
-Hooks/Install/Post += Build/Install/magic
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/magic.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/libmagic.{a,so*} $(1)/usr/lib/
-	${INSTALL_DIR} $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) $(PKG_BUILD_DIR)/libmagic.pc $(1)/usr/lib/pkgconfig/
-endef
-
 define Package/file/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/file $(1)/usr/bin/
 endef
 
 define Package/libmagic/install
-	$(INSTALL_DIR) $(1)/usr/lib
+	$(INSTALL_DIR) $(1)/usr/lib $(1)/usr/share/misc
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmagic.so.* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/share/misc
-	$(SED) "/^#/d" $(PKG_INSTALL_DIR)/usr/share/file/magic
-	$(SED) "/^$$$$/d" $(PKG_INSTALL_DIR)/usr/share/file/magic
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/file/magic $(1)/usr/share/misc/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/misc/magic.mgc $(1)/usr/share/misc/
 endef
 
 $(eval $(call BuildPackage,file))
 $(eval $(call BuildPackage,libmagic))
+$(eval $(call BuildPackage,libmagic-dev))

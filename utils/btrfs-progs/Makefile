@@ -7,7 +7,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=btrfs-progs
 PKG_VERSION:=6.11
-PKG_RELEASE:=4
+PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-v$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@KERNEL/linux/kernel/people/kdave/btrfs-progs
@@ -20,7 +20,7 @@ PKG_LICENSE_FILES:=COPYING
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=acl
+NATIVE_DEV_DEPENDS:=libacl-dev libattr-dev util-linux-dev zlib-dev liblzo-dev BTRFS_PROGS_ZSTD:libzstd-dev
 PKG_BUILD_FLAGS:=gc-sections
 
 include $(INCLUDE_DIR)/package.mk
@@ -57,11 +57,9 @@ endef
 boxprogs = btrfsck mkfs.btrfs btrfs-image btrfstune btrfs-find-root
 progs = btrfs-map-logical btrfs-select-super
 
-TARGET_LDFLAGS += -Wl,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
-EXTRA_CFLAGS=$(TARGET_CPPFLAGS)
-
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-backtrace \
 	--disable-convert \
 	--disable-documentation \
@@ -69,18 +67,12 @@ CONFIGURE_ARGS += \
 	--disable-python
 
 ifneq ($(CONFIG_BTRFS_PROGS_ZSTD),y)
-CONFIGURE_ARGS += --disable-zstd
+NATIVE_CONFIGURE_ARGS += --disable-zstd
 endif
 
-MAKE_INSTALL_FLAGS += BUILD_PROGRAMS=0
+NATIVE_MAKE_INSTALL_FLAGS += BUILD_PROGRAMS=0
 
 Build/Compile=$(call Build/Compile/Default,btrfs.box $(progs))
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libbtrfs* $(1)/usr/lib/
-endef
 
 define Package/btrfs-progs/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -95,4 +87,19 @@ define Package/btrfs-progs/install
 	$(LN) ./85_btrfs_scan_post $(1)/lib/preinit/78_btrfs_scan_pre
 endef
 
+define Package/btrfs-progs-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for btrfs-progs
+  DEPENDS:=+btrfs-progs
+endef
+
+define Package/btrfs-progs-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/btrfs $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libbtrfs.so $(PKG_INSTALL_DIR)/usr/lib/libbtrfsutil.so $(1)/usr/lib/
+endef
+
 $(eval $(call BuildPackage,btrfs-progs))
+$(eval $(call BuildPackage,btrfs-progs-dev))

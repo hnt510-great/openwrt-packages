@@ -21,8 +21,9 @@ PKG_CPE_ID:=cpe:/a:gnu:libidn2
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libunistring-dev
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/nls.mk
 
 define Package/idn2/Default
   SECTION:=net
@@ -57,7 +58,7 @@ endef
 define Package/libidn2
   SECTION:=libs
   CATEGORY:=Libraries
-  DEPENDS:=+libunistring $(ICONV_DEPENDS) $(INTL_DEPENDS)
+  DEPENDS:=+libunistring
   TITLE:=International domain name library (IDNA2008, Punycode and TR46)
   URL:=https://www.gnu.org/software/libidn/#libidn2
   LICENSE:=LGPL-3.0-or-later
@@ -71,17 +72,23 @@ $(call Package/idn2/Default/description)
 
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-rpath \
 	--disable-doc
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/idn2.h $(1)/usr/include
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.{la,so}* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libidn2.pc $(1)/usr/lib/pkgconfig/
+define Package/libidn2-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libidn2
+  DEPENDS:=+libidn2
+endef
+
+define Package/libidn2-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/idn2.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libidn2.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libidn2.pc $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/idn2/install
@@ -91,8 +98,9 @@ endef
 
 define Package/libidn2/install
 	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,idn2))
 $(eval $(call BuildPackage,libidn2))
+$(eval $(call BuildPackage,libidn2-dev))

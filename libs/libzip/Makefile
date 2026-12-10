@@ -7,7 +7,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=libzip
 PKG_VERSION:=1.11.4
-PKG_RELEASE:=2
+PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://libzip.org/download/
@@ -20,6 +20,10 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:libzip:libzip
 
 CMAKE_INSTALL:=1
+
+NATIVE_DEV_DEPENDS += zlib-dev
+NATIVE_DEV_DEPENDS/gnutls += libgnutls-dev
+NATIVE_DEV_DEPENDS/openssl += libopenssl-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk

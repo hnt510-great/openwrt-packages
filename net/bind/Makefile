@@ -40,6 +40,8 @@ PKG_BUILD_DEPENDS += \
 	BIND_LIBJSON:libjson-c \
 	BIND_LIBXML2:libxml2
 
+NATIVE_DEV_DEPENDS += libopenssl-dev liburcu-dev libuv-dev zlib-dev libcap-dev BIND_ENABLE_DOH:libnghttp2-dev BIND_LIBXML2:libxml2-dev BIND_LIBJSON:libjson-c-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -288,51 +290,51 @@ endef
 TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed \
 	-Wl,-rpath-link,$(PKG_BUILD_DIR)/lib/ns/.libs
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-geoip \
-	--with-openssl="$(STAGING_DIR)/usr" \
+	--with-openssl=/usr \
 	--without-lmdb \
 	--without-readline \
 	--sysconfdir=/etc/bind
 
 ifdef CONFIG_BIND_LIBJSON
-	TARGET_CFLAGS += -DHAVE_JSON_C -UHAVE_JSON
-	CONFIGURE_ARGS += \
+	NATIVE_EXTRA_CFLAGS += -DHAVE_JSON_C -UHAVE_JSON
+	NATIVE_CONFIGURE_ARGS += \
 		--with-json-c=yes
 else
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--with-json-c=no
 endif
 
 ifdef CONFIG_BIND_LIBXML2
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--with-libxml2=yes
 else
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--with-libxml2=no
 endif
 
 ifdef CONFIG_BIND_JEMALLOC
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--with-jemalloc=yes
 else
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--without-jemalloc
 endif
 
 ifdef CONFIG_BIND_ENABLE_DOH
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--enable-doh
 else
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--disable-doh
 endif
 
 ifeq ($(BUILD_VARIANT),with-gssapi)
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--with-gssapi
 else
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--without-gssapi
 endif
 

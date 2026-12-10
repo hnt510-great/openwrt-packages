@@ -10,6 +10,7 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=python-installer
 PKG_VERSION:=1.1.0
 PKG_RELEASE:=1
+PKG_BUILD_DEPENDS:=python3 python-flit-core
 
 PYPI_NAME:=installer
 PKG_HASH:=5adc0c01ce62d809989e246987cd68944fe5df8af562d0358f65b2ab15cb5de7
@@ -18,16 +19,9 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_HOST_ONLY:=1
-HOST_BUILD_DEPENDS:=python3/host python-flit-core/host
-
-PYTHON3_HOST_INSTALL_VARS:=PYTHONPATH=src
-
 include ../pypi.mk
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-installer
   SECTION:=lang
@@ -35,8 +29,16 @@ define Package/python3-installer
   SUBMENU:=Python
   TITLE:=A library for installing Python wheels
   URL:=https://github.com/pypa/installer
-  DEPENDS:=+python3-light +python3-urllib
-  BUILDONLY:=1
+DEPENDS:=+python3
+endef
+
+NATIVE_TOOL_DEPENDS:=python3 python3-flit-core
+PYTHON3_PKG_INSTALL_VARS:=PYTHONPATH=src
+
+define Build/Compile
+	$(NATIVE_PKG_RUN) -- /usr/bin/python3 -m flit_core.wheel \
+		--outdir /work/src/openwrt-build \
+		/work/src
 endef
 
 define Package/python3-installer/description
@@ -45,9 +47,5 @@ distribution. It provides basic functionality and abstractions for
 handling wheels and installing packages from wheels.
 endef
 
-Host/Compile=$(Py3Host/Compile/Bootstrap)
-
 $(eval $(call Py3Package,python3-installer))
 $(eval $(call BuildPackage,python3-installer))
-$(eval $(call BuildPackage,python3-installer-src))
-$(eval $(call HostBuild))

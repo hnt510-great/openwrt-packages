@@ -9,7 +9,8 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=tar
 PKG_VERSION:=1.35
-PKG_RELEASE:=2
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
+PKG_BUILD_DEPENDS:=acl attr
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@GNU/tar
@@ -35,17 +36,26 @@ include $(INCLUDE_DIR)/package.mk
 define Package/tar
   SECTION:=utils
   CATEGORY:=Utilities
-  DEPENDS:= \
-    +PACKAGE_TAR_BZIP2:bzip2 \
-    +PACKAGE_TAR_POSIX_ACL:libacl \
-    +PACKAGE_TAR_XATTR:libattr \
-    +PACKAGE_TAR_ZSTD:libzstd \
-    +PACKAGE_TAR_XZ:xz
+DEPENDS:=+libacl +libattr
+ALTERNATIVES:=300:/usr/bin/tar:/usr/libexec/tar-gnu
   TITLE:=GNU tar
   URL:=https://www.gnu.org/software/tar/
-  MENU:=1
-  ALTERNATIVES:=300:/bin/tar:/usr/libexec/tar-gnu
 endef
+
+NATIVE_DEV_DEPENDS:=libacl-dev libattr-dev
+NATIVE_CONFIGURE_ARGS += \
+	--with-posix-acls \
+	--with-xattrs \
+	--with-bzip2=bzip2 \
+	--with-gzip=gzip \
+	--with-xz=xz \
+	--with-zstd=zstd \
+	--without-compress \
+	--without-lzip \
+	--without-lzma \
+	--without-lzop \
+	--without-selinux \
+	--disable-rpath
 
 define Package/tar/config
 	config PACKAGE_TAR_POSIX_ACL

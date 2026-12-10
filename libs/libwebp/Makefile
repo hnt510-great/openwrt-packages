@@ -16,6 +16,8 @@ PKG_CPE_ID:=cpe:/a:webmproject:libwebp
 CMAKE_INSTALL:=1
 PKG_BUILD_FLAGS:=lto
 
+NATIVE_DEV_DEPENDS:=libpng-dev libjpeg-turbo-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -50,7 +52,23 @@ endif
 
 define Package/libwebp/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib*.s* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib*.so.* $(1)/usr/lib/
+endef
+
+define Package/libwebp-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libwebp
+  DEPENDS:=+libwebp
+endef
+
+define Package/libwebp-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,webp) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libwebp*.so libsharpyuv.so) $(1)/usr/lib/
+	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,libwebp*.pc libsharpyuv.pc) $(1)/usr/lib/pkgconfig/
 endef
 
 $(eval $(call BuildPackage,libwebp))
+$(eval $(call BuildPackage,libwebp-dev))

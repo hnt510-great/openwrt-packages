@@ -15,7 +15,6 @@ PKG_CPE_ID:=cpe:/a:nasm:netwide_assembler
 
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
-PKG_FIXUP:=autoreconf
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -31,7 +30,7 @@ define Package/nasm/description
   Intel x86 series of processors, with portable source.
 endef
 
-CONFIGURE_ARGS += --disable-lto --disable-werror --disable-gdb
+NATIVE_CONFIGURE_ARGS += --disable-lto --disable-werror --disable-gdb
 
 define Package/nasm/install
 	$(INSTALL_DIR) $(1)/usr/bin

@@ -9,7 +9,8 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=patch
 PKG_VERSION:=2.8
-PKG_RELEASE:=1
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
+PKG_INSTALL:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@GNU/patch
@@ -29,6 +30,7 @@ define Package/patch
   TITLE:=patch
   URL:=https://savannah.gnu.org/projects/patch/
   MAINTAINER:=Russell Senior <russell@personaltelco.net>
+ALTERNATIVES:=300:/usr/bin/patch:/usr/libexec/patch-gnu
 endef
 
 define Package/patch/description
@@ -38,15 +40,11 @@ endef
 
 CONFIGURE_ARGS+= --disable-xattr
 
-define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		DESTDIR="$(PKG_INSTALL_DIR)" \
-		all install
-endef
+NATIVE_CONFIGURE_ARGS += --disable-xattr
 
 define Package/patch/install
-	$(INSTALL_DIR) $(1)/usr/bin
-	$(CP) $(PKG_INSTALL_DIR)/usr/bin/patch $(1)/usr/bin/
+	$(INSTALL_DIR) $(1)/usr/libexec
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/patch $(1)/usr/libexec/patch-gnu
 endef
 
 $(eval $(call BuildPackage,patch))

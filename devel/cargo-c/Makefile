@@ -1,44 +1,32 @@
 # SPDX-License-Identifier: GPL-2.0-only
-#
-# Copyright (C) 2024 Luca Barbato
 
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=cargo-c
-PKG_VERSION:=0.10.13
+PKG_VERSION:=0.10.28
 PKG_RELEASE:=1
-
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://codeload.github.com/lu-zero/cargo-c/tar.gz/v$(PKG_VERSION)?
-PKG_HASH:=57dffba592179c7ca2b0322d28265b6962750eebb3a23b28ad677371cc10c36e
-
-PKG_MAINTAINER:=Luca Barbato <lu_zero@luminem.org>
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-vendor.tar.zst
+PKG_SOURCE_URL:=@OPENWRT
+PKG_SOURCE_PROTO:=cargo-vendor-crate
+PKG_VENDOR_CRATE_VERSION:=$(PKG_VERSION)+cargo-0.101.0
+PKG_VENDOR_HASH:=489d4becd9fa75bf5b50af47267c88d2dcc6206a2850dc1f4f59d5e37d11e9c1
+PKG_HASH:=a09cde43bbe613b9f33e01bb23b52b76456c8dc237a7f257dedbc9615de05e1a
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-HOST_BUILD_DEPENDS:=rust/host
-HOST_BUILD_PARALLEL:=1
-PKG_HOST_ONLY:=1
+NATIVE_DEV_DEPENDS:=libopenssl-dev libcurl-dev zlib-dev libzstd-dev libsqlite3-dev libnghttp2-dev
+NATIVE_EXTRA_ENV:=OPENSSL_NO_VENDOR=1 LIBSQLITE3_SYS_USE_PKG_CONFIG=1 LIBZ_SYS_STATIC=0
 
-include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/package.mk
-include ../../lang/rust/rust-host-build.mk
+include $(INCLUDE_DIR)/rust-package.mk
 
 define Package/cargo-c
-  SECTION:=lang
-  CATEGORY:=Languages
-  SUBMENU:=Rust
-  TITLE:=Build and install rust crates as C libraries
-  DEPENDS:=$(RUST_ARCH_DEPENDS)
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Build and install C ABI libraries from Rust crates
   URL:=https://github.com/lu-zero/cargo-c
-  BUILDONLY:=1
+  DEPENDS:=$(RUST_PKG_DEPENDS) +cargo +libopenssl3 +libcurl +zlib +libzstd +libsqlite3
 endef
 
-define Package/cargo-c/description
-  Build and install crates with C bindings so they appear as normal
-  C libraries.
-endef
-
-$(eval $(call RustBinHostBuild))
-$(eval $(call HostBuild))
+$(eval $(call RustBinPackage,cargo-c))
 $(eval $(call BuildPackage,cargo-c))

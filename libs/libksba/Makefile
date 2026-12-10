@@ -17,6 +17,8 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libgpg-error-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libksba
@@ -31,35 +33,19 @@ define Package/libksba/description
 Libksba is a library to make the tasks of working with X.509 certificates, CMS data and related objects more easy. 
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(2)/bin $(1)/usr/bin
-	$(INSTALL_BIN) \
-		$(PKG_INSTALL_DIR)/usr/bin/ksba-config \
-		$(2)/bin/
-	$(SED) \
-		's,^\(prefix\|exec_prefix\)=.*,\1=$(STAGING_DIR)/usr,g' \
-		$(2)/bin/ksba-config
-	ln -sf $(STAGING_DIR)/host/bin/ksba-config $(1)/usr/bin/ksba-config
+define Package/libksba-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libksba
+  DEPENDS:=+libksba
+endef
 
-	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/include/ksba.h \
-		$(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libksba.{la,so*} \
-		$(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/share/aclocal
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/share/aclocal/ksba.m4 \
-		$(1)/usr/share/aclocal/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/ksba.pc \
-		$(1)/usr/lib/pkgconfig
+define Package/libksba-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/ksba.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libksba.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/ksba.pc $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/libksba/install
@@ -70,3 +56,4 @@ define Package/libksba/install
 endef
 
 $(eval $(call BuildPackage,libksba))
+$(eval $(call BuildPackage,libksba-dev))

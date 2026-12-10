@@ -23,6 +23,8 @@ PKG_CPE_ID:=cpe:/a:mozilla:network_security_services
 
 PKG_BUILD_PARALLEL:=0
 
+NATIVE_DEV_DEPENDS:=nspr-dev libsqlite3-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libnss
@@ -49,83 +51,33 @@ define Package/libnss/description
   PKCS 11, PKCS 12, S/MIME, X.509 v3 certificates, and other security standards.
 endef
 
-CONFIGURE_PATH = ./nss
-MAKE_PATH = ./nss
+NATIVE_MAKE_FLAGS += \
+	AR=/usr/bin/ar fpic=-fPIC USE_64=1 BUILD_OPT=1 NSDISTMODE=copy NSS_DISABLE_GTESTS=1 NSS_USE_SYSTEM_SQLITE=1 \
+	OS_ARCH=Linux OS_TEST=x86_64 NS_USE_GCC=1 NSPR_INCLUDE_DIR=/usr/include/nspr \
+	SEED_ONLY_DEV_URANDOM=1 FREEBL_NO_DEPEND=1 NSS_PKIX_NO_LDAP=1 \
+	ALLOW_OPT_CODE_SIZE=1 OPT_CODE_SIZE=1 NSS_ENABLE_WERROR=0
 
-LBITS = $(shell $(TARGET_CC) -dM -E - </dev/null | grep -q "__LP64__" && echo 64 || echo 32)
-
-ifeq ($(LBITS),64)
-    export USE_64=1
-endif
-
-ifeq ($(CONFIG_CPU_TYPE),"xscale")
-TARGET_CFLAGS+= -mfloat-abi=softfp
-endif
-
-ifneq ($(findstring arm,$(CONFIG_ARCH)),)
-ifeq ($(findstring neon,$(CONFIG_CPU_TYPE)),)
-export NSS_DISABLE_ARM32_NEON
-endif
-endif
-
-export NATIVE_CC=$(HOSTCC)
-export NATIVE_FLAGS=$(HOST_CFLAGS)
-export NSS_ENABLE_WERROR=0
-
-MAKE_FLAGS += \
-	CROSS_COMPILE=1 \
-	BUILD_OPT=1 \
-	NSDISTMODE=copy \
-	NSS_DISABLE_GTESTS=1 \
-	NSS_USE_SYSTEM_SQLITE=1 \
-	OS_ARCH=Linux \
-	OS_TEST=$(ARCH) \
-	fpic="$(FPIC)" \
-	NSPR_INCLUDE_DIR=$(STAGING_DIR)/usr/include/nspr \
-	SEED_ONLY_DEV_URANDOM=1 \
-	NS_USE_GCC=1 \
-	FREEBL_NO_DEPEND=1 \
-	NSS_PKIX_NO_LDAP=1 \
-	ALLOW_OPT_CODE_SIZE=1 \
-	OPT_CODE_SIZE=1 \
-	OS_REL_CFLAGS="$(TARGET_CFLAGS)"
-
-#native compile nsinstall
 define Build/Configure
-	USE_NATIVE=1 OS_REL_CFLAGS="$(HOST_CFLAGS)" LDFLAGS="$(HOST_LDFLAGS)" \
-	CC="$(HOSTCC)" CPU_ARCH="$(HOST_ARCH)" \
-	    $(MAKE) -C $(PKG_BUILD_DIR)/nss/coreconf/nsinstall
 endef
 
 define Build/Compile
-	$(call Build/Compile/Default,nss_build_all)
+	$(call Build/Compile/Default,-C nss nss_build_all)
 endef
 
 define Package/libnss/conffiles
 /etc/pki/nssdb
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) \
-	 $(2)/bin \
-	 $(1)/usr/bin \
-	 $(1)/usr/include/nss \
-	 $(1)/usr/lib \
-	 $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_BUILD_DIR)/dist/private/nss/*.h \
-	  $(1)/usr/include/nss/
-	$(CP) $(PKG_BUILD_DIR)/dist/public/nss/*.h \
-	  $(1)/usr/include/nss/
-	$(CP) $(PKG_BUILD_DIR)/dist/build_dir/lib/*.so \
-	  $(1)/usr/lib/
-	$(CP) $(PKG_BUILD_DIR)/nss/config/*.pc \
-	  $(1)/usr/lib/pkgconfig/
-	$(CP) $(PKG_BUILD_DIR)/nss/config/nss-config \
-	  $(1)/usr/bin/
-	$(SED) 's,^\(prefix\)=.*,\1=$(STAGING_DIR)/usr,g' \
-	  $(1)/usr/bin/nss-config
-	$(LN) ../../usr/bin/nss-config \
-	  $(2)/bin/
+define Package/libnss-dev
+  $(call Package/libnss)
+  TITLE+= development files
+  DEPENDS:=+libnss +nspr-dev
+endef
+
+define Package/libnss-dev/install
+	$(INSTALL_DIR) $(1)/usr/include/nss $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_BUILD_DIR)/dist/public/nss/*.h $(1)/usr/include/nss/
+	$(CP) $(PKG_BUILD_DIR)/nss/config/nss.pc $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/nss-utils/install
@@ -160,3 +112,5 @@ endef
 
 $(eval $(call BuildPackage,nss-utils))
 $(eval $(call BuildPackage,libnss))
+
+$(eval $(call BuildPackage,libnss-dev))

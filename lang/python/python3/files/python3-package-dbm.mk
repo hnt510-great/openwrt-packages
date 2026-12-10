@@ -8,7 +8,7 @@
 define Package/python3-dbm
 $(call Package/python3/Default)
   TITLE+= dbm module
-  DEPENDS:=+python3-light +libgdbm
+  DEPENDS:=+python3-light +PACKAGE_python3-dbm:libgdbm
 endef
 
 define Package/python3-dbm/description
@@ -19,6 +19,8 @@ endef
 
 $(eval $(call Py3BasePackage,python3-dbm, \
 	/usr/lib/python$(PYTHON3_VERSION)/dbm \
-	/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_dbm.$(PYTHON3_SO_SUFFIX) \
-	/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_gdbm.$(PYTHON3_SO_SUFFIX) \
+	$(if $(CONFIG_PACKAGE_python3-dbm), \
+		/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_dbm.$(PYTHON3_SO_SUFFIX) \
+		/usr/lib/python$(PYTHON3_VERSION)/lib-dynload/_gdbm.$(PYTHON3_SO_SUFFIX) \
+	) \
 ))

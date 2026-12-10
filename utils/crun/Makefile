@@ -2,13 +2,14 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=crun
 PKG_VERSION:=1.28
-PKG_RELEASE:=2
+PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/containers/crun/tar.gz/$(PKG_VERSION)?
 PKG_HASH:=90284c7f097f8ee72a6447978c263e1b1355727c2f2ca0ac667e6d57788f46f5
 
-PKG_BUILD_DEPENDS:=argp-standalone
+NATIVE_DEV_DEPENDS:=libseccomp-dev libcap-dev libgcrypt-dev libjson-c-dev libbpf-dev OPENWRT_SYSTEMD:systemd-dev
+NATIVE_TOOL_DEPENDS:=python3
 PKG_BUILD_PARALLEL:=1
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
@@ -45,7 +46,7 @@ define Download/libocispec
 endef
 $(eval $(call Download,libocispec))
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS += \
 	--$(if $(CONFIG_OPENWRT_SYSTEMD),enable,disable)-systemd \
 	--enable-caps \
 	--enable-dl \
@@ -83,11 +84,6 @@ endef
 define Package/crun/install
 	$(INSTALL_DIR) $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/crun $(1)/usr/bin/
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcrun.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,crun))

@@ -53,18 +53,24 @@ MESON_ARGS += \
 	-Dinline_comments=true \
 	-Duse_heap=false
 
-define Build/InstallDev
+define Package/libinih-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=INI parser development files
+  DEPENDS:=+libinih
+endef
+
+define Package/libinih-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/{ini,INIReader}.h $(1)/usr/include
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/{inih,INIReader}.pc $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib{inih,INIReader}.a $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib{inih,INIReader}.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/inih.pc $(1)/usr/lib/pkgconfig/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libinih.so $(1)/usr/lib/
 endef
 
 define Package/libinih/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libinih.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libinih.so.* $(1)/usr/lib/
 endef
 
 define Package/libinireader/install
@@ -73,4 +79,5 @@ define Package/libinireader/install
 endef
 
 $(eval $(call BuildPackage,libinih))
+$(eval $(call BuildPackage,libinih-dev))
 $(eval $(call BuildPackage,libinireader))

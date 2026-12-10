@@ -27,6 +27,8 @@ ifeq ($(CONFIG_USE_LTO),y)
 	PKG_FORTIFY_SOURCE:=0
 endif
 
+NATIVE_DEV_DEPENDS += zlib-dev libopenssl-dev libcurl-dev libexpat-dev libpcre2-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/git/Default
@@ -85,11 +87,7 @@ define Package/git-gitweb/conffiles
 /etc/gitweb.conf
 endef
 
-MAKE_FLAGS := \
-	CC="$(TARGET_CC)" \
-	CFLAGS="$(TARGET_CFLAGS)" \
-	CPPFLAGS="$(TARGET_CPPFLAGS)" \
-	LDFLAGS="$(TARGET_LDFLAGS)" \
+NATIVE_MAKE_FLAGS += \
 	NO_EXPAT="YesPlease" \
 	NO_MKSTEMPS="YesPlease" \
 	NO_GETTEXT="YesPlease" \
@@ -101,10 +99,13 @@ MAKE_FLAGS := \
 	NO_RUST="YesPlease" \
 	NO_TCLTK="YesPlease" \
 	NO_INSTALL_HARDLINKS="yes" \
-	gitwebdir="/www/cgi-bin" \
-	uname_S="Linux" \
+	gitexecdir=/usr/lib/git-core \
+	gitwebdir=/www/cgi-bin \
+	uname_S="Linux"
 
-CONFIGURE_ARGS += \
+NATIVE_MAKE_INSTALL_FLAGS += $(NATIVE_MAKE_FLAGS)
+
+NATIVE_CONFIGURE_ARGS += \
 	--without-iconv \
 
 CONFIGURE_VARS += \
@@ -121,7 +122,11 @@ endef
 
 define Build/Compile
 	mkdir -p $(PKG_INSTALL_DIR)/www/cgi-bin $(PKG_INSTALL_DIR)/www/gitweb
-	$(call Build/Compile/Default,DESTDIR=$(PKG_INSTALL_DIR) all install gitweb install-gitweb)
+	$(call Build/Compile/Default,all gitweb)
+endef
+
+define Build/Install
+	$(call Build/Install/Default,install install-gitweb)
 endef
 
 define Package/git/install

@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=lm-sensors
 PKG_VERSION:=3.6.2
-PKG_RELEASE:=6
+PKG_RELEASE:=1
 
 PKG_VERSION_SUBST=$(subst .,-,$(PKG_VERSION))
 PKG_SOURCE_URL:=https://codeload.github.com/hramrach/lm-sensors/tar.gz/V$(PKG_VERSION_SUBST)?
@@ -25,6 +25,9 @@ PKG_CPE_ID:=cpe:/a:lm_sensors:lm_sensors
 PKG_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
+
+NATIVE_DEV_DEPENDS:=libsysfs-dev
+NATIVE_MAKE_FLAGS+=PREFIX=/usr
 
 define Package/lm-sensors/Default
   DEPENDS:=+sysfsutils
@@ -44,12 +47,7 @@ define Package/lm-sensors-detect
   SECTION:=utils
   CATEGORY:=Utilities
   TITLE:=lm-sensors-detect
-  DEPENDS+=+lm-sensors \
-	+PACKAGE_lm-sensors-detect:perl \
-	+PACKAGE_lm-sensors-detect:perlbase-essential \
-	+PACKAGE_lm-sensors-detect:perlbase-fcntl \
-	+PACKAGE_lm-sensors-detect:perlbase-file \
-	+PACKAGE_lm-sensors-detect:perlbase-xsloader
+  DEPENDS+=+lm-sensors +perl
 endef
 
 define Package/libsensors
@@ -105,30 +103,7 @@ define Package/lm-sensors/conffiles
 endef
 
 define Build/Compile
-	+$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR) \
-		$(TARGET_CONFIGURE_OPTS) \
-		KERNELVERSION="$(LINUX_VERSION)" \
-		LINUX="$(LINUX_DIR)" \
-		CC="$(TARGET_CC)" \
-		CFLAGS="$(TARGET_CFLAGS)" \
-		LDFLAGS="$(TARGET_LDFLAGS)" \
-		CPPFLAGS="$(TARGET_CPPFLAGS)" \
-		STAGING_DIR="$(STAGING_DIR)" \
-		PREFIX="/usr" \
-		MACHINE="$(ARCH)" \
-		EXLDFLAGS="" \
-		user
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/sensors
-	$(CP) \
-		$(PKG_BUILD_DIR)/lib/sensors.h \
-		$(1)/usr/include/sensors
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_BUILD_DIR)/lib/libsensors.{a,so*} \
-		$(1)/usr/lib
+	$(call Build/Compile/Default,user)
 endef
 
 define Package/lm-sensors/install
@@ -147,7 +122,7 @@ endef
 
 define Package/libsensors/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/lib/libsensors.so* $(1)/usr/lib
+	$(CP) $(PKG_BUILD_DIR)/lib/libsensors.so.* $(1)/usr/lib
 endef
 
 define Package/isadump/install
@@ -165,3 +140,18 @@ $(eval $(call BuildPackage,lm-sensors))
 $(eval $(call BuildPackage,lm-sensors-detect))
 $(eval $(call BuildPackage,isaset))
 $(eval $(call BuildPackage,isadump))
+
+define Package/libsensors-dev
+  $(call Package/libsensors)
+  TITLE+= development files
+  ABI_VERSION:=
+  DEPENDS:=+libsensors
+endef
+
+define Package/libsensors-dev/install
+	$(INSTALL_DIR) $(1)/usr/include/sensors $(1)/usr/lib
+	$(CP) $(PKG_BUILD_DIR)/lib/{sensors,error}.h $(1)/usr/include/sensors/
+	$(CP) $(PKG_BUILD_DIR)/lib/libsensors.{a,so} $(1)/usr/lib/
+endef
+
+$(eval $(call BuildPackage,libsensors-dev))

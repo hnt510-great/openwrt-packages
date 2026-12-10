@@ -20,35 +20,32 @@ PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:gnome:vala
 
-PKG_HOST_ONLY:=1
-HOST_BUILD_DEPENDS:=glib2/host
-HOST_BUILD_PARALLEL:=1
+PKG_INSTALL:=1
+PKG_BUILD_PARALLEL:=1
+NATIVE_DEV_DEPENDS:=glib2-dev gobject-introspection-dev
+NATIVE_TOOL_DEPENDS:=flex bison
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 
 define Package/vala
   SECTION:=lang
   CATEGORY:=Languages
-  TITLE:=C-sharp like language for the GObject system
+  TITLE:=Vala compiler and VAPI tools
   URL:=https://wiki.gnome.org/Projects/Vala
-  BUILDONLY:=1
+  DEPENDS:=+glib2
 endef
 
-define Package/vala/description
-  Vala is a C-sharp like language for the GObject system. This package contains
-  the Vala-to-C compiler for host.
+VALA_API_VERSION:=$(basename $(PKG_VERSION))
+
+NATIVE_CONFIGURE_ARGS += --disable-coverage --disable-valadoc --without-cgraph
+
+define Package/vala/install
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/lib/vala-$(VALA_API_VERSION) $(1)/usr/share
+	$(CP) $(PKG_INSTALL_DIR)/usr/bin/. $(1)/usr/bin/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libvala-*.so.* $(1)/usr/lib/
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/lib/vala-$(VALA_API_VERSION)/libvalaccodegen.so \
+		$(1)/usr/lib/vala-$(VALA_API_VERSION)/
+	$(CP) $(PKG_INSTALL_DIR)/usr/share/vala* $(1)/usr/share/
 endef
 
-HOST_CONFIGURE_ARGS += \
-	--disable-shared \
-	--disable-coverage \
-	--disable-debug \
-	--disable-valadoc \
-	--without-cgraph
-
-HOST_CONFIGURE_VARS += \
-	GI_GIRDIR=/dev/null
-
-$(eval $(call HostBuild))
 $(eval $(call BuildPackage,vala))

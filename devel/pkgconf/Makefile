@@ -7,7 +7,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=pkgconf
 PKG_VERSION:=1.8.0
-PKG_RELEASE:=2
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://distfiles.ariadne.space/pkgconf
@@ -19,7 +19,6 @@ PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:pkgconf:pkgconf
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/meson.mk
 
 define Package/libpkgconf
   SECTION:=libs
@@ -53,14 +52,29 @@ endef
 MESON_ARGS += \
 	-Dtests=false
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/libpkgconf
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/pkgconf/libpkgconf/*.h $(1)/usr/include/libpkgconf
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpkgconf.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/share/aclocal/
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/aclocal/pkg.m4 \
-	  $(1)/usr/share/aclocal/
+NATIVE_BUILD_DIR:=$(PKG_BUILD_DIR)-build
+NATIVE_RO_SRC:=1
+
+define Build/Configure
+	rm -rf $(NATIVE_BUILD_DIR)
+	mkdir -p $(NATIVE_BUILD_DIR)
+	$(NATIVE_PKG_RUN) -- \
+		/work/src/configure \
+			$(NATIVE_CONFIGURE_ARGS) \
+			--with-pkg-config-dir=/usr/lib/pkgconfig:/usr/share/pkgconfig \
+			--with-system-libdir=/usr/lib \
+			--with-system-includedir=/usr/include \
+			--disable-static
+endef
+
+define Build/Compile
+	$(NATIVE_PKG_RUN) -- /usr/bin/make -j$(NATIVE_JOBS)
+endef
+
+define Build/Install
+	rm -rf $(PKG_INSTALL_DIR)
+	mkdir -p $(PKG_INSTALL_DIR)
+	$(NATIVE_PKG_RUN) -- /usr/bin/make DESTDIR=/work/destdir install
 endef
 
 define Package/libpkgconf/install
@@ -74,6 +88,7 @@ endef
 define Package/pkgconf/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/pkgconf $(1)/usr/bin/
+	ln -snf pkgconf $(1)/usr/bin/pkg-config
 endef
 
 $(eval $(call BuildPackage,libpkgconf))

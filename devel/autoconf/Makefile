@@ -10,6 +10,7 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=autoconf
 PKG_VERSION:=2.72
 PKG_RELEASE:=1
+PKG_BUILD_DEPENDS:=perl
 
 PKG_SOURCE_URL:=@GNU/autoconf
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
@@ -29,8 +30,7 @@ define Package/autoconf
   CATEGORY:=Development
   TITLE:=autoconf
   URL:=https://www.gnu.org/software/autoconf/
-  DEPENDS:=+m4 +perl +perlbase-data +perlbase-file +perlbase-getopt \
-  +perlbase-dynaloader +perlbase-text
+DEPENDS:=+m4 +perl
 endef
 
 define Package/autoconf/description
@@ -38,14 +38,15 @@ define Package/autoconf/description
   automatically configure software source code packages.
 endef
 
-CONFIGURE_VARS += M4=m4 EMACS=no
+NATIVE_TOOL_DEPENDS:=perl
+NATIVE_EXTRA_ENV:=M4=/usr/bin/m4 EMACS=no PERL=/usr/bin/perl
 
 FIX_PATHS = $(SED) '1c \#!/usr/bin/perl' -e 's| /[^ ]*/bin/perl| /usr/bin/perl|g'
 
 define Package/autoconf/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/* $(1)/usr/bin/
-	grep -rEl "#\!.*perl" $(1)/usr/bin/ | xargs $(FIX_PATHS)
+	grep -rEl "#\!.*perl" $(1)/usr/bin/ | xargs -r $(FIX_PATHS)
 	$(INSTALL_DIR) $(1)/usr/share/autoconf
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/autoconf/INSTALL \
 	$(1)/usr/share/autoconf/

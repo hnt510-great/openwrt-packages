@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=libaio
 PKG_VERSION:=0.3.113
-PKG_RELEASE:=3
+PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://releases.pagure.org/libaio
@@ -21,10 +21,12 @@ PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:libaio_project:libaio
 
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_FLAGS:=no-mips16 no-lto
+
 PKG_INSTALL:=1
 
 include $(INCLUDE_DIR)/package.mk
+
+NATIVE_MAKE_INSTALL_FLAGS:=prefix=/usr libdir=/usr/lib includedir=/usr/include
 
 define Package/libaio
   SECTION:=libs
@@ -33,16 +35,24 @@ define Package/libaio
   URL:=https://lse.sourceforge.net/io/aio.html
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/libaio.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libaio.{a,so*} $(1)/usr/lib/
-endef
-
 define Package/libaio/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libaio.so.* $(1)/usr/lib/
 endef
 
+define Package/libaio-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libaio
+  DEPENDS:=+libaio
+endef
+
+define Package/libaio-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,libaio.h) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libaio.so) $(1)/usr/lib/
+endef
+
 $(eval $(call BuildPackage,libaio))
+$(eval $(call BuildPackage,libaio-dev))

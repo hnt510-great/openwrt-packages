@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=lz4
 PKG_VERSION:=1.11.1
-PKG_RELEASE:=1
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://github.com/lz4/lz4/releases/download/v$(PKG_VERSION)
@@ -18,10 +18,13 @@ PKG_HASH:=683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7
 PKG_MAINTAINER:=Darik Horn <dajhorn@vanadac.com>
 PKG_CPE_ID:=cpe:/a:lz4_project:lz4
 
+ifneq ($(NATIVE_BUILD),1)
 PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_lz4
+endif
+PKG_INSTALL:=1
+PKG_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/meson.mk
 
 MESON_BUILD_DIR:=$(PKG_BUILD_DIR)/build/meson/openwrt-build
 
@@ -65,6 +68,7 @@ define Package/lz4/description
   This package provides the lz4 binaries.
 endef
 
+ifneq ($(NATIVE_BUILD),1)
 MESON_ARGS += \
 	-Ddebug-level=0 \
 	-Dunstable=false \
@@ -73,19 +77,11 @@ MESON_ARGS += \
 	-Dcontrib=false \
 	-Dexamples=false \
 	-Db_lto=false
+endif
 
 ifeq ($(CONFIG_LZ4_OPTIMIZE_SPEED),y)
 	TARGET_CFLAGS := $(filter-out -O%,$(TARGET_CFLAGS)) -O3
 endif
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liblz4.so* $(1)/usr/lib
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/liblz4.pc $(1)/usr/lib/pkgconfig
-endef
 
 define Package/liblz4/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -97,5 +93,30 @@ define Package/lz4/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/bin/{lz4,lz4c,lz4cat,unlz4} $(1)/usr/bin/
 endef
 
+define Package/liblz4-dev
+$(call Package/lz4/Default)
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for liblz4
+  LICENSE:=BSD-2-Clause
+  DEPENDS:=+liblz4
+  EXTRA_DEPENDS:=liblz4-1 (=$(PKG_VERSION)-r$(PKG_RELEASE))
+endef
+
+NATIVE_MAKE_FLAGS := PREFIX=/usr LIBDIR=/usr/lib BUILD_STATIC=no
+NATIVE_MAKE_INSTALL_FLAGS := PREFIX=/usr LIBDIR=/usr/lib BUILD_STATIC=no
+
+define Build/Configure
+endef
+
+define Package/liblz4-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liblz4.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/liblz4.pc $(1)/usr/lib/pkgconfig/
+endef
+
 $(eval $(call BuildPackage,liblz4))
 $(eval $(call BuildPackage,lz4))
+$(eval $(call BuildPackage,liblz4-dev))

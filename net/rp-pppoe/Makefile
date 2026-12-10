@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=rp-pppoe
 PKG_VERSION:=4.0
-PKG_RELEASE:=3
+PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://downloads.uls.co.za/rp-pppoe/
@@ -20,10 +20,12 @@ PKG_LICENSE:=LGPL-2.0-or-later
 PKG_LICENSE_FILES:=doc/LICENSE
 PKG_CPE_ID:=cpe:/a:roaring_penguin:pppoe
 
-PKG_BUILD_DEPENDS:=ppp
 PKG_BUILD_PARALLEL:=1
+PKG_INSTALL:=1
 
 include $(INCLUDE_DIR)/package.mk
+
+NATIVE_DEV_DEPENDS:=ppp-dev
 
 define Package/rp-pppoe/Default
   SECTION:=net
@@ -90,16 +92,15 @@ $(call Package/rp-pppoe/Default/description)
  This package contains pppoe-server.
 endef
 
-TARGET_CFLAGS += -I$(PKG_BUILD_DIR)/src/libevent -isystem $(PKG_BUILD_DIR)/missing-headers -D_BSD_SOURCE
-CONFIGURE_PATH := ./src
-CONFIGURE_ARGS += ac_cv_path_PPPD=/usr/sbin/pppd --enable-plugin=$(STAGING_DIR)/usr/include/
-MAKE_FLAGS := DESTDIR="$(PKG_INSTALL_DIR)" PLUGIN_PATH=pppoe.so install
-MAKE_PATH := ./src
+NATIVE_EXTRA_CPPFLAGS += -I/work/src/src/libevent -D_DEFAULT_SOURCE
+NATIVE_CONFIGURE_ARGS += \
+	ac_cv_path_PPPD=/usr/sbin/pppd \
+	--enable-plugin=/usr/include
+NATIVE_MAKE_FLAGS := -C src PLUGIN_PATH=pppoe.so
+NATIVE_MAKE_INSTALL_FLAGS := -C src PLUGIN_PATH=pppoe.so
 
-define Build/Prepare
-	mkdir -p $(PKG_BUILD_DIR)/missing-headers/net
-	$(CP) ./files/ppp_defs.h $(PKG_BUILD_DIR)/missing-headers/net/
-	$(call Build/Prepare/Default,$(1),$(2),$(3))
+define Build/Configure
+	$(NATIVE_PKG_RUN) --script 'cd /work/src/src && ./configure $(NATIVE_CONFIGURE_ARGS)'
 endef
 
 define Package/rp-pppoe-common/install

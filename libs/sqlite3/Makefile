@@ -7,7 +7,7 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=sqlite
 PKG_VERSION:=3.54.1
 PKG_SRC_VERSION:=3540100
-PKG_RELEASE:=1
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
 
 PKG_SOURCE:=$(PKG_NAME)-autoconf-$(PKG_SRC_VERSION).tar.gz
 PKG_SOURCE_URL:=https://www.sqlite.org/2026/
@@ -20,9 +20,10 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-autoconf-$(PKG_SRC_VERSION)
 PKG_BUILD_PARALLEL:=1
-PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 
+# The native build gets its features and readline selection from NATIVE_CONFIGURE_ARGS.
+ifneq ($(NATIVE_BUILD),1)
 PKG_CONFIG_DEPENDS := \
 	CONFIG_SQLITE3_BATCH_ATOMIC_WRITE \
 	CONFIG_SQLITE3_COLUMN_METADATA \
@@ -35,8 +36,9 @@ PKG_CONFIG_DEPENDS := \
 	CONFIG_SQLITE3_READLINE \
 	CONFIG_SQLITE3_RTREE \
 	CONFIG_SQLITE3_SESSION
+endif
 
-PKG_BUILD_DEPENDS += SQLITE3_LINENOISE:linenoise
+PKG_BUILD_DEPENDS:=readline ncurses
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -74,11 +76,8 @@ define Package/sqlite3-cli
   $(call Package/sqlite3/Default)
   SECTION:=utils
   CATEGORY:=Utilities
-  DEPENDS := \
-    +libsqlite3 \
-    +SQLITE3_LIBEDIT:libedit \
-    +SQLITE3_READLINE:libreadline
-  EXTRA_DEPENDS:=libsqlite3 (=$(PKG_VERSION)-r$(PKG_RELEASE))
+DEPENDS := +libsqlite3 +libreadline +libncurses
+EXTRA_DEPENDS:=libsqlite3-0 (=$(PKG_VERSION)-r$(PKG_RELEASE))
   TITLE+= (cli)
 endef
 
@@ -127,14 +126,6 @@ else
 CONFIGURE_ARGS+=--disable-editline --disable-readline
 endif
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsqlite3.{a,so*} $(1)/usr/lib
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/sqlite3{,ext}.h $(1)/usr/include
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/sqlite3.pc $(1)/usr/lib/pkgconfig
-endef
-
 define Package/libsqlite3/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsqlite3.so.{$(PKG_VERSION),$(ABI_VERSION)} $(1)/usr/lib
@@ -145,5 +136,45 @@ define Package/sqlite3-cli/install
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/sqlite3 $(1)/usr/bin
 endef
 
+define Package/libsqlite3-dev
+  $(call Package/sqlite3/Default)
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE+= (development files)
+  DEPENDS:=+libsqlite3 +zlib-dev
+  EXTRA_DEPENDS:=libsqlite3-0 (=$(PKG_VERSION)-r$(PKG_RELEASE))
+endef
+
+NATIVE_DEV_DEPENDS:=zlib-dev libreadline-dev libncurses-dev
+NATIVE_EXTRA_CFLAGS := \
+	-DHAVE_ISNAN \
+	-DHAVE_MALLOC_USABLE_SIZE \
+	-DSQLITE_ENABLE_UNLOCK_NOTIFY \
+	-DSQLITE_ENABLE_COLUMN_METADATA \
+	-DSQLITE_ENABLE_DBSTAT_VTAB
+NATIVE_CONFIGURE_ARGS := \
+	--prefix=/usr \
+	--libdir=/usr/lib \
+	--disable-debug \
+	--disable-static-shell \
+	--enable-shared \
+	--disable-static \
+	--enable-threadsafe \
+	--soname=legacy \
+	--enable-load-extension \
+	--enable-fts5 \
+	--enable-rtree \
+	--readline \
+	--with-readline-header=/usr/include/readline/readline.h
+
+define Package/libsqlite3-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/sqlite3*.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsqlite3.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/sqlite3.pc $(1)/usr/lib/pkgconfig/
+endef
+
 $(eval $(call BuildPackage,libsqlite3))
 $(eval $(call BuildPackage,sqlite3-cli))
+$(eval $(call BuildPackage,libsqlite3-dev))

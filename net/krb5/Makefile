@@ -45,10 +45,19 @@ define Package/krb5-libs
 	URL:=https://web.mit.edu/kerberos/
 endef
 
+define Package/krb5-libs/conffiles
+/etc/krb5.conf
+/etc/krb5.keytab
+endef
+
 define Package/krb5-server
 	$(call Package/krb5/Default)
 	DEPENDS:=+krb5-libs +libpthread
 	TITLE:=Kerberos 5 Server
+endef
+
+define Package/krb5-server/conffiles
+/etc/krb5kdc/
 endef
 
 define Package/krb5-server-extras
@@ -76,22 +85,11 @@ define Package/krb5/description
   It is designed to provide strong authentication for client/server applications by using secret-key cryptography.
 endef
 
-CONFIGURE_PATH = ./src
+NATIVE_DEV_DEPENDS:=e2fsprogs-dev libncurses-dev
+NATIVE_TOOL_DEPENDS:=bison e2fsprogs-build-tools
+NATIVE_MAKE_FLAGS:=WARN_CFLAGS=
 
-# Upstream warning-as-error policy breaks native GCC 14 builds.
-MAKE_FLAGS += WARN_CFLAGS=
-
-CONFIGURE_VARS += \
-	cross_compiling=yes \
-	krb5_cv_attr_constructor_destructor=yes,yes \
-	krb5_cv_sys_rcdir=/tmp \
-	ac_cv_func_regcomp=yes \
-	ac_cv_printf_positional=yes \
-	ac_cv_file__etc_environment=no \
-	ac_cv_file__etc_TIMEZONE=no \
-	ac_cv_header_keyutils_h=no
-
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--localstatedir=/etc \
 	--with-system-ss \
 	--with-system-et \
@@ -105,17 +103,16 @@ CONFIGURE_ARGS += \
 	--with-size-optimizations \
 	--with-crypto-impl=builtin
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include $(1)/usr
-	$(INSTALL_DIR) $(1)/usr
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib $(1)/usr
-	# needed for samba4, to detect system-krb5
-	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/krb5-config $(1)/usr/bin
-	$(SED) 's,^\(prefix\|exec_prefix\)=.*,\1=$(STAGING_DIR)/usr,g' $(1)/usr/bin/krb5-config
-	$(INSTALL_DIR) $(2)/bin
-	$(LN) ../../usr/bin/krb5-config $(2)/bin/krb5-config
+define Build/Configure
+	$(NATIVE_PKG_RUN) --script 'cd src && ./configure $(NATIVE_CONFIGURE_ARGS)'
+endef
+
+define Build/Compile
+	$(call Build/Compile/Default,-C src)
+endef
+
+define Build/Install
+	$(call Build/Install/Default,-C src install)
 endef
 
 define Package/krb5-libs/install
@@ -125,7 +122,7 @@ define Package/krb5-libs/install
 	$(INSTALL_DIR) $(1)/usr/lib/krb5/plugins/kdb
 	$(INSTALL_DIR) $(1)/usr/lib/krb5/plugins/libkrb5
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/krb5/plugins/kdb/db2.so $(1)/usr/lib/krb5/plugins/kdb
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so.* $(1)/usr/lib
 endef
 
 define Package/krb5-client/install
@@ -145,7 +142,8 @@ define Package/krb5-dev/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/. $(1)/usr/include/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
 	# Use the original target script; staging's copy contains cross paths.
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/krb5-config $(1)/usr/bin/
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/krb5-config $(1)/usr/bin
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so $(1)/usr/lib//
 	$(SED) 's,$(STAGING_DIR),,g;s,-[IL]$(TOOLCHAIN_DIR)/usr/lib,,g;s,-[IL]$(TOOLCHAIN_DIR)/lib,,g' $(1)/usr/lib/pkgconfig/*.pc $(1)/usr/bin/krb5-config
 	! grep -r -F '$(TOPDIR)/' $(1)/usr/lib/pkgconfig $(1)/usr/bin/krb5-config
 endef
