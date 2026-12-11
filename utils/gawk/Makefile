@@ -28,14 +28,14 @@ define Package/gawk
   CATEGORY:=Utilities
   URL:=https://www.gnu.org/software/gawk/
   TITLE:=GNU awk
-DEPENDS:=+libncursesw +libreadline +libmpfr +libgmp
+  DEPENDS:=+libreadline $(if $(filter m1-host-tools,$(NATIVE_BOOTSTRAP_STAGE)),+libncurses,+libncursesw +libmpfr +libgmp)
   ALTERNATIVES:=200:/usr/bin/awk:/usr/bin/gawk
 endef
 
 NATIVE_DEV_DEPENDS:=libncurses-dev libreadline-dev libmpfr-dev libgmp-dev
 NATIVE_CONFIGURE_ARGS += \
 	--libexecdir=/usr/lib \
-	--with-mpfr \
+	$(if $(filter m1-host-tools,$(NATIVE_BOOTSTRAP_STAGE)),--without-mpfr,--with-mpfr) \
 	--disable-nls
 
 CONFIGURE_ARGS+= --disable-mpfr

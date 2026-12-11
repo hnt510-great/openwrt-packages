@@ -83,6 +83,15 @@ NATIVE_BUILD_DIR:=$(PKG_BUILD_DIR)-build
 NATIVE_RO_SRC:=1
 NATIVE_GCC_BOOTSTRAP?=1
 NATIVE_GCC_PKGVERSION?=OpenWrt GCC $(PKG_VERSION) native-m2
+NATIVE_GCC_STAGE1_RUN = $(NATIVE_PKG_RUN) --extra-ro-bind "$(NATIVE_BOOTSTRAP_SEED)/stage1-driver:/work/host-gcc"
+NATIVE_GCC_CONFIGURE_RUN = $(if $(filter host-gcc,$(NATIVE_BOOTSTRAP_MODE)),$(NATIVE_GCC_STAGE1_RUN),$(NATIVE_PKG_RUN))
+NATIVE_GCC_FLAG_NAMES := STAGE1_CFLAGS BOOT_CFLAGS BOOT_LDFLAGS CFLAGS_FOR_TARGET CXXFLAGS_FOR_TARGET LDFLAGS_FOR_TARGET
+NATIVE_GCC_MAKE_FLAGS = $(foreach flag,$(NATIVE_GCC_FLAG_NAMES),$(flag)="$$$${$(flag)}")
+ifeq ($(NATIVE_BOOTSTRAP_MODE),host-gcc)
+define Native/Gcc/PrepareHostGcc
+	sed -i "s,extra_mpfr_configure_flags='--with,extra_mpfr_configure_flags='--disable-lto --with," $(PKG_BUILD_DIR)/configure
+endef
+endif
 
 GMPSRC:=gmp-6.3.0
 define Download/gmp
@@ -166,12 +175,14 @@ define Build/Prepare
 	$(SED) 's,^MULTILIB_OSDIRNAMES,# MULTILIB_OSDIRNAMES,' $(PKG_BUILD_DIR)/gcc/config/*/t-*
 	$(SED) 'd' $(PKG_BUILD_DIR)/gcc/DEV-PHASE
 	$(SED) 's, DATESTAMP,,' $(PKG_BUILD_DIR)/gcc/genversion.cc
+	$(Native/Gcc/PrepareHostGcc)
 endef
 
 define Build/Configure
 	rm -rf $(NATIVE_BUILD_DIR)
 	mkdir -p $(NATIVE_BUILD_DIR)
-	$(NATIVE_PKG_RUN) --script ' \
+	$(NATIVE_GCC_CONFIGURE_RUN) --script ' \
+		$(if $(filter host-gcc,$(NATIVE_BOOTSTRAP_MODE)),export CC=/work/host-gcc/bin/gcc CXX=/work/host-gcc/bin/g++;) \
 		/work/src/configure \
 			--build=x86_64-openwrt-linux-gnu \
 			--host=x86_64-openwrt-linux-gnu \
@@ -225,15 +236,7 @@ endef
 
 ifeq ($(NATIVE_GCC_BOOTSTRAP),1)
 define Build/Compile
-	$(NATIVE_PKG_RUN) --script ' \
-		/usr/bin/make -j$(NATIVE_JOBS) \
-			STAGE1_CFLAGS="$$$${STAGE1_CFLAGS}" \
-			BOOT_CFLAGS="$$$${BOOT_CFLAGS}" \
-			BOOT_LDFLAGS="$$$${BOOT_LDFLAGS}" \
-			CFLAGS_FOR_TARGET="$$$${CFLAGS_FOR_TARGET}" \
-			CXXFLAGS_FOR_TARGET="$$$${CXXFLAGS_FOR_TARGET}" \
-			LDFLAGS_FOR_TARGET="$$$${LDFLAGS_FOR_TARGET}" \
-			bootstrap'
+	$(NATIVE_PKG_RUN) --script '/usr/bin/make -j$(NATIVE_JOBS) $(NATIVE_GCC_MAKE_FLAGS) bootstrap'
 endef
 else
 define Build/Compile
@@ -328,3 +331,9 @@ $(eval $(call BuildPackage,libquadmath))
 $(eval $(call BuildPackage,libgomp))
 
 $(eval $(call BuildPackage,gcc))
+
+ifeq ($(NATIVE_BOOTSTRAP_MODE),host-gcc)
+.PHONY: native-gcc-stage1
+native-gcc-stage1: $(STAMP_CONFIGURED)
+	$(NATIVE_GCC_STAGE1_RUN) --script '/usr/bin/make -j$(NATIVE_JOBS) $(foreach flag,$(NATIVE_GCC_FLAG_NAMES),$(flag)="$${$(flag)}") stage1-bubble'
+endif

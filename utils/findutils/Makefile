@@ -100,5 +100,10 @@ define Package/findutils-locate/install
 	fi
 endef
 
+ifeq ($(NATIVE_BOOTSTRAP_STAGE),m1-host-tools)
+$(eval $(call BuildPackage,findutils-find))
+$(eval $(call BuildPackage,findutils-xargs))
+else
 $(eval $(call BuildPackage,findutils))
+endif
 $(eval $(call BuildPackage,findutils-locate))

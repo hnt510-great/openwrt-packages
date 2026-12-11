@@ -104,6 +104,7 @@ define Build/Configure
 			-Dldflags="$$$${LDFLAGS}" \
 			-Dlddlflags="-shared $$$${LDFLAGS}" \
 			-Dnoextensions="$(NATIVE_PERL_NOEXTENSIONS)" \
+			$(if $(filter m1-host-tools,$(NATIVE_BOOTSTRAP_STAGE)),-Dlibs="-lpthread -ldl -lm -lc" -Dlibpth=/bootstrap/sysroot/usr/lib) \
 			$(if $(NATIVE_BOOTSTRAP_PERL),-Ud_crypt) \
 	'
 endef

@@ -136,3 +136,7 @@ $(eval $(call BuildSubPackage,xzdiff, +xz, lzcmp lzdiff xzcmp))
 $(eval $(call BuildSubPackage,xzgrep, +xz, lzegrep lzfgrep lzgrep xzegrep xzfgrep))
 $(eval $(call BuildSubPackage,xzless, +xz, lzless))
 $(eval $(call BuildSubPackage,xzmore, +xz, lzmore))
+
+ifeq ($(NATIVE_BOOTSTRAP_STAGE),m1-host-tools)
+$(eval $(call BuildPackage,xz-utils))
+endif
