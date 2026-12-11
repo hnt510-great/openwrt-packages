@@ -1,0 +1,22 @@
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -64671,6 +64671,7 @@
+ # remade, but not reconfigured.  The next stage (if any) will not be
+ # reconfigured either.
+ .PHONY: stage1-bubble
++ifeq ($(OPENWRT_BUILD_STAGE1),1)
+ stage1-bubble:: 
+ 	@r=`${PWD_COMMAND}`; export r; \
+ 	s=`cd $(srcdir); ${PWD_COMMAND}`; export s; \
+@@ -64680,6 +64681,11 @@
+ 	  $(MAKE) stage1-start; \
+ 	  $(MAKE) $(RECURSE_FLAGS_TO_PASS) all-stage1; \
+ 	fi
++else
++stage1-bubble::
++	/usr/bin/python3 /work/verify-stage1.py /work/stage1.json
++configure-fixincludes all-fixincludes: private CC = $(CURDIR)/gcc/xgcc -B$(CURDIR)/gcc/
++endif
+ 
+ .PHONY: all-stage1 clean-stage1
+ do-clean: clean-stage1

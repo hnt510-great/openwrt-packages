@@ -139,8 +139,11 @@ TARGET_CFLAGS += -std=gnu17
 
 NATIVE_DEV_DEPENDS:=libacl-dev libcap-dev libgmp-dev
 NATIVE_EXTRA_CFLAGS := -std=gnu17
-NATIVE_MAKE_FLAGS += MAKEINFO=true
-NATIVE_MAKE_INSTALL_FLAGS += MAKEINFO=true
+# The APK ships the executable targets and libstdbuf. Omit the manual targets.
+NATIVE_MAKE_FLAGS += INFO_DEPS= MANS=
+define Build/Install
+	$(call Build/Install/Default,install-exec)
+endef
 NATIVE_CONFIGURE_ARGS += \
 	--enable-threads=posix \
 	--enable-acl \

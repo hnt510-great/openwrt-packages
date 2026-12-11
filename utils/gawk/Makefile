@@ -32,7 +32,7 @@ define Package/gawk
   ALTERNATIVES:=200:/usr/bin/awk:/usr/bin/gawk
 endef
 
-NATIVE_DEV_DEPENDS:=libncurses-dev libreadline-dev libmpfr-dev libgmp-dev
+NATIVE_DEV_DEPENDS:=libncurses-dev libreadline-dev $(if $(filter-out m1-host-tools,$(or $(NATIVE_BOOTSTRAP_STAGE),native)),libmpfr-dev libgmp-dev)
 NATIVE_CONFIGURE_ARGS += \
 	--libexecdir=/usr/lib \
 	$(if $(filter m1-host-tools,$(NATIVE_BOOTSTRAP_STAGE)),--without-mpfr,--with-mpfr) \

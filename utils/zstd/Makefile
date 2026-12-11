@@ -3,7 +3,7 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=zstd
 PKG_VERSION:=1.6.0
 ZSTD_LIB_RELEASE:=1
-ifneq ($(filter m1 m1-host-gcc m1-host-gcc-formal,$(NATIVE_BOOTSTRAP_STAGE)),)
+ifneq ($(filter m1 m2-base,$(NATIVE_BOOTSTRAP_STAGE)),)
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),$(ZSTD_LIB_RELEASE))
 else
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
@@ -91,7 +91,7 @@ MESON_ARGS += \
 	-Db_lto=true
 
 NATIVE_FLAGS_PROFILE:=opt-o3
-ifneq ($(filter m1 m1-host-gcc m1-host-gcc-formal,$(NATIVE_BOOTSTRAP_STAGE)),)
+ifneq ($(filter m1 m2-base,$(NATIVE_BOOTSTRAP_STAGE)),)
 include $(CURDIR)/bootstrap.mk
 NATIVE_INPUT_FILES += $(CURDIR)/bootstrap.mk
 else
@@ -135,7 +135,7 @@ ifneq ($(DUMP),)
 $(eval $(call BuildPackage,libzstd))
 $(eval $(call BuildPackage,libzstd-dev))
 $(eval $(call BuildPackage,zstd))
-else ifneq ($(filter m1 m1-host-gcc m1-host-gcc-formal,$(NATIVE_BOOTSTRAP_STAGE)),)
+else ifneq ($(filter m1 m2-base,$(NATIVE_BOOTSTRAP_STAGE)),)
 $(eval $(call BuildPackage,libzstd))
 $(eval $(call BuildPackage,libzstd-dev))
 else

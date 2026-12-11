@@ -11,7 +11,7 @@ include $(TOPDIR)/rules.mk
 include ../python3-version.mk
 
 PKG_NAME:=python3
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 PKG_VERSION:=$(PYTHON3_VERSION).$(PYTHON3_VERSION_MICRO)
 
 PKG_SOURCE:=Python-$(PKG_VERSION).tar.xz
@@ -119,6 +119,9 @@ NATIVE_DEV_DEPENDS:= \
 	zlib-dev libzstd-dev libbz2-dev liblzma-dev libffi-dev libexpat-dev \
 	libncurses-dev libreadline-dev libcrypt-compat-dev libopenssl-dev \
 	libsqlite3-dev libgdbm-dev util-linux-dev
+
+# GAS also emits DWARF directory tables for the fat LTO objects in libpython.a.
+NATIVE_EXTRA_CFLAGS += -Wa,--debug-prefix-map=/work=/usr/src/python3-$(PKG_VERSION)
 
 NATIVE_CONFIGURE_ARGS:= \
 	--prefix=/usr \

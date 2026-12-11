@@ -84,11 +84,14 @@ NATIVE_RO_SRC:=1
 NATIVE_GCC_BOOTSTRAP?=1
 NATIVE_GCC_PKGVERSION?=OpenWrt GCC $(PKG_VERSION) native-m2
 NATIVE_GCC_STAGE1_RUN = $(NATIVE_PKG_RUN) --extra-ro-bind "$(NATIVE_BOOTSTRAP_SEED)/stage1-driver:/work/host-gcc"
-NATIVE_GCC_CONFIGURE_RUN = $(if $(filter host-gcc,$(NATIVE_BOOTSTRAP_MODE)),$(NATIVE_GCC_STAGE1_RUN),$(NATIVE_PKG_RUN))
+NATIVE_GCC_CONFIGURE_RUN = $(if $(filter m1,$(NATIVE_BOOTSTRAP_STAGE)),$(NATIVE_GCC_STAGE1_RUN),$(NATIVE_PKG_RUN))
 NATIVE_GCC_FLAG_NAMES := STAGE1_CFLAGS BOOT_CFLAGS BOOT_LDFLAGS CFLAGS_FOR_TARGET CXXFLAGS_FOR_TARGET LDFLAGS_FOR_TARGET
 NATIVE_GCC_MAKE_FLAGS = $(foreach flag,$(NATIVE_GCC_FLAG_NAMES),$(flag)="$$$${$(flag)}")
-ifeq ($(NATIVE_BOOTSTRAP_MODE),host-gcc)
+ifeq ($(NATIVE_BOOTSTRAP_STAGE),m1)
+NATIVE_INPUT_FILES += $(CURDIR)/host-gcc-handoff.patch $(SCRIPT_DIR)/native-stage1-handoff.py
+NATIVE_GCC_HANDOFF_ARGS = --extra-ro-bind "$(NATIVE_WORK_DIR)/../../layers/m2-stage1-crt/inputs.json:/work/stage1.json" --extra-ro-bind "$(SCRIPT_DIR)/native-stage1-handoff.py:/work/verify-stage1.py"
 define Native/Gcc/PrepareHostGcc
+	patch -d $(PKG_BUILD_DIR) -p1 < $(CURDIR)/host-gcc-handoff.patch
 	sed -i "s,extra_mpfr_configure_flags='--with,extra_mpfr_configure_flags='--disable-lto --with," $(PKG_BUILD_DIR)/configure
 endef
 endif
@@ -182,8 +185,8 @@ define Build/Configure
 	rm -rf $(NATIVE_BUILD_DIR)
 	mkdir -p $(NATIVE_BUILD_DIR)
 	$(NATIVE_GCC_CONFIGURE_RUN) --script ' \
-		$(if $(filter host-gcc,$(NATIVE_BOOTSTRAP_MODE)),export CC=/work/host-gcc/bin/gcc CXX=/work/host-gcc/bin/g++;) \
-		/work/src/configure \
+		$(if $(filter m1,$(NATIVE_BOOTSTRAP_STAGE)),export CC=/work/host-gcc/bin/gcc CXX=/work/host-gcc/bin/g++;) \
+		../src/configure \
 			--build=x86_64-openwrt-linux-gnu \
 			--host=x86_64-openwrt-linux-gnu \
 			--target=x86_64-openwrt-linux-gnu \
@@ -236,7 +239,7 @@ endef
 
 ifeq ($(NATIVE_GCC_BOOTSTRAP),1)
 define Build/Compile
-	$(NATIVE_PKG_RUN) --script '/usr/bin/make -j$(NATIVE_JOBS) $(NATIVE_GCC_MAKE_FLAGS) bootstrap'
+	$(NATIVE_PKG_RUN) $(NATIVE_GCC_HANDOFF_ARGS) --script '/usr/bin/make -j$(NATIVE_JOBS) $(NATIVE_GCC_MAKE_FLAGS) bootstrap'
 endef
 else
 define Build/Compile
@@ -256,7 +259,12 @@ endif
 define Build/Install
 	rm -rf $(PKG_INSTALL_DIR)
 	mkdir -p $(PKG_INSTALL_DIR)
-	$(NATIVE_PKG_RUN) -- /usr/bin/make DESTDIR=/work/destdir install
+	$(NATIVE_PKG_RUN) $(NATIVE_GCC_HANDOFF_ARGS) -- /usr/bin/make DESTDIR=/work/destdir install
+	$(INSTALL_DATA) $(NATIVE_BUILD_DIR)/gmp/gmp.h $(PKG_BUILD_DIR)/mpfr/src/mpfr.h $(PKG_BUILD_DIR)/mpc/src/mpc.h \
+		$(PKG_INSTALL_DIR)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/plugin/include/
+	plugin="$(PKG_INSTALL_DIR)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/plugin"; \
+		sed -i 's|/work/src/|/usr/src/gcc-$(PKG_VERSION)/|g' "$$$$plugin/gtype.state" "$$$$plugin/include/tm-preds.h" && \
+		sed -i '/^#define __GMP_C/s|/work\([/=]\)|/usr/src/gcc-$(PKG_VERSION)\1|g' "$$$$plugin/include/gmp.h"
 endef
 
 define Package/libgcc/install
@@ -332,8 +340,8 @@ $(eval $(call BuildPackage,libgomp))
 
 $(eval $(call BuildPackage,gcc))
 
-ifeq ($(NATIVE_BOOTSTRAP_MODE),host-gcc)
+ifeq ($(NATIVE_BOOTSTRAP_STAGE),m1)
 .PHONY: native-gcc-stage1
 native-gcc-stage1: $(STAMP_CONFIGURED)
-	$(NATIVE_GCC_STAGE1_RUN) --script '/usr/bin/make -j$(NATIVE_JOBS) $(foreach flag,$(NATIVE_GCC_FLAG_NAMES),$(flag)="$${$(flag)}") stage1-bubble'
+	$(NATIVE_GCC_STAGE1_RUN) --script '/usr/bin/make OPENWRT_BUILD_STAGE1=1 -j$(NATIVE_JOBS) $(foreach flag,$(NATIVE_GCC_FLAG_NAMES),$(flag)="$${$(flag)}") stage1-bubble'
 endif
