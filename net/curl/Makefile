@@ -8,13 +8,13 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=curl
-PKG_VERSION:=8.23.0
-PKG_RELEASE:=3
+PKG_VERSION:=8.24.0
+PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://github.com/curl/curl/releases/download/curl-$(subst .,_,$(PKG_VERSION))/ \
 	https://curl.se/download/
-PKG_HASH:=8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5
+PKG_HASH:=fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174
 
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=COPYING
@@ -66,7 +66,6 @@ PKG_CONFIG_DEPENDS:= \
   CONFIG_LIBCURL_THREADED_RESOLVER \
   CONFIG_LIBCURL_UNIX_SOCKETS \
   CONFIG_LIBCURL_VERBOSE \
-  CONFIG_LIBCURL_NTLM \
   $(if $(CONFIG_LIBCURL_OPENSSL), \
 	CONFIG_OPENSSL_ENGINE \
 	CONFIG_OPENSSL_WITH_COMPRESSION \
@@ -125,7 +124,74 @@ define Package/libcurl-dev
   VARIANT:=default
 endef
 
-NATIVE_EXTRA_CPPFLAGS += $(if $(CONFIG_LIBCURL_NTLM),,-DCURL_DISABLE_NTLM)
+define Package/libcurl-gnutls
+  $(call Package/curl/Default)
+  SECTION:=libs
+  CATEGORY:=Libraries
+  DEPENDS:=+libgnutls +libidn2 +zlib
+  TITLE+= library (GnuTLS)
+  ABI_VERSION:=$(PKG_ABI_VERSION)
+  VARIANT:=gnutls
+endef
+
+ifeq ($(BUILD_VARIANT),gnutls)
+
+NATIVE_DEV_DEPENDS:=libgnutls-dev libidn2-dev zlib-dev
+
+# libcurl-gnutls has a fixed feature set, the LIBCURL_* options do not apply
+NATIVE_CONFIGURE_ARGS += \
+	$(call autoconf_bool,CONFIG_IPV6,ipv6) \
+	--with-gnutls \
+	--with-libidn2 \
+	--with-zlib \
+	--with-ca-path="/etc/ssl/certs/" \
+	--enable-shared \
+	--disable-static \
+	--without-brotli \
+	--without-libssh2 \
+	--without-winidn \
+	--without-nghttp2 \
+	--without-nghttp3 \
+	--without-wolfssl \
+	--without-libpsl \
+	--without-openssl \
+	--without-schannel \
+	--without-zstd \
+	--without-gssapi \
+	--disable-libcurl-option \
+	--disable-ares \
+	--disable-sspi \
+	--disable-basic-auth \
+	--disable-bearer-auth \
+	--disable-digest-auth \
+	--disable-kerberos-auth \
+	--disable-negotiate-auth \
+	--disable-aws \
+	--disable-ldap \
+	--disable-ldaps \
+	--disable-mqtt \
+	--disable-rtsp \
+	--disable-dict \
+	--disable-telnet \
+	--disable-tftp \
+	--disable-pop3 \
+	--disable-imap \
+	--disable-smtp \
+	--disable-gopher \
+	--disable-file \
+	--disable-ftp \
+	--disable-debug \
+	--disable-manual \
+	--disable-verbose
+
+define Package/libcurl-gnutls/install
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/lib/libcurl.so.$(PKG_ABI_VERSION).* $(1)/usr/lib/libcurl-gnutls.so.$(PKG_ABI_VERSION)
+	$(STAGING_DIR_HOST)/bin/patchelf --set-soname libcurl-gnutls.so.$(PKG_ABI_VERSION) $(1)/usr/lib/libcurl-gnutls.so.$(PKG_ABI_VERSION)
+	$(LN) libcurl-gnutls.so.$(PKG_ABI_VERSION) $(1)/usr/lib/libcurl-gnutls.so
+endef
+
+else
 
 NATIVE_CONFIGURE_ARGS += \
 	--disable-debug \
@@ -199,6 +265,9 @@ define Package/libcurl-dev/install
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libcurl.pc $(1)/usr/lib/pkgconfig/
 endef
 
+endif
+
 $(eval $(call BuildPackage,libcurl))
 $(eval $(call BuildPackage,curl))
 $(eval $(call BuildPackage,libcurl-dev))
+$(eval $(call BuildPackage,libcurl-gnutls))
