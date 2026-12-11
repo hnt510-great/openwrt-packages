@@ -1,0 +1,23 @@
+Nano APKs include the editor and selected syntax files. Skip the manuals.
+
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -1,6 +1,6 @@
+ AUTOMAKE_OPTIONS = gnu no-dependencies
+ 
+-SUBDIRS = doc lib m4 po src
++SUBDIRS = lib m4 po src
+ 
+ if USE_COLOR
+ SUBDIRS += syntax
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -2266,7 +2266,7 @@
+ top_builddir = @top_builddir@
+ top_srcdir = @top_srcdir@
+ AUTOMAKE_OPTIONS = gnu no-dependencies
+-SUBDIRS = doc lib m4 po src $(am__append_1)
++SUBDIRS = lib m4 po src $(am__append_1)
+ EXTRA_DIST = IMPROVEMENTS
+ ACLOCAL_AMFLAGS = -I m4
+ all: config.h
