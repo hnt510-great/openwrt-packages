@@ -74,11 +74,12 @@ PKG_CONFIG_DEPENDS:= \
 include $(INCLUDE_DIR)/package.mk
 
 NATIVE_TOOL_DEPENDS:=autoconf automake libtool pkgconf
-NATIVE_DEV_DEPENDS:= \
+NATIVE_DEV_DEPENDS/default:= \
 	LIBCURL_OPENSSL:libopenssl-dev \
 	LIBCURL_ZLIB:zlib-dev \
 	LIBCURL_ZSTD:libzstd-dev \
 	LIBCURL_HTTP2:libnghttp2-dev
+NATIVE_DEV_DEPENDS/gnutls:=libgnutls-dev libidn2-dev zlib-dev
 
 define Package/curl/Default
   SECTION:=net
@@ -135,8 +136,6 @@ define Package/libcurl-gnutls
 endef
 
 ifeq ($(BUILD_VARIANT),gnutls)
-
-NATIVE_DEV_DEPENDS:=libgnutls-dev libidn2-dev zlib-dev
 
 # libcurl-gnutls has a fixed feature set, the LIBCURL_* options do not apply
 NATIVE_CONFIGURE_ARGS += \
