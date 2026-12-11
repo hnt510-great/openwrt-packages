@@ -1,0 +1,28 @@
+OpenWrt packages only the GIF library, headers and tools.
+Skip the manual targets so the build needs no xmlto or ImageMagick.
+
+--- a/Makefile
++++ b/Makefile
+@@ -88,10 +88,6 @@
+ endif
+ 
+ all: $(LIBGIFSO) libgif.a $(LIBUTILSO) libutil.a $(UTILS)
+-ifeq ($(UNAME), Darwin)
+-else
+-	$(MAKE) -C doc
+-endif
+ 
+ $(UTILS):: libgif.a libutil.a
+ 
+@@ -129,11 +125,7 @@
+ 
+ # Installation/uninstallation
+ 
+-ifeq ($(UNAME), Darwin)
+ install: all install-bin install-include install-lib
+-else
+-install: all install-bin install-include install-lib install-man
+-endif
+ 
+ install-bin: $(INSTALLABLE)
+ 	$(INSTALL) -d "$(DESTDIR)$(BINDIR)"

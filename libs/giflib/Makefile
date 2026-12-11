@@ -52,12 +52,6 @@ endef
 NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 NATIVE_MAKE_INSTALL_FLAGS += PREFIX=/usr
 
-## Avoid 'convert' invocation during the build
-define Build/Prepare
-	$(call Build/Prepare/Default)
-	touch $(PKG_BUILD_DIR)/doc/giflib-logo.gif
-endef
-
 define Package/giflib-dev
   SECTION:=devel
   CATEGORY:=Development

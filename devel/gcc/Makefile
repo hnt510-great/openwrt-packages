@@ -88,7 +88,7 @@ NATIVE_GCC_CONFIGURE_RUN = $(if $(filter m1,$(NATIVE_BOOTSTRAP_STAGE)),$(NATIVE_
 NATIVE_GCC_FLAG_NAMES := STAGE1_CFLAGS BOOT_CFLAGS BOOT_LDFLAGS CFLAGS_FOR_TARGET CXXFLAGS_FOR_TARGET LDFLAGS_FOR_TARGET
 NATIVE_GCC_MAKE_FLAGS = $(foreach flag,$(NATIVE_GCC_FLAG_NAMES),$(flag)="$$$${$(flag)}")
 ifeq ($(NATIVE_BOOTSTRAP_STAGE),m1)
-NATIVE_INPUT_FILES += $(CURDIR)/host-gcc-handoff.patch $(SCRIPT_DIR)/native-stage1-handoff.py
+NATIVE_INPUT_FILES += $(CURDIR)/host-gcc-handoff.patch $(SCRIPT_DIR)/native-stage1-handoff.py $(SCRIPT_DIR)/native-host-gcc.py
 NATIVE_GCC_HANDOFF_ARGS = --extra-ro-bind "$(NATIVE_WORK_DIR)/../../layers/m2-stage1-crt/inputs.json:/work/stage1.json" --extra-ro-bind "$(SCRIPT_DIR)/native-stage1-handoff.py:/work/verify-stage1.py"
 define Native/Gcc/PrepareHostGcc
 	patch -d $(PKG_BUILD_DIR) -p1 < $(CURDIR)/host-gcc-handoff.patch
