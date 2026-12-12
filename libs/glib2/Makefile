@@ -62,6 +62,12 @@ define Package/gdbus
   DEPENDS:=+glib2
 endef
 
+define Package/gio
+  $(call Package/glib2/default)
+  TITLE:=GIO command-line utility
+  DEPENDS:=+glib2
+endef
+
 define Package/glib2-dev
 $(call Package/glib2/default)
   SECTION:=devel
@@ -116,6 +122,11 @@ endef
 define Package/gdbus/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/gdbus $(1)/usr/bin/
+endef
+
+define Package/gio/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/gio $(1)/usr/bin/
 endef
 
 define Package/glib2-dev/install
@@ -180,6 +191,7 @@ endef
 $(eval $(call BuildPackage,glib2))
 $(eval $(call BuildPackage,glib2-utils))
 $(eval $(call BuildPackage,gdbus))
+$(eval $(call BuildPackage,gio))
 $(eval $(call BuildPackage,glib2-dev))
 $(eval $(call BuildPackage,libgirepository2))
 $(eval $(call BuildPackage,libgirepository2-dev))
