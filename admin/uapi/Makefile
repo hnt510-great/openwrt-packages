@@ -12,6 +12,8 @@ PKG_MAINTAINER:=Guy Godfroy <guy.godfroy@gugod.fr>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_TOOL_DEPENDS:=python3
+
 include $(INCLUDE_DIR)/package.mk
 
 # uapi 4.x reads disabled 'true' on an interface as netifd applies it since e97e36f, which was
@@ -43,8 +45,7 @@ endef
 # installed without whitespace. The tool fails unless the copy parses to the
 # same JSON value.
 define Build/Compile
-	$(STAGING_DIR_HOST)/bin/python3 $(PKG_BUILD_DIR)/tools/compact_json.py \
-		$(PKG_BUILD_DIR)/build/openapi.json $(PKG_BUILD_DIR)/openapi.json
+	$(NATIVE_PKG_RUN) -- /usr/bin/python3 tools/compact_json.py build/openapi.json openapi.json
 endef
 
 define Package/uapi/install
