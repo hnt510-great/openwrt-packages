@@ -10,7 +10,7 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=openssh
 PKG_REALVERSION:=10.6p2
 PKG_VERSION:=10.6_p2
-PKG_RELEASE:=2
+PKG_RELEASE:=3
 PKG_CONFIG_DEPENDS:=CONFIG_OPENWRT_SYSTEMD
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_REALVERSION).tar.gz
@@ -73,6 +73,7 @@ endef
 
 define Package/openssh-client/conffiles
 /etc/ssh/ssh_config
+/etc/ssh/ssh_config.d/
 endef
 
 define Package/openssh-client-gssapi
@@ -300,7 +301,7 @@ define Package/openssh-moduli/install
 endef
 
 define Package/openssh-client/install
-	install -d -m0755 $(1)/etc/ssh
+	install -d -m0755 $(1)/etc/ssh $(1)/etc/ssh/ssh_config.d
 	$(CP) $(PKG_INSTALL_DIR)/etc/ssh/ssh_config $(1)/etc/ssh/
 	$(INSTALL_DIR) $(1)/usr/libexec
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/ssh $(1)/usr/libexec/ssh-openssh$(2)
@@ -309,6 +310,7 @@ endef
 
 define Package/openssh-client-gssapi/install
 	$(call Package/openssh-client/install,$(1),-gssapi)
+	$(INSTALL_DATA) ./files/ssh_config-gssapi.conf $(1)/etc/ssh/ssh_config.d/50-gssapi.conf
 endef
 
 define Package/openssh-client-utils/install
@@ -370,8 +372,7 @@ Package/openssh-server-pam-gssapi/prerm = $(Package/openssh-server/prerm)
 
 define Package/openssh-server-pam/install
 	$(call Package/openssh-server/install,$(1))
-	sed -i 's,#PasswordAuthentication yes,PasswordAuthentication no,g' $(1)/etc/ssh/sshd_config
-	sed -i 's,#UsePAM no,UsePAM yes,g' $(1)/etc/ssh/sshd_config
+	$(INSTALL_DATA) ./files/sshd_config-pam.conf $(1)/etc/ssh/sshd_config.d/50-pam.conf
 	$(INSTALL_DIR) $(1)/etc/pam.d
 	$(INSTALL_DATA) ./files/sshd.pam $(1)/etc/pam.d/sshd
 	$(if $(CONFIG_OPENWRT_SYSTEMD),$(SED) '/^session.*include.*common-session/a session optional pam_systemd.so' $(1)/etc/pam.d/sshd)
