@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Native build <native-build@localhost.invalid>
+Date: Mon, 14 Dec 2026 10:55:00 +0800
+Subject: [PATCH] libparted: link the resize library against libparted
+
+Build the internal libfs archive before libparted, then build and
+install the resize library after its provider.
+
+Upstream-Status: Inappropriate [local change to release Makefile templates]
+--- a/libparted/fs/Makefile.in
++++ b/libparted/fs/Makefile.in
+@@ -1951,8 +1951,8 @@ libparted_fs_resize_la_LDFLAGS = \
+   -Wl,--version-script=$(sym_file)		\
+   -version-info $(CURRENT):$(REVISION):$(AGE)
+ 
+-libparted_fs_resize_la_DEPENDENCIES = $(sym_file)
+-libparted_fs_resize_la_LIBADD = $(UUID_LIBS)
++libparted_fs_resize_la_DEPENDENCIES = $(sym_file) ../libparted.la
++libparted_fs_resize_la_LIBADD = $(UUID_LIBS) ../libparted.la
+ libparted_fs_resize_la_SOURCES = \
+   r/filesys.c			\
+   r/fat/bootsector.c		\
+--- a/libparted/Makefile.in
++++ b/libparted/Makefile.in
+@@ -1913,7 +1913,7 @@ top_srcdir = @top_srcdir@
+ SUBDIRS_CHECK = $(am__append_1)
+ ARCH_SOURCE = arch/$(OS).c
+ AM_CFLAGS = $(WARN_CFLAGS) $(WERROR_CFLAGS)
+-SUBDIRS = labels fs . $(SUBDIRS_CHECK)
++SUBDIRS = labels . fs $(SUBDIRS_CHECK)
+ partedincludedir = \
+   -I$(top_srcdir)/lib -I$(top_builddir)/include -I$(top_srcdir)/include
+ 
+@@ -2442,3 +2442,7 @@ uninstall-am: uninstall-libLTLIBRARIES
+ %:: RCS/%
+ %:: s.%
+ %:: SCCS/s.%
++
++.PHONY: force-libfs
++fs/libfs.la: force-libfs
++	$(MAKE) -C fs libfs.la
