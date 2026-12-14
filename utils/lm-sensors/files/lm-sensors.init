@@ -7,7 +7,7 @@ STOP=
 PROG=/usr/sbin/sensors
 
 start() {
-	[ -f /etc/sensors.conf -o -f /etc/sensors3.conf ] || return
+	[ -f /etc/sensors.conf ] || [ -f /etc/sensors3.conf ] || return 0
 
 	$PROG -s
 }
