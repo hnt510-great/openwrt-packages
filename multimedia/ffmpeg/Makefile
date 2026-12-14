@@ -25,7 +25,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=ffmpeg
 PKG_VERSION:=9.1
-PKG_RELEASE:=2
+PKG_RELEASE:=3
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://ffmpeg.org/releases/
@@ -393,6 +393,7 @@ FFMPEG_CONFIGURE:= \
 	--enable-pthreads \
 	--enable-zlib \
 	--disable-doc \
+	--disable-txtpages \
 	--disable-debug \
 	--disable-checkasm \
 	--disable-vdpau \
@@ -474,6 +475,8 @@ endif
 
 ifeq ($(ARCH),x86_64)
 	FFMPEG_CONFIGURE+= --enable-lto
+	# GCC otherwise gives each LTO object in the static libraries a random ID.
+	NATIVE_MAKE_FLAGS += 'ECFLAGS=-frandom-seed=$$$$@'
 endif
 
 # e500 cores (8540, 8548) trap on dcbzl and on the 4xx maclhw/mullhw.
