@@ -289,6 +289,7 @@ define Package/samba4-libs/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so.* $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/samba $(1)/usr/lib/
+	$(if $(filter --without-winbind,$(SAMBA_CONFIGURE_ARGS)),rm -f $(1)/usr/lib/samba/libidmap-private-samba.so)
 endef
 
 define Package/samba4-client/install
