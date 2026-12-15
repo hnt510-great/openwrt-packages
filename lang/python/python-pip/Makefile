@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-pip
 PKG_VERSION:=26.3
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 
 PYPI_NAME:=pip
 PKG_HASH:=6c36ae7da8695be67e3cd9f7d87919667ced53f57ce2ede75d89b5912ed2bc4c
@@ -25,6 +25,11 @@ NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-flit-core
 
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
+
+# pip runs these files as scripts by path, so keep them as sources
+PYTHON3_PKG_KEEP_SOURCES:= \
+	pip/__pip-runner__.py \
+	pip/_vendor/pyproject_hooks/_in_process/_in_process.py
 
 define Package/python3-pip
   SECTION:=lang
