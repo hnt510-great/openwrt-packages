@@ -263,6 +263,7 @@ define Build/Install
 	$(INSTALL_DATA) $(NATIVE_BUILD_DIR)/gmp/gmp.h $(PKG_BUILD_DIR)/mpfr/src/mpfr.h $(PKG_BUILD_DIR)/mpc/src/mpc.h \
 		$(PKG_INSTALL_DIR)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/plugin/include/
 	plugin="$(PKG_INSTALL_DIR)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/plugin"; \
+		sed -i "/^dependency_libs=/s| '/usr/lib'/libstdc++\.la||g" "$$$$plugin/libcc1plugin.la" "$$$$plugin/libcp1plugin.la" && \
 		sed -i 's|/work/src/|/usr/src/gcc-$(PKG_VERSION)/|g' "$$$$plugin/gtype.state" "$$$$plugin/include/tm-preds.h" && \
 		sed -i '/^#define __GMP_C/s|/work\([/=]\)|/usr/src/gcc-$(PKG_VERSION)\1|g' "$$$$plugin/include/gmp.h"
 endef
