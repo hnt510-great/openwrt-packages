@@ -23,7 +23,7 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=gcc
 include $(TOPDIR)/toolchain/gcc/source.mk
 
-PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),2)
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 PKG_CPE_ID:=cpe:/a:gnu:gcc
