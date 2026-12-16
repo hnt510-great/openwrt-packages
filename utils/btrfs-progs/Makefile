@@ -6,12 +6,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=btrfs-progs
-PKG_VERSION:=6.11
+PKG_VERSION:=7.3
 PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-v$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@KERNEL/linux/kernel/people/kdave/btrfs-progs
-PKG_HASH:=ff9ae91521303a90d87e1c4be230f0121f39c44ddbe52c2aeae263c6fecfa099
+PKG_HASH:=d37b63403d25fe025704c758e6a3da0979ae50c30c5f02aa78e4410e7b346e3a
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-v$(PKG_VERSION)
 
 PKG_MAINTAINER:=Karel Kočí <karel.koci@nic.cz>
@@ -20,8 +20,9 @@ PKG_LICENSE_FILES:=COPYING
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-NATIVE_DEV_DEPENDS:=libacl-dev libattr-dev util-linux-dev zlib-dev liblzo-dev BTRFS_PROGS_ZSTD:libzstd-dev
+NATIVE_DEV_DEPENDS:=util-linux-dev zlib-dev liblzo-dev BTRFS_PROGS_ZSTD:libzstd-dev
 PKG_BUILD_FLAGS:=gc-sections
+PKG_CONFIG_DEPENDS:=CONFIG_BTRFS_PROGS_ZSTD
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -32,9 +33,7 @@ define Package/btrfs-progs
   TITLE:=Btrfs filesystems utilities
   URL:=https://btrfs.readthedocs.io
   DEPENDS:= \
-    +libattr \
     +libuuid \
-    +libmount \
     +zlib \
     +libblkid \
     +liblzo \
@@ -57,22 +56,21 @@ endef
 boxprogs = btrfsck mkfs.btrfs btrfs-image btrfstune btrfs-find-root
 progs = btrfs-map-logical btrfs-select-super
 
-NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed -Wl,--no-export-dynamic
 
 NATIVE_CONFIGURE_ARGS += \
 	--disable-backtrace \
 	--disable-convert \
 	--disable-documentation \
 	--disable-libudev \
+	--disable-programs \
 	--disable-python
 
 ifneq ($(CONFIG_BTRFS_PROGS_ZSTD),y)
 NATIVE_CONFIGURE_ARGS += --disable-zstd
 endif
 
-NATIVE_MAKE_INSTALL_FLAGS += BUILD_PROGRAMS=0
-
-Build/Compile=$(call Build/Compile/Default,btrfs.box $(progs))
+Build/Compile=$(call Build/Compile/Default,all btrfs.box $(progs))
 
 define Package/btrfs-progs/install
 	$(INSTALL_DIR) $(1)/usr/lib
