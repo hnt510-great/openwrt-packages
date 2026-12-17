@@ -2,13 +2,13 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=aardvark-dns
 PKG_VERSION:=2.1.0
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-vendor.tar.zst
 PKG_SOURCE_URL:=@OPENWRT
-PKG_SOURCE_PROTO:=cargo-vendor-archive
-PKG_VENDOR_FILE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
-PKG_VENDOR_URL:=https://codeload.github.com/containers/aardvark-dns/tar.gz/v$(PKG_VERSION)?
+PKG_SOURCE_PROTO:=cargo-vendor-github
+PKG_VENDOR_REPO:=containers/aardvark-dns
+PKG_VENDOR_TAG:=v$(PKG_VERSION)
 PKG_VENDOR_HASH:=daf871488603e659b0501224cf0731ac317809b1d1701fc061cb4f6ae39a894f
 PKG_HASH:=c684039725b4aed5c22856bd6b376e1c4d6a97db69d2d46dded8361c59bca1b0
 
