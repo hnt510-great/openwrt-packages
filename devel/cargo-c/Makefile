@@ -14,6 +14,9 @@ PKG_HASH:=a09cde43bbe613b9f33e01bb23b52b76456c8dc237a7f257dedbc9615de05e1a
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
+# A feed merge can rewrite this recipe without changing its inputs.
+PKG_PREPARE_CONTENT_HASH:=1
+
 NATIVE_DEV_DEPENDS:=libopenssl-dev libcurl-dev zlib-dev libzstd-dev libsqlite3-dev libnghttp2-dev
 NATIVE_EXTRA_ENV:=OPENSSL_NO_VENDOR=1 LIBSQLITE3_SYS_USE_PKG_CONFIG=1 LIBZ_SYS_STATIC=0
 
