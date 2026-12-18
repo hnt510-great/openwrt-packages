@@ -27,7 +27,7 @@ PKG_CONFIG_DEPENDS:= \
 include ../../lang/python/pypi.mk
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/python/python3-package.mk
-#for LINUX_UNAME_VERSION:
+# The Linux probes in uwsgiconfig.py only need the upstream kernel version.
 include $(INCLUDE_DIR)/kernel.mk
 
 define Package/uwsgi
@@ -103,7 +103,7 @@ define Package/uwsgi-luci-support/description
 	Support files for LuCI on Nginx
 endef
 
-NATIVE_MAKE_FLAGS += CPP=cpp LINUX_UNAME_VERSION=$(LINUX_UNAME_VERSION) PROFILE=openwrt
+NATIVE_MAKE_FLAGS += CPP=cpp LINUX_UNAME_VERSION=$(LINUX_VERSION) PROFILE=openwrt
 
 define Build/Compile
 	$(call Build/Compile/Default)
@@ -121,7 +121,7 @@ define Build/Compile
   endif
 
   ifneq ($(CONFIG_PACKAGE_uwsgi-python3-plugin),)
-	$(NATIVE_PKG_RUN) --env CPP=cpp --env LINUX_UNAME_VERSION=$(LINUX_UNAME_VERSION) \
+	$(NATIVE_PKG_RUN) --env CPP=cpp --env LINUX_UNAME_VERSION=$(LINUX_VERSION) \
 		-- /usr/bin/python3 uwsgiconfig.py --plugin plugins/python openwrt
   endif
 endef
