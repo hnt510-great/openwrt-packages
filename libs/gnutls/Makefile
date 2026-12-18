@@ -122,6 +122,8 @@ define Build/Prepare
 	# The bundled macro handles the disabled-doc options without running gtkdocize.
 	$(SED) 's/GTK_DOC_CHECK/GNUTLS_GTK_DOC_CHECK/g' $(PKG_BUILD_DIR)/configure.ac $(PKG_BUILD_DIR)/m4/gtk-doc.m4
 	$(SED) '/gl_LIBUNISTRING_OPTIONAL/d' $(PKG_BUILD_DIR)/configure.ac
+	# Bundled gettext defines the macro. Autopoint counts its guard as a second call.
+	$(SED) '/^m4_ifdef(\[AM_GNU_GETTEXT_REQUIRE_VERSION\],\[/,+2{ /^AM_GNU_GETTEXT_REQUIRE_VERSION(/!d; }' $(PKG_BUILD_DIR)/configure.ac
 endef
 
 NATIVE_CONFIGURE_ARGS+= \
