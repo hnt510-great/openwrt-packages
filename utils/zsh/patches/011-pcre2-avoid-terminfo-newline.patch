@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: hnt510 <hnt510@gmail.com>
+Date: Fri, 18 Dec 2026 19:51:26 +0800
+Subject: [PATCH] pcre: avoid a terminfo macro collision with PCRE2
+
+PCRE2 10.50 names the newline parameter in its prototypes. Undefine
+the terminfo macro in the PCRE module before including pcre2.h.
+
+Upstream-Status: Pending
+
+---
+--- a/Src/Modules/pcre.c
++++ b/Src/Modules/pcre.c
+@@ -38,2 +38,4 @@
+ #define PCRE2_CODE_UNIT_WIDTH 8
++/* term.h defines newline as a macro, but PCRE2 uses it as a parameter. */
++#undef newline
+ #include <pcre2.h>
