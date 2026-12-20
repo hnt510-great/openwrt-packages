@@ -78,16 +78,12 @@ define Package/perl/config
 	source "$(SOURCE)/Config.in"
 endef
 
-# Static host perl
-define Build/Prepare
-	$(call Build/Prepare/Default)
-	$(CP) ./files/native-config.over $(PKG_BUILD_DIR)/config.over
-endef
-
 NATIVE_DEV_DEPENDS:=$(if $(NATIVE_BOOTSTRAP_PERL),,libcrypt-compat-dev libgdbm-dev)
 NATIVE_PERL_NOEXTENSIONS:=DB_File NDBM_File ODBM_File $(if $(NATIVE_BOOTSTRAP_PERL),GDBM_File)
 
+# Perl's distclean removes config.over on incremental reconfiguration.
 define Build/Configure
+	$(CP) ./files/native-config.over $(PKG_BUILD_DIR)/config.over
 	$(NATIVE_PKG_RUN) --script ' \
 		./Configure -des \
 			-Dprefix=/usr \
