@@ -26,11 +26,8 @@ define Package/python3-meshtastic
   TITLE:=Meshtastic Python CLI and API
   URL:=https://github.com/meshtastic/python
   DEPENDS:= \
-    +python3-asyncio \
+    +python3 \
     +python3-bleak \
-    +python3-decimal \
-    +python3-light \
-    +python3-logging \
     +python3-packaging \
     +python3-protobuf \
     +python3-pypubsub \
