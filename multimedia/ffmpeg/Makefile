@@ -25,7 +25,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=ffmpeg
 PKG_VERSION:=9.1
-PKG_RELEASE:=3
+PKG_RELEASE:=4
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://ffmpeg.org/releases/
@@ -45,7 +45,8 @@ NATIVE_DEV_DEPENDS/default:=FFMPEG_BZLIB:libbz2-dev FFMPEG_LZMA:liblzma-dev \
 	FFMPEG_LIBDRM:libdrm-dev FFMPEG_V4L2_REQUEST:libdrm-dev \
 	FFMPEG_V4L2_REQUEST:systemd-dev FFMPEG_VAAPI:libva-dev FFMPEG_LIBV4L2:libv4l-dev \
 	FFMPEG_TLS_GNUTLS:libgnutls-dev FFMPEG_TLS_OPENSSL:libopenssl-dev \
-	FFMPEG_TLS_MBEDTLS:libmbedtls-dev FFMPEG_LIBOPUS:libopus-dev \
+	FFMPEG_TLS_MBEDTLS:libmbedtls-dev FFMPEG_LIBDAV1D:libdav1d-dev \
+	FFMPEG_LIBOPUS:libopus-dev \
 	FFMPEG_LIBVORBIS:libvorbis-dev FFMPEG_LIBVPX:libvpx-dev \
 	FFMPEG_LIBWEBP:libwebp-dev FFMPEG_LIBSPEEX:libspeex-dev FFMPEG_LIBXML2:libxml2-dev \
 	FFMPEG_LAME:lame-lib-dev FFMPEG_SHINE:shine-dev FFMPEG_LIBX264:libx264-dev \
@@ -320,6 +321,7 @@ $(call Package/libffmpeg/Default)
 	+FFMPEG_TLS_GNUTLS:libgnutls \
 	+FFMPEG_TLS_OPENSSL:libopenssl \
 	+FFMPEG_TLS_MBEDTLS:libmbedtls \
+	+FFMPEG_LIBDAV1D:libdav1d \
 	+FFMPEG_LIBOPUS:libopus \
 	+FFMPEG_LIBVORBIS:libvorbis \
 	+FFMPEG_LIBVPX:libvpx \
@@ -330,8 +332,6 @@ $(call Package/libffmpeg/Default)
 	+FFMPEG_SHINE:shine \
 	+FFMPEG_LIBX264:libx264 \
 	+FFMPEG_FDK_AAC:fdk-aac
-  # Prepared, disabled until libdav1d exists in the feeds:
-  #	+FFMPEG_LIBDAV1D:libdav1d
   VARIANT:=default
   # libffmpeg is a superset of libffmpeg-mini, so let it provide that and
   # transitional aliases for packages still depending on the now gone ones
@@ -522,7 +522,6 @@ ifeq ($(BUILD_VARIANT),default)
   # option. Kodi requires it.
   # v4l2-request/libudev: options from patches/120-v4l2-request-*.patch, see
   # the common block above.
-  # libdav1d remains disabled until its package exists in the feeds.
   FFMPEG_CONFIGURE+= \
 	$(call FFMPEG_OPT,FFMPEG_GPL,gpl) \
 	$(call FFMPEG_OPT,FFMPEG_GPL,postproc) \
@@ -542,7 +541,7 @@ ifeq ($(BUILD_VARIANT),default)
 	$(call FFMPEG_OPT,FFMPEG_BZLIB,bzlib) \
 	$(call FFMPEG_OPT,FFMPEG_LZMA,lzma) \
 	$(call FFMPEG_OPT,FFMPEG_ICONV,iconv) \
-	--disable-libdav1d \
+	$(call FFMPEG_OPT,FFMPEG_LIBDAV1D,libdav1d) \
 	$(call FFMPEG_OPT,FFMPEG_LIBOPUS,libopus) \
 	$(call FFMPEG_OPT,FFMPEG_LIBVORBIS,libvorbis) \
 	$(call FFMPEG_OPT,FFMPEG_LIBVPX,libvpx) \
@@ -579,6 +578,7 @@ ifeq ($(BUILD_VARIANT),default)
 		$(call FFMPEG_ENABLE_IF,parser,$(FFMPEG_PARSERS),CONFIG_FFMPEG_PARSER) \
 		$(call FFMPEG_ENABLE_IF,protocol,$(FFMPEG_PROTOCOLS),CONFIG_FFMPEG_PROTOCOL) \
 		$(if $(CONFIG_FFMPEG_DECODER_adpcm),--enable-decoder=adpcm_*) \
+		$(if $(CONFIG_FFMPEG_LIBDAV1D),--enable-decoder=libdav1d) \
 		$(if $(CONFIG_FFMPEG_TLS_NONE),,--enable-protocol=tls --enable-protocol=https) \
 		$(if $(CONFIG_FFMPEG_V4L2_M2M),--enable-decoder=*_v4l2m2m --enable-encoder=*_v4l2m2m) \
 		$(if $(CONFIG_FFMPEG_V4L2_REQUEST),--enable-hwaccel=*_v4l2request) \
