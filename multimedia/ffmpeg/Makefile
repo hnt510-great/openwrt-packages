@@ -633,10 +633,12 @@ define Build/Configure
 	$(NATIVE_PKG_RUN) -- ./configure $(FFMPEG_CONFIGURE)
 endef
 
+# Static consumers use the private link flags exported by the .pc files.
+# Carry the same conditional development inputs as the default build.
 define Package/libffmpeg-dev
   $(call Package/libffmpeg/Default)
   TITLE+= development files
-  DEPENDS:=+libffmpeg
+  DEPENDS:=+libffmpeg $(addprefix +,$(NATIVE_DEV_DEPENDS) $(NATIVE_DEV_DEPENDS/default))
   VARIANT:=default
 endef
 
