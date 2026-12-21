@@ -27,6 +27,9 @@ PKG_BUILD_DIR:=$(BUILD_DIR)/perl/$(PKG_NAME)-$(PKG_VERSION)
 PKG_INSTALL:=1
 PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_perlbase-gdbm-file
 PKG_BUILD_PARALLEL:=1
+PKG_PREPARE_CONTENT_HASH:=1
+# CPAN modules have their own recipes and are not interpreter sources.
+PKG_PREPARE_EXCLUDE:=$(patsubst %/Makefile,%/*,$(wildcard $(CURDIR)/$(PKG_NAME)-*/Makefile))
 
 # Variables used during configuration/build
 
