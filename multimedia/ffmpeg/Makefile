@@ -25,7 +25,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=ffmpeg
 PKG_VERSION:=9.1
-PKG_RELEASE:=4
+PKG_RELEASE:=5
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://ffmpeg.org/releases/
@@ -52,6 +52,7 @@ NATIVE_DEV_DEPENDS/default:=FFMPEG_BZLIB:libbz2-dev FFMPEG_LZMA:liblzma-dev \
 	FFMPEG_LAME:lame-lib-dev FFMPEG_SHINE:shine-dev FFMPEG_LIBX264:libx264-dev \
 	FFMPEG_FDK_AAC:fdk-aac-dev
 NATIVE_TOOL_DEPENDS:=FFMPEG_X86ASM:nasm
+NATIVE_MAKE_FLAGS += CC=gcc CXX=g++ AS=gcc LD=gcc
 
 FFMPEG_ENCODERS:= \
 	ac3 \

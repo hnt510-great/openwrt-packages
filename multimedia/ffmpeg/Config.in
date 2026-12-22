@@ -74,6 +74,7 @@ config FFMPEG_V4L2_REQUEST
 
 config FFMPEG_VAAPI
 	bool "VA-API hardware acceleration"
+	depends on HAVE_LIBVA
 	select FFMPEG_LIBDRM
 	default n
 	help
