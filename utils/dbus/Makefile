@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=dbus
 PKG_VERSION:=1.16.6
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://dbus.freedesktop.org/releases/dbus
@@ -45,11 +45,14 @@ define Package/dbus/Default/description
  their services are needed.
 endef
 
+# The daemon and tools import LIBDBUS_PRIVATE_<version>. Older APKs
+# have no version pins, so reject them on the provider side as well.
 define Package/libdbus
 $(call Package/dbus/Default)
   CATEGORY:=Libraries
   TITLE+= (library)
   DEPENDS:= +libpthread +OPENWRT_SYSTEMD:libsystemd
+  EXTRA_DEPENDS:=$(if $(CONFIG_USE_APK),!dbus (<$(PKG_VERSION))$(comma) !dbus-utils (<$(PKG_VERSION)))
 endef
 
 define Package/libdbus/Description
@@ -61,6 +64,7 @@ define Package/dbus
 $(call Package/dbus/Default)
  TITLE+= (daemon)
  DEPENDS:= +libexpat +libdbus +OPENWRT_SYSTEMD:libsystemd
+ EXTRA_DEPENDS:=$(if $(CONFIG_USE_APK),libdbus (=$(PKG_VERSION)-r$(PKG_RELEASE))$(comma) !dbus-utils (<$(PKG_VERSION)))
 endef
 
 define Package/dbus/Description
@@ -72,6 +76,7 @@ define Package/dbus-utils
 $(call Package/dbus/Default)
  TITLE+= (utilities)
  DEPENDS:= +dbus
+ EXTRA_DEPENDS:=$(if $(CONFIG_USE_APK),dbus (=$(PKG_VERSION)-r$(PKG_RELEASE)))
 endef
 
 define Package/dbus-utils/Description
