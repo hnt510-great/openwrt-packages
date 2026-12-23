@@ -3,25 +3,25 @@ Skip the manual targets so the build needs no xmlto or ImageMagick.
 
 --- a/Makefile
 +++ b/Makefile
-@@ -88,10 +88,6 @@
- endif
+@@ -110,10 +110,6 @@
+ STATIC_LIBS = libgif.a libutil.a
  
- all: $(LIBGIFSO) libgif.a $(LIBUTILSO) libutil.a $(UTILS)
+ all: shared-lib static-lib $(UTILS)
 -ifeq ($(UNAME), Darwin)
 -else
 -	$(MAKE) -C doc
 -endif
  
- $(UTILS):: libgif.a libutil.a
+ $(UTILS):: $(STATIC_LIBS)
  
-@@ -129,11 +125,7 @@
+@@ -166,11 +162,7 @@
  
- # Installation/uninstallation
+ # Install/uninstall
  
 -ifeq ($(UNAME), Darwin)
  install: all install-bin install-include install-lib
 -else
--install: all install-bin install-include install-lib install-man
+-install: all install-bin install-include install-lib install-man install-doc
 -endif
  
  install-bin: $(INSTALLABLE)
