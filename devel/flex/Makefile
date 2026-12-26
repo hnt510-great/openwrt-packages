@@ -28,6 +28,7 @@ define Package/flex
   CATEGORY:=Development
   TITLE:=flex
   URL:=https://github.com/westes/flex
+  DEPENDS:=+m4
 endef
 
 define Package/flex/description
@@ -54,9 +55,10 @@ define Package/flex/install
 endef
 
 define Package/flex-dev/install
-	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/FlexLexer.h $(1)/usr/include/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfl.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libfl.pc $(1)/usr/lib/pkgconfig/
 endef
 
 $(eval $(call BuildPackage,flex))
