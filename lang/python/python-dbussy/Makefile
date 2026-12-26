@@ -18,7 +18,7 @@ PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
 
 PYTHON3_PKG_WHEEL_NAME:=dbussy
 PYTHON3_PKG_WHEEL_VERSION:=1.3
@@ -32,7 +32,7 @@ define Package/python3-dbussy
   SUBMENU:=Python
   TITLE:=D-Bus bindings over libdbus with asyncio support
   URL:=https://gitlab.com/ldo/dbussy
-  DEPENDS:=+python3-light +python3-asyncio +python3-ctypes +python3-xml +libdbus
+  DEPENDS:=+python3 +libdbus
 endef
 
 define Package/python3-dbussy/description

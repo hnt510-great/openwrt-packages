@@ -16,6 +16,8 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
 include ../../../lang/python/pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../../../lang/python/python3-package.mk
 
@@ -28,11 +30,9 @@ define Package/bigclown-gateway
   DEPENDS:= \
     +kmod-usb-serial-ftdi \
     +kmod-usb-acm \
+    +python3 \
     +python3-click \
     +python3-click-log \
-    +python3-codecs \
-    +python3-decimal \
-    +python3-openssl \
     +python3-paho-mqtt \
     +python3-pyserial \
     +python3-yaml \
