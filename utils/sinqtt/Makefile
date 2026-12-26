@@ -23,7 +23,9 @@ include $(INCLUDE_DIR)/rust-package.mk
 
 # sinqtt declares Rust 1.100 as its minimum and OpenWrt builds with an
 # older one. Drop this when OpenWrt has that version.
-CARGO_PKG_ARGS += --ignore-rust-version
+define Build/Compile
+	$(call Build/Compile/Cargo,,--ignore-rust-version)
+endef
 
 # The ring crate needs SSE2 on x86 and OpenWrt builds Rust for i586 on
 # every 32-bit x86 target.

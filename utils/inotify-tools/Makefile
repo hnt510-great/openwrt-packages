@@ -28,7 +28,7 @@ RUST_TARGET_DIR:=$(PKG_BUILD_DIR)/target/$(RUSTC_TARGET_ARCH)/$(CARGO_PKG_PROFIL
 LIB_SOFILE:=libinotifytools.so.0.4.1
 
 define Build/Configure
-	$(MAKE) -C $(PKG_BUILD_DIR) headers CC="$(TARGET_CC)" CFLAGS="$(TARGET_CFLAGS)"
+	$(call Build/Compile/Default,headers)
 endef
 
 define Build/Compile
