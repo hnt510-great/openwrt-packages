@@ -10,7 +10,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=zoneinfo
 PKG_VERSION:=2026f
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 
 #As i couldn't find real license used "Public Domain"
 #as reference to https://data.iana.org/time-zones/tz-link.html
@@ -133,11 +133,12 @@ NATIVE_EXTRA_CPPFLAGS += -DHAVE_SNPRINTF=1
 NATIVE_MAKE_FLAGS += CC=/usr/bin/gcc TOPDIR=/work/destdir TZDIR=/work/destdir/zoneinfo
 
 define Build/Compile
-	$(call Build/Compile/Default,install)
+	$(call Build/Compile/Default,tzdata.zi install)
 endef
 
 define Package/zoneinfo-core/install
 	$(INSTALL_DIR) $(1)/usr/share/zoneinfo
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/tzdata.zi $(1)/usr/share/zoneinfo/
 	for i in \
 		CET CST6CDT EET EST EST5EDT GB-Eire \
 		GB    GMT   GMT+0 GMT-0 GMT0  Greenwich  \
