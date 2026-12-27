@@ -39,6 +39,12 @@ endef
 
 NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-wheel python3-packaging
 
+# A previous setuptools registers _distutils_hack via a .pth file at startup.
+# Give the wheel installer its module path without importing that hook, so
+# compiling _distutils_hack produces the same bytecode as the initial build.
+PYTHON3_PKG_INSTALL_PYTHON_ARGS:=-S
+PYTHON3_PKG_INSTALL_VARS:=PYTHONPATH=$(PYTHON3_PKG_DIR)
+
 define Package/python3-setuptools/description
 Setuptools is a fully-featured, actively-maintained, and stable library
 designed to facilitate packaging Python projects.

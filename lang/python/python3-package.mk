@@ -227,6 +227,7 @@ PYTHON3_PKG_BUILD_ARGS?=
 PYTHON3_PKG_BUILD_PATH?=$(PYTHON3_PKG_SETUP_DIR)
 
 PYTHON3_PKG_INSTALL_VARS?=
+PYTHON3_PKG_INSTALL_PYTHON_ARGS?=
 
 PYTHON3_PKG_WHEEL_NAME?=$(subst -,_,$(if $(PYPI_SOURCE_NAME),$(PYPI_SOURCE_NAME),$(PKG_NAME)))
 PYTHON3_PKG_WHEEL_VERSION?=$(PKG_VERSION)
@@ -296,7 +297,7 @@ endef
 
 define Py3Build/Install/Default
 	$(NATIVE_PKG_RUN) $(if $(PYTHON3_PKG_INSTALL_VARS),--env-list '$(subst ','\'',$(PYTHON3_PKG_INSTALL_VARS))') --script ' \
-		/usr/bin/python3 -m installer \
+		/usr/bin/python3 $(PYTHON3_PKG_INSTALL_PYTHON_ARGS) -m installer \
 			--overwrite-existing \
 			--destdir /work/destdir \
 			--compile-bytecode 0 \

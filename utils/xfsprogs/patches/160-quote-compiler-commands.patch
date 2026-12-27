@@ -1,0 +1,44 @@
+Keep compiler commands with arguments intact in the utility check.
+
+AC_PACKAGE_NEED_UTILITY already quotes its second argument in the shell.
+Pass the variable using M4 quoting so that a compiler such as
+'g++ -std=gnu++11' remains a single argument to test. Keep the shipped
+configure script in sync.
+
+--- a/m4/package_utilies.m4
++++ b/m4/package_utilies.m4
+@@ -40,12 +40,12 @@ AC_DEFUN([AC_PACKAGE_UTILITIES],
+   [ AC_PROG_CC
+     cc="$CC"
+     AC_SUBST(cc)
+-    AC_PACKAGE_NEED_UTILITY($1, "$cc", cc, [C compiler])
++    AC_PACKAGE_NEED_UTILITY($1, [$cc], cc, [C compiler])
+ 
+     AC_PROG_CXX
+     cxx="$CXX"
+     AC_SUBST(cxx)
+-    AC_PACKAGE_NEED_UTILITY($1, "$cxx", cxx, [C++ compiler])
++    AC_PACKAGE_NEED_UTILITY($1, [$cxx], cxx, [C++ compiler])
+ 
+     if test -z "$MAKE"; then
+         AC_PATH_PROG(MAKE, gmake,, $PATH)
+--- a/configure
++++ b/configure
+@@ -20072,7 +20072,7 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
+ 
+     cc="$CC"
+ 
+-     if test -z ""$cc""; then
++     if test -z "$cc"; then
+         echo
+         echo FATAL ERROR: cc does not seem to be installed.
+         echo xfsprogs cannot be built without a working C compiler installation.
+@@ -20464,7 +20464,7 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
+ 
+     cxx="$CXX"
+ 
+-     if test -z ""$cxx""; then
++     if test -z "$cxx"; then
+         echo
+         echo FATAL ERROR: cxx does not seem to be installed.
+         echo xfsprogs cannot be built without a working C++ compiler installation.

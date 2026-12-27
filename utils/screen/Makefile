@@ -20,7 +20,6 @@ PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:gnu:screen
 
-PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
 NATIVE_DEV_DEPENDS += libncurses-dev libcrypt-compat-dev
