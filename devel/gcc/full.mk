@@ -30,7 +30,8 @@ lib32-atomic1_deps:=+lib32-gcc1
 
 # Resolve each package's release independently, including ABI rebuilds.
 gcc16_version = $(or $(ELF_REBUILD_$(1)_$(PKG_VERSION)-r$(PKG_RELEASE)),$(PKG_VERSION)-r$(PKG_RELEASE))
-gcc16_peer = gcc (=$(call gcc16_version,gcc))$(if $(filter gcc-plugin-%,$(1)),$(comma) libgomp (=$(call gcc16_version,libgomp)))
+# ld needs the i386 emulation search path for indirect 32-bit dependencies.
+gcc16_peer = gcc (=$(call gcc16_version,gcc))$(if $(filter gcc-plugin-%,$(1)),$(comma) libgomp (=$(call gcc16_version,libgomp)))$(if $(filter gcc-multilib,$(1)),$(comma) binutils (>=2.46.1-r2))
 
 define GCC16Package
   define Package/$(1)
