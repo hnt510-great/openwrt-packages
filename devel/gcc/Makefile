@@ -79,6 +79,7 @@ ifneq ($(CONFIG_SOFT_FLOAT),y)
 	endif
 endif
 
+NATIVE_INPUT_FILES += $(CURDIR)/split.py
 NATIVE_FLAGS_PROFILE:=gcc-bootstrap
 NATIVE_BUILD_DIR:=$(PKG_BUILD_DIR)-build
 NATIVE_RO_SRC:=1
@@ -265,77 +266,37 @@ define Build/Install
 		sed -i "/^dependency_libs=/s| '/usr/lib'/libstdc++\.la||g" "$$$$plugin/libcc1plugin.la" "$$$$plugin/libcp1plugin.la" && \
 		sed -i 's|/work/src/|/usr/src/gcc-$(PKG_VERSION)/|g' "$$$$plugin/gtype.state" "$$$$plugin/include/tm-preds.h" && \
 		sed -i '/^#define __GMP_C/s|/work\([/=]\)|/usr/src/gcc-$(PKG_VERSION)\1|g' "$$$$plugin/include/gmp.h"
+	rm -rf $(PKG_BUILD_DIR)/gcc-packages
+	python3 $(CURDIR)/split.py $(PKG_INSTALL_DIR) $(PKG_BUILD_DIR)/gcc-packages $(REAL_GNU_TARGET_NAME) $(GCC_INSTALL_VERSION)
+endef
+
+define Native/Gcc/Install
+	$(INSTALL_DIR) $(1)
+	$(CP) $(PKG_BUILD_DIR)/gcc-packages/$(2)/. $(1)/
 endef
 
 define Package/libgcc/install
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgcc_s.so.1 $(1)/usr/lib/
+	$(call Native/Gcc/Install,$(1),libgcc)
 endef
 
 define Package/libstdcpp/install
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libstdc++.so.6* $(1)/usr/lib/
-	rm -rf $(1)/usr/lib/*-gdb.py
+	$(call Native/Gcc/Install,$(1),libstdcpp)
 endef
 
 define Package/libatomic/install
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libatomic.so.1* $(1)/usr/lib/
+	$(call Native/Gcc/Install,$(1),libatomic)
 endef
 
 define Package/libquadmath/install
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libquadmath.so.0* $(1)/usr/lib/
+	$(call Native/Gcc/Install,$(1),libquadmath)
 endef
 
 define Package/libgomp/install
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgomp.so.1* $(1)/usr/lib/
+	$(call Native/Gcc/Install,$(1),libgomp)
 endef
 
 define Package/gcc/install
-	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/include $(1)/usr/lib $(1)/usr/lib/bfd-plugins
-	for f in \
-		$(REAL_GNU_TARGET_NAME)-gcc \
-		$(REAL_GNU_TARGET_NAME)-g++ \
-		$(REAL_GNU_TARGET_NAME)-c++ \
-		$(REAL_GNU_TARGET_NAME)-gcc-$(GCC_INSTALL_VERSION) \
-		$(REAL_GNU_TARGET_NAME)-gcc-ar \
-		$(REAL_GNU_TARGET_NAME)-gcc-nm \
-		$(REAL_GNU_TARGET_NAME)-gcc-ranlib \
-		gcc g++ c++ cpp gcov gcov-dump gcov-tool lto-dump \
-		gcc-ar gcc-nm gcc-ranlib; do \
-		if [ -e "$(PKG_INSTALL_DIR)/usr/bin/$$$$f" ] || [ -L "$(PKG_INSTALL_DIR)/usr/bin/$$$$f" ]; then \
-			$(CP) "$(PKG_INSTALL_DIR)/usr/bin/$$$$f" $(1)/usr/bin/; \
-		fi; \
-	done
-	ln -snf gcc $(1)/usr/bin/cc
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/c++ $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/gcc $(1)/usr/lib/
-	if [ -f "$(PKG_INSTALL_DIR)/usr/lib/libgcc_s.so" ]; then \
-		$(CP) "$(PKG_INSTALL_DIR)/usr/lib/libgcc_s.so" $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/; \
-		sed -i -e 's,/usr/lib/,,g' -e 's,/lib/,,g' $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/libgcc_s.so; \
-	fi
-	if [ -f "$(PKG_INSTALL_DIR)/usr/lib/libgomp.spec" ]; then \
-		$(CP) "$(PKG_INSTALL_DIR)/usr/lib/libgomp.spec" $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/; \
-	fi
-	for a in libstdc++.a libsupc++.a libstdc++exp.a libstdc++fs.a libgomp.a libatomic.a libquadmath.a; do \
-		if [ -f "$(PKG_INSTALL_DIR)/usr/lib/$$$$a" ]; then \
-			$(CP) "$(PKG_INSTALL_DIR)/usr/lib/$$$$a" $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/; \
-		fi; \
-	done
-	if [ "$(GCC_MAJOR_VERSION)" = 16 ]; then \
-		$(CP) $(PKG_INSTALL_DIR)/usr/lib/libatomic_asneeded.so \
-			$(PKG_INSTALL_DIR)/usr/lib/libatomic_asneeded.a \
-			$(PKG_INSTALL_DIR)/usr/lib/libgcc_s_asneeded.so \
-			$(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/; \
-	fi
-	ln -snf ../../../libstdc++.so.6 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/libstdc++.so
-	ln -snf ../../../libatomic.so.1 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/libatomic.so
-	ln -snf ../../../libquadmath.so.0 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/libquadmath.so
-	ln -snf ../../../libgomp.so.1 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/libgomp.so
-	ln -snf ../gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/liblto_plugin.so $(1)/usr/lib/bfd-plugins/liblto_plugin.so
-	rm -f $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/libcc1*
+	$(call Native/Gcc/Install,$(1),gcc)
 endef
 
 $(eval $(call BuildPackage,libgcc))
