@@ -1,5 +1,7 @@
-# Configure reads these metadata overrides after its compiler and libc probes.
-cf_time=$(/usr/bin/date -u -d "@${SOURCE_DATE_EPOCH:?}" '+%a %b %e %H:%M:%S UTC %Y') || exit 1
+# OpenWrt records the archive epoch before patching. The recipe's Git time
+# also changes for module helpers unrelated to the installed CORE/config.h.
+read -r SOURCE_DATE_EPOCH < version.date || exit 1
+cf_time=$(LC_ALL=C /usr/bin/date -u -d "@${SOURCE_DATE_EPOCH:?}" '+%a %b %e %H:%M:%S UTC %Y') || exit 1
 cf_by=builder
 cf_email=builder@localhost
 perladmin=$cf_email
