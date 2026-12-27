@@ -324,6 +324,12 @@ define Package/gcc/install
 			$(CP) "$(PKG_INSTALL_DIR)/usr/lib/$$$$a" $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/; \
 		fi; \
 	done
+	if [ "$(GCC_MAJOR_VERSION)" = 16 ]; then \
+		$(CP) $(PKG_INSTALL_DIR)/usr/lib/libatomic_asneeded.so \
+			$(PKG_INSTALL_DIR)/usr/lib/libatomic_asneeded.a \
+			$(PKG_INSTALL_DIR)/usr/lib/libgcc_s_asneeded.so \
+			$(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/; \
+	fi
 	ln -snf ../../../libstdc++.so.6 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/libstdc++.so
 	ln -snf ../../../libatomic.so.1 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/libatomic.so
 	ln -snf ../../../libquadmath.so.0 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/libquadmath.so
