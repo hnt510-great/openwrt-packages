@@ -1,0 +1,272 @@
+[
+  {
+    "id": "0",
+    "source": "srpm",
+    "file": "gcc16-hack.patch",
+    "sha256": "7dfec5d2c6eae20cad8c28eaea9a48e35bbe933999de7115a5d40c870d0fd70a",
+    "condition": "always",
+    "cwd": ".",
+    "strip": 0,
+    "offsets": [
+      ["libada/Makefile.in", 1, 2],
+      ["libada/Makefile.in", 2, 3],
+      ["config-ml.in", 1, 32],
+      ["libcpp/macro.cc", 1, 19],
+      ["libcpp/macro.cc", 2, 19],
+      ["libcpp/macro.cc", 3, 19]
+    ],
+    "reason": "保留 Fedora 的 libcpp 诊断和多库参数。Ada 的 lib64 假设在 03C 接入前复核。"
+  },
+  {
+    "id": "2",
+    "source": "srpm",
+    "file": "gcc16-sparc-config-detection.patch",
+    "sha256": "afe81e97918759c4f08d683b8074358157361980010b6ae21b4068136d41b33e",
+    "condition": "always",
+    "cwd": ".",
+    "strip": 0,
+    "offsets": [
+      ["gcc/config.gcc", 1, 199],
+      ["gcc/config.gcc", 2, 198],
+      ["libgcc/config.host", 1, 456],
+      ["libgcc/config.host", 2, 456]
+    ],
+    "reason": "与 Fedora 公共源码保持一致，SPARC 分支对 x86_64 不生效。"
+  },
+  {
+    "id": "3",
+    "source": "srpm",
+    "file": "gcc16-libgomp-omp_h-multilib.patch",
+    "sha256": "58837a6070cbaab4a5453843d4ce12f595948129c04c78af272aefce7c15573d",
+    "condition": "always",
+    "cwd": ".",
+    "strip": 0,
+    "offsets": [
+      ["libgomp/omp.h.in", 1, 10]
+    ],
+    "reason": "保留跨字长可共享的 OpenMP 头文件。"
+  },
+  {
+    "id": "4",
+    "source": "srpm",
+    "file": "gcc16-libtool-no-rpath.patch",
+    "sha256": "c9e76d66e24dd9e5b1b38661dac119e12e2ba6105cf74fa23c6bc4a4ac7d9c27",
+    "condition": "always",
+    "cwd": ".",
+    "strip": 0,
+    "offsets": [
+      ["ltmain.sh", 1, 1731],
+      ["ltmain.sh", 2, 1749],
+      ["ltmain.sh", 3, 1751]
+    ],
+    "reason": "避免 libtool 写入宿主库搜索路径。"
+  },
+  {
+    "id": "5",
+    "source": "srpm",
+    "file": "gcc16-isl-dl.patch",
+    "sha256": "64f59d5b55d9cce0c2ee9adadf26ab6e6e6337055d9cb1e89c3930e14fd03b70",
+    "condition": "isl",
+    "cwd": ".",
+    "strip": 0,
+    "offsets": [
+      ["gcc/Makefile.in", 1, 96],
+      ["gcc/Makefile.in", 2, 449],
+      ["gcc/graphite.cc", 3, 2],
+      ["gcc/toplev.cc", 1, 2],
+      ["gcc/toplev.cc", 2, 3]
+    ],
+    "reason": "Graphite 动态解析 ISL 接口。"
+  },
+  {
+    "id": "6",
+    "source": "srpm",
+    "file": "gcc16-isl-dl2.patch",
+    "sha256": "3f46bdf4ce0fe3a849a96a390ed4693fecd6913831a3c43e2d3f0a3f97d07afe",
+    "condition": "isl",
+    "cwd": ".",
+    "strip": 0,
+    "offsets": [
+      ["gcc/toplev.cc", 1, 2],
+      ["gcc/toplev.cc", 2, 14],
+      ["gcc/graphite.cc", 1, 1]
+    ],
+    "reason": "在 GCC 私有目录定位 libisl.so.23。"
+  },
+  {
+    "id": "7",
+    "source": "srpm",
+    "file": "gcc16-libstdc++-docs.patch",
+    "sha256": "0f5f5016e6e4f53eae9cf1e25c8c05909ac7cd827bae50e47cae496b0165c42c",
+    "condition": "libstdcxx_docs",
+    "cwd": ".",
+    "strip": 0,
+    "offsets": [
+      ["libstdc++-v3/doc/html/index.html", 1, -1]
+    ],
+    "reason": "仅生成 libstdc++ 文档时调整 HTML 链接，当前不生成。"
+  },
+  {
+    "id": "8",
+    "source": "srpm",
+    "file": "gcc16-no-add-needed.patch",
+    "sha256": "d5ce974194d39f3f71e4eb985affd96be060160e3c468423cdca4bb7a5ec77e2",
+    "condition": "always",
+    "cwd": ".",
+    "strip": 0,
+    "offsets": [
+      ["gcc/config/alpha/elf.h", 1, -26]
+    ],
+    "reason": "链接器使用 --no-add-needed，避免隐式传递依赖。"
+  },
+  {
+    "id": "9",
+    "source": "srpm",
+    "file": "gcc16-Wno-format-security.patch",
+    "sha256": "cfe05464f0f7658d82be2a712a6c36ab2e35942c5c55255e1170da019b9f1ea4",
+    "condition": "always",
+    "cwd": ".",
+    "strip": 0,
+    "offsets": [
+      ["gcc/configure.ac", 1, 10],
+      ["gcc/configure", 1, 111],
+      ["Makefile.tpl", 1, 14],
+      ["Makefile.in", 1, 14]
+    ],
+    "reason": "保留语言前端对格式告警选项的过滤。"
+  },
+  {
+    "id": "10",
+    "source": "srpm",
+    "file": "gcc16-rh1574936.patch",
+    "sha256": "ddfd933e40f56754794b35342312a8f3671a30a11420dd6e06488d9d6d927aa6",
+    "condition": "fedora>=29",
+    "cwd": ".",
+    "strip": 0,
+    "offsets": [],
+    "reason": "按 Fedora 45 规则补齐 libgcc 与 CRT 汇编构建注记。"
+  },
+  {
+    "id": "11",
+    "source": "srpm",
+    "file": "gcc16-d-shared-libphobos.patch",
+    "sha256": "04ca71b4b88d77972c519176b69c1a9ee742e775dce3e439835b5b0bd6c2265d",
+    "condition": "always",
+    "cwd": ".",
+    "strip": 0,
+    "offsets": [
+      ["gcc/d/d-spec.cc", 1, 18]
+    ],
+    "reason": "保留 D 前端默认动态链接 libphobos 的规则，03C 启用前端。"
+  },
+  {
+    "id": "12",
+    "source": "srpm",
+    "file": "gcc16-pr119006.patch",
+    "sha256": "767a979efa3144872223fd56205780e5176802363ed6e542e1e628188a162c3c",
+    "condition": "always",
+    "cwd": ".",
+    "strip": 0,
+    "offsets": [],
+    "reason": "保留 IPA ICF 地址比较修复与回归用例。"
+  },
+  {
+    "id": "50",
+    "source": "srpm",
+    "file": "isl-rh2155127.patch",
+    "sha256": "71b4c07e8eb7eb0631bfedd428a16a7c888966e6e90eb661d8c958fab9e33894",
+    "condition": "isl",
+    "cwd": ".",
+    "strip": 0,
+    "offsets": [],
+    "reason": "修复随包 ISL 的构建编译器检测。"
+  },
+  {
+    "id": "100",
+    "source": "srpm",
+    "file": "gcc16-fortran-fdec-duplicates.patch",
+    "sha256": "a109147819a819717e8516e70a5d60130e3b335181c96cdf50a246b6c1440ad2",
+    "condition": "rhel>=9",
+    "cwd": ".",
+    "strip": 1,
+    "offsets": [],
+    "reason": "仅适用于 RHEL 的 Fortran DEC 兼容扩展。"
+  },
+  {
+    "id": "010",
+    "source": "feed",
+    "file": "patches-15.x/010-documentation.patch",
+    "sha256": "f7bce0b1012779b1066ed4cd04ff01ca8c3ecb95d73a33733cbe39c53a9d8a72",
+    "condition": "always",
+    "cwd": ".",
+    "strip": 1,
+    "offsets": [
+      ["gcc/Makefile.in", 1, 109]
+    ],
+    "reason": "保留精简构建根无需生成 Info 的规则。"
+  },
+  {
+    "id": "820",
+    "source": "feed",
+    "file": "patches-15.x/820-libgcc_pic.patch",
+    "sha256": "080476610755204becd0fad1e26f8b913394f2feebfe0ca3ca25a554aa7caa81",
+    "condition": "always",
+    "cwd": ".",
+    "strip": 1,
+    "offsets": [
+      ["libgcc/Makefile.in", 1, 1],
+      ["libgcc/Makefile.in", 2, 1],
+      ["libgcc/Makefile.in", 3, 1]
+    ],
+    "reason": "保留已有 libgcc_pic.a 接口。"
+  },
+  {
+    "id": "850",
+    "source": "feed",
+    "file": "patches-15.x/850-use_shared_libgcc.patch",
+    "sha256": "61ca47ec64ba6daef90a51d5f35e280503aadc475b4353e7e7ebbb77f93d5a3a",
+    "condition": "always",
+    "cwd": ".",
+    "strip": 1,
+    "offsets": [
+      ["gcc/config/arm/linux-eabi.h", 1, -5]
+    ],
+    "reason": "保留 Linux 动态 libgcc 选择和符号导出，静态链接仍使用归档。"
+  },
+  {
+    "id": "990",
+    "source": "feed",
+    "file": "patches-15.x/990-libstdc++-ostream-disable-exceptions-inline.patch",
+    "sha256": "f38362b9deb1a1f3f00d69cd3c74626292880240aaf10b254018e481ab308be5",
+    "condition": "always",
+    "cwd": ".",
+    "strip": 1,
+    "offsets": [],
+    "reason": "ostream 的内部 RAII 成员仍缺 always_inline，保留 Boost.Log 链接修复。"
+  },
+  {
+    "id": "991",
+    "source": "feed",
+    "file": "patches-15.x/991-remap-lto-compilation-directory.patch",
+    "sha256": "ca39df6ac9d8a86a5d2805799ba74b730d69e0d340bdd7dc576217a6373ce0b3",
+    "condition": "always",
+    "cwd": ".",
+    "strip": 1,
+    "offsets": [],
+    "reason": "LTO 仍直接写入 get_src_pwd()，保留路径重映射。"
+  },
+  {
+    "id": "handoff",
+    "source": "feed",
+    "file": "host-gcc-handoff.patch",
+    "sha256": "4d28c0cc8156d8909f8489f62f85f026bdaa9d1043fcc1090239c6f9e354e7a9",
+    "condition": "m2",
+    "cwd": ".",
+    "strip": 1,
+    "offsets": [
+      ["Makefile.in", 1, 595],
+      ["Makefile.in", 2, 595]
+    ],
+    "reason": "只允许显式构建 Stage 1，后续 bubble 验证 CRT 和编译器交接。"
+  }
+]
