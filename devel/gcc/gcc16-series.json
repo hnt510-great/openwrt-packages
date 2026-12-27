@@ -15,7 +15,7 @@
       ["libcpp/macro.cc", 2, 19],
       ["libcpp/macro.cc", 3, 19]
     ],
-    "reason": "保留 Fedora 的 libcpp 诊断和多库参数。Ada 的 lib64 假设在 03C 接入前复核。"
+    "reason": "保留 Fedora 的 libcpp 诊断和多库参数。M2 准备时将 Ada 的 lib64 判断适配为默认的 lib。"
   },
   {
     "id": "2",

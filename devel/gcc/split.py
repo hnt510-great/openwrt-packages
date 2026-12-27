@@ -20,8 +20,13 @@ def files(directory):
             if p.is_symlink() or p.is_file()}
 
 
-def split(source, output, target, version):
+def split(source, output, target, version, *, full=False, bootstrap=False):
+    if full:
+        import full as extras
+        if version != '16':
+            raise ValueError('Full toolchain requires GCC 16')
     private = f'usr/lib/gcc/{target}/{version}'
+    i686 = 'gcc-stage3-i686'
     inputs = files(source)
     assigned = {}
     owners = {}
@@ -63,9 +68,18 @@ def split(source, output, target, version):
         assign(f'{private}/{name}')
     for directory in ('include', 'include-fixed', 'install-tools', 'plugin/include'):
         for name in files(source / private / directory):
-            assign(f'{private}/{directory}/{name}')
+            owner = 'gcc'
+            if bootstrap and directory == 'include' and name.split('/')[0] in (
+                    'objc', 'd', 'ISO_Fortran_binding.h', 'sanitizer'):
+                continue
+            if full and directory == 'include':
+                owner = extras.HEADERS.get(name.split('/')[0], owner)
+            assign(f'{private}/{directory}/{name}', owner)
     for name in files(source / 'usr/include/c++' / version):
-        assign(f'usr/include/c++/{version}/{name}')
+        owner = 'gcc'
+        if (full or bootstrap) and name.startswith(f'{target}/32/'):
+            owner = i686 if bootstrap else 'gcc-multilib'
+        assign(f'usr/include/c++/{version}/{name}', owner)
     for plugin in ('libcc1plugin', 'libcp1plugin'):
         for suffix in ('.la', '.so', '.so.0', '.so.0.0.0'):
             assign(f'{private}/plugin/{plugin}{suffix}')
@@ -94,7 +108,22 @@ def split(source, output, target, version):
     if f'usr/include/c++/{version}/iostream' not in assigned:
         raise ValueError('Missing C++ headers')
 
-    for name in inputs - assigned.keys():
+    if bootstrap:
+        for item in ('crtoffloadbegin.o', 'crtoffloadend.o', 'crtoffloadtable.o',
+                     'crtoffloadtableS.o', 'libisl.so.23'):
+            assign(f'{private}/{item}')
+        for item in ('crtbegin.o', 'crtbeginS.o', 'crtbeginT.o', 'crtend.o', 'crtendS.o',
+                     'libgcc.a', 'libgcc_eh.a', 'libgcc_pic.a'):
+            assign(f'{private}/32/{item}', i686)
+        # g++ injects -latomic_asneeded even for glibc's empty link test.
+        for item in ('libgcc_s.so', 'libgcc_s.so.1', 'libstdc++.so', 'libstdc++.so.6',
+                     'libstdc++.a', 'libsupc++.a', 'libatomic.a', 'libatomic_asneeded.so',
+                     'libatomic_asneeded.a'):
+            assign(f'usr/lib32/{item}', i686)
+        assign(f"usr/lib32/{(source / 'usr/lib32/libstdc++.so.6').readlink()}", i686)
+    if full:
+        extras.partition(source, inputs, assigned, assign, pruned, private, target)
+    for name in inputs - assigned.keys() - pruned.keys():
         if name.startswith(('usr/share/man/', 'usr/share/gcc-')) or name.endswith('-gdb.py'):
             pruned[name] = 'documentation or debugger support'
         elif name.startswith(('usr/lib/libitm.', 'usr/lib/libcc1.')):
@@ -103,7 +132,7 @@ def split(source, output, target, version):
                 Path(name).parent == Path('usr/lib') and name.endswith('.la')):
             pruned[name] = 'unused development metadata'
     unknown = sorted(inputs - assigned.keys() - pruned.keys())
-    if unknown:
+    if unknown and not bootstrap:
         raise ValueError(f'Unassigned GCC inputs: {unknown}')
 
     for dest, link in (('usr/bin/cc', 'gcc'),
@@ -127,13 +156,25 @@ def split(source, output, target, version):
     if script.is_symlink():
         raise ValueError('Expected libgcc_s.so linker script')
     script.write_bytes(script.read_bytes().replace(b'/usr/lib/', b'').replace(b'/lib/', b''))
+    if full:
+        script32 = output / 'gcc-multilib' / private / '32/libgcc_s.so'
+        if script32.is_symlink():
+            raise ValueError('Expected i686 libgcc_s.so linker script')
+        script32.write_bytes(script32.read_bytes().replace(b'/usr/lib32/', b'').replace(b'/lib32/', b''))
+        import posixpath
+        for dest, link in links.items():
+            if posixpath.normpath(posixpath.join(posixpath.dirname(dest), link)) not in owners:
+                raise ValueError(f'Unresolved GCC link: {dest} -> {link}')
     for package in set(owners.values()):
         expected = {name for name, owner in owners.items() if owner == package}
         if files(output / package) != expected:
             raise ValueError(f'Incomplete GCC package: {package}')
     report = dict(assigned=assigned, owners=owners, pruned=pruned, links=links)
+    if bootstrap:
+        report['deferred'] = unknown
     (output / 'manifest.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
 
 
 if __name__ == '__main__':
-    split(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], sys.argv[4])
+    split(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], sys.argv[4],
+          full=sys.argv[5:] == ['--full'], bootstrap=sys.argv[5:] == ['--bootstrap'])

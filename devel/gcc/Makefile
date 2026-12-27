@@ -21,7 +21,13 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=gcc
+SCAN_DEPS = full.mk
 include $(TOPDIR)/toolchain/gcc/source.mk
+# Metadata scans run before the selected .config is loaded.
+ifeq ($(DUMP)$(PKG_VERSION),1)
+  PKG_VERSION:=16.2.1
+  GCC_MAJOR_VERSION:=16
+endif
 
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),$(if $(filter 13 14 15,$(GCC_MAJOR_VERSION)),2,1))
 GCC_INSTALL_VERSION:=$(if $(filter 16,$(GCC_MAJOR_VERSION)),$(GCC_MAJOR_VERSION),$(PKG_VERSION))
@@ -187,7 +193,7 @@ define Build/Configure
 	rm -rf $(NATIVE_BUILD_DIR)
 	mkdir -p $(NATIVE_BUILD_DIR)
 	$(NATIVE_GCC_CONFIGURE_RUN) --script ' \
-		$(if $(filter m1,$(NATIVE_BOOTSTRAP_STAGE)),export CC=/work/host-gcc/bin/gcc CXX=/work/host-gcc/bin/g++;) \
+		$(if $(filter m1,$(NATIVE_BOOTSTRAP_STAGE)),$(GCC16_STAGE1_ENV) export CC=/work/host-gcc/bin/gcc CXX=/work/host-gcc/bin/g++;) \
 		../src/configure \
 			--build=x86_64-openwrt-linux-gnu \
 			--host=x86_64-openwrt-linux-gnu \
@@ -196,8 +202,7 @@ define Build/Configure
 			--libdir=/usr/lib \
 			--libexecdir=/usr/lib \
 			$(if $(filter 1,$(NATIVE_GCC_BOOTSTRAP)),--enable-bootstrap --with-build-config=no,--disable-bootstrap) \
-			$(if $(filter 16,$(GCC_MAJOR_VERSION)),--with-gcc-major-version-only --without-isl) \
-			--enable-languages=c,c++ \
+			$(if $(GCC16_FEATURES),$(GCC16_FEATURES),--enable-languages=c,c++ --disable-multilib --disable-libsanitizer --disable-decimal-float) \
 			--enable-shared \
 			--enable-threads=posix \
 			--enable-__cxa_atexit \
@@ -222,17 +227,14 @@ define Build/Configure
 			--enable-libquadmath \
 			--enable-libgomp \
 			--enable-checking=release \
-			--with-arch=x86-64 \
+			$(if $(GCC16_FEATURES),--with-arch_64=x86-64,--with-arch=x86-64) \
 			--with-tune=generic \
 			--with-diagnostics-color=auto-if-env \
 			--with-bugurl=https://dev.openwrt.org/ \
 			--with-pkgversion="$(NATIVE_GCC_PKGVERSION)" \
-			--disable-multilib \
 			--disable-nls \
 			--disable-libssp \
-			--disable-libsanitizer \
 			--disable-libvtv \
-			--disable-decimal-float \
 			--disable-libstdcxx-pch \
 			--disable-werror'
 endef
@@ -260,6 +262,7 @@ define Build/Install
 	rm -rf $(PKG_INSTALL_DIR)
 	mkdir -p $(PKG_INSTALL_DIR)
 	$(NATIVE_PKG_RUN) $(NATIVE_GCC_HANDOFF_ARGS) -- /usr/bin/make DESTDIR=/work/destdir install
+	$(Native/Gcc/InstallIsl)
 	$(INSTALL_DATA) $(NATIVE_BUILD_DIR)/gmp/gmp.h $(PKG_BUILD_DIR)/mpfr/src/mpfr.h $(PKG_BUILD_DIR)/mpc/src/mpc.h \
 		$(PKG_INSTALL_DIR)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/plugin/include/
 	plugin="$(PKG_INSTALL_DIR)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/plugin"; \
@@ -267,7 +270,7 @@ define Build/Install
 		sed -i 's|/work/src/|/usr/src/gcc-$(PKG_VERSION)/|g' "$$$$plugin/gtype.state" "$$$$plugin/include/tm-preds.h" && \
 		sed -i '/^#define __GMP_C/s|/work\([/=]\)|/usr/src/gcc-$(PKG_VERSION)\1|g' "$$$$plugin/include/gmp.h"
 	rm -rf $(PKG_BUILD_DIR)/gcc-packages
-	python3 $(CURDIR)/split.py $(PKG_INSTALL_DIR) $(PKG_BUILD_DIR)/gcc-packages $(REAL_GNU_TARGET_NAME) $(GCC_INSTALL_VERSION)
+	python3 -B $(CURDIR)/split.py $(PKG_INSTALL_DIR) $(PKG_BUILD_DIR)/gcc-packages $(REAL_GNU_TARGET_NAME) $(GCC_INSTALL_VERSION) $(if $(GCC16_FEATURES),$(if $(filter m1,$(NATIVE_BOOTSTRAP_STAGE)),--bootstrap,--full))
 endef
 
 define Native/Gcc/Install
@@ -307,8 +310,23 @@ $(eval $(call BuildPackage,libgomp))
 
 $(eval $(call BuildPackage,gcc))
 
+ifneq ($(and $(GCC16_FEATURES),$(filter m1,$(NATIVE_BOOTSTRAP_STAGE)),$(if $(NATIVE_REPACK_ONLY),$(filter gcc-stage3-i686,$(NATIVE_SELECT_PACKAGES)),1)),)
+  # Private input for glibc32, never selected by Kconfig or the frozen root.
+  define Package/gcc-stage3-i686
+    $(call Package/gcc-runtime/Default)
+    TITLE:=Temporary i686 inputs for glibc
+  endef
+  define Package/gcc-stage3-i686/install
+	$(call Native/Gcc/Install,$(1),gcc-stage3-i686)
+  endef
+  $(eval $(call BuildPackage,gcc-stage3-i686))
+else ifneq ($(GCC16_FEATURES)$(DUMP),)
+  include $(CURDIR)/full.mk
+endif
+
 ifeq ($(NATIVE_BOOTSTRAP_STAGE),m1)
 .PHONY: native-gcc-stage1
 native-gcc-stage1: $(STAMP_CONFIGURED)
-	$(NATIVE_GCC_STAGE1_RUN) --script '/usr/bin/make OPENWRT_BUILD_STAGE1=1 -j$(NATIVE_JOBS) $(foreach flag,$(NATIVE_GCC_FLAG_NAMES),$(flag)="$${$(flag)}") stage1-bubble'
+	$(Native/Gcc/AdaGenerators)
+	$(NATIVE_GCC_STAGE1_RUN) --script '$(GCC16_STAGE1_ENV) /usr/bin/make OPENWRT_BUILD_STAGE1=1 -j$(NATIVE_JOBS) $(foreach flag,$(NATIVE_GCC_FLAG_NAMES),$(flag)="$${$(flag)}") stage1-bubble'
 endif
