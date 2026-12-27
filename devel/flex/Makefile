@@ -7,8 +7,16 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=flex
 PKG_VERSION:=2.7.26
 PKG_RELEASE:=1
-PKG_FIXUP:=autoreconf
-PKG_BUILD_DEPENDS:=autoconf automake libtool bison perl gettext-full
+ifeq ($(NATIVE_BOOTSTRAP_STAGE),m1-host-tools)
+  # Use the release configure and generated scanner before autotools exist.
+  # Restrict recursion like the daily Makefile.am patch, without regenerating it.
+  PATCH_DIR:=patches-m1
+  NATIVE_MAKE_FLAGS:=SUBDIRS=src
+  NATIVE_MAKE_INSTALL_FLAGS:=SUBDIRS=src
+else
+  PKG_FIXUP:=autoreconf
+  PKG_BUILD_DEPENDS:=autoconf automake libtool bison perl gettext-full
+endif
 
 PKG_MAINTAINER:=W. Michael Petullo <mike@flyn.org>
 PKG_LICENSE:=BSD-2-Clause
@@ -43,7 +51,9 @@ define Package/flex-dev
   DEPENDS:=+flex
 endef
 
-NATIVE_TOOL_DEPENDS:=autoconf automake libtool bison perl gettext-tools
+ifneq ($(NATIVE_BOOTSTRAP_STAGE),m1-host-tools)
+  NATIVE_TOOL_DEPENDS:=autoconf automake libtool bison perl gettext-tools
+endif
 NATIVE_CONFIGURE_ARGS += --enable-shared --disable-static --disable-bootstrap --disable-nls
 
 define Package/flex/install
