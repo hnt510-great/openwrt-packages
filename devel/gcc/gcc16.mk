@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Included by toolchain/gcc/source.mk only for the native Fedora source.
-# Keep the GCC 15 Makefile and its M14 fingerprint intact.
 ifneq ($(CONFIG_GCC_USE_VERSION_16),y)
   $(error Native GCC 16 requires a migrated GCC selection)
 endif

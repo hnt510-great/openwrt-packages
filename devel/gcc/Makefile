@@ -23,7 +23,8 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=gcc
 include $(TOPDIR)/toolchain/gcc/source.mk
 
-PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),2)
+PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),$(if $(filter 13 14 15,$(GCC_MAJOR_VERSION)),2,1))
+GCC_INSTALL_VERSION:=$(if $(filter 16,$(GCC_MAJOR_VERSION)),$(GCC_MAJOR_VERSION),$(PKG_VERSION))
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 PKG_CPE_ID:=cpe:/a:gnu:gcc
@@ -51,20 +52,20 @@ define Package/gcc/config
 endef
 
 ifeq ($(CONFIG_INCLUDE_STATIC_LIBC),y)
-	COPY_STATIC_LIBC=cp -a $(TOOLCHAIN_ROOT_DIR)/lib/libc.a $(1)/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)
+	COPY_STATIC_LIBC=cp -a $(TOOLCHAIN_ROOT_DIR)/lib/libc.a $(1)/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)
 endif
 
 ifeq ($(CONFIG_INCLUDE_STATIC_LIBPTHREAD),y)
-	COPY_STATIC_LIBPTHREAD=cp -a $(TOOLCHAIN_ROOT_DIR)/lib/libpthread.a $(1)/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)
+	COPY_STATIC_LIBPTHREAD=cp -a $(TOOLCHAIN_ROOT_DIR)/lib/libpthread.a $(1)/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)
 endif
 
 ifeq ($(CONFIG_INCLUDE_STATIC_LIBSTDC),y)
-	COPY_STATIC_LIBSTDC=cp -a $(TOOLCHAIN_ROOT_DIR)/lib/libstdc++.a $(1)/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)
+	COPY_STATIC_LIBSTDC=cp -a $(TOOLCHAIN_ROOT_DIR)/lib/libstdc++.a $(1)/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)
 endif
 
 ifeq ($(CONFIG_INCLUDE_STATIC_LINK_SPEC),y)
-	INSTALL_STATIC_SPEC=g++ -dumpspecs |sed s/--start-group}\ %G\ %L\ /--start-group}\ %G\ %L\ -lstdc++\ -lgcc_pic\ / >/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/specs
-	REMOVE_STATIC_SPEC=rm /usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/specs
+	INSTALL_STATIC_SPEC=g++ -dumpspecs |sed s/--start-group}\ %G\ %L\ /--start-group}\ %G\ %L\ -lstdc++\ -lgcc_pic\ / >/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/specs
+	REMOVE_STATIC_SPEC=rm /usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/specs
 endif
 
 TARGET_LANGUAGES:="c,c++"
@@ -194,6 +195,7 @@ define Build/Configure
 			--libdir=/usr/lib \
 			--libexecdir=/usr/lib \
 			$(if $(filter 1,$(NATIVE_GCC_BOOTSTRAP)),--enable-bootstrap --with-build-config=no,--disable-bootstrap) \
+			$(if $(filter 16,$(GCC_MAJOR_VERSION)),--with-gcc-major-version-only --without-isl) \
 			--enable-languages=c,c++ \
 			--enable-shared \
 			--enable-threads=posix \
@@ -229,9 +231,6 @@ define Build/Configure
 			--disable-libssp \
 			--disable-libsanitizer \
 			--disable-libvtv \
-			--disable-libmpx \
-			--disable-libmudflap \
-			--disable-libcilkrts \
 			--disable-decimal-float \
 			--disable-libstdcxx-pch \
 			--disable-werror'
@@ -261,8 +260,8 @@ define Build/Install
 	mkdir -p $(PKG_INSTALL_DIR)
 	$(NATIVE_PKG_RUN) $(NATIVE_GCC_HANDOFF_ARGS) -- /usr/bin/make DESTDIR=/work/destdir install
 	$(INSTALL_DATA) $(NATIVE_BUILD_DIR)/gmp/gmp.h $(PKG_BUILD_DIR)/mpfr/src/mpfr.h $(PKG_BUILD_DIR)/mpc/src/mpc.h \
-		$(PKG_INSTALL_DIR)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/plugin/include/
-	plugin="$(PKG_INSTALL_DIR)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/plugin"; \
+		$(PKG_INSTALL_DIR)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/plugin/include/
+	plugin="$(PKG_INSTALL_DIR)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/plugin"; \
 		sed -i "/^dependency_libs=/s| '/usr/lib'/libstdc++\.la||g" "$$$$plugin/libcc1plugin.la" "$$$$plugin/libcp1plugin.la" && \
 		sed -i 's|/work/src/|/usr/src/gcc-$(PKG_VERSION)/|g' "$$$$plugin/gtype.state" "$$$$plugin/include/tm-preds.h" && \
 		sed -i '/^#define __GMP_C/s|/work\([/=]\)|/usr/src/gcc-$(PKG_VERSION)\1|g' "$$$$plugin/include/gmp.h"
@@ -300,7 +299,7 @@ define Package/gcc/install
 		$(REAL_GNU_TARGET_NAME)-gcc \
 		$(REAL_GNU_TARGET_NAME)-g++ \
 		$(REAL_GNU_TARGET_NAME)-c++ \
-		$(REAL_GNU_TARGET_NAME)-gcc-$(PKG_VERSION) \
+		$(REAL_GNU_TARGET_NAME)-gcc-$(GCC_INSTALL_VERSION) \
 		$(REAL_GNU_TARGET_NAME)-gcc-ar \
 		$(REAL_GNU_TARGET_NAME)-gcc-nm \
 		$(REAL_GNU_TARGET_NAME)-gcc-ranlib \
@@ -314,23 +313,23 @@ define Package/gcc/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/c++ $(1)/usr/include/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/gcc $(1)/usr/lib/
 	if [ -f "$(PKG_INSTALL_DIR)/usr/lib/libgcc_s.so" ]; then \
-		$(CP) "$(PKG_INSTALL_DIR)/usr/lib/libgcc_s.so" $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/; \
-		sed -i -e 's,/usr/lib/,,g' -e 's,/lib/,,g' $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/libgcc_s.so; \
+		$(CP) "$(PKG_INSTALL_DIR)/usr/lib/libgcc_s.so" $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/; \
+		sed -i -e 's,/usr/lib/,,g' -e 's,/lib/,,g' $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/libgcc_s.so; \
 	fi
 	if [ -f "$(PKG_INSTALL_DIR)/usr/lib/libgomp.spec" ]; then \
-		$(CP) "$(PKG_INSTALL_DIR)/usr/lib/libgomp.spec" $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/; \
+		$(CP) "$(PKG_INSTALL_DIR)/usr/lib/libgomp.spec" $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/; \
 	fi
 	for a in libstdc++.a libsupc++.a libstdc++exp.a libstdc++fs.a libgomp.a libatomic.a libquadmath.a; do \
 		if [ -f "$(PKG_INSTALL_DIR)/usr/lib/$$$$a" ]; then \
-			$(CP) "$(PKG_INSTALL_DIR)/usr/lib/$$$$a" $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/; \
+			$(CP) "$(PKG_INSTALL_DIR)/usr/lib/$$$$a" $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/; \
 		fi; \
 	done
-	ln -snf ../../../libstdc++.so.6 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/libstdc++.so
-	ln -snf ../../../libatomic.so.1 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/libatomic.so
-	ln -snf ../../../libquadmath.so.0 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/libquadmath.so
-	ln -snf ../../../libgomp.so.1 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/libgomp.so
-	ln -snf ../gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/liblto_plugin.so $(1)/usr/lib/bfd-plugins/liblto_plugin.so
-	rm -f $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(PKG_VERSION)/libcc1*
+	ln -snf ../../../libstdc++.so.6 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/libstdc++.so
+	ln -snf ../../../libatomic.so.1 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/libatomic.so
+	ln -snf ../../../libquadmath.so.0 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/libquadmath.so
+	ln -snf ../../../libgomp.so.1 $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/libgomp.so
+	ln -snf ../gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/liblto_plugin.so $(1)/usr/lib/bfd-plugins/liblto_plugin.so
+	rm -f $(1)/usr/lib/gcc/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/libcc1*
 endef
 
 $(eval $(call BuildPackage,libgcc))
