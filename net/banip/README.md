@@ -61,7 +61,7 @@ For a typical setup these few steps are enough to get banIP up and running — s
 | cinsscore           | suspicious attacker IPs        |    x    |          |                   | [Link](https://cinsscore.com/#list)                          |
 | debl                | fail2ban IP blacklist          |    x    |          |                   | [Link](https://www.blocklist.de)                             |
 | dns                 | public DNS-Server              |         |    x     | tcp, udp: 53, 853 | [Link](https://public-dns.info)                              |
-| doh                 | public DoH-Server              |         |    x     | tcp, udp: 80, 443 | [Link](https://github.com/dibdot/DoH-IP-blocklists)          |
+| doh                 | public DoH/DNSCrypt-Server     |         |    x     | tcp, udp: 443, 5443, 8443 | [Link](https://github.com/dibdot/DoH-IP-blocklists)          |
 | dshield             | dshield IP blocklist           |    x    |          |                   | [Link](https://www.dshield.org)                              |
 | etcompromised       | ET compromised hosts           |    x    |          |                   | [Link](https://iplists.firehol.org/?ipset=et_compromised)    |
 | feodo               | feodo tracker                  |    x    |    x     |                   | [Link](https://feodotracker.abuse.ch)                        |
@@ -86,7 +86,7 @@ For a typical setup these few steps are enough to get banIP up and running — s
 | uceprotect1         | spam protection level 1        |    x    |          |                   | [Link](https://www.uceprotect.net/en/index.php)              |
 | uceprotect2         | spam protection level 2        |    x    |          |                   | [Link](https://www.uceprotect.net/en/index.php)              |
 | uceprotect3         | spam protection level 3        |    x    |          |                   | [Link](https://www.uceprotect.net/en/index.php)              |
-| urlhaus             | urlhaus malware IPs            |         |    x     |                   | [Link](https://urlhaus.abuse.ch)                             |
+| urlhaus             | urlhaus malware IPs            |         |    x     |                   | [Link](https://gitlab.com/malware-filter/urlhaus-filter)     |
 | webclient           | malware related IPs            |         |    x     |                   | [Link](https://iplists.firehol.org/?ipset=firehol_webclient) |
 | voip                | VoIP fraud blocklist           |    x    |          |                   | [Link](https://voipbl.org)                                   |
 | vpn                 | vpn IPs                        |    x    |    x     |                   | [Link](https://github.com/X4BNet/lists_vpn)                  |
@@ -243,7 +243,7 @@ The `report` sub-command accepts an output mode: `text` (default, human-readable
 | ban_region              | list   | -                             | Regional Internet Registry (RIR) country selection. Supported regions are: AFRINIC, ARIN, APNIC, LACNIC and RIPE  |
 | ban_country             | list   | -                             | country iso codes for the `country` feed, e.g. `ru`                                                               |
 | ban_countrysplit        | option | -                             | the selected countries are stored in separate Sets                                                                |
-| ban_authkey             | option | -                             | auth-key for feeds with an `{authkey}` URL placeholder, e.g. the abuse.ch key for `urlhaus` and `threatfox`       |
+| ban_authkey             | option | -                             | auth-key for feeds with an `{authkey}` URL placeholder, e.g. the abuse.ch key for `threatfox`                     |
 | ban_blockpolicy         | option | drop                          | `drop` packets silently on input and forwardwan chains or actively `reject` the traffic                           |
 | ban_feedin              | list   | -                             | limit the selected feeds to the inbound chain (wan-input and wan-forward)                                         |
 | ban_feedout             | list   | -                             | limit the selected feeds to the outbound chain (lan-forward)                                                      |
@@ -282,25 +282,25 @@ The `report` sub-command accepts an output mode: `text` (default, human-readable
     auto-added IPs to allowlist: 0
     auto-added IPs to blocklist: 0
 
-    Set                  | Count        | Inbound (packets)     | Outbound (packets)    | Port/Protocol         | Elements (max. 50)
-    ---------------------+--------------+-----------------------+-----------------------+-----------------------+------------------------
-    allowlist.v4         | 1            | ON: 0                 | ON: 0                 | -                     |
-    allowlist.v4MAC      | 0            | -                     | ON: 0                 | -                     |
-    allowlist.v6         | 1            | ON: 0                 | ON: 0                 | -                     |
-    allowlist.v6MAC      | 0            | -                     | ON: 0                 | -                     |
-    blocklist.v4         | 7            | ON: 358               | ON: 812               | -                     | 5.187.35.0, 20.160.0.0,
-                         |              |                       |                       |                       | 45.135.232.0, 91.202.233
-                         |              |                       |                       |                       | .0
-    blocklist.v4MAC      | 0            | -                     | ON: 0                 | -                     |
-    blocklist.v6         | 0            | ON: 4                 | ON: 0                 | -                     |
-    blocklist.v6MAC      | 0            | -                     | ON: 0                 | -                     |
-    dns.v4               | 95493        | -                     | ON: 2039              | tcp, udp: 53, 853     | 8.8.8.8
-    dns.v6               | 251          | -                     | ON: 0                 | tcp, udp: 53, 853     |
-    doh.v4               | 1663         | -                     | ON: 0                 | tcp, udp: 80, 443     |
-    doh.v6               | 1204         | -                     | ON: 0                 | tcp, udp: 80, 443     |
-    hagezi.v4            | 39535        | -                     | ON: 0                 | -                     |
-    ---------------------+--------------+-----------------------+-----------------------+-----------------------+------------------------
-    13                   | 138155       | 4 (362)               | 13 (2851)             | 8                     | 5
+    Set                  | Count        | Inbound (packets)     | Outbound (packets)    | Port/Protocol             | Elements (max. 50)
+    ---------------------+--------------+-----------------------+-----------------------+---------------------------+------------------------
+    allowlist.v4         | 1            | ON: 0                 | ON: 0                 | -                         |
+    allowlist.v4MAC      | 0            | -                     | ON: 0                 | -                         |
+    allowlist.v6         | 1            | ON: 0                 | ON: 0                 | -                         |
+    allowlist.v6MAC      | 0            | -                     | ON: 0                 | -                         |
+    blocklist.v4         | 7            | ON: 358               | ON: 812               | -                         | 5.187.35.0, 20.160.0.0,
+                         |              |                       |                       |                           | 45.135.232.0, 91.202.233
+                         |              |                       |                       |                           | .0
+    blocklist.v4MAC      | 0            | -                     | ON: 0                 | -                         |
+    blocklist.v6         | 0            | ON: 4                 | ON: 0                 | -                         |
+    blocklist.v6MAC      | 0            | -                     | ON: 0                 | -                         |
+    dns.v4               | 95493        | -                     | ON: 2039              | tcp, udp: 53, 853         | 8.8.8.8
+    dns.v6               | 251          | -                     | ON: 0                 | tcp, udp: 53, 853         |
+    doh.v4               | 1663         | -                     | ON: 0                 | tcp, udp: 443, 5443, 8443 |
+    doh.v6               | 1204         | -                     | ON: 0                 | tcp, udp: 443, 5443, 8443 |
+    hagezi.v4            | 39535        | -                     | ON: 0                 | -                         |
+    ---------------------+--------------+-----------------------+-----------------------+---------------------------+------------------------
+    13                   | 138155       | 4 (362)               | 13 (2851)             | 10                        | 5
 ```
 
 **banIP runtime information**  
@@ -476,7 +476,7 @@ With `ban_autoblocksubnet` the RDAP range of an offending address must contain t
 Elements added by the log monitor, including the RDAP ranges of an offending address, expire after `ban_nftexpiry`, but every new hit within an existing range resets its timeout. As the Sets use `auto-merge`, overlapping or adjacent ranges are also combined into a single larger element. A network under continuous attack can therefore stay in the blocklist far beyond the configured expiry and grow over time - this is intended behaviour, not a stale entry.
 Depending on the options `ban_autoallowlist` and `ban_autoallowuplink` the uplink subnet or the uplink IP will be added automatically to local allowlist.
 Entries in CIDR notation always refer to the whole network - set host bits are masked by nftables, e.g. `192.168.1.5/24` ends up as `192.168.1.0/24` in the Set and `2001:db8::e65f:1:2:3/64` as `2001:db8::/64`. To allow or block a single host omit the prefix length or use /32 resp. /128.
-Furthermore, you can reference external Allowlist URLs with additional IPv4 and IPv6 feeds (see `ban_allowurl`).
+Furthermore, you can reference external Allowlist URLs with additional IPv4 and IPv6 feeds (see `ban_allowurl`). A missing list (HTTP 404) is skipped, on any other download error banIP falls back to the last backup of the external allowlists.
 Both local lists also accept domain names as input to allow IP filtering based on these names. The corresponding IPs (IPv4 & IPv6) will be extracted and added to the Sets.
 
 **Allowlist-only mode**  
@@ -642,8 +642,8 @@ A feed is a single JSON object, keyed by a unique feed name (no spaces, no speci
 		"url_6": "https://raw.githubusercontent.com/dibdot/DoH-IP-blocklists/master/doh-ipv6_confirmed.txt",
 		"rule": "feed 1",
 		"chain": "out",
-		"descr": "public DoH-Server",
-		"flag": "tcp udp 80 443"
+		"descr": "public DoH/DNSCrypt-Server",
+		"flag": "tcp udp 443 5443 8443"
 	},
 	[...]
 ```
@@ -667,7 +667,19 @@ Each address family is fetched and processed independently. Three cases:
 * separate IPv4 and IPv6 files: set both to their respective URLs (e.g. `doh`, `spamhaus`)
 * a single dual-stack file that mixes v4 and v6 entries: point both `url_4` and `url_6` at that same URL. banIP fetches it only once and process it for each family and the per-family regex extracts the matching addresses; the non-matching lines are simply ignored. (e.g. `threatview`, which ships v4 and v6 in one file).
 
-The `country` and `asn` feeds are special: banIP fetches one file per selected country code / ASN, so their URLs are templates. The placeholder is replaced by the configured value as-is, so country codes have to be lowercase, just like in banip.countries. The placeholder `{country}` is replaced by the lowercase ISO country code, `{asn}` by the bare AS number, e.g. `https://www.ipdeny.com/ipblocks/data/aggregated/{country}-aggregated.zone` or `https://asn.ipinfo.app/api/text/list/AS{asn}`. A URL without placeholder is treated as a base path and gets the legacy suffix appended (`<cc>-aggregated.zone` resp. `AS<asn>`), so older custom feed files keep working. The placeholder can sit anywhere in the URL, which allows to switch the country source to a differently structured one. Example for a GeoLite2-based alternative, which ships IPv4 and IPv6 in one file per country:
+The `country` and `asn` feeds are special: banIP fetches one file per selected country code / ASN, so their URLs are templates. The placeholder is replaced by the configured value as-is, so country codes have to be lowercase, just like in banip.countries. The placeholder `{country}` is replaced by the lowercase ISO country code, `{asn}` by the bare AS number, e.g. `https://www.ipdeny.com/ipblocks/data/aggregated/{country}-aggregated.zone` or `https://asn.ipinfo.app/api/text/list/AS{asn}`. A URL without placeholder is treated as a base path and gets the legacy suffix appended (`<cc>-aggregated.zone` resp. `AS<asn>`), so older custom feed files keep working. The placeholder can sit anywhere in the URL, which allows to switch the country source to a differently structured one. Example for an alternative which is based on RIR allocations as well and ships separate, aggregated IPv4 and IPv6 files (updated daily, CC0 1.0, hosted on GitHub):
+
+```json
+	"country":{
+		"url_4": "https://raw.githubusercontent.com/ipverse/country-ip-blocks/master/country/{country}/ipv4-aggregated.txt",
+		"url_6": "https://raw.githubusercontent.com/ipverse/country-ip-blocks/master/country/{country}/ipv6-aggregated.txt",
+		"rule": "feed 1",
+		"chain": "in",
+		"descr": "country blocks (ipverse)"
+	},
+```
+
+Example for a GeoLite2-based alternative, which ships IPv4 and IPv6 in one file per country:
 
 ```json
 	"country":{
@@ -683,7 +695,17 @@ Pointing `url_4` and `url_6` at the same file is the dual-stack case described a
 
 Keep in mind that alternative sources come with their own license terms, which you have to check yourself, and that they differ in semantics (geolocation vs. RIR allocation), granularity (set sizes and memory footprint may grow considerably) and code coverage (a missing country file only logs a download failure for that code).
 
-Some feed sources require a personal API or auth-key in the download URL. Set the key with the `ban_authkey` option (LuCI: Feed Selection tab), banIP replaces the `{authkey}` placeholder in the feed URL with this key, so it can be used in custom feeds as well. As long as no valid key is set (allowed characters: `A-Z a-z 0-9 _ -`), feeds with this placeholder are skipped with an info message in the log. Download utilities may print the full URL in the debug error log, so banIP masks the key there as `<authkey>`. Only one key is supported, so all feeds with this placeholder share it. The shipped `urlhaus` and `threatfox` feeds use this mechanism and require a free abuse.ch Auth-Key, available at https://auth.abuse.ch - one key works for both.
+Some feed sources require a personal API or auth-key in the download URL. Set the key with the `ban_authkey` option (LuCI: Feed Selection tab), banIP replaces the `{authkey}` placeholder in the feed URL with this key, so it can be used in custom feeds as well. As long as no valid key is set (allowed characters: `A-Z a-z 0-9 _ -`), feeds with this placeholder are skipped with an info message in the log. Download utilities may print the full URL in the debug error log, so banIP masks the key there as `<authkey>`. Only one key is supported, so all feeds with this placeholder share it. The shipped `threatfox` feed uses this mechanism and requires a free abuse.ch Auth-Key, available at https://auth.abuse.ch.
+The `urlhaus` feed doesn't need a key, it uses the prepared IP list of the malware-filter project (online URLs only, updated twice a day), as the exports of abuse.ch contain full URLs and are very large. To use the abuse.ch export directly, define a custom feed with the same key:
+
+```json
+	"urlhaus":{
+		"url_4": "https://urlhaus-api.abuse.ch/v2/files/exports/{authkey}/urls_recent.txt",
+		"rule": "feed 4 /|:",
+		"chain": "out",
+		"descr": "urlhaus malware IPs (abuse.ch)"
+	},
+```
 
 **The `rule` field**  
 The rule consists of max. 4 individual, space separated parameters:
@@ -707,7 +729,7 @@ A space separated list of extra options:
 * `gz`: the source is gzip-compressed and will be decompressed before parsing (e.g. `backscatterer`, `ipthreat`, `uceprotect*`)
 * protocol/port limitation — one or both of `tcp` / `udp` followed by one or more destination ports or port ranges. This restricts the feed's rules to those destination ports, which is mainly useful for outbound feeds to cut false positives.  
 Examples:  
-  * `tcp udp 80 443`: limit to HTTP/HTTPS (e.g. `doh`)
+  * `tcp udp 443 5443 8443`: limit to DNS-over-HTTPS and DNSCrypt (e.g. `doh`)
   * `tcp udp 53 853`: limit to plain DNS and DNS-over-TLS (e.g. `dns`)
   * `tcp 22`: limit to SSH
   * `tcp 5060-5061 udp 5060`: mix of single ports and ranges

@@ -10,7 +10,8 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=qemu
 PKG_VERSION:=11.1.3
-PKG_RELEASE:=1
+PKG_RELEASE:=3
+
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://download.qemu.org/
 PKG_HASH:=5a8289c7940dc77d3873c81a6c29ba3afe1446fc9d36e77fa1658cdbecb84b22
@@ -378,64 +379,69 @@ NATIVE_CONFIGURE_ARGS = --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc \
 	--host-cc=/usr/bin/gcc --disable-fortify-source --disable-stack-protector
 
 # VHost features
-NATIVE_CONFIGURE_ARGS +=			\
-	--enable-vhost-crypto		\
-	--enable-vhost-kernel		\
-	--enable-vhost-net		\
-	--enable-vhost-user		\
-	--enable-vhost-user-blk-server	\
-	--enable-vhost-vdpa		\
+NATIVE_CONFIGURE_ARGS += \
+	--enable-vhost-crypto \
+	--enable-vhost-kernel \
+	--enable-vhost-net \
+	--enable-vhost-user \
+	--enable-vhost-user-blk-server \
+	--enable-vhost-vdpa
 
 # Image formats support
-NATIVE_CONFIGURE_ARGS +=			\
-	--disable-bochs			\
-	--disable-cloop			\
-	--disable-dmg			\
-	--disable-qcow1			\
-	--disable-vdi			\
-	--disable-vvfat			\
-	--disable-qed			\
-	--disable-parallels		\
+NATIVE_CONFIGURE_ARGS += \
+	--disable-bochs \
+	--disable-cloop \
+	--disable-dmg \
+	--disable-parallels \
+	--disable-qcow1 \
+	--disable-qed \
+	--disable-vdi \
+	--disable-vhdx \
+	--disable-vmdk \
+	--disable-vpc \
+	--disable-vvfat
 
 # system/user-mode emulation
-NATIVE_CONFIGURE_ARGS +=			\
-	--disable-user			\
-	--disable-bsd-user		\
-	--disable-linux-user		\
-	--enable-system			\
+NATIVE_CONFIGURE_ARGS += \
+	--enable-system \
+	--disable-bsd-user \
+	--disable-linux-user \
+	--disable-user
 
 # accel
-NATIVE_CONFIGURE_ARGS +=			\
-	--disable-hvf			\
-	--disable-whpx			\
-	--disable-xen			\
-	--enable-kvm			\
-	--enable-tcg			\
+NATIVE_CONFIGURE_ARGS += \
+	--enable-kvm \
+	--enable-tcg \
+	--disable-hvf \
+	--disable-mshv \
+	--disable-nitro \
+	--disable-whpx \
+	--disable-xen
 
 # UI
-NATIVE_CONFIGURE_ARGS +=			\
-	--disable-cocoa			\
-	--disable-gtk			\
-	--disable-sdl			\
-	--disable-sdl-image		\
-	--$(if $(CONFIG_QEMU_UI_SPICE),enable,disable)-spice			\
-	--$(if $(CONFIG_QEMU_VIRGLRENDERER),enable,disable)-virglrenderer		\
-	--$(if $(CONFIG_QEMU_UI_VNC),enable,disable)-vnc			\
-	--$(if $(CONFIG_QEMU_UI_VNC_JPEG),enable,disable)-vnc-jpeg		\
-	--$(if $(CONFIG_QEMU_UI_VNC_SASL),enable,disable)-vnc-sasl		\
-	--disable-dbus-display		\
-	--disable-vte			\
-	--enable-curses			\
-	--enable-iconv			\
+NATIVE_CONFIGURE_ARGS += \
+	--enable-curses \
+	--enable-iconv \
+	--disable-cocoa \
+	--disable-dbus-display \
+	--disable-gtk \
+	--disable-sdl \
+	--disable-sdl-image \
+	--$(if $(CONFIG_QEMU_VIRGLRENDERER),enable,disable)-virglrenderer \
+	--disable-vte \
+	--$(if $(CONFIG_QEMU_UI_SPICE),enable,disable)-spice \
+	--$(if $(CONFIG_QEMU_UI_VNC),enable,disable)-vnc \
+	--$(if $(CONFIG_QEMU_UI_VNC_JPEG),enable,disable)-vnc-jpeg \
+	--$(if $(CONFIG_QEMU_UI_VNC_SASL),enable,disable)-vnc-sasl
 
 # Features for performance & no external dependency
-NATIVE_CONFIGURE_ARGS +=			\
-	--enable-coroutine-pool		\
-	--enable-crypto-afalg		\
-	--enable-membarrier		\
-	--enable-replication		\
-	--enable-lto			\
-	--enable-tools			\
+NATIVE_CONFIGURE_ARGS += \
+	--enable-coroutine-pool \
+	--enable-crypto-afalg \
+	--enable-lto \
+	--enable-membarrier \
+	--enable-replication \
+	--enable-tools
 
 # Review configure options not explicitly specified here
 #
@@ -445,75 +451,77 @@ NATIVE_CONFIGURE_ARGS +=			\
 #	  grep -qE "(--enable|--disable)${arg#--disable}" "$openwrt_makefile" || echo "$arg"
 #	done
 #
-NATIVE_CONFIGURE_ARGS +=			\
-	--audio-drv-list=''		\
-	--disable-af-xdp                \
-	--disable-attr			\
-	--disable-auth-pam		\
-	--disable-brlapi		\
-	--disable-bzip2			\
-	--disable-cap-ng		\
-	--disable-capstone		\
-	--disable-containers		\
-	--disable-curl			\
-	--disable-debug-info		\
-	--disable-debug-mutex		\
-	--disable-debug-tcg		\
-	--disable-docs			\
-	--disable-fuse			\
-	--disable-gcrypt		\
-	--disable-download		\
-	--disable-gnutls		\
-	--disable-guest-agent-msi	\
-	--disable-libiscsi		\
-	--disable-libnfs		\
-	--disable-libpmem		\
-	--disable-libssh		\
-	--$(if $(CONFIG_QEMU_DEV_USB),enable,disable)-libusb		\
-	--disable-libkeyutils           \
-	--$(if $(CONFIG_QEMU_LINUX_AIO),enable,disable)-linux-aio	\
-	--$(if $(CONFIG_QEMU_IO_URING),enable,disable)-linux-io-uring	\
-	--disable-lzfse			\
-	--disable-lzo			\
-	--disable-modules		\
-	--disable-module-upgrades	\
-	--disable-mpath			\
-	--disable-netmap		\
-	--disable-nettle		\
-	--disable-numa			\
-	--$(if $(CONFIG_QEMU_OPENGL),enable,disable)-opengl		\
-	--disable-plugins		\
-	--disable-qom-cast-debug	\
-	--disable-rbd			\
-	--disable-rdma			\
-	--disable-rust			\
-	--disable-rutabaga-gfx          \
-	--disable-asan			\
-	--disable-tsan			\
-	--disable-ubsan			\
-	--disable-fuzzing		\
-	--disable-safe-stack		\
-	--$(if $(CONFIG_QEMU_SECCOMP),enable,disable)-seccomp		\
-	--disable-smartcard		\
-	--disable-snappy		\
-	--disable-sparse		\
-	--disable-strip			\
-	--disable-tcg-interpreter	\
-	--$(if $(CONFIG_QEMU_TPM),enable,disable)-tpm		\
-	--disable-usb-redir		\
-	--disable-vde			\
-	--disable-virtfs		\
-	--disable-werror		\
-	--disable-xen-pci-passthrough	\
-	--disable-xkbcommon		\
-	--$(if $(CONFIG_QEMU_ZSTD),enable,disable)-zstd			\
-	--disable-selinux		\
-	--disable-oss			\
-	--disable-alsa			\
-	--$(if $(CONFIG_QEMU_AUDIO_PIPEWIRE),enable,disable)-pipewire	\
-	--disable-pa			\
-	--disable-vduse-blk-export	\
-	--disable-libdw			\
+NATIVE_CONFIGURE_ARGS += \
+	--audio-drv-list='' \
+	--disable-af-xdp \
+	--disable-alsa \
+	--disable-asan \
+	--disable-attr \
+	--disable-auth-pam \
+	--disable-brlapi \
+	--disable-bzip2 \
+	--disable-cap-ng \
+	--disable-capstone \
+	--disable-containers \
+	--disable-curl \
+	--disable-debug-info \
+	--disable-debug-mutex \
+	--disable-debug-tcg \
+	--disable-docs \
+	--disable-fuse \
+	--disable-gcrypt \
+	--disable-fuzzing \
+	--disable-gnutls \
+	--disable-guest-agent-msi \
+	--disable-hv-balloon \
+	--disable-libcbor \
+	--disable-libdw \
+	--disable-libiscsi \
+	--disable-libnfs \
+	--disable-libpmem \
+	--disable-libssh \
+	--disable-libkeyutils \
+	--$(if $(CONFIG_QEMU_LINUX_AIO),enable,disable)-linux-aio \
+	--$(if $(CONFIG_QEMU_IO_URING),enable,disable)-linux-io-uring \
+	--disable-lzfse \
+	--disable-lzo \
+	--disable-modules \
+	--disable-module-upgrades \
+	--disable-mpath \
+	--disable-netmap \
+	--disable-nettle \
+	--disable-numa \
+	--$(if $(CONFIG_QEMU_OPENGL),enable,disable)-opengl \
+	--disable-oss \
+	--disable-pa \
+	--disable-passt \
+	--$(if $(CONFIG_QEMU_AUDIO_PIPEWIRE),enable,disable)-pipewire \
+	--disable-plugins \
+	--disable-qom-cast-debug \
+	--disable-rbd \
+	--disable-rdma \
+	--disable-rust \
+	--disable-rutabaga-gfx \
+	--disable-safe-stack \
+	--disable-selinux \
+	--disable-smartcard \
+	--disable-tsan \
+	--disable-snappy \
+	--disable-sparse \
+	--disable-strip \
+	--disable-tcg-interpreter \
+	--$(if $(CONFIG_QEMU_TPM),enable,disable)-tpm \
+	--disable-ubsan \
+	--disable-usb-redir \
+	--disable-vde \
+	--disable-vduse-blk-export \
+	--disable-virtfs \
+	--disable-werror \
+	--disable-xen-pci-passthrough \
+	--disable-xkbcommon \
+	--$(if $(CONFIG_QEMU_DEV_USB),enable,disable)-libusb \
+	--$(if $(CONFIG_QEMU_SECCOMP),enable,disable)-seccomp \
+	--$(if $(CONFIG_QEMU_ZSTD),enable,disable)-zstd
 
 NATIVE_CONFIGURE_ARGS += --target-list='$(foreach target,$(qemu-target-list),$(if $(CONFIG_PACKAGE_qemu-$(target)),$(target)))'
 NATIVE_CONFIGURE_ARGS += $(if $(CONFIG_PACKAGE_qemu-ga),--enable-guest-agent)
