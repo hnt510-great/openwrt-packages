@@ -19,21 +19,11 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_HOST_ONLY:=1
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-setuptools/host \
-	python-build/host \
-	python-installer/host \
-	python-wheel/host \
-	python-setuptools-scm/host \
-	python-semantic-version/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-wheel python3-setuptools-scm python3-semantic-version
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 include $(INCLUDE_DIR)/rust-values.mk
 
 define Package/python3-setuptools-rust
@@ -43,12 +33,10 @@ define Package/python3-setuptools-rust
   TITLE:=Setuptools Rust extension plugin
   URL:=https://github.com/PyO3/setuptools-rust
   DEPENDS:= \
-    +python3-light \
-    +python3-logging \
+    +python3 \
     +python3-semantic-version \
     +python3-setuptools \
     $(RUST_ARCH_DEPENDS)
-  BUILDONLY:=1
 endef
 
 define Package/python3-setuptools-rust/description
@@ -58,5 +46,3 @@ endef
 
 $(eval $(call Py3Package,python3-setuptools-rust))
 $(eval $(call BuildPackage,python3-setuptools-rust))
-$(eval $(call BuildPackage,python3-setuptools-rust-src))
-$(eval $(call HostBuild))

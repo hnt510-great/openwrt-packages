@@ -25,6 +25,8 @@ PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=lto
 
+NATIVE_DEV_DEPENDS:=libtalloc-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/cifsmount
@@ -39,12 +41,12 @@ endef
 define Package/smbinfo
   SECTION:=net
   CATEGORY:=Network
-  DEPENDS:=+kmod-fs-cifs +libtalloc +python3-light
+  DEPENDS:=+kmod-fs-cifs +libtalloc +python3
   TITLE:=SMB info
   URL:=https://wiki.samba.org/index.php/LinuxCIFS_utils
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-cifsupcall \
 	--disable-cifscreds \
 	--disable-cifsidmap \
@@ -56,15 +58,18 @@ CONFIGURE_ARGS += \
 	--disable-man \
 	--without-libcap
 
-CONFIGURE_ARGS += \
-	ac_cv_lib_cap_ng_capng_clear=no
+NATIVE_EXTRA_CFLAGS += -fPIC -ffunction-sections
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections,--as-needed
 
-TARGET_CFLAGS += $(FPIC) -ffunction-sections -I$(STAGING_DIR)/usr/include
-TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed
+define Package/cifs-utils-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=cifs-utils development files
+endef
 
-define Build/InstallDev
+define Package/cifs-utils-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/include/cifsidmap.h $(1)/usr/include/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/cifsidmap.h $(1)/usr/include/
 endef
 
 define Package/cifsmount/install
@@ -80,3 +85,4 @@ endef
 
 $(eval $(call BuildPackage,cifsmount))
 $(eval $(call BuildPackage,smbinfo))
+$(eval $(call BuildPackage,cifs-utils-dev))

@@ -24,6 +24,8 @@ PKG_CPE_ID:=cpe:/a:memcached:memcached
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libevent2-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/memcached
@@ -43,14 +45,12 @@ define Package/memcached/conffiles
 /etc/config/memcached
 endef
 
-CONFIGURE_ARGS += \
-	--with-libevent=$(STAGING_DIR)/usr/include/libevent \
+NATIVE_CONFIGURE_ARGS += \
+	--with-libevent=/usr \
 	--disable-docs \
 	--disable-dtrace \
 	--disable-coverage \
 	--disable-sasl
-
-CONFIGURE_VARS += ac_cv_c_endian=$(if $(CONFIG_BIG_ENDIAN),big,little)
 
 define Package/memcached/install
 	$(INSTALL_DIR) $(1)/usr/bin

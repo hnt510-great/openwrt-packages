@@ -18,9 +18,9 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE.txt
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -30,7 +30,7 @@ define Package/python3-pytz
   CATEGORY:=Languages
   TITLE:=World timezone definitions, modern and historical
   URL:=https://pythonhosted.org/pytz/
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-pytz/description
@@ -39,4 +39,3 @@ endef
 
 $(eval $(call Py3Package,python3-pytz))
 $(eval $(call BuildPackage,python3-pytz))
-$(eval $(call BuildPackage,python3-pytz-src))

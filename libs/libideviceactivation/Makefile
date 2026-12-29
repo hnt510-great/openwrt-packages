@@ -23,6 +23,8 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libcurl-dev libimobiledevice-dev libplist-dev libxml2-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -48,7 +50,7 @@ define Package/libideviceactivation
   $(call Package/libideviceactivation/Default)
   SECTION:=libs
   CATEGORY:=Libraries
-  DEPENDS:=+libcurl +libimobiledevice +usbmuxd
+  DEPENDS:=+libcurl +libimobiledevice +libplist +libxml2 +usbmuxd
   LICENSE:=LGPL-2.1-or-later
   LICENSE_FILES:=COPYING.LESSER
 endef
@@ -71,17 +73,8 @@ define Package/libideviceactivation-utils/description
   This package contains the libideviceactivation utilities.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	PACKAGE_VERSION=$(PKG_VERSION)
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/libideviceactivation.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libideviceactivation-1.0.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libideviceactivation-1.0.pc $(1)/usr/lib/pkgconfig/
-endef
 
 define Package/libideviceactivation/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -95,3 +88,22 @@ endef
 
 $(eval $(call BuildPackage,libideviceactivation))
 $(eval $(call BuildPackage,libideviceactivation-utils))
+
+define Package/libideviceactivation-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libideviceactivation
+  DEPENDS:=+libideviceactivation +libcurl-dev +libimobiledevice-dev +libplist-dev +libxml2-dev
+endef
+
+define Package/libideviceactivation-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libideviceactivation.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libideviceactivation-1.0.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libideviceactivation-1.0.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libideviceactivation-dev))

@@ -47,7 +47,7 @@ define Package/confuse/description
 	before, but was changed to not confuse with other similar libraries.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
 	--enable-static \
 	--disable-rpath \

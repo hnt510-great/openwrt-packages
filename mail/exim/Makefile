@@ -20,6 +20,11 @@ PKG_CONFIG_DEPENDS:=\
 	CONFIG_EXIM_GNUTLS_DANE \
 	CONFIG_PACKAGE_exim-openssl \
 	CONFIG_PACKAGE_exim-ldap \
+	CONFIG_PACKAGE_exim-lookup-cdb \
+	CONFIG_PACKAGE_exim-lookup-dbmdb \
+	CONFIG_PACKAGE_exim-lookup-dnsdb \
+	CONFIG_PACKAGE_exim-lookup-json \
+	CONFIG_PACKAGE_exim-lookup-passwd \
 	CONFIG_PACKAGE_exim-lookup-mysql \
 	CONFIG_PACKAGE_exim-lookup-pgsql \
 	CONFIG_PACKAGE_exim-lookup-redis \
@@ -27,8 +32,14 @@ PKG_CONFIG_DEPENDS:=\
 
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libcrypt-compat-dev libdb47-dev libpcre2-dev BUILD_NLS:libidn-dev BUILD_NLS:libidn2-dev \
+	PACKAGE_exim-lookup-json:jansson-dev PACKAGE_exim-lookup-mysql:libmariadb-dev \
+	PACKAGE_exim-lookup-pgsql:libpq-dev PACKAGE_exim-lookup-redis:libhiredis-dev PACKAGE_exim-lookup-sqlite:libsqlite3-dev
+NATIVE_DEV_DEPENDS/gnutls:=libgnutls-dev EXIM_GNUTLS_DANE:libgnutls-dane-dev
+NATIVE_DEV_DEPENDS/openssl:=libopenssl-dev
+NATIVE_DEV_DEPENDS/ldap:=libopenssl-dev libsasl2-dev libopenldap-dev
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/nls.mk
 
 LOOKUPS:= \
@@ -133,16 +144,8 @@ endef
 
 $(foreach file,$(LOOKUPS),$(eval $(call LookupGen,$(file))))
 
-define Package/exim/conffiles
-/etc/exim/exim.conf
-endef
-
-HOST_CFLAGS += -std=c99
-TARGET_CFLAGS += $(FPIC) -DNO_IP_OPTIONS -D_FILE_OFFSET_BITS=64 -DNO_EXECINFO
-
-MAKE_VARS += build=Linux-$$(ARCH)
-MAKE_FLAGS += AR="$$(TARGET_AR) r"
-HOST_MAKE_VARS += build=Linux-$$(ARCH)
+NATIVE_EXTRA_CFLAGS+=-fPIC -D_FILE_OFFSET_BITS=64
+NATIVE_MAKE_FLAGS+=build=Linux-$(ARCH) AR="ar r" LD=ld
 
 define Build/Configure
 	$(CP) $(PKG_BUILD_DIR)/src/EDITME $(PKG_BUILD_DIR)/Local/Makefile
@@ -151,7 +154,6 @@ define Build/Configure
 	$(SED) 's%CONFIGURE_FILE=/usr/exim/configure%CONFIGURE_FILE=/etc/exim/exim.conf%' $(PKG_BUILD_DIR)/Local/Makefile
 	$(SED) 's%# EXIM_GROUP=.*%EXIM_GROUP=42%' $(PKG_BUILD_DIR)/Local/Makefile
 	$(SED) 's%# EXIM_USER=.*%EXIM_USER=42%' $(PKG_BUILD_DIR)/Local/Makefile
-	$(SED) 's%# INCLUDE=.*%INCLUDE=-I$(STAGING_DIR)/usr/include -I$(STAGING_DIR)/usr/include%' $(PKG_BUILD_DIR)/Local/Makefile
 	$(SED) 's%# HAVE_IPV6=yes%HAVE_IPV6=yes%' $(PKG_BUILD_DIR)/Local/Makefile
 	$(SED) 's%# WITH_CONTENT_SCAN=yes%WITH_CONTENT_SCAN=yes%' $(PKG_BUILD_DIR)/Local/Makefile
 	$(SED) 's%# SUPPORT_MAILDIR=yes%SUPPORT_MAILDIR=yes%' $(PKG_BUILD_DIR)/Local/Makefile
@@ -178,7 +180,7 @@ ifdef CONFIG_PACKAGE_exim-lookup-cdb
 endif
 ifdef CONFIG_PACKAGE_exim-lookup-json
 	$(SED) 's%# LOOKUP_JSON=yes%LOOKUP_JSON=2\
-		\nLOOKUP_JSON_INCLUDE=-I$(STAGING_DIR)/usr/include\
+		\nLOOKUP_JSON_INCLUDE=-I/usr/include\
 		\nLOOKUP_JSON_LIBS=-Wl,--no-as-needed -ljansson%' $(PKG_BUILD_DIR)/Local/Makefile
 endif
 ifdef CONFIG_PACKAGE_exim-lookup-pgsql
@@ -191,19 +193,18 @@ ifdef CONFIG_PACKAGE_exim-lookup-sqlite
 endif
 ifdef CONFIG_PACKAGE_exim-lookup-mysql
 	$(SED) 's%# LOOKUP_MYSQL=yes%LOOKUP_MYSQL=2\
-		\nLOOKUP_MYSQL_INCLUDE=-I$(STAGING_DIR)/usr/include/mysql\
-		\nLOOKUP_MYSQL_LIBS=-Wl,--no-as-needed -lmysqlclient%' $(PKG_BUILD_DIR)/Local/Makefile
+		\nLOOKUP_MYSQL_INCLUDE=-I/usr/include/mysql\
+		\nLOOKUP_MYSQL_LIBS=-Wl,--no-as-needed -lmariadb%' $(PKG_BUILD_DIR)/Local/Makefile
 endif
 ifdef CONFIG_PACKAGE_exim-lookup-redis
 	$(SED) 's%# LOOKUP_REDIS=yes%LOOKUP_REDIS=2\
-		\nLOOKUP_REDIS_INCLUDE=-I$(STAGING_DIR)/usr/include/hiredis\
+		\nLOOKUP_REDIS_INCLUDE=-I/usr/include/hiredis\
 		\nLOOKUP_REDIS_LIBS=-Wl,--no-as-needed -lhiredis%' $(PKG_BUILD_DIR)/Local/Makefile
 endif
 
 ifeq ($(CONFIG_BUILD_NLS),y)
 	$(SED) 's%# HAVE_ICONV=yes%HAVE_ICONV=yes%' $(PKG_BUILD_DIR)/Local/Makefile
-	$(SED) 's%# CFLAGS=-O -I/usr/local/include%CFLAGS=$(TARGET_CFLAGS) $(ICONV_CPPFLAGS)%' $(PKG_BUILD_DIR)/Local/Makefile
-	$(SED) 's%# EXTRALIBS_EXIM=-L/usr/local/lib -liconv%EXTRALIBS_EXIM=-export-dynamic -rdynamic $(ICONV_LDFLAGS) -liconv -ldl%' $(PKG_BUILD_DIR)/Local/Makefile
+	$(SED) 's%# EXTRALIBS_EXIM=-L/usr/local/lib -liconv%EXTRALIBS_EXIM=-export-dynamic -rdynamic -ldl%' $(PKG_BUILD_DIR)/Local/Makefile
 	$(SED) 's%# SUPPORT_I18N_2008=yes%SUPPORT_I18N_2008=yes%' $(PKG_BUILD_DIR)/Local/Makefile
 	$(SED) 's%# LDFLAGS += -lidn -lidn2%LDFLAGS += -lidn -lidn2%' $(PKG_BUILD_DIR)/Local/Makefile
 else
@@ -218,19 +219,17 @@ endif
 
 ifeq ($(BUILD_VARIANT),gnutls)
 	$(SED) 's%# USE_GNUTLS=yes%USE_GNUTLS=yes%' $(PKG_BUILD_DIR)/Local/Makefile
-	$(SED) 's%# TLS_INCLUDE=-I/usr/local/.*%TLS_INCLUDE=-I$(STAGING_DIR)/usr/include%' $(PKG_BUILD_DIR)/Local/Makefile
 ifeq ($(CONFIG_EXIM_GNUTLS_DANE),y)
-	$(SED) 's%# TLS_LIBS=-lgnutls -lgnutls-dane%TLS_LIBS=-L$(STAGING_DIR)/usr/lib -lgnutls -lgnutls-dane%' $(PKG_BUILD_DIR)/Local/Makefile
+	$(SED) 's%# TLS_LIBS=-lgnutls -lgnutls-dane%TLS_LIBS=-L/usr/lib -lgnutls -lgnutls-dane%' $(PKG_BUILD_DIR)/Local/Makefile
 else
 	$(SED) 's%SUPPORT_DANE=yes%# SUPPORT_DANE=yes%' $(PKG_BUILD_DIR)/Local/Makefile
-	$(SED) 's%# TLS_LIBS=-lgnutls -lgnutls-dane%TLS_LIBS=-L$(STAGING_DIR)/usr/lib -lgnutls%' $(PKG_BUILD_DIR)/Local/Makefile
+	$(SED) 's%# TLS_LIBS=-lgnutls -lgnutls-dane%TLS_LIBS=-L/usr/lib -lgnutls%' $(PKG_BUILD_DIR)/Local/Makefile
 endif
 	$(SED) 's%# AUTH_TLS=yes%AUTH_TLS=yes%' $(PKG_BUILD_DIR)/Local/Makefile
 endif
 ifneq ($(filter ldap openssl, $(BUILD_VARIANT)),)
 	$(SED) 's%# USE_OPENSSL=yes%USE_OPENSSL=yes%' $(PKG_BUILD_DIR)/Local/Makefile
-	$(SED) 's%# TLS_INCLUDE=-I/usr/local/.*%TLS_INCLUDE=-I$(STAGING_DIR)/usr/include%' $(PKG_BUILD_DIR)/Local/Makefile
-	$(SED) 's%# TLS_LIBS=-lssl -lcrypto%TLS_LIBS=-L$(STAGING_DIR)/usr/lib -lssl -lcrypto%' $(PKG_BUILD_DIR)/Local/Makefile
+	$(SED) 's%# TLS_LIBS=-lssl -lcrypto%TLS_LIBS=-L/usr/lib -lssl -lcrypto%' $(PKG_BUILD_DIR)/Local/Makefile
 	$(SED) 's%# AUTH_TLS=yes%AUTH_TLS=yes%' $(PKG_BUILD_DIR)/Local/Makefile
 endif
 ifeq ($(BUILD_VARIANT),ldap)
@@ -244,23 +243,10 @@ ifeq ($(BUILD_VARIANT),nossl)
 	$(SED) 's%# DISABLE_TLS=yes%DISABLE_TLS=yes%' $(PKG_BUILD_DIR)/Local/Makefile
 	$(SED) 's%SUPPORT_DANE=yes%# SUPPORT_DANE=yes%' $(PKG_BUILD_DIR)/Local/Makefile
 endif
-	$(SED) 's%# CFLAGS_DYNAMIC=-shared -rdynamic -fPIC%CFLAGS_DYNAMIC=-shared -rdynamic $(FPIC)%' $(PKG_BUILD_DIR)/Local/Makefile
+	$(SED) 's%# CFLAGS_DYNAMIC=-shared -rdynamic -fPIC%CFLAGS_DYNAMIC=-shared -rdynamic -fPIC%' $(PKG_BUILD_DIR)/Local/Makefile
 	$(SED) 's%# LOOKUP_MODULE_DIR=/usr/lib/exim/lookups/%LOOKUP_MODULE_DIR=/usr/lib/exim/lookups/%' $(PKG_BUILD_DIR)/Local/Makefile
 	$(SED) 's%#DLOPEN_LOCAL_SCAN=yes%DLOPEN_LOCAL_SCAN=yes%' $(PKG_BUILD_DIR)/Local/Makefile
 	$(call Build/Compile/Default,makefile)
-	$(CP) $(PKG_BUILD_DIR)/OS/os.h-Linux $(PKG_BUILD_DIR)/build-Linux-$(ARCH)/os.h
-	# overwrite types for cross-compile
-	# (is all the below true for glibc as well?)
-	echo '#include <inttypes.h>' >> $(PKG_BUILD_DIR)/build-Linux-$(ARCH)/os.h
-	echo '#define ip_options ip_opts' >> $(PKG_BUILD_DIR)/build-Linux-$(ARCH)/os.h
-	echo '#undef OFF_T_FMT' >> $(PKG_BUILD_DIR)/build-Linux-$(ARCH)/os.h
-	echo '#define OFF_T_FMT "%" PRId64' >> $(PKG_BUILD_DIR)/build-Linux-$(ARCH)/os.h
-	echo '#undef LONGLONG_T' >> $(PKG_BUILD_DIR)/build-Linux-$(ARCH)/os.h
-	echo '#define LONGLONG_T int64_t' >> $(PKG_BUILD_DIR)/build-Linux-$(ARCH)/os.h
-	echo '#ifndef NS_MAXMSG' >> $(PKG_BUILD_DIR)/build-Linux-$(ARCH)/os.h
-	echo '#define NS_MAXMSG 65535' >> $(PKG_BUILD_DIR)/build-Linux-$(ARCH)/os.h
-	echo '#endif' >> $(PKG_BUILD_DIR)/build-Linux-$(ARCH)/os.h
-	$(HOST_MAKE_VARS) $(MAKE) $(HOST_MAKE_FLAGS) $(HOST_MAKE_VARS) -C $(PKG_BUILD_DIR)/build-Linux-$(ARCH) macro_predef
 endef
 
 define Package/exim/conffiles

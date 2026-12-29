@@ -20,6 +20,8 @@ PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:tang_project:tang
 
+NATIVE_DEV_DEPENDS:=libllhttp-dev libjose-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 

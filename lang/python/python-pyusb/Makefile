@@ -16,9 +16,9 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=python-setuptools/host python-setuptools-scm/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-setuptools-scm
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -28,9 +28,7 @@ define Package/python3-pyusb
   SUBMENU:=Python
   TITLE:=Easy USB access for Python
   URL:=https://pyusb.github.io/pyusb
-  DEPENDS:=+python3-light \
-           +python3-ctypes \
-           +python3-logging \
+  DEPENDS:=+python3 \
            +libusb-1.0
 endef
 
@@ -42,4 +40,3 @@ endef
 
 $(eval $(call Py3Package,python3-pyusb))
 $(eval $(call BuildPackage,python3-pyusb))
-$(eval $(call BuildPackage,python3-pyusb-src))

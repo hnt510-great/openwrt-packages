@@ -19,10 +19,14 @@ PKG_CPE_ID:=cpe:/a:tuxera:ntfs-3g
 
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
+PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_ntfs-3g-utils CONFIG_PACKAGE_NTFS-3G_HAS_PROBE
 PKG_BUILD_PARALLEL:=1
 
 # define build dir, respect fuseext/int
 PKG_BUILD_DIR:= $(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
+
+NATIVE_DEV_DEPENDS:=util-linux-dev PACKAGE_NTFS-3G_USE_LIBFUSE:libfuse-dev libgcrypt-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -112,25 +116,27 @@ define Package/ntfs-3g-utils
   DEPENDS+= +ntfs-3g +libgcrypt +libuuid
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
+	--exec-prefix=/usr \
+	--disable-ldconfig \
 	--enable-shared \
 	--enable-static \
 	--with-uuid
 
 # configure/make according selection
 ifdef CONFIG_PACKAGE_NTFS-3G_USE_LIBFUSE
-	CONFIGURE_ARGS += --with-fuse=external
-	TARGET_CPPFLAGS:=-I$(STAGING_DIR)/usr/include/fuse $(TARGET_CPPFLAGS)
+	NATIVE_CONFIGURE_ARGS += --with-fuse=external
+	NATIVE_EXTRA_CPPFLAGS:=-I/usr/include/fuse
 else
-	CONFIGURE_ARGS += --with-fuse=internal
-	TARGET_CPPFLAGS:=-I../include/fuse-lite $(TARGET_CPPFLAGS)
+	NATIVE_CONFIGURE_ARGS += --with-fuse=internal
+	NATIVE_EXTRA_CPPFLAGS:=-I/work/src/include/fuse-lite
 endif
 
 # enable ntfsprogs and extras
 ifneq ($(CONFIG_PACKAGE_ntfs-3g-utils)$(DEVELOPER),)
-	CONFIGURE_ARGS += --enable-ntfsprogs --enable-extras
+	NATIVE_CONFIGURE_ARGS += --enable-ntfsprogs --enable-extras
 else
-	CONFIGURE_ARGS += --disable-ntfsprogs --disable-extras
+	NATIVE_CONFIGURE_ARGS += --disable-ntfsprogs --disable-extras
 endif
 
 # redefine prepare to extract to our build dir
@@ -142,11 +148,21 @@ define Build/Prepare
 	$(Build/Patch)
 endef
 
-define Build/InstallDev
+define Package/ntfs-3g-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=ntfs-3g development files
+  DEPENDS:=+ntfs-3g
+endef
+
+define Package/ntfs-3g-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP)	$(PKG_INSTALL_DIR)/usr/include/ntfs-3g $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP)	$(PKG_INSTALL_DIR)/usr/lib/libntfs-3g.{la,a,so*} $(1)/usr/lib/
+	$(CP)	$(PKG_INSTALL_DIR)/usr/lib/libntfs-3g.{a,so} $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libntfs-3g.pc $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/ntfs-3g/install
@@ -209,5 +225,6 @@ define Package/ntfs-3g-utils/install
 endef
 
 $(eval $(call BuildPackage,ntfs-3g))
+$(eval $(call BuildPackage,ntfs-3g-dev))
 $(eval $(call BuildPackage,ntfs-3g-low))
 $(eval $(call BuildPackage,ntfs-3g-utils))

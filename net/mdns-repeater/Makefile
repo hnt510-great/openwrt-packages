@@ -28,7 +28,7 @@ define Package/mdns-repeater
   URL:=https://github.com/geekman/mdns-repeater
 endef
 
-MAKE_FLAGS += HGVERSION='$(VERSION)'
+NATIVE_MAKE_FLAGS += HGVERSION='$(VERSION)'
 
 define Package/mdns-repeater/install
 	$(INSTALL_DIR) $(1)/usr/sbin

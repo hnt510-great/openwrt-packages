@@ -15,20 +15,19 @@ PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
 
 include $(INCLUDE_DIR)/package.mk
 
-MAKE_FLAGS+=all_src
+NATIVE_MAKE_FLAGS+=all_src
 
-define Package/libb64
-  SECTION:=libs
-  CATEGORY:=Libraries
+define Package/libb64-dev
+  SECTION:=devel
+  CATEGORY:=Development
   TITLE:=Base64 Encoding/Decoding Routines
   URL:=https://github.com/libb64/libb64
-  BUILDONLY:=1
 endef
 
-define Build/InstallDev
+define Package/libb64-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/b64 $(1)/usr/lib
 	$(CP) $(PKG_BUILD_DIR)/include/b64/*.h $(1)/usr/include/b64
 	$(CP) $(PKG_BUILD_DIR)/src/*.a $(1)/usr/lib/
 endef
 
-$(eval $(call BuildPackage,libb64))
+$(eval $(call BuildPackage,libb64-dev))

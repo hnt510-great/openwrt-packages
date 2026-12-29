@@ -25,6 +25,9 @@ PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
 PKG_CONFIG_DEPENDS:= \
+  CONFIG_IPV6 CONFIG_PACKAGE_zabbix-agentd CONFIG_PACKAGE_zabbix-agentd-basic \
+  CONFIG_PACKAGE_zabbix-proxy CONFIG_PACKAGE_zabbix-proxy-basic-sqlite \
+  CONFIG_PACKAGE_zabbix-server CONFIG_PACKAGE_zabbix-extra-mac80211 \
   CONFIG_ZABBIX_CURL \
   CONFIG_ZABBIX_CURL_GNUTLS \
   CONFIG_ZABBIX_GNUTLS \
@@ -34,6 +37,14 @@ PKG_CONFIG_DEPENDS:= \
   CONFIG_ZABBIX_OPENSSL \
   CONFIG_ZABBIX_POSTGRESQL \
   CONFIG_ZABBIX_SQLITE
+
+NATIVE_DEV_DEPENDS/basic += libevent2-dev libpcre2-dev zlib-dev libopenssl-dev \
+	PACKAGE_zabbix-proxy-basic-sqlite:libsqlite3-dev
+NATIVE_DEV_DEPENDS/full += libevent2-dev libpcre2-dev zlib-dev \
+	ZABBIX_CURL:libcurl-dev ZABBIX_CURL_GNUTLS:libcurl-gnutls-dev \
+	ZABBIX_OPENSSL:libopenssl-dev ZABBIX_GNUTLS:libgnutls-dev \
+	ZABBIX_LDAP:libopenldap-dev ZABBIX_NETSNMP:libnetsnmp-ssl-dev \
+	ZABBIX_MYSQL:libmariadb-dev ZABBIX_POSTGRESQL:libpq-dev ZABBIX_SQLITE:libsqlite3-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -216,7 +227,7 @@ define Package/zabbix-proxy
     +ZABBIX_CURL_GNUTLS:libcurl-gnutls \
     +ZABBIX_GNUTLS:libgnutls \
     +ZABBIX_LDAP:libopenldap \
-    +ZABBIX_MYSQL:libmariadbclient \
+    +ZABBIX_MYSQL:libmariadb \
     +ZABBIX_NETSNMP:libnetsnmp-ssl \
     +ZABBIX_OPENSSL:libopenssl \
     +ZABBIX_POSTGRESQL:libpq \
@@ -279,7 +290,7 @@ define Package/zabbix-server
     +ZABBIX_CURL_GNUTLS:libcurl-gnutls \
     +ZABBIX_GNUTLS:libgnutls \
     +ZABBIX_LDAP:libopenldap \
-    +ZABBIX_MYSQL:libmariadbclient \
+    +ZABBIX_MYSQL:libmariadb \
     +ZABBIX_OPENSSL:libopenssl \
     +ZABBIX_NETSNMP:libnetsnmp-ssl \
     +ZABBIX_POSTGRESQL:libpq
@@ -382,72 +393,55 @@ endef
 
 ifneq ($(BUILD_VARIANT),no-configure)
 
-TARGET_LDFLAGS += -latomic
+NATIVE_EXTRA_LDFLAGS += -latomic
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
   $(call autoconf_bool,CONFIG_IPV6,ipv6) \
   --disable-java \
-  --with-libevent=$(STAGING_DIR)/usr/include \
-  --with-libpcre2=$(STAGING_DIR)/usr/include \
-  --with-zlib=$(STAGING_DIR)/usr/include
+  --with-libevent=/usr \
+  --with-libpcre2=/usr \
+  --with-zlib=/usr
 endif
 
 ifeq ($(BUILD_VARIANT),basic)
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
   $(if $(CONFIG_PACKAGE_zabbix-agentd-basic),--enable-agent,--disable-agent) \
   $(if $(CONFIG_PACKAGE_zabbix-proxy-basic-sqlite),--enable-proxy --with-sqlite3,--disable-proxy) \
-  --with-openssl="$(STAGING_DIR)/usr" \
+  --with-openssl=/usr \
   --disable-server
 endif
 
 ifeq ($(BUILD_VARIANT),full)
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
   $(if $(CONFIG_PACKAGE_zabbix-agentd),--enable-agent,--disable-agent) \
   $(if $(CONFIG_PACKAGE_zabbix-proxy),--enable-proxy,--disable-proxy) \
   $(if $(CONFIG_PACKAGE_zabbix-server),--enable-server,--disable-server) \
-  $(if $(CONFIG_ZABBIX_GNUTLS),--with-gnutls="$(STAGING_DIR)/usr",--with-gnutls="no") \
-  $(if $(CONFIG_ZABBIX_LDAP),--with-ldap="$(STAGING_DIR)/usr",--with-ldap="no") \
-  $(if $(CONFIG_ZABBIX_MYSQL),--with-mysql,--with-mysql="no") \
-  $(if $(CONFIG_ZABBIX_NETSNMP),--with-net-snmp="$(STAGING_DIR)/usr",--with-net-snmp="no") \
-  $(if $(CONFIG_ZABBIX_OPENSSL),--with-openssl="$(STAGING_DIR)/usr",--with-openssl="no") \
+  $(if $(CONFIG_ZABBIX_GNUTLS),--with-gnutls=/usr,--with-gnutls="no") \
+  $(if $(CONFIG_ZABBIX_LDAP),--with-ldap=/usr,--with-ldap="no") \
+  $(if $(CONFIG_ZABBIX_MYSQL),--with-mysql=/usr/bin/mariadb_config,--without-mysql) \
+  $(if $(CONFIG_ZABBIX_NETSNMP),--with-net-snmp=/usr/bin/net-snmp-config,--with-net-snmp="no") \
+  $(if $(CONFIG_ZABBIX_OPENSSL),--with-openssl=/usr,--with-openssl="no") \
   $(if $(CONFIG_ZABBIX_POSTGRESQL),--with-postgresql,--with-postgresql="no") \
   $(if $(CONFIG_ZABBIX_SQLITE),--with-sqlite3,--with-sqlite3="no") \
   --enable-year2038
 
-ifeq ($(CONFIG_ZABBIX_CURL),y)
-CONFIGURE_ARGS += \
-  --with-libcurl
-endif
-
-ifeq ($(CONFIG_ZABBIX_CURL_GNUTLS),y)
-CONFIGURE_VARS += \
-  ac_cv_path__libcurl_config="/bin/true" \
-  LIBCURL_CPPFLAGS="-I$(STAGING_DIR)/usr/include" \
-  LIBCURL_LDFLAGS="-L$(STAGING_DIR)/usr/lib" \
-  LIBCURL_LIBS="-lcurl-gnutls" \
-  libcurl_cv_lib_curl_usable=yes \
-  libcurl_cv_lib_curl_version=8.14.1 \
-  libcurl_cv_lib_curl_version_ok=yes
-CONFIGURE_ARGS += --with-libcurl="yes"
-endif
-
-ifeq ($(CONFIG_ZABBIX_CURL)$(CONFIG_ZABBIX_CURL_GNUTLS),)
-CONFIGURE_ARGS += --with-libcurl="no"
+ifneq ($(CONFIG_ZABBIX_CURL)$(CONFIG_ZABBIX_CURL_GNUTLS),)
+NATIVE_CONFIGURE_ARGS += --with-libcurl=/usr/bin/curl-config
+else
+NATIVE_CONFIGURE_ARGS += --without-libcurl
 endif
 
 endif
 
 ifeq ($(BUILD_VARIANT),no-configure)
-
+# Scripts and the web frontend need no server configuration. The optional
+# standalone wireless helper uses only libc.
 define Build/Configure
-	true
 endef
 define Build/Compile
-	true
 endef
 define Build/Install
-	true
 endef
 
 ifdef CONFIG_PACKAGE_zabbix-extra-mac80211
@@ -457,22 +451,16 @@ define Build/Prepare
 	$(CP) ./src-extra/zabbix_helper_mac80211.c $(PKG_BUILD_DIR)/zabbix-extra-mac80211/
 endef
 
-define Build/Configure
-	$(call Build/Configure/Default)
-endef
-
-# We use spaces for continued lines so that if continuation does not parse
-# properly we will get a hard error instead of subtle failure.
 define Build/Compile
-	$(call Build/Compile/Default)
-	$(TARGET_CC) $(TARGET_CFLAGS) \
-		$(PKG_BUILD_DIR)/zabbix-extra-mac80211/zabbix_helper_mac80211.c \
-		-o $(PKG_BUILD_DIR)/zabbix-extra-mac80211/zabbix_helper_mac80211
+	$(NATIVE_PKG_RUN) --script 'cd zabbix-extra-mac80211 && \
+		$$$$CC $$$${CPPFLAGS:-} $$$${CFLAGS:-} zabbix_helper_mac80211.c \
+			$$$${LDFLAGS:-} -o zabbix_helper_mac80211'
 endef
 endif
 endif
 
-MAKE_FLAGS += ARCH="linux"
+NATIVE_MAKE_FLAGS += ARCH=linux
+NATIVE_MAKE_INSTALL_FLAGS += ARCH=linux
 
 define Package/zabbix/install/sbin
 	$(INSTALL_DIR) $(1)/usr/sbin

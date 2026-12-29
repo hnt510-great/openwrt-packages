@@ -27,8 +27,12 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_WEECHAT_PERL \
 	CONFIG_WEECHAT_TCL
 
-PKG_BUILD_DEPENDS:=$(if $(CONFIG_WEECHAT_PYTHON),python3/host)
 PKG_INSTALL:=1
+
+NATIVE_TOOL_DEPENDS += WEECHAT_PYTHON:python3
+NATIVE_DEV_DEPENDS += libgcrypt-dev libgnutls-dev libcurl-dev zlib-dev libncurses-dev \
+	WEECHAT_ZSTD:libzstd-dev WEECHAT_CJSON:cJSON-dev WEECHAT_PYTHON:python3-dev \
+	WEECHAT_LUA:liblua-dev WEECHAT_RUBY:ruby-dev WEECHAT_PERL:perl-dev WEECHAT_TCL:tcl-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -43,7 +47,7 @@ define Package/weechat/Default
   DEPENDS:=+libgcrypt +libgnutls +libcurl +zlib $(ICONV_DEPENDS) $(INTL_DEPENDS) +ca-bundle \
 	+WEECHAT_ZSTD:libzstd \
 	+WEECHAT_CJSON:cJSON \
-	+WEECHAT_PYTHON:python3-light \
+	+WEECHAT_PYTHON:python3 \
 	+WEECHAT_LUA:liblua \
 	+WEECHAT_RUBY:ruby \
 	+WEECHAT_PERL:perl \
@@ -134,9 +138,9 @@ CMAKE_OPTIONS += \
 ifneq ($(CONFIG_WEECHAT_PYTHON),)
 include ../../lang/python/python3-version.mk
 CMAKE_OPTIONS += \
-	-DPython_EXECUTABLE=$(STAGING_DIR_HOSTPKG)/bin/python3 \
-	-DPython_INCLUDE_DIR=$(STAGING_DIR)/usr/include/python$(PYTHON3_VERSION) \
-	-DPython_LIBRARY=$(STAGING_DIR)/usr/lib/libpython$(PYTHON3_VERSION).so
+	-DPython_EXECUTABLE=/usr/bin/python3 \
+	-DPython_INCLUDE_DIR=/usr/include/python$(PYTHON3_VERSION) \
+	-DPython_LIBRARY=/usr/lib/libpython$(PYTHON3_VERSION).so
 endif
 
 define Package/weechat-minimal/install

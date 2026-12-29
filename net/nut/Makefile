@@ -32,6 +32,10 @@ PKG_CONFIG_DEPENDS:= \
   CONFIG_NUT_SSL_CERTVERIFY \
   CONFIG_NUT_SSL_NSS
 
+NATIVE_DEV_DEPENDS:=NUT_DRIVER_SNMP:libnetsnmp-nossl-dev NUT_DRIVER_USB:libusb-compat-dev \
+	NUT_DRIVER_NEON:libneon-dev NUT_SSL:libopenssl-dev NUT_SSL_NSS:libnss-dev \
+	PACKAGE_nut-web-cgi:libgd-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/nut/Default
@@ -131,7 +135,7 @@ define Package/nut-common/install
 	$(INSTALL_DIR) $(1)/usr/share/nut
 	$(INSTALL_DATA) ./files/nut-common.sh.functions $(1)/lib/functions/nut/nut-common.sh
 	$(INSTALL_DATA) ./files/nut-service.sh.functions $(1)/lib/functions/nut/nut-service.sh
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libupsclient.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libupsclient.so.* $(1)/usr/lib/
 	ln -sf /var/etc/nut/nut.conf $(1)/etc/nut/nut.conf
 	$(if $(CONFIG_NUT_SSL),printf "%s" "openssl" >$(PKG_BUILD_DIR)/ssl_backend)
 	$(if $(CONFIG_NUT_SSL_NSS),printf "%s" "nss" >$(PKG_BUILD_DIR)/ssl_backend)
@@ -590,15 +594,12 @@ $(eval $(call DriverDescription,usb,nutdrv_qx,\
 $(eval $(call DriverDescription,neon,netxml-ups,\
   Driver for NetXML based UPS equipment))
 
-CONFIGURE_VARS += \
-  ac_cv_path_AR=$(TARGET_AR)
-
 # as flagged by Qwen 3.6 27B, --without-ssl also disables NSS so only use it
 # to disable all SSL backends. This can be verified in the applicable
 # upstream code which disables _all_ ssl when --with-ssl=no or the equivalent
 # --without-ssl is used. See:
 # https://github.com/networkupstools/nut/blob/26177060be94a738bf2d612441af264c90ac37a9/configure.ac#L2930
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
   --with-confdir=/etc/nut \
   --datadir=/usr/share/nut \
   --with-dev \
@@ -631,11 +632,18 @@ CONFIGURE_ARGS += \
   $(if $(CONFIG_PACKAGE_nut-web-cgi),--with-gd-includes="`pkg-config --cflags gdlib`") \
   $(if $(CONFIG_PACKAGE_nut-web-cgi),--with-gd-libs="`pkg-config --libs gdlib`")
 
-TARGET_CXXFLAGS += -std=c++98
+NATIVE_EXTRA_CXXFLAGS += -std=c++98
 
-define Build/InstallDev
+define Package/libupsclient-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=libupsclient development files
+  DEPENDS:=+nut-common
+endef
+
+define Package/libupsclient-dev/install
 	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libupsclient.so $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
 endef
@@ -657,3 +665,4 @@ $(foreach d,$(filter-out $(NUTSW_DRIVERLIST_IGNORE),$(NUTSW_DRIVERLIST)),$(eval 
 $(foreach d,$(SNMP_DRIVERLIST),$(eval $(call BuildPackage,nut-driver-$(d))))
 $(foreach d,$(USB_LIBUSB_DRIVERLIST),$(eval $(call BuildPackage,nut-driver-$(d))))
 $(foreach d,$(NEONXML_DRIVERLIST),$(eval $(call BuildPackage,nut-driver-$(d))))
+$(eval $(call BuildPackage,libupsclient-dev))

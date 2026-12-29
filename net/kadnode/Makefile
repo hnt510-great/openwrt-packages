@@ -17,6 +17,9 @@ PKG_CPE_ID:=cpe:/a:kadnode_project:kadnode
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=gc-sections
 
+NATIVE_DEV_DEPENDS:=KADNODE_ENABLE_BOB:libmbedtls-dev KADNODE_ENABLE_TLS:libmbedtls-dev \
+	KADNODE_ENABLE_UPNP:libminiupnpc-dev KADNODE_ENABLE_NATPMP:libnatpmp-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/kadnode
@@ -71,7 +74,7 @@ ifeq ($(CONFIG_KADNODE_ENABLE_DEBUG),y)
 FEATURES += debug
 endif
 
-MAKE_FLAGS += FEATURES="$(FEATURES)"
+NATIVE_MAKE_FLAGS += FEATURES="$(FEATURES)"
 
 define Package/kadnode/conffiles
 /etc/config/kadnode

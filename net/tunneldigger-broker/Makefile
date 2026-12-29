@@ -14,6 +14,8 @@ PKG_LICENSE:=AGPL-3.0
 PKG_LICENSE_FILES:=COPYING
 
 include ../../lang/python/pypi.mk
+NATIVE_TOOL_DEPENDS += python3 python3-build python3-installer python3-setuptools python3-wheel
+
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/python/python3-package.mk
 
@@ -29,9 +31,7 @@ define Package/tunneldigger-broker
 	+libnl-tiny \
 	+libpthread \
 	+librt \
-	+python3-ctypes \
-	+python3-light \
-	+python3-logging \
+	+python3 \
 	+tc-tiny
   TITLE:=Broker for L2TPv3 tunnels using tunneldigger
   URL:=https://github.com/wlanslovenija/tunneldigger
@@ -65,4 +65,3 @@ endef
 
 $(eval $(call Py3Package,tunneldigger-broker))
 $(eval $(call BuildPackage,tunneldigger-broker))
-$(eval $(call BuildPackage,tunneldigger-broker-src))

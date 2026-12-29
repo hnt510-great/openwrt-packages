@@ -20,14 +20,15 @@ PKG_SOURCE_URL:=@SF/apcupsd
 PKG_HASH:=db7748559b6b4c3784f9856561ef6ac6199ef7bd019b3edcd7e0a647bf8f9867
 PKG_CPE_ID:=cpe:/a:apc:apcupsd
 
-PKG_BUILD_DEPENDS:=libgd
+NATIVE_DEV_DEPENDS:=libgd-dev libusb-compat-dev
+NATIVE_TOOL_DEPENDS:=wall
 
 include $(INCLUDE_DIR)/package.mk
 
 define Package/apcupsd
   SECTION:=net
   CATEGORY:=Network
-  DEPENDS:=+libpthread +libusb-compat +libstdcpp
+  DEPENDS:=+libpthread +libusb-compat +libstdcpp +wall
   TITLE:=UPS control software
   URL:=http://www.apcupsd.org/
 endef
@@ -40,7 +41,7 @@ define Package/apcupsd-cgi
   URL:=http://www.apcupsd.org/
 endef
 
-CONFIGURE_VARS += SHUTDOWN=/sbin/halt SCRIPTSHELL=/bin/sh WALL=/bin/true APCUPSD_MAIL=/bin/true
+NATIVE_EXTRA_ENV += SHUTDOWN=/sbin/halt SCRIPTSHELL=/bin/sh WALL=/usr/bin/wall APCUPSD_MAIL=/usr/sbin/smtp
 
 define Build/Configure
 	$(CP) $(SCRIPT_DIR)/config.* $(PKG_BUILD_DIR)/autoconf/
@@ -55,10 +56,8 @@ define Build/Configure
 endef
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		DESTDIR="$(PKG_INSTALL_DIR)" \
-		LD="$(TARGET_CXX)" \
-		all install
+	$(call Build/Compile/Default,LD=g++ all)
+	$(call Build/Install/Default,LD=g++ install)
 endef
 
 define Package/apcupsd/install

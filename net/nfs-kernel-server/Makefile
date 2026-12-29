@@ -17,15 +17,14 @@ MAINTAINER:=John Audia <therealgraysky@proton.me>
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_CPE_ID:=cpe:/a:linux-nfs:nfs-utils
 
-HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/nfs-utils-$(PKG_VERSION)
-PKG_BUILD_DIR:=$(BUILD_DIR)/nfs-utils-$(PKG_VERSION)
+PKG_BUILD_DIR:=$(BUILD_DIR)/$(if $(BUILD_VARIANT),$(PKG_NAME)-$(BUILD_VARIANT)/)nfs-utils-$(PKG_VERSION)
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=$(PKG_NAME)/host libevent2 libnl
-HOST_BUILD_DEPENDS:=libtirpc/host libnl/host
 PKG_CONFIG_DEPENDS:=CONFIG_IPV6
 
-include $(INCLUDE_DIR)/host-build.mk
+NATIVE_DEV_DEPENDS:=libevent2-dev libnl-dev util-linux-dev libtirpc-dev libsqlite3-dev \
+	libxml2-dev libreadline-dev libkeyutils-dev libdevmapper-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -104,31 +103,25 @@ define Package/nfs-kernel-server-utils/description
 NFS server utils including showmount and nfsstat
 endef
 
-TARGET_CFLAGS += -Wno-error=implicit-function-declaration \
+NATIVE_EXTRA_CFLAGS += -Wno-error=implicit-function-declaration \
 		-Wno-error=strict-prototypes \
 		-Wno-error=incompatible-pointer-types \
 		-Wno-error=format-security \
 		-Wno-error=undef \
 		-Wno-error=missing-include-dirs
 
-ifneq ($(CONFIG_USE_MUSL),)
-	TARGET_CFLAGS += -D_LARGEFILE64_SOURCE
-endif
-
-TARGET_LDFLAGS += -L$(STAGING_DIR)/usr/lib/libevent
-
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-caps \
 	--disable-gss \
 	--enable-static \
 	--with-rpcgen=internal
 
-ifeq ($(CONFIG_IPV6),n)
-	CONFIGURE_ARGS += --disable-ipv6
+ifneq ($(CONFIG_IPV6),y)
+	NATIVE_CONFIGURE_ARGS += --disable-ipv6
 endif
 
 ifeq ($(BUILD_VARIANT),v3)
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 	--disable-nfsdcld \
 	--disable-nfsv4server \
 	--disable-nfsv4 \
@@ -138,7 +131,7 @@ ifeq ($(BUILD_VARIANT),v3)
 endif
 
 ifeq ($(BUILD_VARIANT),v4)
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 	--enable-nfsdcld \
 	--enable-nfsv4server \
 	--disable-ldap \
@@ -148,63 +141,8 @@ ifeq ($(BUILD_VARIANT),v4)
 	--enable-nfsv42
 endif
 
-CONFIGURE_VARS += \
-	libblkid_cv_is_recent=yes \
-	ac_cv_lib_resolv___res_querydomain=yes \
-	ac_cv_lib_bsd_daemon=no
-
-MAKE_FLAGS += \
-	OPT="$(TARGET_CFLAGS)" \
-	INSTALLSUID="install -m 4755" \
-	DESTDIR="$(PKG_INSTALL_DIR)" \
-	RPCGEN_PATH=$(STAGING_DIR_HOSTPKG)/bin/rpcgen \
-	RPCGEN=$(STAGING_DIR_HOSTPKG)/bin/rpcgen
-
-HOST_CFLAGS += -Dlinux \
-	-Wno-error=missing-include-dirs
-
-HOST_CONFIGURE_ARGS += \
-	--disable-gss \
-	--disable-ldap \
-	--disable-nfsrahead \
-	--disable-nfsdctl \
-	--without-tcp-wrappers \
-	--disable-junction \
-	--with-rpcgen=internal
-
-HOST_CONFIGURE_VARS += \
-	ac_cv_lib_event_event_dispatch=yes \
-	ac_cv_lib_nfsidmap_nfs4_init_name_mapping=yes \
-	ac_cv_lib_blkid_blkid_get_library_version=yes \
-	ac_cv_header_event_h=yes \
-	ac_cv_header_nfsidmap_h=yes \
-	ac_cv_header_blkid_blkid_h=yes \
-	ac_cv_lib_resolv___res_querydomain=yes \
-	ac_cv_func_prctl=yes \
-	ac_cv_sizeof_size_t=0 \
-	ac_cv_func_getrpcbynumber=yes \
-	ac_cv_func_getrpcbynumber_r=yes \
-	enable_ipv6=no \
-	enable_nfsdctl=no \
-	GSSGLUE_CFLAGS=" " \
-	GSSGLUE_LIBS=" " \
-	RPCSECGSS_CFLAGS=" " \
-	RPCSECGSS_LIBS=" " \
-	ac_cv_lib_event_core_event_base_dispatch=yes \
-	ac_cv_header_event2_event_h=yes \
-	ac_cv_lib_sqlite3_sqlite3_libversion_number=yes \
-	libsqlite3_cv_is_recent=yes \
-	ac_cv_header_libdevmapper_h=yes \
-	ac_cv_lib_devmapper_dm_task_create=yes
-
-define Host/Compile
-	$(MAKE) -C $(HOST_BUILD_DIR)/tools/rpcgen all
-endef
-
-define Host/Install
-	$(INSTALL_DIR) $(STAGING_DIR_HOSTPKG)/bin
-	$(INSTALL_BIN) $(HOST_BUILD_DIR)/tools/rpcgen/rpcgen $(STAGING_DIR_HOSTPKG)/bin/rpcgen
-endef
+# nfs-utils builds tools/rpcgen itself when configured with internal rpcgen.
+NATIVE_MAKE_INSTALL_FLAGS+=INSTALLSUID="install -m 4755"
 
 define Package/nfs-kernel-server/conffiles
 /etc/exports
@@ -272,7 +210,6 @@ define Package/nfs-kernel-server-utils/install
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/utils/nfsstat/nfsstat $(1)/usr/sbin
 endef
 
-$(eval $(call HostBuild))
 $(eval $(call BuildPackage,nfs-kernel-server))
 $(eval $(call BuildPackage,nfs-kernel-server-v4))
 $(eval $(call BuildPackage,nfs-utils))

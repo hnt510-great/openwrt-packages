@@ -13,6 +13,8 @@ PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -22,7 +24,7 @@ define Package/python3-drf-nested-routers
   CATEGORY:=Languages
   TITLE:=Nested resources for the Django Rest Framework
   URL:=https://github.com/alanjds/drf-nested-routers
-  DEPENDS:=+python3-django-restframework +django +python3-light
+  DEPENDS:=+python3-django-restframework +django +python3
 endef
 
 define Package/python3-drf-nested-routers/description
@@ -36,4 +38,3 @@ endef
 
 $(eval $(call Py3Package,python3-drf-nested-routers))
 $(eval $(call BuildPackage,python3-drf-nested-routers))
-$(eval $(call BuildPackage,python3-drf-nested-routers-src))

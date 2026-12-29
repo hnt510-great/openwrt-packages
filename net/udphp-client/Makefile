@@ -17,6 +17,8 @@ PKG_SOURCE_DATE:=2023-01-13
 PKG_SOURCE_VERSION:=7c0fc5fcf3b807b053c5906bdd8c2acb244c1cbd
 PKG_MIRROR_HASH:=f69c685aa6dba380ab0b2ac64ff100bcdc97eb30477623d80c1b9132e530d9f4
 
+NATIVE_DEV_DEPENDS:=util-linux-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/udphp-client
@@ -31,9 +33,9 @@ define Package/udphp-client/description
  UDP hole punching tool and client for signaling server udphp-server
 endef
 
-MAKE_PATH = client
-MAKE_FLAGS += \
-	TARGETDIR=$(PKG_BUILD_DIR)
+NATIVE_MAKE_FLAGS += -C client
+NATIVE_MAKE_FLAGS += \
+	TARGETDIR=/work/src
 
 define Package/udphp-client/install
 	$(INSTALL_DIR) $(1)/usr/bin

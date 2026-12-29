@@ -22,6 +22,10 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev
+NATIVE_DEV_DEPENDS/lua-51:=liblua-dev
+NATIVE_DEV_DEPENDS/lua-54:=liblua5.4-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/luasec/default
@@ -53,13 +57,13 @@ Package/luasec/description     = $(Package/luasec/default/description)
 Package/luasec5.4/description = $(Package/luasec/default/description)
 
 ifeq ($(BUILD_VARIANT),lua-51)
-  LUA_INCDIR:=$(STAGING_DIR)/usr/include
+  LUA_INCDIR:=/usr/include
   LUA_LIBNAME:=lua
   LUA_INSTALL_DIR:=/usr/lib/lua
 endif
 
 ifeq ($(BUILD_VARIANT),lua-54)
-  LUA_INCDIR:=$(STAGING_DIR)/usr/include/lua5.4
+  LUA_INCDIR:=/usr/include/lua5.4
   LUA_LIBNAME:=lua5.4
   LUA_INSTALL_DIR:=/usr/lib/lua/5.4
 endif
@@ -67,19 +71,21 @@ endif
 define Build/Configure
 endef
 
-TARGET_CFLAGS += $(FPIC) -I$(LUA_INCDIR)
-TARGET_LDFLAGS += $(FPIC) -l$(LUA_LIBNAME)
+NATIVE_EXTRA_CFLAGS += -fPIC -I$(LUA_INCDIR)
+NATIVE_EXTRA_LDFLAGS += -fPIC -l$(LUA_LIBNAME)
 
-MAKE_FLAGS += \
-	LD="$(TARGET_CC)" \
+NATIVE_MAKE_FLAGS += \
+	LD=gcc \
 	INC_PATH="" \
 	LIB_PATH="" \
-	LUACPATH="$(PKG_INSTALL_DIR)$(LUA_INSTALL_DIR)" \
-	LUAPATH="$(PKG_INSTALL_DIR)$(LUA_INSTALL_DIR)"
+	LUACPATH="/work/destdir$(LUA_INSTALL_DIR)" \
+	LUAPATH="/work/destdir$(LUA_INSTALL_DIR)"
 
 define Build/Compile
 $(call Build/Compile/Default,linux)
 endef
+
+NATIVE_MAKE_INSTALL_FLAGS+=$(NATIVE_MAKE_FLAGS)
 
 define Package/luasec/install
 	$(INSTALL_DIR) $(1)/usr/lib/lua

@@ -25,30 +25,10 @@ PKG_CPE_ID:=cpe:/a:perl:perl
 # Build settings
 PKG_BUILD_DIR:=$(BUILD_DIR)/perl/$(PKG_NAME)-$(PKG_VERSION)
 PKG_INSTALL:=1
-PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_perlbase-gdbm-file
 PKG_BUILD_PARALLEL:=1
 PKG_PREPARE_CONTENT_HASH:=1
 # CPAN modules have their own recipes and are not interpreter sources.
 PKG_PREPARE_EXCLUDE:=$(patsubst %/Makefile,%/*,$(wildcard $(CURDIR)/$(PKG_NAME)-*/Makefile))
-
-# Variables used during configuration/build
-
-ifneq ($(CONFIG_USE_MUSL),)
-  TARGET_CFLAGS += -D_LARGEFILE64_SOURCE
-endif
-
-# Filter -g3, it will break Compress-Raw-Zlib
-TARGET_CFLAGS_PERL:=$(patsubst -g3,-g,$(TARGET_CFLAGS))
-TARGET_CPPFLAGS_PERL:=$(patsubst -g3,-g,$(TARGET_CPPFLAGS))
-
-# A list of disabled tests
-# ExtUtils tests are disabled for now as we don't support building
-# native extensions on the target machine at the moment
-PERL_DISABLEDTESTS:=cpan/ExtUtils-Constant cpan/ExtUtils-MakeMaker
-# We're on Linux, so don't even package them
-PERL_DISABLEDTESTS+=cpan/Win32API-File cpan/Win32 ext/VMS-DCLsym ext/VMS-Filespec ext/VMS-Stdio ext/Win32CORE os2/
-# NDBM and ODBM not supported
-PERL_DISABLEDTESTS+=ext/NDBM_File ext/ODBM_File
 
 include $(INCLUDE_DIR)/package.mk
 include perlmod.mk
@@ -59,7 +39,7 @@ define Package/perl
   CATEGORY:=Languages
   TITLE:=The Perl interpreter
   URL:=https://www.perl.org/
-  DEPENDS:=+USE_GLIBC:libbsd @!arc $(if $(NATIVE_BOOTSTRAP_PERL),,+USE_GLIBC:libcrypt-compat +libgdbm)
+  DEPENDS:=@!arc $(if $(NATIVE_BOOTSTRAP_PERL),,+USE_GLIBC:libcrypt-compat +libgdbm)
 endef
 
 define Package/perl-dev
@@ -98,10 +78,10 @@ define Build/Configure
 			-Dman1dir=none \
 			-Dman3dir=none \
 			-Dcc=gcc \
-			-Doptimize="$$$${CFLAGS}" \
-			-Dccflags="$$$${CFLAGS}" \
-			-Dldflags="$$$${LDFLAGS}" \
-			-Dlddlflags="-shared $$$${LDFLAGS}" \
+			-Doptimize="$$$${CFLAGS:-}" \
+			-Dccflags="$$$${CFLAGS:-}" \
+			-Dldflags="$$$${LDFLAGS:-}" \
+			-Dlddlflags="-shared $$$${LDFLAGS:-}" \
 			-Dnoextensions="$(NATIVE_PERL_NOEXTENSIONS)" \
 			$(if $(filter m1-host-tools,$(NATIVE_BOOTSTRAP_STAGE)),-Dlibs="-lpthread -ldl -lm -lc" -Dlibpth=/bootstrap/sysroot/usr/lib) \
 			$(if $(NATIVE_BOOTSTRAP_PERL),-Ud_crypt) \

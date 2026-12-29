@@ -26,6 +26,7 @@ PKG_INSTALL:=1
 include $(INCLUDE_DIR)/package.mk
 
 NATIVE_DEV_DEPENDS:=ppp-dev
+NATIVE_TOOL_DEPENDS:=ppp
 
 define Package/rp-pppoe/Default
   SECTION:=net
@@ -93,9 +94,7 @@ $(call Package/rp-pppoe/Default/description)
 endef
 
 NATIVE_EXTRA_CPPFLAGS += -I/work/src/src/libevent -D_DEFAULT_SOURCE
-NATIVE_CONFIGURE_ARGS += \
-	ac_cv_path_PPPD=/usr/sbin/pppd \
-	--enable-plugin=/usr/include
+NATIVE_CONFIGURE_ARGS += --enable-plugin=/usr/include
 NATIVE_MAKE_FLAGS := -C src PLUGIN_PATH=pppoe.so
 NATIVE_MAKE_INSTALL_FLAGS := -C src PLUGIN_PATH=pppoe.so
 

@@ -82,8 +82,6 @@ $(call Package/attr/Default/description)
  - setfattr
 endef
 
-CONFIGURE_ARGS += --enable-static --enable-shared
-
 define Package/attr/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/* $(1)/usr/bin/

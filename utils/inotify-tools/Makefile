@@ -19,6 +19,8 @@ PKG_LICENSE_FILES:=COPYING
 # C programs load libinotifytools.so; it carries its own libstd.
 RUST_PREFER_DYNAMIC:=0
 
+NATIVE_TOOL_DEPENDS:=cbindgen
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/rust-package.mk
 
@@ -108,7 +110,15 @@ define Package/libinotifytools/install
 	ln -sf $(LIB_SOFILE) $(1)/usr/lib/libinotifytools.so.0
 endef
 
-define Build/InstallDev
+define Package/libinotifytools-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=libinotifytools development files
+  DEPENDS:=+libinotifytools
+endef
+
+define Package/libinotifytools-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/inotifytools
 	$(INSTALL_DATA) \
 		$(PKG_BUILD_DIR)/libinotifytools/src/inotifytools/inotifytools.h \
@@ -119,11 +129,10 @@ define Build/InstallDev
 		$(1)/usr/include/inotifytools/
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(INSTALL_DATA) $(RUST_TARGET_DIR)/libinotifytools.a $(1)/usr/lib/
-	$(INSTALL_BIN) $(RUST_TARGET_DIR)/libinotifytools.so $(1)/usr/lib/$(LIB_SOFILE)
-	ln -sf $(LIB_SOFILE) $(1)/usr/lib/libinotifytools.so.0
 	ln -sf $(LIB_SOFILE) $(1)/usr/lib/libinotifytools.so
 endef
 
 $(eval $(call BuildPackage,libinotifytools))
+$(eval $(call BuildPackage,libinotifytools-dev))
 $(eval $(call BuildPackage,inotifywait))
 $(eval $(call BuildPackage,inotifywatch))

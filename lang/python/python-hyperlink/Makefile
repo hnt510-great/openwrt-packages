@@ -19,6 +19,8 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -29,8 +31,7 @@ define Package/python3-hyperlink
   TITLE:=Pure-Python immutable URLs
   URL:=https://github.com/python-hyper/hyperlink
   DEPENDS:= \
-      +python3-light \
-      +python3-codecs \
+      +python3 \
       +python3-idna
 endef
 
@@ -47,4 +48,3 @@ endef
 
 $(eval $(call Py3Package,python3-hyperlink))
 $(eval $(call BuildPackage,python3-hyperlink))
-$(eval $(call BuildPackage,python3-hyperlink-src))

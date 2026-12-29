@@ -20,17 +20,16 @@ PKG_LICENSE_FILES:=LICENSE.txt
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_CPE_ID:=cpe:/a:erlang:erlang
 
-PKG_BUILD_DEPENDS:=erlang/host openssl unixodbc/host
+NATIVE_TOOL_DEPENDS:=perl
+NATIVE_DEV_DEPENDS:=libopenssl-dev libodbc-dev libncurses-dev zlib-dev ERLANG_SCTP:libsctp-dev
+PKG_CONFIG_DEPENDS+=CONFIG_ERLANG_JIT CONFIG_ERLANG_SCTP
 PKG_BUILD_FLAGS:=no-mips16
 PKG_ASLR_PIE:=0
 
-HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/otp_src_$(PKG_VERSION)
 PKG_BUILD_DIR:=$(BUILD_DIR)/otp_src_$(PKG_VERSION)
 
-HOST_BUILD_PARALLEL:=1
 PKG_BUILD_PARALLEL:=1
 
-include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/package.mk
 
 define Package/erlang/config
@@ -44,25 +43,14 @@ config ERLANG_SCTP
     default n
 endef
 
-## Host
-HOST_CONFIGURE_ARGS += \
-	--without-wx \
-	--with-ssl="$(STAGING_DIR_HOST)" \
-	--without-javac
-
-## Target
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
+	--without-wx --with-ssl=/usr \
 	--with-odbc \
 	--without-javac \
 	--enable-shared-zlib \
 	--enable-dynamic-ssl-lib \
 	--$(if $(CONFIG_ERLANG_JIT),enable,disable)-jit \
 	--$(if $(CONFIG_ERLANG_SCTP),enable,disable)-sctp
-
-CONFIGURE_VARS += \
-	SHLIB_LD="$(TARGET_CC)" \
-	TARGET_ARCH="$(TARGET_ARCH)" \
-	erl_xcomp_sysroot="$(STAGING_DIR)"
 
 define Package/erlang/Default
   SUBMENU:=Erlang
@@ -362,11 +350,8 @@ $(call Package/erlang/Default/description)
  This package provides functions for exporting XML data to an external format.
 endef
 
-define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		MAKEFLAGS=$(PKG_JOBS) \
-		INSTALL_PREFIX="$(PKG_INSTALL_DIR)" \
-		noboot install
+define Build/Install
+	$(NATIVE_PKG_RUN) -- /usr/bin/make INSTALL_PREFIX=/work/destdir install
 endef
 
 define Package/erlang/install
@@ -400,7 +385,14 @@ define Package/erlang/install
 	done
 endef
 
-define Build/InstallDev
+define Package/erlang-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Erlang C interface
+  DEPENDS:=+erlang-erl-interface
+endef
+
+define Package/erlang-dev/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_BUILD_DIR)/lib/erl_interface/obj/*/*.a $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/include
@@ -421,8 +413,6 @@ define BuildModule
 
 endef
 
-
-$(eval $(call HostBuild))
 $(eval $(call BuildPackage,erlang))
 $(eval $(call BuildModule,asn1,asn1))
 $(eval $(call BuildModule,compiler,compiler))
@@ -447,3 +437,4 @@ $(eval $(call BuildModule,syntax-tools,syntax_tools))
 $(eval $(call BuildModule,tftp,tftp))
 $(eval $(call BuildModule,tools,tools))
 $(eval $(call BuildModule,xmerl,xmerl))
+$(eval $(call BuildPackage,erlang-dev))

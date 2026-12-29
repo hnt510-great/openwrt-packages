@@ -11,21 +11,14 @@ define Package/php8-pecl/Default
   DEPENDS:=php8
 endef
 
-define Build/Prepare
-	$(Build/Prepare/Default)
-	$(if $(QUILT),,( cd $(PKG_BUILD_DIR); $(STAGING_DIR)/usr/bin/phpize8 ))
-endef
+NATIVE_DEV_DEPENDS+=php8-dev
+NATIVE_TOOL_DEPENDS+=autoconf automake libtool
+NATIVE_CONFIGURE_ARGS+=--with-php-config=/usr/bin/php8-config
 
 define Build/Configure
-	$(if $(QUILT),( cd $(PKG_BUILD_DIR); $(STAGING_DIR)/usr/bin/phpize8 ))
-	$(Build/Configure/Default)
+	$(NATIVE_PKG_RUN) -- /usr/bin/phpize8
+	$(call Build/Configure/Default)
 endef
-
-CONFIGURE_VARS+= \
-	ac_cv_c_bigendian_php=$(if $(CONFIG_BIG_ENDIAN),yes,no)
-
-CONFIGURE_ARGS+= \
-	--with-php-config=$(STAGING_DIR)/usr/bin/php8-config
 
 define PHP8PECLPackage
 

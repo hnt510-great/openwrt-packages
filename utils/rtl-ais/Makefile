@@ -18,6 +18,8 @@ PKG_MAINTAINER:=Nuno Goncalves <nunojpg@gmail.com>
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 
+NATIVE_DEV_DEPENDS:=librtlsdr-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/rtl-ais
@@ -37,7 +39,7 @@ define Package/rtl-ais/conffiles
 /etc/config/rtl_ais
 endef
 
-TARGET_CFLAGS += -std=gnu89
+NATIVE_EXTRA_CFLAGS += -std=gnu89
 
 define Package/rtl-ais/install
 	$(INSTALL_DIR) $(1)/usr/bin

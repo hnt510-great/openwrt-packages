@@ -24,6 +24,8 @@ PKG_FIXUP:=gettext-version
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libneon-dev libfuse-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/davfs2
@@ -57,8 +59,8 @@ define Package/davfs2/conffiles
 /etc/davfs2/secrets
 endef
 
-CONFIGURE_ARGS += \
-	--with-neon="$(STAGING_DIR)/usr" \
+NATIVE_CONFIGURE_ARGS += \
+	--with-neon="/usr" \
 	--disable-rpath
 
 define Package/davfs2/install

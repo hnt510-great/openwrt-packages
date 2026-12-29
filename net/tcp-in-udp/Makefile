@@ -15,8 +15,6 @@ PKG_SOURCE_DATE:=2026-02-24
 PKG_SOURCE_VERSION:=bf16ad0b1c43853abbcac2053241d28e2bb20d12
 PKG_MIRROR_HASH:=9b5c1f97a6400de3d975366b4cfeceebf6b63eda202dcd51848978730855a878
 
-PKG_BUILD_DEPENDS:=bpf-headers
-
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/bpf.mk
 
@@ -27,17 +25,15 @@ define Package/tcp-in-udp
   DEPENDS:=+libbpf $(BPF_DEPENDS)
 endef
 
-# The CompileBPF definition uses -O2 for LLVM_OPT which causes failure to load
-# the BPF programme. Use -O1 which works.
-# $(call CompileBPF,$(PKG_BUILD_DIR)/tcp_in_udp_tc.c,-DBPF_PRINTK_UNSUPPORTED)
+NATIVE_DEV_DEPENDS:=$(BPF_DEV_DEPENDS)
+NATIVE_TOOL_DEPENDS:=$(BPF_TOOL_DEPENDS)
+
+define Build/Configure
+endef
+
+# The verifier rejects this program with opt -O2.
 define Build/Compile
-	$(CLANG) -g -target $(BPF_ARCH)-linux-gnu $(BPF_CFLAGS) -DBPF_PRINTK_UNSUPPORTED \
-		-c $(PKG_BUILD_DIR)/tcp_in_udp_tc.c -o $(patsubst %.c,%.bc,$(PKG_BUILD_DIR)/tcp_in_udp_tc.c)
-	$(LLVM_OPT) -O1 -mtriple=$(BPF_TARGET) < $(patsubst %.c,%.bc,$(PKG_BUILD_DIR)/tcp_in_udp_tc.c) > $(patsubst %.c,%.opt,$(PKG_BUILD_DIR)/tcp_in_udp_tc.c)
-	$(LLVM_DIS) < $(patsubst %.c,%.opt,$(PKG_BUILD_DIR)/tcp_in_udp_tc.c) > $(patsubst %.c,%.S,$(PKG_BUILD_DIR)/tcp_in_udp_tc.c)
-	$(LLVM_LLC) -march=$(BPF_TARGET) -mcpu=v3 -filetype=obj -o $(patsubst %.c,%.o,$(PKG_BUILD_DIR)/tcp_in_udp_tc.c) < $(patsubst %.c,%.S,$(PKG_BUILD_DIR)/tcp_in_udp_tc.c)
-	$(CP) $(patsubst %.c,%.o,$(PKG_BUILD_DIR)/tcp_in_udp_tc.c) $(patsubst %.c,%.debug.o,$(PKG_BUILD_DIR)/tcp_in_udp_tc.c)
-	$(LLVM_STRIP) --strip-debug $(patsubst %.c,%.o,$(PKG_BUILD_DIR)/tcp_in_udp_tc.c)
+	$(call CompileBPF,tcp_in_udp_tc.c,-DBPF_PRINTK_UNSUPPORTED,-O1)
 endef
 
 define Package/tcp-in-udp/install

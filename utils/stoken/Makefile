@@ -21,6 +21,8 @@ PKG_INSTALL:=1
 
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS += libnettle-dev libxml2-dev zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -49,18 +51,10 @@ define Package/libstoken
   CATEGORY:=Libraries
 endef
 
-TARGET_LDFLAGS += -lz
+NATIVE_EXTRA_LDFLAGS += -lz
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--with-nettle
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libstoken*.{la,a,so*} $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/stoken.pc \
-		$(1)/usr/lib/pkgconfig/
-endef
 
 define Package/stoken/install
 	$(INSTALL_DIR) $(1)/usr/bin
@@ -69,8 +63,27 @@ endef
 
 define Package/libstoken/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libstoken*.so* $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libstoken*.so.* $(1)/usr/lib
 endef
 
 $(eval $(call BuildPackage,stoken))
 $(eval $(call BuildPackage,libstoken))
+
+define Package/libstoken-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libstoken
+  DEPENDS:=+libstoken +libnettle-dev +libxml2-dev +zlib-dev
+endef
+
+define Package/libstoken-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libstoken.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/stoken.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libstoken-dev))

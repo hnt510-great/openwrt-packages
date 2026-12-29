@@ -22,6 +22,8 @@ PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=lto
 
+NATIVE_DEV_DEPENDS += libxml2-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libplist/Default
@@ -63,21 +65,11 @@ define Package/plistutil/description
   This package contains the libplist utilities.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-static \
 	--without-cython
 
-TARGET_LDFLAGS += -Wl,--gc-sections
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/plist $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libplist-2.0*.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libplist-2.0.pc $(1)/usr/lib/pkgconfig/
-	$(LN) libplist-2.0.pc $(1)/usr/lib/pkgconfig/libplist.pc
-endef
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections
 
 define Package/libplist/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -91,3 +83,22 @@ endef
 
 $(eval $(call BuildPackage,libplist))
 $(eval $(call BuildPackage,plistutil))
+
+define Package/libplist-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libplist
+  DEPENDS:=+libplist +libxml2-dev
+endef
+
+define Package/libplist-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/plist $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libplist-2.0.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libplist-2.0.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libplist-dev))

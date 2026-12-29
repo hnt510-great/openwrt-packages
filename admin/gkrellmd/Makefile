@@ -20,6 +20,8 @@ PKG_MAINTAINER:=Peter Denison <openwrt@marshadder.org>
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 
+NATIVE_DEV_DEPENDS:=glib2-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -42,11 +44,7 @@ define Package/gkrellmd/conffiles
 endef
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR)/server \
-		CC="$(TARGET_CC)" \
-		CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS)" \
-		LDFLAGS="$(TARGET_LDFLAGS) " \
-		without-libsensors="yes"
+	$(call Build/Compile/Default,-C server without-libsensors=yes)
 endef
 
 define Package/gkrellmd/install

@@ -92,7 +92,7 @@ NATIVE_EXTRA_CFLAGS += -fPIC -std=gnu99
 define Build/Compile
 	+$(NATIVE_PKG_RUN) $(if $(MAKE_JOBSERVER),--jobserver-auth="$(MAKE_JOBSERVER)") \
 		--script '/usr/bin/make $(NATIVE_MAKE_JOB_ARG) CC=gcc INSTALL_ROOT=/usr \
-		MYCFLAGS="$$$$CFLAGS" MYLDFLAGS="$$$$LDFLAGS" PKG_VERSION=$(PKG_VERSION) linux'
+		MYCFLAGS="$$$${CFLAGS:-}" MYLDFLAGS="$$$${LDFLAGS:-}" PKG_VERSION=$(PKG_VERSION) linux'
 endef
 
 define Build/Install

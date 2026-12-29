@@ -22,7 +22,7 @@ PKG_SOURCE_SUBDIR:=$(PKG_NAME)-$(PKG_VERSION)
 
 PKG_FIXUP:=autoreconf
 
-PKG_INSTALL:=1
+NATIVE_DEV_DEPENDS:=liblua-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -39,9 +39,7 @@ define Package/lua-rings/description
   Rings is a library which provides a way to create new Lua states from within Lua.
 endef
 
-TARGET_CFLAGS += $(FPIC)
-# add make variable overrides here
-MAKE_FLAGS +=
+NATIVE_EXTRA_CFLAGS += -fPIC
 
 define Build/Configure
 endef

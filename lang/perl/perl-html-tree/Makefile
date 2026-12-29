@@ -14,6 +14,7 @@ PKG_LICENSE_FILES:=LICENSE
 
 include ../metacpan.mk
 include $(INCLUDE_DIR)/package.mk
+PERL_BACKEND:=Module::Build
 include ../perlmod.mk
 
 define Package/perl-html-tree
@@ -22,7 +23,7 @@ define Package/perl-html-tree
   CATEGORY:=Languages
   TITLE:=Build and scan parse-trees of HTML
   URL:=https://metacpan.org/pod/HTML::Tree
-  DEPENDS:=perl +perlbase-essential +perlbase-integer +perlbase-scalar +perl-html-parser +perl-html-tagset
+  DEPENDS:=perl +perl-html-parser +perl-html-tagset
 endef
 
 define Package/perl-html-tree/description
@@ -40,6 +41,8 @@ endef
 
 define Package/perl-html-tree/install
 	$(call perlmod/Install,$(1),HTML)
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/htmltree $(1)/usr/bin/
 endef
 
 $(eval $(call BuildPackage,perl-html-tree))

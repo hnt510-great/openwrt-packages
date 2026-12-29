@@ -13,19 +13,11 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-build/host \
-	python-installer/host \
-	python-wheel/host \
-	python-flit-core/host \
-	python-packaging/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-flit-core
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-marshmallow
   SECTION:=lang
@@ -34,11 +26,8 @@ define Package/python3-marshmallow
   TITLE:=Marshmallow
   URL:=https://github.com/marshmallow-code/marshmallow
   DEPENDS:= \
-    +python3-decimal \
-    +python3-light \
-    +python3-packaging \
-    +python3-urllib \
-    +python3-uuid
+    +python3 \
+    +python3-packaging
 endef
 
 define Package/python3-marshmallow/description
@@ -48,5 +37,3 @@ endef
 
 $(eval $(call Py3Package,python3-marshmallow))
 $(eval $(call BuildPackage,python3-marshmallow))
-$(eval $(call BuildPackage,python3-marshmallow-src))
-$(eval $(call HostBuild))

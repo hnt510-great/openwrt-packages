@@ -43,4 +43,3 @@ endef
 
 $(eval $(call Py3Package,python3-hatch-vcs))
 $(eval $(call BuildPackage,python3-hatch-vcs))
-$(eval $(call BuildPackage,python3-hatch-vcs-src))

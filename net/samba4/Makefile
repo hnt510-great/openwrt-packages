@@ -19,15 +19,18 @@ PKG_LICENSE:=GPL-3.0-only
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:samba:samba
 
-NATIVE_DEV_DEPENDS:=libcap-dev libgnutls-dev libopenssl-dev libpopt-dev \
+NATIVE_DEV_DEPENDS:=libbsd-dev libcap-dev libgnutls-dev libopenssl-dev libpopt-dev \
 	libreadline-dev libtasn1-dev libtirpc-dev util-linux-dev zlib-dev libcrypt-compat-dev \
-	KERNEL_IO_URING:liburing-dev PACKAGE_icu:icu-dev \
+	KERNEL_IO_URING:liburing-dev PACKAGE_icu:icu-dev PACKAGE_libpam:libpam-dev \
 	SAMBA4_SERVER_AVAHI:avahi-dev SAMBA4_SERVER_AD_DC:python3-dev \
-	SAMBA4_SERVER_AD_DC:libarchive-dev SAMBA4_SERVER_AD_DC:libopenldap-dev
-NATIVE_TOOL_DEPENDS:=python3 perl perl-parse-yapp rpcsvc-proto
+	SAMBA4_SERVER_AD_DC:libarchive-dev SAMBA4_SERVER_AD_DC:libopenldap-dev \
+	SAMBA4_SERVER_AD_DC:jansson-dev SAMBA4_SERVER_AD_DC:libacl-dev \
+	SAMBA4_SERVER_VFS:libattr-dev
+NATIVE_TOOL_DEPENDS:=python3 perl perl-parse-yapp rpcsvc-proto bison flex \
+	SAMBA4_SERVER_AD_DC:python3-dns SAMBA4_SERVER_AD_DC:python3-markdown
 NATIVE_EXTRA_CFLAGS:=-fPIC -std=gnu17
 NATIVE_EXTRA_LDFLAGS:=-Wl,--as-needed
-NATIVE_EXTRA_ENV:=PYTHONHASHSEED=1 WAF_NO_PREFORK=1 XSLTPROC=false
+NATIVE_EXTRA_ENV:=PYTHONHASHSEED=1 WAF_NO_PREFORK=1
 
 PKG_CONFIG_DEPENDS:= \
 	CONFIG_OPENWRT_SYSTEMD \
@@ -70,6 +73,7 @@ define Package/samba4-libs
   TITLE+= libs
   DEPENDS:= \
 	+(arm||armeb||mips||mipsel||powerpc):libatomic \
+	+libbsd \
 	+libcap \
 	+libgnutls \
 	+libopenssl \
@@ -88,7 +92,7 @@ define Package/samba4-libs
 	+SAMBA4_SERVER_AD_DC:libarchive \
 	+SAMBA4_SERVER_AVAHI:libavahi-client \
 	+SAMBA4_SERVER_AD_DC:libopenldap \
-	+SAMBA4_SERVER_AD_DC:python3-cryptodome \
+	+SAMBA4_SERVER_AD_DC:python3-cryptography \
 	+SAMBA4_SERVER_AD_DC:python3-dns \
 	+SAMBA4_SERVER_AD_DC:python3-markdown \
 	+USE_GLIBC:libcrypt-compat
@@ -103,7 +107,7 @@ endef
 
 define Package/samba4-server/description
   installs: smbd (nmbd) smbpasswd pdbedit testparm (nmblookup) (smbcacls sharesec)
-            (samba samba-tool ntlm_auth samba-gpupdate samba_dnsupdate samba_kcc samba_spnupdate samba_upgradedns samba_downgrade_db)
+            (samba winbindd wbinfo samba-tool ntlm_auth samba-gpupdate samba_dnsupdate samba_kcc samba_spnupdate samba_upgradedns samba_downgrade_db)
 
   This provides the basic fileserver service and is the minimum needed to serve file shares.
   HINT: https://fitzcarraldoblog.wordpress.com/2016/10/17/a-correct-method-of-configuring-samba-for-browsing-smb-shares-in-a-home-network/
@@ -157,7 +161,8 @@ SAMBA_CONFIGURE_ARGS := \
 	--with-lockdir=/var/lock --with-logfilebase=/var/log --with-piddir=/var/run \
 	--with-privatedir=/etc/samba --without-automount --without-dmapi --without-fam \
 	--without-gettext --without-gpgme --without-iconv --without-kernel-keyring \
-	--without-lttng --without-pam --without-regedit --without-systemd --without-utmp
+	--without-lttng --without-regedit --without-systemd --without-utmp \
+	$(if $(CONFIG_PACKAGE_libpam),--with-pam,--without-pam)
 
 # features
 ifeq ($(CONFIG_SAMBA4_SERVER_QUOTAS),y)
@@ -173,9 +178,9 @@ endif
 
 ifeq ($(CONFIG_SAMBA4_SERVER_AD_DC),y)
 	SAMBA_CONFIGURE_ARGS += \
-		--with-acl-support \
+		--with-acl-support --with-ads --with-ldap --with-json \
 		--without-ldb-lmdb \
-		--without-winbind
+		--with-winbind
 else
 	SAMBA_CONFIGURE_ARGS += \
 		--disable-python \
@@ -216,50 +221,32 @@ endif
 endif
 ifeq ($(CONFIG_SAMBA4_SERVER_AD_DC),y)
 	SAMBA4_PDB_MODULES :=$(SAMBA4_PDB_MODULES)pdb_samba_dsdb,pdb_ldapsam,
-	SAMBA4_AUTH_MODULES :=$(SAMBA4_AUTH_MODULES)auth_samba4,
-	SAMBA4_VFS_MODULES :=$(SAMBA4_VFS_MODULES)vfs_posixacl,
+	SAMBA4_AUTH_MODULES :=$(SAMBA4_AUTH_MODULES)auth_samba4,auth_winbind,nss_info_template,idmap_tdb,idmap_passdb,idmap_nss,
+	SAMBA4_VFS_MODULES :=$(SAMBA4_VFS_MODULES)vfs_posixacl,vfs_dfs_samba4,
 	SAMBA4_VFS_MODULES_SHARED :=$(SAMBA4_VFS_MODULES_SHARED)vfs_audit,vfs_extd_audit,vfs_full_audit,vfs_acl_xattr,vfs_acl_tdb,
 	# vfs_zfsacl needs https://github.com/zfsonlinux/zfs/tree/master/include/sys/zfs_acl.h
 	# vfs_nfs4acl_xattr needs https://github.com/notriddle/libdrpc/blob/master/rpc/xdr.h
 endif
 
 SAMBA4_MODULES :=${SAMBA4_VFS_MODULES}${SAMBA4_AUTH_MODULES}${SAMBA4_PDB_MODULES}
-SAMBA4_MODULES_SHARDED :=${SAMBA4_VFS_MODULES_SHARED}
+SAMBA4_MODULES_SHARED :=${SAMBA4_VFS_MODULES_SHARED}
 
 SAMBA_CONFIGURE_ARGS += \
 		--with-static-modules=$(SAMBA4_MODULES)!DEFAULT,!FORCED \
-		--with-shared-modules=$(SAMBA4_MODULES_SHARDED)!DEFAULT,!FORCED
+		--with-shared-modules=$(SAMBA4_MODULES_SHARED)!DEFAULT,!FORCED
 
 
 # lib bundling
 PY_VER:=$(PYTHON3_VERSION_MAJOR)$(PYTHON3_VERSION_MINOR)
 # NOTE: bundle + make private, we want to avoid version configuration (build, link) conflicts
 SYSTEM_PRIVATE_BUNDLED_LIBS:=talloc,tevent,tevent-util,texpect,tdb,ldb,tdr,cmocka,replace,com_err
-SYSTEM_BUNDLED_LIBS:=
 PYTHON_BUNDLED_LIBS:=pytalloc-util.cpython-$(PY_VER),pyldb-util.cpython-$(PY_VER)
-# CONFIGURE_ARGS += --builtin-libraries=talloc,tevent,tevent-util,texpect,tdb,ldb,tdr,cmocka,com_err
-ifdef CONFIG_KERNEL_IO_URING
-	SYSTEM_BUNDLED_LIBS:=,uring
-endif
 ifeq ($(CONFIG_SAMBA4_SERVER_AD_DC),y)
-	SAMBA_CONFIGURE_ARGS += --bundled-libraries=$(SYSTEM_PRIVATE_BUNDLED_LIBS)$(SYSTEM_BUNDLED_LIBS),$(PYTHON_BUNDLED_LIBS)
+	SAMBA_CONFIGURE_ARGS += --bundled-libraries=$(SYSTEM_PRIVATE_BUNDLED_LIBS),$(PYTHON_BUNDLED_LIBS)
 else
-	SAMBA_CONFIGURE_ARGS += --bundled-libraries=$(SYSTEM_PRIVATE_BUNDLED_LIBS)$(SYSTEM_BUNDLED_LIBS)
+	SAMBA_CONFIGURE_ARGS += --bundled-libraries=$(SYSTEM_PRIVATE_BUNDLED_LIBS)
 endif
 SAMBA_CONFIGURE_ARGS += --private-libraries=$(SYSTEM_PRIVATE_BUNDLED_LIBS)
-
-define Build/Prepare
-	$(Build/Prepare/Default)
-ifeq ($(CONFIG_SAMBA4_SERVER_AD_DC),)
-	# un-bundle dnspython
-	$(SED) '/"dns.resolver":/d' $(PKG_BUILD_DIR)/third_party/wscript
-	# unbundle iso8601
-	$(SED) '/"iso8601":/d' $(PKG_BUILD_DIR)/third_party/wscript
-endif
-ifeq ($(CONFIG_HOST_OS_MACOS),y)
-	$(SED) "/^VERSION=/i sys.platform='linux'" $(PKG_BUILD_DIR)/buildtools/bin/waf
-endif
-endef
 
 define Build/Configure
 	$(NATIVE_PKG_RUN) -- ./buildtools/bin/waf configure $(SAMBA_CONFIGURE_ARGS)
@@ -290,7 +277,6 @@ define Package/samba4-libs/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so.* $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/samba $(1)/usr/lib/
-	$(if $(filter --without-winbind,$(SAMBA_CONFIGURE_ARGS)),rm -f $(1)/usr/lib/samba/libidmap-private-samba.so)
 endef
 
 define Package/samba4-client/install
@@ -334,9 +320,9 @@ ifeq ($(CONFIG_SAMBA4_SERVER_AD_DC),y)
 	# fix wrong hardcoded python3 location
 	$(SED) '1s,^#!/.*python3.*,#!/usr/bin/python3,' $(PKG_INSTALL_DIR)/usr/bin/samba-tool
 	$(SED) '1s,^#!/.*python3.*,#!/usr/bin/python3,' $(PKG_INSTALL_DIR)/usr/sbin/{samba-gpupdate,samba_dnsupdate,samba_kcc,samba_spnupdate,samba_upgradedns,samba_downgrade_db}
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/{samba-tool,ntlm_auth,oLschema2ldif} $(1)/usr/bin/
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/{samba-tool,ntlm_auth,oLschema2ldif,wbinfo} $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/{sharesec,smbcacls} $(1)/usr/bin/
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/{samba,samba-gpupdate,samba_dnsupdate,samba_kcc,samba_spnupdate,samba_upgradedns,samba_downgrade_db} $(1)/usr/sbin/
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/{samba,winbindd,samba-gpupdate,samba_dnsupdate,samba_kcc,samba_spnupdate,samba_upgradedns,samba_downgrade_db} $(1)/usr/sbin/
 endif
 	$(INSTALL_DIR) $(1)/etc/config $(1)/etc/samba $(1)/etc/init.d
 	$(INSTALL_CONF) ./files/samba.config $(1)/etc/config/samba4

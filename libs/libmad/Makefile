@@ -44,7 +44,7 @@ endef
 CMAKE_OPTIONS += \
 	-DOPTIMIZE=SPEED
 
-TARGET_CFLAGS:= $(filter-out -O%,$(TARGET_CFLAGS)) -O2
+NATIVE_EXTRA_CFLAGS += -O2
 
 define Package/libmad/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -52,3 +52,25 @@ define Package/libmad/install
 endef
 
 $(eval $(call BuildPackage,libmad))
+
+define Package/libmad-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libmad
+  DEPENDS:=+libmad
+endef
+
+define Package/libmad-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/mad.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmad.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmad.a $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/mad.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/mad $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,libmad-dev))

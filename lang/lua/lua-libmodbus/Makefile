@@ -13,6 +13,8 @@ PKG_SOURCE_VERSION:=v$(PKG_VERSION)
 PKG_MAINTAINER:=Karl Palsson <karlp@etactica.com>
 PKG_LICENSE:=MIT
 
+NATIVE_DEV_DEPENDS:=liblua-dev libmodbus-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/lua-libmodbus

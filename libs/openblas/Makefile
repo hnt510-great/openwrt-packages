@@ -18,6 +18,9 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
+NATIVE_TOOL_DEPENDS += INSTALL_GFORTRAN:gcc-gfortran
+PKG_CONFIG_DEPENDS += CONFIG_OPENBLAS_TARGET_OVERRIDE CONFIG_INSTALL_GFORTRAN
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/openblas
@@ -29,7 +32,7 @@ define Package/openblas
        @!arc \
        @!powerpc \
        @!SOFT_FLOAT \
-       +INSTALL_GFORTRAN:libgfortran
+       +INSTALL_GFORTRAN:libgfortran5
 endef
 
 define Package/openblas/description
@@ -89,12 +92,7 @@ else
 OPENBLAS_BINARY:=32
 endif
 
-MAKE_FLAGS += \
-	CROSS=1 \
-	CC=$(TARGET_CC_NOCACHE) \
-	CXX=$(TARGET_CXX_NOCACHE) \
-	HOSTCC=$(HOSTCC_NOCACHE) \
-	CROSS_SUFFIX=$(TARGET_CROSS) \
+NATIVE_MAKE_FLAGS += \
 	BINARY=$(OPENBLAS_BINARY) \
 	MAKE_NB_JOBS=-1 \
 	NUM_THREADS=2 \
@@ -104,22 +102,36 @@ MAKE_FLAGS += \
 	TARGET=$(call qstrip,$(OPENBLAS_TARGET))
 
 ifneq ($(CONFIG_INSTALL_GFORTRAN),y)
-MAKE_FLAGS += NOFORTRAN=1
+NATIVE_MAKE_FLAGS += NOFORTRAN=1
 endif
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/* $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/* $(1)/usr/lib/pkgconfig/
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/openblas.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/openblas.pc
-endef
+NATIVE_MAKE_INSTALL_FLAGS += $(NATIVE_MAKE_FLAGS)
 
 define Package/openblas/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopenblas*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopenblas.so.* $(PKG_INSTALL_DIR)/usr/lib/libopenblas_*.so $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,openblas))
+
+define Package/openblas-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for openblas
+  DEPENDS:=+openblas
+endef
+
+define Package/openblas-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopenblas.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopenblas*.a $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/openblas.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/* $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,openblas-dev))

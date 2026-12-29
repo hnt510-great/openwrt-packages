@@ -22,7 +22,7 @@ include $(INCLUDE_DIR)/cmake.mk
 CMAKE_OPTIONS += -DZLOG_WERROR=OFF
 
 # 64-bit atomics need libatomic on some 32-bit targets
-TARGET_LDFLAGS += -latomic
+NATIVE_EXTRA_LDFLAGS += -latomic
 
 define Package/zlog
   SECTION:=libs
@@ -37,15 +37,30 @@ define Package/zlog/description
   zlog is a reliable, high-performance, thread safe, flexible, clear-model, pure C logging library.
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/ $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libzlog.* $(1)/usr/lib/
-endef
-
 define Package/zlog/install
 	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libzlog.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libzlog.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,zlog))
+
+define Package/zlog-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for zlog
+  DEPENDS:=+zlog
+endef
+
+define Package/zlog-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/zlog.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libzlog.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/zlog.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/zlog $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,zlog-dev))

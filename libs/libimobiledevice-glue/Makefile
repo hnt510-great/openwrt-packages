@@ -20,6 +20,8 @@ PKG_LICENSE_FILES:=COPYING
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libplist-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libimobiledevice-glue/Default
@@ -46,18 +48,9 @@ define Package/libimobiledevice-glue/description
   $(call Package/libimobiledevice-glue/Default/description)
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-static \
 	--without-cython
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/libimobiledevice-glue $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libimobiledevice-glue-1.0.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libimobiledevice-glue-1.0.pc $(1)/usr/lib/pkgconfig/
-endef
 
 define Package/libimobiledevice-glue/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -65,3 +58,22 @@ define Package/libimobiledevice-glue/install
 endef
 
 $(eval $(call BuildPackage,libimobiledevice-glue))
+
+define Package/libimobiledevice-glue-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libimobiledevice-glue
+  DEPENDS:=+libimobiledevice-glue +libplist-dev
+endef
+
+define Package/libimobiledevice-glue-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libimobiledevice-glue $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libimobiledevice-glue-1.0.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libimobiledevice-glue-1.0.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libimobiledevice-glue-dev))

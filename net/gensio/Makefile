@@ -33,12 +33,15 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_GENSIO_TCL \
 	CONFIG_GENSIO_SSHD
 
-PKG_BUILD_DEPENDS:=PACKAGE_python3-gensio:swig/host
+NATIVE_DEV_DEPENDS:=GENSIO_SSL:libopenssl-dev GENSIO_WRAP:libwrap-dev GENSIO_SCTP:libsctp-dev \
+	GENSIO_AVAHI:avahi-dev GENSIO_TCL:tcl-dev GENSIO_GLIB:glib2-dev GENSIO_SSHD:libpam-dev \
+	PACKAGE_python3-gensio:python3-dev
+NATIVE_TOOL_DEPENDS:=PACKAGE_python3-gensio:swig
 
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/python/python3-package.mk
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--$(if $(CONFIG_GENSIO_AVAHI),with,without)-avahi \
 	--$(if $(CONFIG_GENSIO_SSL),with,without)-openssl \
 	--$(if $(CONFIG_GENSIO_SCTP),with,without)-sctp \
@@ -68,25 +71,15 @@ CONFIGURE_ARGS += \
 	--with-uucp-locking \
 	--disable-doc
 
-CONFIGURE_VARS += \
-	ac_cv_lib_avahi_client_avahi_client_new=$(if $(CONFIG_GENSIO_AVAHI),yes,no) \
-	ac_cv_lib_pam_pam_start=$(if $(CONFIG_GENSIO_SSHD),yes,no)
-
 ifneq ($(CONFIG_PACKAGE_python3-gensio),)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--with-swig \
 	--with-python \
 	--with-pythoninstall=$(PYTHON3_PKG_DIR)
 
-CONFIGURE_VARS += \
-	PYTHON_LIBS="$(shell $(STAGING_DIR)/host/bin/$(PYTHON3)-config --ldflags) -l${PYTHON3}" \
-	PYTHON_CPPFLAGS="$(shell $(STAGING_DIR)/host/bin/$(PYTHON3)-config --includes)" \
-	PYTHON="$(STAGING_DIR_HOSTPKG)/bin/$(PYTHON3)"
-
-MAKE_VARS += \
-	PYTHON_LIBS="$(shell $(STAGING_DIR)/host/bin/$(PYTHON3)-config --ldflags) -l${PYTHON3}"
+NATIVE_EXTRA_ENV+=PYTHON=/usr/bin/python3
 else
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-python \
 	--without-swig
 endif
@@ -155,7 +148,7 @@ $(call Package/gensio/Default)
   SECTION:=lang
   CATEGORY:=Languages
   SUBMENU:=Python
-  DEPENDS:=+PACKAGE_python3-gensio:python3-light +libgensiocpp
+  DEPENDS:=+PACKAGE_python3-gensio:python3 +libgensiocpp
 endef
 
 define Package/python3-gensio/description
@@ -179,19 +172,19 @@ $(call Package/gensio/Default/description)
  This package contains the C++ runtime files.
 endef
 
-define Build/InstallDev
+define Package/libgensio-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=libgensio development files
+  DEPENDS:=+libgensio +libgensiocpp +PACKAGE_python3-gensio:python3-gensio
+endef
+
+define Package/libgensio-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/gensio/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/gensio/* $(1)/usr/include/gensio/
-	$(INSTALL_DIR) $(1)/usr/lib/gensio
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.{so*,a,la} $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/gensio/* $(1)/usr/lib/gensio/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/* $(1)/usr/lib/pkgconfig/
-ifneq ($(CONFIG_PACKAGE_python3-gensio),)
-	$(INSTALL_DIR) $(1)/$(PYTHON3_PKG_DIR)
-	$(CP) $(PKG_INSTALL_DIR)/$(PYTHON3_PKG_DIR)/*.{so*,a,la} $(1)/$(PYTHON3_PKG_DIR)
-	$(CP) $(PKG_INSTALL_DIR)/$(PYTHON3_PKG_DIR)/*.py* $(1)/$(PYTHON3_PKG_DIR)
-endif
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgensio*.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/libgensio/install
@@ -232,3 +225,4 @@ $(eval $(call BuildPackage,libgensio))
 $(eval $(call BuildPackage,gensio-bin))
 $(eval $(call BuildPackage,python3-gensio))
 $(eval $(call BuildPackage,libgensiocpp))
+$(eval $(call BuildPackage,libgensio-dev))

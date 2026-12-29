@@ -22,6 +22,8 @@ PKG_MAINTAINER:=Nicolas Thill <nico@openwrt.org>
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += libmnl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libnetfilter-acct
@@ -37,27 +39,12 @@ define Package/libnetfilter-acct/description
  (API) to the extended accounting infrastructure.
 endef
 
-TARGET_CFLAGS += $(FPIC)
+NATIVE_EXTRA_CFLAGS += $(FPIC)
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-static \
 	--enable-shared \
 
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/include/libnetfilter_acct \
-		$(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libnetfilter_acct*.{so*,a,la} \
-		$(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libnetfilter_acct.pc \
-		$(1)/usr/lib/pkgconfig/
-endef
 
 define Package/libnetfilter-acct/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -65,3 +52,22 @@ define Package/libnetfilter-acct/install
 endef
 
 $(eval $(call BuildPackage,libnetfilter-acct))
+
+define Package/libnetfilter-acct-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libnetfilter-acct
+  DEPENDS:=+libnetfilter-acct +libmnl-dev
+endef
+
+define Package/libnetfilter-acct-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libnetfilter_acct $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnetfilter_acct.{so,a} $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libnetfilter_acct.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libnetfilter-acct-dev))

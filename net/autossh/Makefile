@@ -16,6 +16,8 @@ PKG_SOURCE_URL:=https://www.harding.motd.ca/autossh/
 PKG_HASH:=5fc3cee3361ca1615af862364c480593171d0c54ec156de79fc421e31ae21277
 PKG_LICENSE:=0BSD
 
+NATIVE_TOOL_DEPENDS:=openssh-client
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/autossh
@@ -27,8 +29,6 @@ define Package/autossh
   SUBMENU:=SSH
 endef
 
-CONFIGURE_VARS += \
-	ac_cv_path_ssh=/usr/bin/ssh
 
 define Package/autossh/install
 	$(INSTALL_DIR) $(1)/usr/sbin

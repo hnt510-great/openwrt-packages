@@ -18,9 +18,9 @@ PKG_MAINTAINER:=Quintin Hill <stuff@quintin.me.uk>
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -30,7 +30,7 @@ define Package/python3-aio-mqtt-mod
   SUBMENU:=Python
   TITLE:=Asynchronous MQTT client
   URL:=https://github.com/devbis/aio-mqtt
-  DEPENDS:=+python3-light +python3-asyncio
+  DEPENDS:=+python3
 endef
 
 define Package/python3-aio-mqtt-mod/description
@@ -39,4 +39,3 @@ endef
 
 $(eval $(call Py3Package,python3-aio-mqtt-mod))
 $(eval $(call BuildPackage,python3-aio-mqtt-mod))
-$(eval $(call BuildPackage,python3-aio-mqtt-mod-src))

@@ -25,7 +25,7 @@ define Package/wakeonlan
   CATEGORY:=Network
   TITLE:=Sends 'magic packets' to wake-on-LAN enabled ethernet adapters
   URL:=https://github.com/jpoliv/wakeonlan
-  DEPENDS:=+perl +perlbase-getopt +perlbase-net +perlbase-socket
+  DEPENDS:=+perl
   PKGARCH:=all
 endef
 

@@ -20,8 +20,11 @@ PKG_LICENSE:=GPL-2.0-only
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:tuxfamily:chrony
 
-PKG_BUILD_DEPENDS:=pps-tools
 PKG_BUILD_FLAGS:=lto
+
+NATIVE_DEV_DEPENDS:=pps-tools-dev libcap-dev
+NATIVE_DEV_DEPENDS/with-nts:=libgnutls-dev
+NATIVE_EXTRA_CPPFLAGS+=-DNDEBUG
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -72,10 +75,7 @@ endef
 
 Package/chrony-nts/conffiles = $(Package/chrony/conffiles)
 
-CONFIGURE_ARGS+= \
-	--host-machine=$(shell echo $(GNU_TARGET_NAME) | sed -e 's/-.*//') \
-	--host-release="" \
-	--host-system=Linux \
+NATIVE_CONFIGURE_ARGS:= \
 	--sysconfdir=/etc/chrony \
 	--prefix=/usr \
 	--chronyrundir=/var/run/chrony \
@@ -85,8 +85,6 @@ CONFIGURE_ARGS+= \
 	$(if $(findstring normal,$(BUILD_VARIANT)),--disable-sechash) \
 	--with-chronyc-user=chrony \
 	--with-user=chrony
-
-CONFIGURE_VARS+=CPPFLAGS=-DNDEBUG
 
 define Package/chrony/install
 	$(INSTALL_DIR) $(1)/usr/bin/

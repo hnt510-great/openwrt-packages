@@ -18,23 +18,12 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=MIT PSF-2.0
 PKG_LICENSE_FILES:=LICENSE LICENSE.PSF
 
-PKG_BUILD_DEPENDS:= \
-	python3/host \
-	python-setuptools/host \
-	python-wheel/host
-
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-setuptools/host \
-	python-build/host \
-	python-installer/host \
-	python-wheel/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-wheel
+NATIVE_DEV_DEPENDS:=python3-dev
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-greenlet
   SUBMENU:=Python
@@ -43,7 +32,7 @@ define Package/python3-greenlet
   TITLE:=Lightweight coroutines for in-process concurrent programming
   URL:=https://github.com/python-greenlet/greenlet
   DEPENDS:= \
-	+python3-light \
+	+python3 \
 	+libstdcpp
 endef
 
@@ -54,5 +43,3 @@ endef
 
 $(eval $(call Py3Package,python3-greenlet))
 $(eval $(call BuildPackage,python3-greenlet))
-$(eval $(call BuildPackage,python3-greenlet-src))
-$(eval $(call HostBuild))

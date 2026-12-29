@@ -22,6 +22,8 @@ PKG_LICENSE:=GPL-2.0
 PKG_LICENSE_FILES:=COPYING
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/ssdeep

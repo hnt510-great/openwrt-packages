@@ -22,6 +22,8 @@ PKG_LICENSE_FILES:=COPYING
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libaio-dev zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/fio
@@ -40,10 +42,9 @@ define Package/fio/description
   load one wants to simulate.
 endef
 
-TARGET_CFLAGS := $(filter-out -O%,$(TARGET_CFLAGS))
-TARGET_LDFLAGS += -Wl,--gc-sections -latomic
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections -latomic
 
-CONFIGURE_ARGS = \
+NATIVE_CONFIGURE_ARGS = \
 	--disable-numa \
 	--disable-rdma \
 	--disable-rados \
@@ -56,9 +57,7 @@ CONFIGURE_ARGS = \
 	--disable-shm \
 	--disable-optimizations \
 	--disable-tcmalloc \
-	--cc="$(TARGET_CC)" \
-	--extra-cflags="$(TARGET_CFLAGS)" \
-	--prefix="$(CONFIGURE_PREFIX)"
+	--prefix=/usr
 
 define Package/fio/install
 	$(INSTALL_DIR) $(1)/usr/bin

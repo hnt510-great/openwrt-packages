@@ -20,7 +20,7 @@ PKG_MAINTAINER:=Ted Hess <thess@kitschensync.net>
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 
-NATIVE_DEV_DEPENDS:=alsa-lib-dev libncurses-dev
+NATIVE_DEV_DEPENDS:=alsa-lib-dev libncurses-dev PACKAGE_alsa-utils-seq:libsamplerate-dev
 NATIVE_TOOL_DEPENDS:=gettext-tools
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
@@ -38,7 +38,7 @@ endef
 define Package/alsa-utils-seq
   SECTION:=sound
   CATEGORY:=Sound
-  DEPENDS:=+alsa-lib +libpthread
+  DEPENDS:=+alsa-lib +libpthread +libsamplerate
   TITLE:=ALSA sequencer utilities
   URL:=https://www.alsa-project.org/
 endef
@@ -58,8 +58,6 @@ NATIVE_CONFIGURE_ARGS += \
 	--disable-xmlto \
 	--disable-rst2man \
 	--with-curses=ncursesw
-
-NATIVE_EXTRA_ENV:=ac_cv_header_samplerate_h=no
 
 NATIVE_EXTRA_LDFLAGS += -latopology
 

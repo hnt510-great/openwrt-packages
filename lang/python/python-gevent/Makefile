@@ -12,9 +12,11 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
 PKG_BUILD_FLAGS:=no-mips16
-PKG_BUILD_DEPENDS:=python-cffi/host python-greenlet/host python-cython/host
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-cffi python3-greenlet python3-cython python3-setuptools
+NATIVE_DEV_DEPENDS:=python3-dev libcares-dev libev-dev libuv-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -30,11 +32,9 @@ define Package/python3-gevent
   TITLE:=Coroutine-based network library
   URL:=https://github.com/gevent/gevent
   DEPENDS:= \
-	+python3-light \
+	+python3 \
 	+python3-cffi \
 	+python3-greenlet \
-	+python3-multiprocessing \
-	+python3-urllib \
 	+python3-zope-event \
 	+python3-zope-interface \
 	+libcares \
@@ -49,4 +49,3 @@ endef
 
 $(eval $(call Py3Package,python3-gevent))
 $(eval $(call BuildPackage,python3-gevent))
-$(eval $(call BuildPackage,python3-gevent-src))

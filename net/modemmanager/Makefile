@@ -20,7 +20,6 @@ PKG_MAINTAINER:=Nicholas Smith <nicholas@nbembedded.com>
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 
-PKG_BUILD_DEPENDS:=glib2/host libxslt/host
 PKG_BUILD_FLAGS:=gc-sections
 
 PKG_CONFIG_DEPENDS:= \
@@ -31,11 +30,15 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_MODEMMANAGER_WITH_AT_COMMAND_VIA_DBUS \
 	CONFIG_MODEMMANAGER_WITH_BUILTIN_PLUGINS
 
+NATIVE_DEV_DEPENDS:=glib2-dev dbus-dev systemd-dev MODEMMANAGER_WITH_MBIM:libmbim-dev \
+	MODEMMANAGER_WITH_QMI:libqmi-dev MODEMMANAGER_WITH_QRTR:libqrtr-glib-dev
+NATIVE_TOOL_DEPENDS:=glib2-utils xsltproc
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
 
-TARGET_CFLAGS += -fno-merge-all-constants -fmerge-constants
+NATIVE_EXTRA_CFLAGS += -fno-merge-all-constants -fmerge-constants
 
 define Package/modemmanager/config
   source "$(SOURCE)/Config.in"
@@ -103,13 +106,20 @@ MESON_ARGS += \
 	-Dqrtr=$(if $(CONFIG_MODEMMANAGER_WITH_QRTR),true,false) \
 	-Dat_command_via_dbus=$(if $(CONFIG_MODEMMANAGER_WITH_AT_COMMAND_VIA_DBUS),true,false)
 
-define Build/InstallDev
+define Package/modemmanager-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=modemmanager development files
+  DEPENDS:=+modemmanager +glib2-dev
+endef
+
+define Package/modemmanager-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/ModemManager
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/ModemManager/*.h $(1)/usr/include/ModemManager
 	$(INSTALL_DIR) $(1)/usr/include/libmm-glib
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/libmm-glib/*.h $(1)/usr/include/libmm-glib
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmm-glib.so* $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmm-glib.so $(1)/usr/lib
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/ModemManager.pc $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/mm-glib.pc $(1)/usr/lib/pkgconfig
@@ -290,3 +300,4 @@ $(eval $(call BuildPlugin,via,))
 $(eval $(call BuildPlugin,wavecom,))
 $(eval $(call BuildPlugin,x22x,))
 $(eval $(call BuildPlugin,zte,+modemmanager-shared-icera))
+$(eval $(call BuildPackage,modemmanager-dev))

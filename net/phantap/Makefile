@@ -19,8 +19,13 @@ PKG_MAINTAINER:=Diana Dragusin <diana.dragusin@nccgroup.com>, \
     Etienne Champetier <champetier.etienne@gmail.com>
 PKG_LICENSE:=GPL-3.0-only
 
+NATIVE_DEV_DEPENDS:=libpcap-dev libnl-tiny-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
+
+define Build/Install
+endef
 
 CMAKE_SOURCE_SUBDIR:=src
 
@@ -58,7 +63,7 @@ define Package/phantap/install
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/files/etc/init.d/phantap $(1)/etc/init.d/
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/files/etc/init.d/phantap-early $(1)/etc/init.d/
 	$(INSTALL_DIR) $(1)/usr/sbin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/phantap-learn $(1)/usr/sbin/
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/phantap-learn $(1)/usr/sbin/
 endef
 
 $(eval $(call BuildPackage,phantap))

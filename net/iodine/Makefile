@@ -20,6 +20,8 @@ PKG_LICENSE:=ISC
 PKG_LICENSE_FILES:=README.md LICENSE
 PKG_CPE_ID:=cpe:/a:kryo:iodine
 
+NATIVE_DEV_DEPENDS:=zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 

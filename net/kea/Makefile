@@ -23,6 +23,9 @@ PKG_CPE_ID:=cpe:/a:isc:kea
 
 PKG_BUILD_FLAGS:=gc-sections
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev log4cplus-dev boost-dev
+NATIVE_TOOL_DEPENDS:=python3
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 
@@ -184,7 +187,7 @@ endef
 define Package/kea-shell
   $(call Package/kea/Default)
   TITLE+=shell
-  DEPENDS:=+kea-libs +python3-light +python3-urllib +python3-openssl
+  DEPENDS:=+kea-libs +python3
 endef
 define Package/kea-shell/description
      This simple text client uses the REST interface to connect to the Kea

@@ -16,7 +16,8 @@ PKG_MAINTAINER:=Maxim Storchak <m.storchak@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=COPYING
 
-PKG_BUILD_DEPENDS:=luarocks/host
+NATIVE_DEV_DEPENDS:=liblua-dev libcrypt-compat-dev
+NATIVE_TOOL_DEPENDS:=lua lua-bit32
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -34,24 +35,10 @@ define Package/luaposix/description
   to various low level libc functions.
 endef
 
-TARGET_PATH_PKG:=$(CURDIR)/scripts:$(TARGET_PATH_PKG)
-
-TARGET_CFLAGS += \
-	-I$(STAGING_DIR)/usr/include
-
 define Build/Compile
-  cd $(PKG_BUILD_DIR) && \
-	LDFLAGS="$(TARGET_LDFLAGS) $(FPIC)" \
-	CFLAGS="$(TARGET_CFLAGS) $(FPIC)" \
-    CC="$(TARGET_CC)" LD="$(TARGET_CC)" \
-    LUA_PKGNAME=lua5.1 \
-    LUA_LIBDIR=$(STAGING_DIR)/usr/lib/lua \
-    luarocks make --force --deps-mode=none --pack-binary-rock luaposix-$(PKG_VERSION)-1.rockspec \
-    LUA_LIBDIR=$(STAGING_DIR)/usr/lib/lua \
-    LUA_PKGNAME=lua5.1 \
-    CC="$(TARGET_CC)" LD="$(TARGET_CC)" \
-	CFLAGS="$(TARGET_CFLAGS) $(FPIC)" \
-	LDFLAGS="$(TARGET_LDFLAGS)"
+	$(NATIVE_PKG_RUN) --script '/usr/bin/lua build-aux/luke package=luaposix version=$(PKG_VERSION) \
+		PREFIX=/usr LUA=/usr/bin/lua LUA_INCDIR=/usr/include CC=gcc LD=gcc \
+		CFLAGS="$$$${CPPFLAGS:-} $$$${CFLAGS:-} -fPIC" LIBFLAG=-shared LIB_EXTENSION=so OBJ_EXTENSION=o'
 endef
 
 define Package/luaposix/install

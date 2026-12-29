@@ -22,7 +22,7 @@ define Package/perl-net-http
   CATEGORY:=Languages
   TITLE:=Low-level HTTP connection (client)
   URL:=https://metacpan.org/pod/Net::HTTP
-  DEPENDS:=perl +perlbase-compress +perlbase-essential +perlbase-io +perl-uri
+  DEPENDS:=perl +perl-uri
 endef
 
 define Package/perl-net-http/description

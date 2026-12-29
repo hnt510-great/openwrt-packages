@@ -21,6 +21,8 @@ PKG_LICENSE_FILES:=LICENSE
 
 PKG_BUILD_FLAGS:=gc-sections lto
 
+NATIVE_DEV_DEPENDS:=libssh-dev libjuice-dev libdht-dev libkcp-dev libmonocypher-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -112,10 +114,10 @@ endef
 
 define Package/comrade-tests/install
 	$(INSTALL_DIR) $(1)/usr/share/comrade/tests
-	for t in $(PKG_BUILD_DIR)/*_test; do \
+	for t in $(CMAKE_BINARY_DIR)/*_test; do \
 		$(INSTALL_BIN) "$$$${t}" $(1)/usr/share/comrade/tests/ || exit 1; \
 	done
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/comrade-e2e $(1)/usr/share/comrade/tests/
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/comrade-e2e $(1)/usr/share/comrade/tests/
 	for s in $(PKG_BUILD_DIR)/tests/*.sh; do \
 		$(INSTALL_BIN) "$$$${s}" $(1)/usr/share/comrade/tests/ || exit 1; \
 	done

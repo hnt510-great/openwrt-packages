@@ -104,6 +104,8 @@ define Package/libxslt-dev
 endef
 
 define Package/libxslt-dev/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/xslt-config $(1)/usr/bin/
 	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/{libxslt,libexslt} $(1)/usr/include/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/{libxslt.so,libexslt.so,cmake} $(1)/usr/lib/

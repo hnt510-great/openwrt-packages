@@ -18,9 +18,9 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=COPYING
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_BUILD_DEPENDS:=python-hatchling/host python-hatch-vcs/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling python3-hatch-vcs
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -31,8 +31,7 @@ define Package/python3-referencing
   TITLE:=JSON Referencing + Python
   URL:=https://github.com/python-jsonschema/referencing
   DEPENDS:= \
-    +python3-light \
-    +python3-urllib \
+    +python3 \
     +python3-attrs \
     +python3-rpds-py
 endef
@@ -43,4 +42,3 @@ endef
 
 $(eval $(call Py3Package,python3-referencing))
 $(eval $(call BuildPackage,python3-referencing))
-$(eval $(call BuildPackage,python3-referencing-src))

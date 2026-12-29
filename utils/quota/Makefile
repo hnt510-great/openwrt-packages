@@ -34,7 +34,7 @@ define Package/quota/description
   Utility for managing Linux filesystem quotas
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-bsd-behaviour \
 	--disable-ext2direct \
 	--disable-ldapmail \

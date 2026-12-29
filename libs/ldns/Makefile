@@ -24,6 +24,8 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libopenssl-dev libpcap-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libldns/Default
@@ -74,22 +76,13 @@ define Package/ldns-examples/description
   which can create DNSSEC keys and DNSSEC zone files.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-dsa \
 	--disable-gost \
 	--enable-ecdsa \
 	--with-drill \
 	--with-examples \
-	--with-ssl="$(STAGING_DIR)/usr"
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/ldns $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libldns.{a,so*} $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_BUILD_DIR)/packaging/libldns.pc $(1)/usr/lib/pkgconfig
-endef
+	--with-ssl=/usr
 
 define Package/libldns/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -131,3 +124,22 @@ endef
 $(eval $(call BuildPackage,libldns))
 $(eval $(call BuildPackage,drill))
 $(eval $(call BuildPackage,ldns-examples))
+
+define Package/libldns-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libldns
+  DEPENDS:=+libldns +libopenssl-dev
+endef
+
+define Package/libldns-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/ldns $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libldns.{a,so} $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_BUILD_DIR)/packaging/libldns.pc $(1)/usr/lib/pkgconfig
+endef
+
+$(eval $(call BuildPackage,libldns-dev))

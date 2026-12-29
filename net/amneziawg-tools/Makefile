@@ -26,8 +26,8 @@ PKG_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
 
-MAKE_PATH:=src
-MAKE_VARS += PLATFORM=linux
+NATIVE_MAKE_FLAGS += -C src
+NATIVE_MAKE_FLAGS += PLATFORM=linux
 
 define Package/amneziawg-tools
   SECTION:=net

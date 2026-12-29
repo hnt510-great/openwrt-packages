@@ -23,68 +23,26 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)/v$(PKG_REALVERSION)
-HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/$(PKG_NAME)/v$(PKG_REALVERSION)
-PKG_BUILD_DEPENDS:=softethervpn/host
-HOST_BUILD_DEPENDS:=readline/host
 
 PKG_ASLR_PIE:=0
-HAMCORE_SE2:=$(STAGING_DIR_HOST)/share/softethervpn/hamcore.se2
+
+NATIVE_DEV_DEPENDS:=libreadline-dev libopenssl-dev libncurses-dev zlib-dev
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 
-# Execute in host build directory
-HOST_MAKE_FLAGS += -C $(HOST_BUILD_DIR)
+PKG_CONFIG_DEPENDS+=CONFIG_OPENSSL_WITH_SSL3
 
-# Select 32 or 64 bit Makefile for host build depending on host architecture
-HOST_MAKE_FLAGS += \
-	-f src/makefiles/$(if $(CONFIG_HOST_OS_MACOS),macos,linux)_$(if $(shell uname -m | grep 64),64,32)bit.mak
-
-# Prevent calling upstream configure
-define Host/Configure
-endef
-
-HOST_CFLAGS += -std=gnu17 $(if $(CONFIG_HOST_OS_MACOS),-Wno-implicit-function-declaration,)
-
-define Host/Compile
-	# Build hamcorebuilder using host compiler and let it generate
-	# the hamcore.se2 archive file
-	# CFLAGS, CPPFLAGS & LDFLAGS need to be passed with CC because they are being ignored
-	CC="$(HOSTCC) $(HOST_CFLAGS) $(HOST_CPPFLAGS) $(HOST_LDFLAGS)" $(MAKE) $(HOST_MAKE_FLAGS) \
-		src/bin/BuiltHamcoreFiles/unix/hamcore.se2
-endef
-
-define Host/Install
-	$(INSTALL_DIR) $(STAGING_DIR_HOST)/share/softethervpn
-	$(INSTALL_DATA) $(HOST_BUILD_DIR)/src/bin/BuiltHamcoreFiles/unix/hamcore.se2 $(HAMCORE_SE2)
-endef
-
-
-# Tune CFLAGS for target
-TARGET_CFLAGS += \
-	-std=gnu17 \
-	$(if $(CONFIG_OPENSSL_WITH_SSL3),,-DSSL_OP_NO_SSLv3) \
-	$(if $(filter mips mipsel,$(ARCH)),-minterlink-mips16)
-
-# Select 32 or 64 bit Makefile for target build depending on 64bit config symbol
-MAKE_FLAGS += \
-	-f src/makefiles/linux_$(if $(CONFIG_ARCH_64BIT),64,32)bit.mak
-
-# Map nonstandard CCFLAGS variable to standard TARGET_CFLAGS
-MAKE_FLAGS += \
-	CC="$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_CPPFLAGS) $(TARGET_LDFLAGS)"
+# The Linux makefile builds hamcorebuilder and its archive in the same tree.
+NATIVE_EXTRA_CFLAGS+=-std=gnu17 $(if $(CONFIG_OPENSSL_WITH_SSL3),,-DSSL_OP_NO_SSLv3)
+NATIVE_MAKE_FLAGS:=-f src/makefiles/linux_64bit.mak
 
 define Build/Configure
-	# Fetch prebuilt hamcore.se2 from staging dir
-	$(INSTALL_DIR) $(PKG_BUILD_DIR)/src/bin/BuiltHamcoreFiles/unix
-	$(CP) $(HAMCORE_SE2) $(PKG_BUILD_DIR)/src/bin/BuiltHamcoreFiles/unix/hamcore.se2
-
-	# Portably set hamcore.se2 modtime to one day in the future
-	# to prevent rebuilding it
-	perl -e 'utime(time() + 86400, time() + 86400, $$$$ARGV[0])' \
-		$(PKG_BUILD_DIR)/src/bin/BuiltHamcoreFiles/unix/hamcore.se2
 endef
 
+define Build/Compile
+	$(NATIVE_PKG_RUN) --script 'exec make -j$(NATIVE_PKG_JOBS) $(NATIVE_MAKE_FLAGS) \
+		CC="gcc $$$$CFLAGS $$$$LDFLAGS"'
+endef
 
 define Package/softethervpn/default
   SECTION:=net
@@ -198,4 +156,3 @@ $(eval $(call BuildPackage,softethervpn-base))
 $(eval $(call BuildPackage,softethervpn-server))
 $(eval $(call BuildPackage,softethervpn-client))
 $(eval $(call BuildPackage,softethervpn-bridge))
-$(eval $(call HostBuild))

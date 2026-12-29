@@ -36,9 +36,7 @@ define Package/perl-ack
   CATEGORY:=Languages
   TITLE:=grep-like text finder
   URL:=https://metacpan.org/dist/ack/
-  DEPENDS:=perl +perl-file-next +perlbase-filetest +perlbase-if \
-    +perlbase-list +perlbase-pod +perlbase-test +perlbase-text \
-    +perlbase-term
+  DEPENDS:=perl +perl-file-next
 endef
 
 define Build/Configure

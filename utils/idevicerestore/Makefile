@@ -22,6 +22,10 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libirecovery-dev libzip-openssl-dev libtatsu-dev libimobiledevice-dev libusbmuxd-dev \
+	libimobiledevice-glue-dev libplist-dev libcurl-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/idevicerestore
@@ -39,10 +43,10 @@ define Package/idevicerestore/description
   during restore of a firmware to a device.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	PACKAGE_VERSION=$(PKG_VERSION)
 
-TARGET_LDFLAGS += $(if $(CONFIG_USE_GLIBC),-lpthread)
+NATIVE_EXTRA_LDFLAGS += $(if $(CONFIG_USE_GLIBC),-lpthread)
 
 define Package/idevicerestore/install
 	$(INSTALL_DIR) $(1)/usr/bin

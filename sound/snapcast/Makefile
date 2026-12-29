@@ -29,21 +29,11 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_SNAPCAST_SSL \
 	CONFIG_SNAPCAST_VORBIS
 
-# snapserver and snapclient are produced by a single source build, so every
-# enabled feature library must be staged whenever the source is built,
-# regardless of which of the two binary packages is selected. These are pure
-# build-time prerequisites; the precise per-binary runtime dependencies (what
-# actually lands on the target) are declared in each Package/* DEPENDS below.
-PKG_BUILD_DEPENDS:= \
-	$(if $(CONFIG_SNAPCAST_ALSA),alsa-lib) \
-	$(if $(CONFIG_SNAPCAST_AVAHI),libavahi-client) \
-	$(if $(CONFIG_SNAPCAST_EXPAT),libexpat) \
-	$(if $(CONFIG_SNAPCAST_FLAC),libflac) \
-	$(if $(CONFIG_SNAPCAST_OPUS),libopus) \
-	$(if $(CONFIG_SNAPCAST_SOXR),libsoxr) \
-	$(if $(CONFIG_SNAPCAST_SSL),libopenssl) \
-	$(if $(CONFIG_SNAPCAST_VORBIS),libvorbis libvorbisidec) \
-	boost
+# Both binaries share the same configure step and signed build inputs.
+NATIVE_DEV_DEPENDS:=boost-dev libogg-dev SNAPCAST_ALSA:alsa-lib-dev SNAPCAST_AVAHI:avahi-dev \
+	SNAPCAST_EXPAT:libexpat-dev SNAPCAST_FLAC:libflac-dev SNAPCAST_OPUS:libopus-dev \
+	SNAPCAST_SOXR:libsoxr-dev SNAPCAST_SSL:libopenssl-dev SNAPCAST_VORBIS:libvorbis-dev \
+	SNAPCAST_VORBIS:libvorbisidec-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk

@@ -32,13 +32,14 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev zlib-dev libbz2-dev libcap-dev \
+	DOVECOT_GSSAPI:krb5-dev DOVECOT_LDAP:libopenldap-dev DOVECOT_MYSQL:libmariadb-dev \
+	DOVECOT_PGSQL:libpq-dev DOVECOT_SQLITE:libsqlite3-dev DOVECOT_ICU:icu-dev
+
 include $(INCLUDE_DIR)/package.mk
 # iconv is needed when compiling with MySQL support. iconv will also be used by
 # dovecot itself.
 include $(INCLUDE_DIR)/nls.mk
-
-# need iconv.m4, otherwise error during autoreconf
-PKG_BUILD_DEPENDS:=gettext-full
 
 define Package/dovecot
   SECTION:=mail
@@ -69,7 +70,7 @@ define Package/dovecot-utils
   TITLE:=doveadm and dsync utilities for Dovecot
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--libexecdir=/usr/libexec \
 	--without-libunwind \
 	--without-pam \
@@ -85,27 +86,9 @@ CONFIGURE_ARGS += \
 	$(if $(CONFIG_DOVECOT_SQLITE),--with-sqlite=yes,--with-sqlite=no) \
 	$(if $(CONFIG_DOVECOT_ICU),--with-icu=yes,--with-icu=no)
 
-CONFIGURE_VARS += \
-	RPCGEN= \
-	i_cv_signed_size_t=no \
-	i_cv_signed_time_t=no \
-	i_cv_gmtime_max_time_t=32 \
-	i_cv_mmap_plays_with_write=yes \
-	i_cv_fd_passing=yes \
-	i_cv_c99_vsnprintf=yes \
-	lib_cv_va_copy=yes \
-	lib_cv_va_copy=yes \
-	lib_cv___va_copy=yes \
-	lib_cv_va_val_copy=yes \
-	ac_cv_prog_KRB5CONFIG="krb5-config"
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/dovecot $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/dovecot $(1)/usr/lib/
-	$(call libtool_remove_files,$(1))
-endef
-
+ifeq ($(CONFIG_DOVECOT_MYSQL),y)
+NATIVE_CONFIGURE_ARGS+=MYSQL_CONFIG=/usr/bin/mariadb_config
+endif
 
 define Package/dovecot/install
 	$(INSTALL_DIR) $(1)/etc/init.d
@@ -116,7 +99,7 @@ define Package/dovecot/install
 
 	$(INSTALL_DIR) $(1)/usr/lib/dovecot
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/dovecot/* $(1)/usr/lib/dovecot/
-	rm  $(1)/usr/lib/dovecot/dovecot-config
+	rm $(1)/usr/lib/dovecot/dovecot-config $(1)/usr/lib/dovecot/libdovecot*.so
 	find $(1)/usr/lib/dovecot/ -name "*.a" -o -name "*.la" | $(XARGS) rm -f
 
 	$(INSTALL_DIR) $(1)/usr/libexec/dovecot
@@ -137,3 +120,18 @@ endef
 
 $(eval $(call BuildPackage,dovecot))
 $(eval $(call BuildPackage,dovecot-utils))
+
+define Package/dovecot-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=dovecot development files
+  DEPENDS:=+dovecot +libopenssl-dev
+endef
+
+define Package/dovecot-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/dovecot
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/dovecot $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/dovecot/{dovecot-config,libdovecot*.so} $(1)/usr/lib/dovecot/
+endef
+
+$(eval $(call BuildPackage,dovecot-dev))

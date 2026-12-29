@@ -21,6 +21,8 @@ PKG_LICENSE_FILES:=LICENSE
 
 CMAKE_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libyang-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -60,8 +62,7 @@ define Package/sysrepo/description
 Sysrepo is an YANG-based configuration and operational state data store for Unix/Linux applications.
 endef
 
-
-TARGET_LDFLAGS += -Wl,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
 CMAKE_OPTIONS += \
 	-DENABLE_TESTS:BOOL=FALSE \
@@ -70,9 +71,23 @@ CMAKE_OPTIONS += \
 	-DPRINTED_CONTEXT_ADDRESS=0 \
 	-DNOTIFD_SETUP:BOOL=OFF
 
+define Package/libsysrepo-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Sysrepo development files
+  DEPENDS:=+libsysrepo +libyang-dev
+endef
+
+define Package/libsysrepo-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/sysrepo* $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsysrepo.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/sysrepo.pc $(1)/usr/lib/pkgconfig/
+endef
+
 define Package/libsysrepo/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsysrepo.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsysrepo.so.* $(1)/usr/lib/
 
 	$(INSTALL_DIR) $(1)/etc/sysrepo/yang
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/modules/ietf-netconf-with-defaults@2011-06-01.yang $(1)/etc/sysrepo/yang/
@@ -104,6 +119,7 @@ define Package/sysrepocfg/install
 endef
 
 $(eval $(call BuildPackage,libsysrepo))
+$(eval $(call BuildPackage,libsysrepo-dev))
 $(eval $(call BuildPackage,sysrepo))
 $(eval $(call BuildPackage,sysrepoctl))
 $(eval $(call BuildPackage,sysrepocfg))

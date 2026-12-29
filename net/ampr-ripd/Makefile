@@ -28,9 +28,9 @@ define Package/ampr-ripd/description
   optional resending of RIPv2 broadcasts for router injection.
 endef
 
-CONFIGURE_VARS+= \
-	CC="$(TOOLCHAIN_DIR)/bin/$(TARGET_CC)"
-	COPT="$(TARGET_COPT)"
+define Build/Compile
+	$(NATIVE_PKG_RUN) --script 'exec make -j$(NATIVE_PKG_JOBS) CC=gcc COPT="$$$$CFLAGS"'
+endef
 
 define Package/ampr-ripd/install
 	$(INSTALL_DIR) $(1)/usr/sbin

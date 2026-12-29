@@ -32,26 +32,9 @@ define Package/libmpeg2/description
   Libmpeg2 is a library for decoding MPEG-1 and MPEG-2 video streams
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-sdl \
-	--without-x \
-
-TARGET_CFLAGS += -D__GNU_LIBRARY__
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/include/mpeg2dec \
-		$(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libmpeg2{,convert}.{a,so*} \
-		$(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libmpeg2{,convert}.pc \
-		$(1)/usr/lib/pkgconfig/
-endef
+	--without-x
 
 define Package/libmpeg2/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -61,3 +44,22 @@ define Package/libmpeg2/install
 endef
 
 $(eval $(call BuildPackage,libmpeg2))
+
+define Package/libmpeg2-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libmpeg2
+  DEPENDS:=+libmpeg2
+endef
+
+define Package/libmpeg2-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/mpeg2dec $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmpeg2{,convert}.{a,so} $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libmpeg2{,convert}.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libmpeg2-dev))

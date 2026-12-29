@@ -19,6 +19,8 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE.txt
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -29,8 +31,7 @@ define Package/python3-ifaddr
   TITLE:=Network interface and IP address enumeration library
   URL:=https://github.com/pydron/ifaddr
   DEPENDS:= \
-	+python3-light \
-	+python3-ctypes
+	+python3
 endef
 
 define Package/python3-ifaddr/description
@@ -40,4 +41,3 @@ endef
 
 $(eval $(call Py3Package,python3-ifaddr))
 $(eval $(call BuildPackage,python3-ifaddr))
-$(eval $(call BuildPackage,python3-ifaddr-src))

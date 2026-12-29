@@ -23,6 +23,8 @@ PKG_FIXUP:=autoreconf
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += glib2-dev libopenssl-dev PACKAGE_krb5-libs:krb5-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -38,36 +40,36 @@ define Package/loudmouth/description
   Lightweight and easy-to-use C library for programming with the Jabber protocol
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-debug \
 	--without-compile-warnings \
 	--without-idn \
 	--with-ssl=openssl
 
-CONFIGURE_VARS += \
-	ac_cv_lib_crypto_BIO_f_base64=yes \
-	ac_cv_lib_ssl_SSL_new=yes
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/include/loudmouth-1.0/ \
-		$(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/*.so* \
-		$(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc \
-		$(1)/usr/lib/pkgconfig/
-endef
-
 define Package/loudmouth/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/*.so* \
+		$(PKG_INSTALL_DIR)/usr/lib/*.so.* \
 		$(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,loudmouth))
+
+define Package/loudmouth-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for loudmouth
+  DEPENDS:=+loudmouth +glib2-dev +libopenssl-dev +PACKAGE_krb5-libs:krb5-dev
+endef
+
+define Package/loudmouth-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/loudmouth-1.0 $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,loudmouth-dev))

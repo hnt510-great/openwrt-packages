@@ -26,10 +26,10 @@ PKG_LICENSE_FILES:=LICENCE
 
 PKG_BUILD_FLAGS:=gc-sections lto
 
+NATIVE_DEV_DEPENDS:=alsa-lib-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
-
-RSTRIP:=:
 
 define Package/v4l2camera
   SECTION:=multimedia
@@ -61,20 +61,21 @@ define Download/ui
 	HASH:=$(UI_HASH)
 endef
 
-TARGET_LDFLAGS += -lasound
+NATIVE_EXTRA_LDFLAGS += -lasound
+
+$(eval $(call Download,live555))
+$(STAMP_PREPARED): $(DL_DIR)/$(LIVE555_FILE)
+$(eval $(call Download,ui))
+$(STAMP_PREPARED): $(DL_DIR)/$(UI_FILE)
 
 define Build/Prepare
-	# download live555
-	$(eval $(call Download,live555))
+	$(call Build/Prepare/Default)
 	mkdir -p $(PKG_BUILD_DIR)/v4l2rtspserver/live
-	$(TAR) -xf $(DL_DIR)/$(LIVE555_FILE) --strip=1 -C $(PKG_BUILD_DIR)/v4l2rtspserver/live
+	$(TAR) -xf $(DL_DIR)/$(LIVE555_FILE) --strip-components=1 -C $(PKG_BUILD_DIR)/v4l2rtspserver/live
 
-	# download ui
-	$(eval $(call Download,ui))
 	mkdir -p $(PKG_BUILD_DIR)/vuejs
-	$(TAR) -xf $(DL_DIR)/$(UI_FILE) --strip=1 -C $(PKG_BUILD_DIR)/vuejs
+	$(TAR) -xf $(DL_DIR)/$(UI_FILE) --strip-components=1 -C $(PKG_BUILD_DIR)/vuejs
 
-	$(Build/Prepare/Default)
 endef
 
 define Package/v4l2camera/install

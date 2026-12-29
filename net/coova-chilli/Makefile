@@ -19,24 +19,34 @@ PKG_MAINTAINER:=Jaehoon You <teslamint@gmail.com>
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 
-PKG_INSTALL:=1
-PKG_BUILD_PARALLEL:=0
+ifeq ($(NATIVE_USERSPACE_BUILD),1)
+  PKG_FIXUP:=autoreconf
+  PKG_INSTALL:=1
+  PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
+endif
 
 PKG_CONFIG_DEPENDS:= \
-  COOVACHILLI_JSONINTERFACE \
-  COOVACHILLI_LARGELIMITS \
-  COOVACHILLI_MINIPORTAL \
-  COOVACHILLI_NOSSL \
-  COOVACHILLI_OPENSSL \
-  COOVACHILLI_PROXY \
-  COOVACHILLI_REDIR \
-  COOVACHILLI_UAMDOMAINFILE \
-  COOVACHILLI_USERAGENT \
-  COOVACHILLI_WOLFSSL \
-  IPV6
+  CONFIG_COOVACHILLI_JSONINTERFACE \
+  CONFIG_COOVACHILLI_LARGELIMITS \
+  CONFIG_COOVACHILLI_MINIPORTAL \
+  CONFIG_COOVACHILLI_NOSSL \
+  CONFIG_COOVACHILLI_OPENSSL \
+  CONFIG_COOVACHILLI_PROXY \
+  CONFIG_COOVACHILLI_REDIR \
+  CONFIG_COOVACHILLI_UAMDOMAINFILE \
+  CONFIG_COOVACHILLI_USERAGENT \
+  CONFIG_COOVACHILLI_WOLFSSL \
+  CONFIG_IPV6 \
+  CONFIG_COOVACHILLI_NFCOOVA \
+  CONFIG_PACKAGE_kmod-ipt-coova
 
-include $(INCLUDE_DIR)/package.mk
+NATIVE_DEV_DEPENDS:=COOVACHILLI_WOLFSSL:libwolfssl-dev COOVACHILLI_OPENSSL:libopenssl-dev \
+	COOVACHILLI_JSONINTERFACE:libjson-c-dev COOVACHILLI_NFCOOVA:iptables-dev \
+	PACKAGE_kmod-ipt-coova:iptables-dev
+
 include $(INCLUDE_DIR)/kernel.mk
+PKG_EXTMOD_SUBDIRS:=src/linux
+include $(INCLUDE_DIR)/package.mk
 
 define Package/coova-chilli
   SUBMENU:=Captive Portals
@@ -44,7 +54,8 @@ define Package/coova-chilli
   CATEGORY:=Network
   DEPENDS:=+kmod-tun +COOVACHILLI_MINIPORTAL:haserl \
   +COOVACHILLI_WOLFSSL:libwolfssl +COOVACHILLI_OPENSSL:libopenssl \
-  +COOVACHILLI_JSONINTERFACE:libjson-c
+  +COOVACHILLI_JSONINTERFACE:libjson-c +PACKAGE_kmod-ipt-coova:libxtables \
+  +COOVACHILLI_NFCOOVA:libxtables
   TITLE:=Wireless LAN HotSpot controller (Coova Chilli Version)
   URL:=https://coova.github.io/
   MENU:=1
@@ -77,31 +88,27 @@ define KernelPackage/ipt-coova/description
 	Netfilter kernel module for CoovaChilli
 endef
 
-DISABLE_NLS=
-
-TARGET_CFLAGS += $(FPIC) -Wno-error
-
-CONFIGURE_VARS += \
-       ARCH="$(LINUX_KARCH)" \
-       KERNEL_DIR="$(LINUX_DIR)"
-
-MAKE_FLAGS += \
-       ARCH="$(LINUX_KARCH)" \
-       KERNEL_DIR="$(LINUX_DIR)"
-
-MAKE_INSTALL_FLAGS += \
-       ARCH="$(LINUX_KARCH)" \
-       KERNEL_DIR="$(LINUX_DIR)" \
-       INSTALL_MOD_PATH="$(PKG_INSTALL_DIR)"
-
-define Build/Prepare
-$(call Build/Prepare/Default)
-	( cd $(PKG_BUILD_DIR) ; \
-		[ -f ./configure ] || { \
-			./bootstrap ; \
-		} \
-	)
+ifeq ($(NATIVE_USERSPACE_BUILD),1)
+NATIVE_EXTRA_CFLAGS += -fPIC
+COOVA_NF := $(or $(CONFIG_COOVACHILLI_NFCOOVA),$(CONFIG_PACKAGE_kmod-ipt-coova))
+ifneq ($(COOVA_NF),)
+# src/linux's default targets recursively build and install a kernel module.
+# Use the upstream userspace targets here. Kbuild owns xt_coova.ko.
+define Build/Compile
+	$(call Build/Compile/Default,-C bstring)
+	$(if $(CONFIG_COOVACHILLI_JSONINTERFACE),$(call Build/Compile/Default,-C json))
+	$(call Build/Compile/Default,-C src all-am)
+	$(call Build/Compile/Default,-C src/linux libxt_coova.so)
 endef
+
+define Build/Install
+	$(call Build/Install/Default,-C bstring install)
+	$(if $(CONFIG_COOVACHILLI_JSONINTERFACE),$(call Build/Install/Default,-C json install))
+	$(call Build/Install/Default,-C src install-am)
+	$(call Build/Install/Default,-C conf install)
+	$(if $(CONFIG_COOVACHILLI_MINIPORTAL),$(call Build/Install/Default,-C miniportal install))
+endef
+endif
 
 define Build/Configure
 	$(call Build/Configure/Default, \
@@ -116,9 +123,18 @@ define Build/Configure
 	$(if $(CONFIG_IPV6),--with,--without)-ipv6 \
 	$(if $(CONFIG_COOVACHILLI_WOLFSSL),--with,--without)-cyassl \
 	$(if $(CONFIG_COOVACHILLI_OPENSSL),--with,--without)-openssl \
-	$(if $(CONFIG_PACKAGE_kmod-ipt-coova),--with-nfcoova) \
+	$(if $(COOVA_NF),--with-nfcoova,--without-nfcoova) \
 	)
 endef
+
+else
+define Build/Configure
+endef
+
+define Build/Compile
+	+$(KERNEL_MAKE) M="$(PKG_BUILD_DIR)/src/linux" modules
+endef
+endif
 
 define Package/coova-chilli/conffiles
 /etc/config/chilli
@@ -133,9 +149,9 @@ define Package/coova-chilli/install
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/chilli* $(1)/usr/sbin/
 	$(INSTALL_DIR) $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib*.so.* $(1)/usr/lib/
-	$(if $(CONFIG_PACKAGE_kmod-ipt-coova), \
+	$(if $(COOVA_NF), \
 		$(INSTALL_DIR) $(1)/usr/lib/iptables; \
-		$(CP) $(PKG_INSTALL_DIR)/usr/lib/iptables/lib*.so $(1)/usr/lib/iptables/ \
+		$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/linux/libxt_coova.so $(1)/usr/lib/iptables/ \
 	)
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) files/chilli.init $(1)/etc/init.d/chilli

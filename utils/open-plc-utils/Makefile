@@ -22,6 +22,7 @@ PKG_LICENSE:=ISC
 PKG_LICENSE_FILES:=LICENSE
 
 PKG_BUILD_PARALLEL:=1
+PKG_INSTALL:=1
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -75,14 +76,11 @@ OPEN_PLC_UTILS_APPS:=efbu efeu efru efsu edru edsu nics \
 
 $(foreach a,$(OPEN_PLC_UTILS_APPS),$(eval $(call GenPlugin,$(a))))
 
+NATIVE_MAKE_FLAGS += prefix=/usr
+NATIVE_MAKE_INSTALL_FLAGS += prefix=/usr
+
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		EXTRA_CFLAGS="$(TARGET_CPPFLAGS) $(TARGET_CFLAGS)" \
-		LDFLAGS="$(TARGET_CFLAGS) $(TARGET_LDFLAGS)" \
-		CROSS="$(TARGET_CROSS)" \
-		DESTDIR="$(PKG_INSTALL_DIR)" \
-		prefix="/usr" \
-		all install
+	$(call Build/Compile/Default,all)
 endef
 
 define Package/open-plc-utils/install

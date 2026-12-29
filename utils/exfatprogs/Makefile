@@ -38,11 +38,9 @@ define Package/exfat-fsck
   TITLE:=Utility for checking/repairing an exFAT File System
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
 	--disable-static
-
-TARGET_LDFLAGS += $(if $(CONFIG_USE_MUSL),-lfts)
 
 define Package/exfat-mkfs/install
 	$(INSTALL_DIR) $(1)/usr/sbin

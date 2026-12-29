@@ -29,18 +29,32 @@ define Package/libutf8proc/description
   case-folding, and other operations for data in the UTF-8 encoding.
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/local/include/utf8proc.h $(1)/usr/include
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/local/lib/pkgconfig/libutf8proc.pc $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/local/lib/libutf8proc.a $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/local/lib/libutf8proc.so* $(1)/usr/lib
-endef
+NATIVE_MAKE_FLAGS += prefix=/usr
+NATIVE_MAKE_INSTALL_FLAGS += $(NATIVE_MAKE_FLAGS)
 
 define Package/libutf8proc/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/local/lib/libutf8proc.so* $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libutf8proc.so.* $(1)/usr/lib
 endef
 
 $(eval $(call BuildPackage,libutf8proc))
+
+define Package/libutf8proc-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libutf8proc
+  DEPENDS:=+libutf8proc
+endef
+
+define Package/libutf8proc-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/utf8proc.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libutf8proc.a $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libutf8proc.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libutf8proc.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libutf8proc-dev))

@@ -19,6 +19,8 @@ PKG_SOURCE_URL:=http://www.mirbsd.org/MirOS/dist/jupp/ \
 		http://pub.allbsd.org/MirOS/dist/jupp/
 PKG_HASH:=4bed439cde7f2be294e96e49ef3e913ea90fbe5e914db888403e3a27e8035b1a
 
+NATIVE_DEV_DEPENDS:=PACKAGE_libncurses:libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/jupp/Default
@@ -46,15 +48,15 @@ define Package/jupp/chmod_plus_x
 endef
 Hooks/Configure/Pre += Package/jupp/chmod_plus_x
 
-TARGET_CFLAGS += -std=gnu17
+NATIVE_EXTRA_CFLAGS += -std=gnu17
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-selinux \
 	--disable-termidx \
 	--enable-sysconfjoesubdir=/jupp
 
 ifeq (,${CONFIG_PACKAGE_libncurses})
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-curses \
 	--disable-termcap \
 	--disable-terminfo

@@ -15,19 +15,11 @@ PKG_MAINTAINER:=Austin Lane <vidplace7@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=python-setuptools-scm/host
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-build/host \
-	python-installer/host \
-	python-wheel/host \
-	python-setuptools-scm/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools-scm python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-tabulate
   SECTION:=lang
@@ -35,7 +27,7 @@ define Package/python3-tabulate
   SUBMENU:=Python
   TITLE:=Pretty-print tabular data
   URL:=https://pypi.org/project/tabulate
-  DEPENDS:=+python3-light +python3-urllib
+  DEPENDS:=+python3
 endef
 
 define Package/python3-tabulate/description
@@ -44,5 +36,3 @@ endef
 
 $(eval $(call Py3Package,python3-tabulate))
 $(eval $(call BuildPackage,python3-tabulate))
-$(eval $(call BuildPackage,python3-tabulate-src))
-$(eval $(call HostBuild))

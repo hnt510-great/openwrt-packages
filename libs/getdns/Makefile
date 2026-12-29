@@ -23,6 +23,9 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_GETDNS_ENABLE_STUB_ONLY \
 	CONFIG_GETDNS_ENABLE_IDN_LIBIDN2
 
+NATIVE_DEV_DEPENDS += libopenssl-dev GETDNS_BUILD_LIBEVENT2:libevent2-dev \
+	!GETDNS_ENABLE_STUB_ONLY:libunbound-dev GETDNS_ENABLE_IDN_LIBIDN2:libidn2-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -71,9 +74,28 @@ CMAKE_OPTIONS += -DENABLE_SHARED=ON  # This is the default
 
 define Package/getdns/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgetdns.so.* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgetdns*.so.* $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/sbin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/getdns_query $(1)/usr/sbin/getdns_query
 endef
 
 $(eval $(call BuildPackage,getdns))
+
+define Package/getdns-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for getdns
+  DEPENDS:=+getdns +libopenssl-dev +GETDNS_BUILD_LIBEVENT2:libevent2-dev +!GETDNS_ENABLE_STUB_ONLY:libunbound-dev +GETDNS_ENABLE_IDN_LIBIDN2:libidn2-dev
+endef
+
+define Package/getdns-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/getdns $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgetdns*.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/getdns.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,getdns-dev))

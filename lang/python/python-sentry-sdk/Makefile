@@ -20,6 +20,8 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -41,4 +43,3 @@ endef
 
 $(eval $(call Py3Package,python3-sentry-sdk))
 $(eval $(call BuildPackage,python3-sentry-sdk))
-$(eval $(call BuildPackage,python3-sentry-sdk-src))

@@ -19,6 +19,8 @@ PKG_LICENSE:=Apache-2.0
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=ibrdtn-dev libarchive-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/ibrdtn-tools
@@ -33,10 +35,10 @@ define Package/ibrdtn-tools/description
  and a tools to ping a DTN node (dtnping).
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-libdaemon
 
-TARGET_CXXFLAGS += -std=c++11
+NATIVE_EXTRA_CXXFLAGS += -std=c++11
 
 define Package/ibrdtn-tools/install
 	$(INSTALL_DIR) $(1)/usr/bin/

@@ -12,6 +12,11 @@ PKG_MAINTAINER:=Jianhui Zhao <zhaojh329@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS:=libffi-dev
+NATIVE_DEV_DEPENDS/lua51:=liblua-dev
+NATIVE_DEV_DEPENDS/lua53:=liblua5.3-dev
+NATIVE_DEV_DEPENDS/lua54:=liblua5.4-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -53,23 +58,23 @@ Package/lua-ffi-lua5.3/description = $(Package/lua-ffi/default/description)
 Package/lua-ffi-lua5.4/description = $(Package/lua-ffi/default/description)
 
 ifeq ($(BUILD_VARIANT),lua51)
-  CMAKE_OPTIONS += -DLUA_INCLUDE_DIR="$(STAGING_DIR)/usr/include"
+  CMAKE_OPTIONS += -DLUA_INCLUDE_DIR="/usr/include"
   LUA_INSTALL_DIR:=/usr/lib/lua
 endif
 
 ifeq ($(BUILD_VARIANT),lua53)
-  CMAKE_OPTIONS += -DLUA_INCLUDE_DIR="$(STAGING_DIR)/usr/include/lua5.3"
+  CMAKE_OPTIONS += -DLUA_INCLUDE_DIR="/usr/include/lua5.3"
   LUA_INSTALL_DIR:=/usr/local/lib/lua/5.3
 endif
 
 ifeq ($(BUILD_VARIANT),lua54)
-  CMAKE_OPTIONS += -DLUA_INCLUDE_DIR="$(STAGING_DIR)/usr/include/lua5.4"
+  CMAKE_OPTIONS += -DLUA_INCLUDE_DIR="/usr/include/lua5.4"
   LUA_INSTALL_DIR:=/usr/lib/lua/5.4
 endif
 
 define Package/lua-ffi/install
 	$(INSTALL_DIR) $(1)$(LUA_INSTALL_DIR)
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/ffi.so $(1)$(LUA_INSTALL_DIR)
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/ffi.so $(1)$(LUA_INSTALL_DIR)
 endef
 Package/lua-ffi-lua5.3/install = $(Package/lua-ffi/install)
 Package/lua-ffi-lua5.4/install = $(Package/lua-ffi/install)

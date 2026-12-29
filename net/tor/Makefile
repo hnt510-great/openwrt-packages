@@ -25,7 +25,11 @@ PKG_FIXUP:=autoreconf
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=gc-sections lto
 
+NATIVE_DEV_DEPENDS:=libevent2-dev libopenssl-dev zlib-dev libcap-dev
+
 include $(INCLUDE_DIR)/package.mk
+
+PKG_CONFIG_DEPENDS+=CONFIG_OPENSSL_ENGINE
 
 define Package/tor/Default
   SECTION:=net
@@ -121,10 +125,10 @@ endef
 
 Package/tor-basic/conffiles = $(Package/tor/conffiles)
 
-CONFIGURE_ARGS += \
-	--with-libevent-dir="$(STAGING_DIR)/usr" \
-	--with-openssl-dir="$(STAGING_DIR)/usr" \
-	--with-zlib-dir="$(STAGING_DIR)/usr" \
+NATIVE_CONFIGURE_ARGS += \
+	--with-libevent-dir="/usr" \
+	--with-openssl-dir="/usr" \
+	--with-zlib-dir="/usr" \
 	--disable-asciidoc \
 	--disable-html-manual \
 	--disable-manpage \
@@ -138,15 +142,10 @@ CONFIGURE_ARGS += \
 	--enable-pic
 
 ifeq ($(BUILD_VARIANT),basic)
-  CONFIGURE_ARGS += --disable-module-relay
+  NATIVE_CONFIGURE_ARGS += --disable-module-relay
 endif
 
-
-TARGET_CFLAGS += $(if $(CONFIG_OPENSSL_ENGINE),,-DDISABLE_ENGINES)
-
-CONFIGURE_VARS += \
-	CROSS_COMPILE="yes" \
-	ac_cv_func_mallinfo=no
+NATIVE_EXTRA_CFLAGS += $(if $(CONFIG_OPENSSL_ENGINE),,-DDISABLE_ENGINES)
 
 define Package/tor/install
 	$(INSTALL_DIR) $(1)/usr/sbin

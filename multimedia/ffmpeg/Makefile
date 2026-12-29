@@ -317,7 +317,7 @@ $(call Package/libffmpeg/Default)
 	+FFMPEG_LIBDRM:libdrm \
 	+FFMPEG_VAAPI:libva \
 	+FFMPEG_V4L2_REQUEST:libdrm \
-	+FFMPEG_V4L2_REQUEST:libudev \
+	+FFMPEG_V4L2_REQUEST:libudev-systemd \
 	+FFMPEG_LIBV4L2:libv4l \
 	+FFMPEG_TLS_GNUTLS:libgnutls \
 	+FFMPEG_TLS_OPENSSL:libopenssl \
@@ -627,7 +627,7 @@ ifeq ($(BUILD_VARIANT),mini)
 endif
 
 ifneq ($(CONFIG_TARGET_x86),)
-  TARGET_CFLAGS+= -fomit-frame-pointer
+  NATIVE_EXTRA_CFLAGS += -fomit-frame-pointer
 endif
 
 define Build/Configure

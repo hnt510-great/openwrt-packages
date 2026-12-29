@@ -22,9 +22,11 @@ PKG_MAINTAINER:=Michael Heimpold <mhei@heimpold.de>
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libgensio-dev libyaml-dev
+
 include $(INCLUDE_DIR)/package.mk
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--with-pam=no \
 	--with-pthreads \
 	--with-sysfs-led-support

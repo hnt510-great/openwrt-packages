@@ -20,11 +20,12 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:micropython:micropython
 
-PKG_BUILD_DEPENDS:=python3/host
+NATIVE_TOOL_DEPENDS:=python3
+NATIVE_DEV_DEPENDS/mbedtls:=libffi-dev libmbedtls-dev
+NATIVE_DEV_DEPENDS/nossl:=libffi-dev
 PKG_BUILD_FLAGS:=no-mips16 no-mold
 PKG_BUILD_PARALLEL:=1
 
-include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/package.mk
 
 define Package/micropython/Default
@@ -71,52 +72,35 @@ $(call Package/micropython/Default/description)
 This version is built without TLS and mip.
 endef
 
-MAKE_FLAGS += BUILD_VERBOSE=1 STRIP=
+define Package/micropython-tools
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=MicroPython bytecode compiler and manifest tools
+  VARIANT:=tools
+  DEPENDS:=+python3
+endef
 
+NATIVE_MAKE_FLAGS+=BUILD_VERBOSE=1 STRIP=
 ifneq ($(CONFIG_DEBUG),)
-  MAKE_FLAGS += DEBUG=1
+  NATIVE_MAKE_FLAGS+=DEBUG=1
 endif
 
 ifeq ($(BUILD_VARIANT),nossl)
-  MAKE_FLAGS += MICROPY_PY_SSL=0 FROZEN_MANIFEST=variants/standard/manifest-nossl.py
+  NATIVE_MAKE_FLAGS+=MICROPY_PY_SSL=0 FROZEN_MANIFEST=variants/standard/manifest-nossl.py
 endif
 
-# Work around "variable might be clobbered" warning leading to build error
-# https://github.com/micropython/micropython/issues/12838
-ifeq ($(ARCH),riscv64)
-  MAKE_FLAGS += CFLAGS_EXTRA=-Wno-error=clobbered
+define Build/Compile
+	$(call Build/Compile/Default,-C mpy-cross)
+ifneq ($(BUILD_VARIANT),tools)
+	$(call Build/Compile/Default,-C ports/unix)
 endif
-
-TARGET_CFLAGS += \
-	-DMBEDTLS_CONFIG_FILE=\\\"mbedtls/build_info.h\\\"
-
-# FIXME: remove this asap; this fixes some build issues with mbedtls from OpenWrt
-TARGET_CFLAGS += \
-	-Wno-error=implicit-function-declaration
-
-MAKE_PATH = ports/unix
-
-define Build/Configure
-	+$(HOST_MAKE_VARS) \
-	$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR)/mpy-cross \
-		$(HOST_MAKE_FLAGS) BUILD_VERBOSE=1
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(2)/lib/micropython/mpy-cross
-	$(CP) \
-		$(PKG_BUILD_DIR)/mpy-cross/mpy_cross \
-		$(2)/lib/micropython/mpy-cross/
-
-	$(INSTALL_DIR) $(2)/lib/micropython/mpy-cross/build
-	$(INSTALL_BIN) \
-		$(PKG_BUILD_DIR)/mpy-cross/build/mpy-cross \
-		$(2)/lib/micropython/mpy-cross/build/
-
-	$(INSTALL_DIR) $(2)/lib/micropython/tools
-	$(INSTALL_DATA) \
-		$(PKG_BUILD_DIR)/tools/manifestfile.py \
-		$(2)/lib/micropython/tools/
+define Package/micropython-tools/install
+	$(INSTALL_DIR) $(1)/usr/lib/micropython/mpy-cross/build $(1)/usr/lib/micropython/tools
+	$(CP) $(PKG_BUILD_DIR)/mpy-cross/mpy_cross $(1)/usr/lib/micropython/mpy-cross/
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/mpy-cross/build/mpy-cross $(1)/usr/lib/micropython/mpy-cross/build/
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/tools/manifestfile.py $(1)/usr/lib/micropython/tools/
 endef
 
 define Package/micropython/Default/install
@@ -129,3 +113,4 @@ Package/micropython-nossl/install = $(Package/micropython/Default/install)
 
 $(eval $(call BuildPackage,micropython-mbedtls))
 $(eval $(call BuildPackage,micropython-nossl))
+$(eval $(call BuildPackage,micropython-tools))

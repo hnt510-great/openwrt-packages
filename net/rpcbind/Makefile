@@ -19,6 +19,8 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_RPCBIND_LIBWRAP \
 	CONFIG_RPCBIND_RMTCALLS
 
+NATIVE_DEV_DEPENDS:=libtirpc-dev RPCBIND_LIBWRAP:libwrap-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/rpcbind
@@ -53,21 +55,21 @@ if PACKAGE_rpcbind
 endif
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--with-rpcuser=rpc \
 	--without-systemdsystemunitdir \
 	--enable-warmstarts
 
 ifeq ($(CONFIG_RPCBIND_LIBWRAP),y)
-	CONFIGURE_ARGS += --enable-libwrap
+	NATIVE_CONFIGURE_ARGS += --enable-libwrap
 else
-	CONFIGURE_ARGS += --disable-libwrap
+	NATIVE_CONFIGURE_ARGS += --disable-libwrap
 endif
 
 ifeq ($(CONFIG_RPCBIND_RMTCALLS),y)
-	CONFIGURE_ARGS += --enable-rmtcalls
+	NATIVE_CONFIGURE_ARGS += --enable-rmtcalls
 else
-	CONFIGURE_ARGS += --disable-rmtcalls
+	NATIVE_CONFIGURE_ARGS += --disable-rmtcalls
 endif
 
 

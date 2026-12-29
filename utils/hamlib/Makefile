@@ -21,6 +21,8 @@ PKG_LICENSE_FILES:=COPYING
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libusb-1.0-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/hamlib/Default
@@ -71,16 +73,24 @@ define Package/libhamlib/description
   This package contains the hamlib shared library.
 endef
 
-define Build/InstallDev
+define Package/libhamlib-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=libhamlib development files
+  DEPENDS:=+libhamlib
+endef
+
+define Package/libhamlib-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/hamlib
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/hamlib/*.h $(1)/usr/include/hamlib
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libhamlib.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libhamlib.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/hamlib.pc $(1)/usr/lib/pkgconfig/
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-html-matrix \
 	--disable-winradio \
 	--without-readline \
@@ -101,8 +111,9 @@ endef
 
 define Package/libhamlib/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libhamlib.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libhamlib.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,hamlib))
 $(eval $(call BuildPackage,libhamlib))
+$(eval $(call BuildPackage,libhamlib-dev))

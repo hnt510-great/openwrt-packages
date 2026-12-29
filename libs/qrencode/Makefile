@@ -75,7 +75,7 @@ CMAKE_OPTIONS += \
 	-DWITH_TESTS=OFF \
 	-DBUILD_SHARED_LIBS=ON
 
-TARGET_LDFLAGS += -Wl,--gc-sections
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections
 
 define Package/libqrencode-dev
   $(call Package/libqrencode)

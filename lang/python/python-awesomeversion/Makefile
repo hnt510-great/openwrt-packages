@@ -18,9 +18,9 @@ PKG_MAINTAINER:=Josef Schlehofer <pepe.schlehofer@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENCE.md
 
-PKG_BUILD_DEPENDS:=python-hatchling/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -30,7 +30,7 @@ define Package/python3-awesomeversion
   SUBMENU:=Python
   TITLE:=Make anything a version object
   URL:=https://github.com/ludeeus/awesomeversion
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-awesomeversion/description
@@ -40,4 +40,3 @@ endef
 
 $(eval $(call Py3Package,python3-awesomeversion))
 $(eval $(call BuildPackage,python3-awesomeversion))
-$(eval $(call BuildPackage,python3-awesomeversion-src))

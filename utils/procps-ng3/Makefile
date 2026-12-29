@@ -25,6 +25,9 @@ PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS:=libncurses-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/procps-ng3
@@ -44,20 +47,25 @@ define Package/procps-ng3/description
 	Compatibility library of old 3.x version of procps-ng utilities.
 endef
 
-MAKE_FLAGS += \
-	CFLAGS="$(TARGET_CFLAGS)" \
-	CPPFLAGS="$(TARGET_CPPFLAGS)" \
-	LDFLAGS="$(TARGET_LDFLAGS)" \
-
 define Package/procps-ng3/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libprocps.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libprocps.so.* $(1)/usr/lib/
 endef
 
-define Build/InstallDev
+define Package/procps-ng3-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=procps-ng3 development files
+  DEPENDS:=+procps-ng3
+endef
+
+define Package/procps-ng3-dev/install
 	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libprocps.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,procps-ng3))
+$(eval $(call BuildPackage,procps-ng3-dev))

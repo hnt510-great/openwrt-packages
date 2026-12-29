@@ -19,15 +19,15 @@ PKG_LICENSE:=LGPL-2.0-or-later
 PKG_LICENSE_FILES:=license.txt
 
 PKG_FIXUP = autoreconf
-PKG_BUILD_DEPENDS:=unixodbc/host
+NATIVE_DEV_DEPENDS += libodbc-dev libpq-dev
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
 include $(INCLUDE_DIR)/package.mk
 
-CONFIGURE_ARGS += \
-	--with-unixodbc=$(STAGING_DIR)/host/bin/odbc_config \
-	--with-libpq=$(STAGING_DIR)/usr
+NATIVE_CONFIGURE_ARGS += \
+	--with-unixodbc=/usr/bin/odbc_config \
+	--with-libpq=/usr
 
 define Package/psqlodbc/Default
   SUBMENU:=Database

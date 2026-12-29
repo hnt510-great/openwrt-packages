@@ -9,14 +9,11 @@ PKG_SOURCE:=$(PKG_SOURCE_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://www.net-dns.org/download
 PKG_HASH:=6335e9e253bc457c7f7e26aaef673c613f62bde26ab8d1cbdd3ddfeb402871a7
 PKG_BUILD_DIR:=$(BUILD_DIR)/perl/$(PKG_SOURCE_NAME)-$(PKG_VERSION)
-HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/perl/$(PKG_SOURCE_NAME)-$(PKG_VERSION)
 
 PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
 PKG_LICENSE:=MIT
-HOST_BUILD_DEPENDS:=perl/host
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../perlmod.mk
 
 define Package/perl-net-dns
@@ -25,7 +22,7 @@ define Package/perl-net-dns
   CATEGORY:=Languages
   TITLE:=Net::DNS DNS resolver implemented in Perl
   URL:=https://www.net-dns.org/
-  DEPENDS:=perl +perlbase-essential +perlbase-io
+  DEPENDS:=perl
 endef
 
 define Build/Configure
@@ -40,17 +37,4 @@ define Package/perl-net-dns/install
         $(call perlmod/Install,$(1),Net auto/Net)
 endef
 
-define Host/Configure
-        $(call perlmod/host/Configure,,,)
-endef
-
-define Host/Compile
-        $(call perlmod/host/Compile,,)
-endef
-
-define Host/Install
-        $(call perlmod/host/Install,$(1),)
-endef
-
 $(eval $(call BuildPackage,perl-net-dns))
-$(eval $(call HostBuild))

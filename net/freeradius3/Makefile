@@ -28,7 +28,20 @@ PKG_CONFIG_DEPENDS := \
   FREERADIUS3_OPENSSL \
   FREERADIUS3_NOSSL
 
-CFLAGS += $(FPIC)
+CFLAGS += -fPIC
+
+NATIVE_DEV_DEPENDS:=libcrypt-compat-dev libbsd-dev FREERADIUS3_OPENSSL:libopenssl-dev \
+	libcap-dev libpcap-dev libncurses-dev libreadline-dev libtalloc-dev libgdbm-dev \
+	PACKAGE_freeradius3-mod-cache-redis:libhiredis-dev \
+	PACKAGE_freeradius3-mod-redis:libhiredis-dev PACKAGE_freeradius3-mod-rediswho:libhiredis-dev \
+	PACKAGE_freeradius3-mod-json:libjson-c-dev PACKAGE_freeradius3-mod-krb5:krb5-dev \
+	PACKAGE_freeradius3-mod-ldap:libopenldap-dev PACKAGE_freeradius3-mod-pam:libpam-dev \
+	PACKAGE_freeradius3-mod-python3:python3-dev PACKAGE_freeradius3-mod-rest:libcurl-dev \
+	PACKAGE_freeradius3-mod-rest:libjson-c-dev PACKAGE_freeradius3-mod-sql-mysql:libmariadb-dev \
+	PACKAGE_freeradius3-mod-sql-postgresql:libpq-dev \
+	PACKAGE_freeradius3-mod-sql-sqlite:libsqlite3-dev \
+	PACKAGE_freeradius3-mod-sql-unixodbc:libodbc-dev \
+	PACKAGE_freeradius3-mod-unbound:libunbound-dev
 
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/python/python3-package.mk
@@ -46,7 +59,7 @@ endef
 
 define Package/freeradius3
   $(call Package/freeradius3/Default)
-  DEPENDS:=+freeradius3-common +FREERADIUS3_OPENSSL:libopenssl +FREERADIUS3_OPENSSL:libopenssl-legacy
+  DEPENDS:=+freeradius3-common +FREERADIUS3_OPENSSL:libopenssl
   TITLE:=A flexible RADIUS server (version 3)
 endef
 
@@ -63,7 +76,7 @@ endef
 define Package/freeradius3-common
   $(call Package/freeradius3/Default)
   TITLE:=common files
-  DEPENDS:=+USE_GLIBC:libcrypt-compat +USE_GLIBC:libpthread +USE_GLIBC:libbsd +FREERADIUS3_OPENSSL:libopenssl +FREERADIUS3_OPENSSL:libopenssl-legacy +libcap +libpcap +libncurses +libreadline +libtalloc +libatomic
+  DEPENDS:=+USE_GLIBC:libcrypt-compat +USE_GLIBC:libpthread +USE_GLIBC:libbsd +FREERADIUS3_OPENSSL:libopenssl +libcap +libpcap +libncurses +libreadline +libtalloc +libatomic
 endef
 
 define Package/freeradius3-default
@@ -706,28 +719,20 @@ endef
 
 define Package/freeradius3-utils
   $(call Package/freeradius3/Default)
-  DEPENDS:=+freeradius3-common +FREERADIUS3_OPENSSL:libopenssl +FREERADIUS3_OPENSSL:libopenssl-legacy
+  DEPENDS:=+freeradius3-common +FREERADIUS3_OPENSSL:libopenssl
   TITLE:=Misc. client utilities
 endef
 
-# This is a workaround for a bug in configure.ac, that does not check
-# for the openss/rand.h header.  Setting the macro is safe for openwrt,
-# and faster than rebuilding configure.
-# This has been fixed upstream in the 3.0.x branch, and should not be
-# needed in a future release.
-EXTRA_CFLAGS+= -DHAVE_OPENSSL_RAND_H
-
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--libdir=/usr/lib/freeradius3 \
 	--libexecdir=/usr/lib/freeradius3 \
 	--disable-developer \
 	--with-threads \
 	$(if $(CONFIG_FREERADIUS3_OPENSSL),--with,--without)-openssl \
-	$(if $(CONFIG_FREERADIUS3_OPENSSL),--with-openssl-includes="$(STAGING_DIR)/usr/include",) \
-	$(if $(CONFIG_FREERADIUS3_OPENSSL),--with-openssl-libraries="$(STAGING_DIR)/usr/lib",) \
-	$(if $(CONFIG_FREERADIUS3_OPENSSL),--disable-openssl-version-check,) \
-	--with-talloc-include-dir="$(STAGING_DIR)/usr/include" \
-	--with-talloc-lib-dir="$(STAGING_DIR)/usr/lib" \
+	$(if $(CONFIG_FREERADIUS3_OPENSSL),--with-openssl-includes="/usr/include",) \
+	$(if $(CONFIG_FREERADIUS3_OPENSSL),--with-openssl-libraries="/usr/lib",) \
+	--with-talloc-include-dir="/usr/include" \
+	--with-talloc-lib-dir="/usr/lib" \
 	--enable-strict-dependencies \
 	--with-dictdir=/usr/share/freeradius3 \
 	--with-raddbdir=/etc/freeradius3 \
@@ -746,9 +751,9 @@ CONFIGURE_ARGS+= \
 	--without-rlm_sql_freetds \
 	--without-rlm_sql_iodbc \
 	--without-rlm_sql_oracle \
-	--without-rlm_yubikey \
+	--without-rlm_yubikey
 
-CONFIGURE_LIBS+= -latomic
+NATIVE_EXTRA_LDFLAGS+=-latomic
 
 PKG_DICTIONARIES:= \
 	compat \
@@ -759,227 +764,207 @@ PKG_DICTIONARIES:= \
 	wispr \
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-cache-redis),)
-  CONFIGURE_ARGS+= \
+  NATIVE_CONFIGURE_ARGS+= \
 		--with-rlm_cache_redis \
-		--with-rlm_cache_redis-include-dir="$(STAGING_DIR)/usr/include" \
-		--with-rlm_cache_redis-lib-dir="$(STAGING_DIR)/usr/lib"
+		--with-rlm_cache_redis-include-dir="/usr/include" \
+		--with-rlm_cache_redis-lib-dir="/usr/lib"
 else
-  CONFIGURE_ARGS+= --without-rlm_cache_redis
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_cache_redis
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-eap-fast),)
-  CONFIGURE_ARGS+= \
+  NATIVE_CONFIGURE_ARGS+= \
 		--with-rlm_eap_fast \
-		--with-rlm_eap_fast-include-dir="$(STAGING_DIR)/usr/include" \
-		--with-rlm_eap_fast-lib-dir="$(STAGING_DIR)/usr/lib"
+		--with-rlm_eap_fast-include-dir="/usr/include" \
+		--with-rlm_eap_fast-lib-dir="/usr/lib"
   CONFIGURE_LIBS+= -lcrypto -lssl
 else
-  CONFIGURE_ARGS+= --without-rlm_eap_fast
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_eap_fast
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-eap-peap),)
-  CONFIGURE_ARGS+= \
+  NATIVE_CONFIGURE_ARGS+= \
 		--with-rlm_eap_peap \
-		--with-rlm_eap_peap-include-dir="$(STAGING_DIR)/usr/include" \
-		--with-rlm_eap_peap-lib-dir="$(STAGING_DIR)/usr/lib"
+		--with-rlm_eap_peap-include-dir="/usr/include" \
+		--with-rlm_eap_peap-lib-dir="/usr/lib"
   CONFIGURE_LIBS+= -lcrypto -lssl
 else
-  CONFIGURE_ARGS+= --without-rlm_eap_peap
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_eap_peap
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-eap-pwd),)
-  CONFIGURE_ARGS+= \
+  NATIVE_CONFIGURE_ARGS+= \
 		--with-rlm_eap_pwd \
-		--with-rlm_eap_pwd-include-dir="$(STAGING_DIR)/usr/include" \
-		--with-rlm_eap_pwd-lib-dir="$(STAGING_DIR)/usr/lib"
+		--with-rlm_eap_pwd-include-dir="/usr/include" \
+		--with-rlm_eap_pwd-lib-dir="/usr/lib"
   CONFIGURE_LIBS+= -lcrypto -lssl
 else
-  CONFIGURE_ARGS+= --without-rlm_eap_pwd
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_eap_pwd
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-eap-tls),)
-  CONFIGURE_ARGS+= \
+  NATIVE_CONFIGURE_ARGS+= \
 		--with-rlm_eap_tls \
-		--with-rlm_eap_tls-include-dir="$(STAGING_DIR)/usr/include" \
-		--with-rlm_eap_tls-lib-dir="$(STAGING_DIR)/usr/lib"
+		--with-rlm_eap_tls-include-dir="/usr/include" \
+		--with-rlm_eap_tls-lib-dir="/usr/lib"
   CONFIGURE_LIBS+= -lcrypto -lssl
 else
-  CONFIGURE_ARGS+= --without-rlm_eap_tls
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_eap_tls
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-eap-ttls),)
-  CONFIGURE_ARGS+= \
+  NATIVE_CONFIGURE_ARGS+= \
 		--with-rlm_eap_ttls \
-		--with-rlm_eap_ttls-include-dir="$(STAGING_DIR)/usr/include" \
-		--with-rlm_eap_ttls-lib-dir="$(STAGING_DIR)/usr/lib"
+		--with-rlm_eap_ttls-include-dir="/usr/include" \
+		--with-rlm_eap_ttls-lib-dir="/usr/lib"
   CONFIGURE_LIBS+= -lcrypto -lssl
 else
-  CONFIGURE_ARGS+= --without-rlm_eap_ttls
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_eap_ttls
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-ippool),)
-  CONFIGURE_ARGS+= --with-rlm_ippool \
-		--with-rlm_ippool-include-dir="$(STAGING_DIR)/usr/include" \
-		--with-rlm_ippool-lib-dir="$(STAGING_DIR)/usr/lib"
+  NATIVE_CONFIGURE_ARGS+= --with-rlm_ippool \
+		--with-rlm_ippool-include-dir="/usr/include" \
+		--with-rlm_ippool-lib-dir="/usr/lib"
 else
-  CONFIGURE_ARGS+= --without-rlm_ippool
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_ippool
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-json),)
-  CONFIGURE_ARGS+= --with-rlm_json \
-		--with-rlm_json-include-dir="$(STAGING_DIR)/usr/include" \
-		--with-rlm_json-lib-dir="$(STAGING_DIR)/usr/lib"
+  NATIVE_CONFIGURE_ARGS+= --with-rlm_json \
+		--with-rlm_json-include-dir="/usr/include" \
+		--with-rlm_json-lib-dir="/usr/lib"
 else
-  CONFIGURE_ARGS+= --without-rlm_json
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_json
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-krb5),)
-  CONFIGURE_ARGS+= \
+  NATIVE_CONFIGURE_ARGS+= \
 		--with-rlm_krb5 \
-		--with-rlm-krb5-dir="$(STAGING_DIR)/host/bin/krb5-config"
+		--with-rlm-krb5-dir="/usr/bin/krb5-config"
 else
-  CONFIGURE_ARGS+= --without-rlm_krb5
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_krb5
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-ldap),)
-  CONFIGURE_ARGS+= --with-rlm_ldap \
-		--with-rlm_ldap-include-dir="$(STAGING_DIR)/usr/include" \
-		--with-rlm_ldap-lib-dir="$(STAGING_DIR)/usr/lib"
+  NATIVE_CONFIGURE_ARGS+= --with-rlm_ldap \
+		--with-rlm_ldap-include-dir="/usr/include" \
+		--with-rlm_ldap-lib-dir="/usr/lib"
 else
-  CONFIGURE_ARGS+= --without-rlm_ldap
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_ldap
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-python3),)
-  CFLAGS+= -fPIC
-  CONFIGURE_ARGS+= \
+  NATIVE_EXTRA_CFLAGS+= -fPIC
+  NATIVE_CONFIGURE_ARGS+= \
 		--with-modules="rlm_python3" \
-		--with-rlm-python3-config-bin="$(STAGING_DIR)/host/bin/python$(PYTHON3_VERSION)-config"
-  CONFIGURE_VARS+= \
-		PYTHON3_CFLAGS="-I$(PYTHON3_INC_DIR)" \
-		PYTHON3_LDFLAGS="-L$(STAGING_DIR)/usr/lib -lpython$(PYTHON3_VERSION)"
+		--with-rlm-python3-config-bin="/usr/bin/python3-config"
+  NATIVE_EXTRA_ENV+=PYTHON3_CFLAGS="-I/usr/include/python$(PYTHON3_VERSION)" PYTHON3_LDFLAGS="-lpython$(PYTHON3_VERSION)"
 else
-  CONFIGURE_ARGS+= --without-rlm_python3
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_python3
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-radutmp),)
-  CONFIGURE_ARGS+= --with-rlm_radutmp
+  NATIVE_CONFIGURE_ARGS+= --with-rlm_radutmp
 else
-  CONFIGURE_ARGS+= --without-rlm_radutmp
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_radutmp
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-redis),)
-  CONFIGURE_ARGS+= \
+  NATIVE_CONFIGURE_ARGS+= \
 		--with-rlm_redis \
-		--with-rlm_redis-include-dir="$(STAGING_DIR)/usr/include" \
-		--with-rlm_redis-lib-dir="$(STAGING_DIR)/usr/lib"
+		--with-rlm_redis-include-dir="/usr/include" \
+		--with-rlm_redis-lib-dir="/usr/lib"
 else
-  CONFIGURE_ARGS+= --without-rlm_redis
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_redis
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-rediswho),)
-  CONFIGURE_ARGS+= \
+  NATIVE_CONFIGURE_ARGS+= \
 		--with-rlm_rediswho \
-		--with-rlm_rediswho-include-dir="$(STAGING_DIR)/usr/include" \
-		--with-rlm_rediswho-lib-dir="$(STAGING_DIR)/usr/lib"
+		--with-rlm_rediswho-include-dir="/usr/include" \
+		--with-rlm_rediswho-lib-dir="/usr/lib"
 else
-  CONFIGURE_ARGS+= --without-rlm_rediswho
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_rediswho
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-rest),)
-  CONFIGURE_ARGS+= --with-rlm_rest
+  NATIVE_CONFIGURE_ARGS+= --with-rlm_rest
 else
-  CONFIGURE_ARGS+= --without-rlm_rest
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_rest
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-sql),)
-  CONFIGURE_ARGS+= --with-rlm_sql
+  NATIVE_CONFIGURE_ARGS+= --with-rlm_sql
 else
-  CONFIGURE_ARGS+= --without-rlm_sql
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_sql
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-sql-mysql),)
-  CONFIGURE_ARGS+= \
+  NATIVE_CONFIGURE_ARGS+= \
 		--with-rlm_sql_mysql \
-		--with-mysql-include-dir="$(STAGING_DIR)/usr/include/mysql"
+		--with-mysql-include-dir="/usr/include/mariadb"
 else
-  CONFIGURE_ARGS+= --without-rlm_sql_mysql
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_sql_mysql
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-sql-postgresql),)
-  CONFIGURE_ARGS+= --with-rlm_sql_postgresql
+  NATIVE_CONFIGURE_ARGS+= --with-rlm_sql_postgresql
 else
-  CONFIGURE_ARGS+= --without-rlm_sql_postgresql
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_sql_postgresql
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-sql-sqlite),)
-  CONFIGURE_ARGS+= --with-rlm_sql_sqlite
+  NATIVE_CONFIGURE_ARGS+= --with-rlm_sql_sqlite
 else
-  CONFIGURE_ARGS+= --without-rlm_sql_sqlite
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_sql_sqlite
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-sql-unixodbc),)
-  CONFIGURE_ARGS+= \
+  NATIVE_CONFIGURE_ARGS+= \
 		--with-rlm_sql_unixodbc \
-		--with-rlm_sql_unixodbc-include-dir="$(STAGING_DIR)/usr/include" \
-		--with-rlm_sql_unixodbc-lib-dir="$(STAGING_DIR)/usr/lib"
+		--with-rlm_sql_unixodbc-include-dir="/usr/include" \
+		--with-rlm_sql_unixodbc-lib-dir="/usr/lib"
 else
-  CONFIGURE_ARGS+= --without-rlm_sql_unixodbc
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_sql_unixodbc
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-sqlcounter),)
-  CONFIGURE_ARGS+= --with-rlm_sqlcounter
+  NATIVE_CONFIGURE_ARGS+= --with-rlm_sqlcounter
 else
-  CONFIGURE_ARGS+= --without-rlm_sqlcounter
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_sqlcounter
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-sqlippool),)
-  CONFIGURE_ARGS+= --with-rlm_sqlippool
+  NATIVE_CONFIGURE_ARGS+= --with-rlm_sqlippool
 else
-  CONFIGURE_ARGS+= --without-rlm_sqlippool
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_sqlippool
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-unbound),)
-  CONFIGURE_ARGS+= \
+  NATIVE_CONFIGURE_ARGS+= \
 		--with-rlm_unbound \
-		--with-rlm_unbound-include-dir="$(STAGING_DIR)/usr/include" \
-		--with-rlm_unbound-lib-dir="$(STAGING_DIR)/usr/lib"
+		--with-rlm_unbound-include-dir="/usr/include" \
+		--with-rlm_unbound-lib-dir="/usr/lib"
 else
-  CONFIGURE_ARGS+= --without-rlm_unbound
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_unbound
 endif
 
 ifneq ($(CONFIG_PACKAGE_freeradius3-mod-unix),)
-  CONFIGURE_ARGS+= --with-rlm_unix
+  NATIVE_CONFIGURE_ARGS+= --with-rlm_unix
 else
-  CONFIGURE_ARGS+= --without-rlm_unix
+  NATIVE_CONFIGURE_ARGS+= --without-rlm_unix
 endif
 
-ifeq ($(CONFIG_USE_GLIBC),y)
-  TARGET_CFLAGS+= -DLIBBSD_OVERLAY -I$(STAGING_DIR)/usr/include/bsd \
-	-D_RPC_NETDB_H
-	#^^^^^^^^^^^^^ avoid inclusion of librpc's netdb.h
-  CONFIGURE_LIBS+= -Wl,--push-state,--as-needed -lbsd -Wl,--pop-state
+NATIVE_EXTRA_CFLAGS+=-DLIBBSD_OVERLAY -I/usr/include/bsd
+NATIVE_EXTRA_ENV+=LIBS=-lbsd
+ifneq ($(CONFIG_PACKAGE_freeradius3-mod-sql-mysql),)
+NATIVE_EXTRA_ENV+=MYSQL_CONFIG=/usr/bin/mariadb_config
 endif
-
-CONFIGURE_VARS+= \
-	LDFLAGS="$$$$LDFLAGS" \
-	LIBS="$(CONFIGURE_LIBS)" \
-	MYSQL_CONFIG="no" \
-	ax_cv_cc_builtin_choose_expr=yes \
-	ax_cv_cc_builtin_types_compatible_p=yes ax_cv_cc_builtin_bswap64=yes \
-	ax_cv_cc_bounded_attribute=no \
-	ac_cv_lib_collectdclient_lcc_connect=no \
-	ac_cv_lib_execinfo_backtrace_symbols=no
 
 define Build/Compile
-	# Compile jlibtool for the host once the configuration is done
-	(cd $(PKG_BUILD_DIR); \
-		mkdir -p build/make; \
-		$(HOSTCC) $(HOST_CFLAGS) scripts/jlibtool.c -o build/make/jlibtool; \
-	)
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		R="$(PKG_INSTALL_DIR)" \
-		INSTALLSTRIP="" \
-		all install
+	$(call Build/Compile/Default,all)
+	$(call Build/Compile/Default,R=/work/destdir INSTALLSTRIP="" install)
 endef
 
 define Package/freeradius3-common/install

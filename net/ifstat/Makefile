@@ -21,6 +21,8 @@ PKG_LICENSE_FILES:=COPYING
 
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS:=IFSTAT_SNMP:libnetsnmp-nossl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/ifstat
@@ -42,7 +44,7 @@ define Package/ifstat/config
 	source "$(SOURCE)/Config.in"
 endef
 
-CONFIGURE_ARGS += --with$(if $(CONFIG_IFSTAT_SNMP),,out)-snmp
+NATIVE_CONFIGURE_ARGS += --with$(if $(CONFIG_IFSTAT_SNMP),,out)-snmp
 
 define Package/ifstat/install
 	$(INSTALL_DIR) $(1)/usr/bin

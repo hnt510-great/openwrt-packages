@@ -33,11 +33,7 @@ define Package/btop/description
   C++ version and continuation of bashtop and bpytop.
 endef
 
-BTOP_LDFLAGS:=-pthread -DFMT_HEADER_ONLY -D_FILE_OFFSET_BITS=64
-MAKE_FLAGS+= \
-	PLATFORM=Linux \
-	OPTFLAGS="$(TARGET_CXXFLAGS)" \
-	LDCXXFLAGS="$(TARGET_LDFLAGS) $(BTOP_LDFLAGS)"
+NATIVE_MAKE_FLAGS+=PLATFORM=Linux OPTFLAGS=
 
 define Package/btop/install
 	$(INSTALL_DIR) $(1)/usr/bin

@@ -23,6 +23,8 @@ PKG_LICENSE_FILES:=LICENSE
 CMAKE_INSTALL:=1
 PKG_BUILD_FLAGS:=gc-sections lto
 
+NATIVE_DEV_DEPENDS += LIBTINS_ENABLE_PCAP:libpcap-dev LIBTINS_ENABLE_WPA2:libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -44,7 +46,6 @@ define Package/libtins/description
 endef
 
 CMAKE_OPTIONS += \
-	-D_RUN_RESULT_VAR=FORCE \
 	-DLIBTINS_BUILD_EXAMPLES=OFF \
 	-DLIBTINS_BUILD_TESTS=OFF \
 	-DLIBTINS_ENABLE_ACK_TRACKER=$(if $(CONFIG_LIBTINS_ENABLE_ACK_TRACKER),ON,OFF) \
@@ -54,7 +55,7 @@ CMAKE_OPTIONS += \
 	-DLIBTINS_ENABLE_TCP_STREAM_CUSTOM_DATA=$(if $(CONFIG_LIBTINS_ENABLE_TCP_STREAM_CUSTOM_DATA),ON,OFF) \
 	-DLIBTINS_ENABLE_WPA2=$(if $(CONFIG_LIBTINS_ENABLE_WPA2),ON,OFF)
 
-TARGET_LDFLAGS += -Wl,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
 define Package/libtins/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -62,3 +63,24 @@ define Package/libtins/install
 endef
 
 $(eval $(call BuildPackage,libtins))
+
+define Package/libtins-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libtins
+  DEPENDS:=+libtins +LIBTINS_ENABLE_PCAP:libpcap-dev +LIBTINS_ENABLE_WPA2:libopenssl-dev
+endef
+
+define Package/libtins-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/tins $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libtins.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libtins.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/libtins $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,libtins-dev))

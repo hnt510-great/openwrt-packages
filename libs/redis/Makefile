@@ -18,27 +18,18 @@ PKG_CPE_ID:=cpe:/a:redis:redis
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += OPENWRT_SYSTEMD:systemd-dev
+
 include $(INCLUDE_DIR)/package.mk
 
-MAKE_FLAGS+= \
-	MALLOC="libc" \
-	USE_JEMALLOC="no" \
-	PREFIX="$(PKG_INSTALL_DIR)/usr" \
-	ARCH=""
+# The upstream install target uses INSTALL_BIN directly, without DESTDIR.
+NATIVE_MAKE_FLAGS += MALLOC=libc PREFIX=/usr USE_SYSTEMD=$(if $(CONFIG_OPENWRT_SYSTEMD),yes,no)
+NATIVE_MAKE_INSTALL_FLAGS += $(NATIVE_MAKE_FLAGS) INSTALL_BIN=/work/destdir/usr/bin
+NATIVE_EXTRA_LDFLAGS += -latomic
 
-# The bundled vector-sets module is 32-bit-incompatible: it fails to initialize
-# and aborts redis-server at startup. redis' own build passes SKIP_VEC_SETS=yes
-# for 32-bit targets, so do the same here.
 ifeq ($(CONFIG_ARCH_64BIT),)
-  MAKE_FLAGS += SKIP_VEC_SETS=yes
+  NATIVE_MAKE_FLAGS += SKIP_VEC_SETS=yes
 endif
-
-# redis 8.x builds with -Werror -pedantic -Werror=deprecated-declarations,
-# which the musl fortify wrappers trip (void-returning bcopy, deprecated
-# sprintf/strcpy/strcat); demote both diagnostics from error to warning.
-TARGET_CFLAGS += -Wno-error=pedantic -Wno-error=deprecated-declarations
-
-TARGET_LDFLAGS += -latomic
 
 define Package/redis/Default
   SUBMENU:=Database
@@ -50,13 +41,13 @@ endef
 define Package/redis-server
 $(call  Package/redis/Default)
   TITLE:=Redis server
-  DEPENDS:=+libpthread +libatomic
+  DEPENDS:=+libpthread +libatomic +OPENWRT_SYSTEMD:libsystemd
 endef
 
 define Package/redis-cli
 $(call  Package/redis/Default)
   TITLE:=Redis cli
-  DEPENDS+=+libatomic
+  DEPENDS+=+libatomic +OPENWRT_SYSTEMD:libsystemd
 endef
 
 define Package/redis-utils
@@ -83,13 +74,6 @@ define Package/redis-server/conffiles
 /etc/redis.conf
 endef
 
-define Build/Compile
-	$(MAKE) -C "$(PKG_BUILD_DIR)/deps/hiredis" static $(MAKE_FLAGS)  $(MAKE_VARS)
-	$(MAKE) -C "$(PKG_BUILD_DIR)/deps/linenoise" $(MAKE_FLAGS)  $(MAKE_VARS)
-	$(MAKE) -C "$(PKG_BUILD_DIR)/deps/lua" posix $(MAKE_FLAGS)  $(MAKE_VARS) AR="${AR} ru"
-	$(call Build/Compile/Default)
-endef
-
 define Package/redis-server/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/redis-server $(1)/usr/bin/
@@ -107,7 +91,8 @@ endef
 
 define Package/redis-utils/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/redis-{check-aof,benchmark} $(1)/usr/bin/
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/redis-benchmark $(1)/usr/bin/
+	$(CP) $(PKG_INSTALL_DIR)/usr/bin/redis-check-{aof,rdb} $(1)/usr/bin/
 endef
 
 $(eval $(call BuildPackage,redis-full))

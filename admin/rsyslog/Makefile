@@ -26,6 +26,19 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+PKG_CONFIG_DEPENDS:= \
+	CONFIG_RSYSLOG_gssapi_krb5 CONFIG_RSYSLOG_mysql CONFIG_RSYSLOG_pgsql \
+	CONFIG_RSYSLOG_elasticsearch CONFIG_RSYSLOG_omhttp CONFIG_RSYSLOG_openssl \
+	CONFIG_RSYSLOG_gnutls CONFIG_RSYSLOG_mail CONFIG_RSYSLOG_mmjsonparse \
+	CONFIG_RSYSLOG_mmdblookup CONFIG_RSYSLOG_imfile CONFIG_RSYSLOG_impstats \
+	CONFIG_RSYSLOG_libyaml
+
+NATIVE_DEV_DEPENDS:=libestr-dev libfastjson-dev util-linux-dev zlib-dev \
+	RSYSLOG_gssapi_krb5:krb5-dev RSYSLOG_elasticsearch:libcurl-dev \
+	RSYSLOG_gnutls:libgnutls-dev RSYSLOG_mmdblookup:libmaxminddb-dev \
+	RSYSLOG_mysql:libmariadb-dev RSYSLOG_omhttp:libcurl-dev \
+	RSYSLOG_openssl:libopenssl-dev RSYSLOG_pgsql:libpq-dev RSYSLOG_libyaml:libyaml-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/rsyslog
@@ -36,7 +49,7 @@ define Package/rsyslog
   DEPENDS:= \
 	+RSYSLOG_gssapi_krb5:krb5-libs +RSYSLOG_elasticsearch:libcurl \
 	+libestr +libfastjson +RSYSLOG_gnutls:libgnutls \
-	+RSYSLOG_mmdblookup:libmaxminddb +RSYSLOG_mysql:libmysqlclient \
+	+RSYSLOG_mmdblookup:libmaxminddb +RSYSLOG_mysql:libmariadb \
 	+RSYSLOG_omhttp:libcurl +RSYSLOG_openssl:libopenssl \
 	+RSYSLOG_pgsql:libpq +RSYSLOG_libyaml:libyaml +libuuid +zlib
   MENU:=1
@@ -46,7 +59,7 @@ define Package/rsyslog/conffiles
 /etc/rsyslog.conf
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-libgcrypt \
 	--disable-fmhttp \
 	--disable-default-tests \
@@ -54,7 +67,7 @@ CONFIGURE_ARGS+= \
 	--disable-impstats-push \
 	$(if $(CONFIG_RSYSLOG_libyaml),--enable-libyaml,--disable-libyaml) \
 	$(if $(CONFIG_RSYSLOG_gssapi_krb5),--enable-gssapi-krb5) \
-	$(if $(CONFIG_RSYSLOG_mysql),--enable-mysql) \
+	$(if $(CONFIG_RSYSLOG_mysql),--enable-mysql MYSQL_CONFIG=/usr/bin/mariadb_config) \
 	$(if $(CONFIG_RSYSLOG_pgsql),--enable-pgsql) \
 	$(if $(CONFIG_RSYSLOG_elasticsearch),--enable-elasticsearch) \
 	$(if $(CONFIG_RSYSLOG_omhttp),--enable-omhttp) \

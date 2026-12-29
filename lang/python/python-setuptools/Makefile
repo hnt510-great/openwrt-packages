@@ -10,7 +10,6 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=python-setuptools
 PKG_VERSION:=84.2.1
 PKG_RELEASE:=1
-PKG_BUILD_DEPENDS:=python3 python-build python-installer python-wheel python-packaging
 
 PYPI_NAME:=setuptools
 PKG_HASH:=3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc

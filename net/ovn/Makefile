@@ -5,7 +5,6 @@
 # See /LICENSE for more information.
 #
 include $(TOPDIR)/rules.mk
-include $(INCLUDE_DIR)/kernel.mk
 include ../openvswitch/openvswitch.mk
 
 PKG_NAME:=ovn
@@ -22,7 +21,6 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:openvswitch:openvswitch
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
-PKG_BUILD_DEPENDS+=python3/host
 PKG_BUILD_FLAGS:=no-mips16 lto
 PKG_BUILD_PARALLEL:=1
 PKG_FIXUP:=autoreconf
@@ -30,15 +28,17 @@ PKG_INSTALL:=1
 
 PKG_MAINTAINER:=Yousong Zhou <yszhou4tech@gmail.com>
 
+NATIVE_TOOL_DEPENDS += python3
+
+NATIVE_DEV_DEPENDS:=openvswitch-dev libunbound-dev
+
 include $(INCLUDE_DIR)/package.mk
-include ../../lang/python/python3-host.mk
 
 ovs_libovn_title:=Open vSwitch (libovn.so)
 ovs_libovn_hidden:=1
-ovs_libovn_depends+=+libatomic +openvswitch-libopenvswitch
+ovs_libovn_depends+=+libatomic +libunbound +openvswitch-libopenvswitch
 ovs_libovn_files:=usr/lib/libovn*.so*
 $(eval $(call OvsPackageTemplate,libovn))
-
 
 ovs_ovn-common_title:=Open Virtual Network (common files)
 ovs_ovn-common_hidden:=1
@@ -53,7 +53,6 @@ define ovs_ovn-common_install
 endef
 $(eval $(call OvsPackageTemplate,ovn-common))
 
-
 ovs_ovn-north_title:=Open Virtual Network (north package)
 ovs_ovn-north_hidden:=
 ovs_ovn-north_depends:=+openvswitch-ovsdb +openvswitch-ovn-common
@@ -64,7 +63,6 @@ ovs_ovn-north_files:=\
 	usr/bin/ovn-northd
 $(eval $(call OvsPackageTemplate,ovn-north))
 
-
 ovs_ovn-host_title:=Open Virtual Network (chassis package)
 ovs_ovn-host_hidden:=
 ovs_ovn-host_depends:=+openvswitch +openvswitch-ovn-common
@@ -72,28 +70,16 @@ ovs_ovn-host_depends+=+libatomic
 ovs_ovn-host_files:=usr/bin/ovn-controller
 $(eval $(call OvsPackageTemplate,ovn-host))
 
-
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-ndebug \
 	--enable-shared \
 	--disable-libcapng \
 	--disable-silent-rules \
-	--with-ovs-source=$(ovs_builddir) \
-	--with-ovs-build=$(ovs_builddir) \
+	--with-ovs-source=$(ovs_devdir) \
+	--with-ovs-build=$(ovs_devdir)
 
-CONFIGURE_VARS += \
-	ovs_cv_flake8=no \
-	ovs_cv_sphinx=no \
-	ovs_cv_python3=$(HOST_PYTHON3_BIN) \
-
-
-TARGET_CFLAGS += -std=gnu99
-# This is needed otherwise libtool --mode=install libovn.la will fail with
-# "cannot find -lopenvswitch" when doing libtool --mode=relink.  Likely this
-# was caused by libovn now depends on libopenvswitch.la (installed=no) since
-# upstream commit 1b587c4f ("controller: add datapath meter capability check")
-TARGET_LDFLAGS += -L$(ovs_builddir)/lib/.libs
-MAKE_VARS += PYTHONPATH="$(HOST_PYTHON3PATH)"
+NATIVE_EXTRA_ENV += PYTHON3=/usr/bin/python3
+NATIVE_EXTRA_CFLAGS += -std=gnu99
 
 $(foreach p,$(ovs_packages),\
   $(eval $(call BuildPackage,$(p)))\

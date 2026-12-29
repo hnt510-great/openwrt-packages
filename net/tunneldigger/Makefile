@@ -13,8 +13,13 @@ PKG_MAINTAINER:=Nick Hainke <nick.hainke@posteo.de>
 PKG_LICENSE:=AGPL-3.0
 PKG_LICENSE_FILES:=COPYING
 
+NATIVE_DEV_DEPENDS:=libnl-tiny-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
+
+define Build/Install
+endef
 
 CMAKE_SOURCE_SUBDIR:=client
 
@@ -32,9 +37,9 @@ define Package/tunneldigger
   URL:=https://github.com/wlanslovenija/tunneldigger
 endef
 
-TARGET_CFLAGS += \
-	-I$(STAGING_DIR)/usr/include/libnl-tiny \
-	-I$(STAGING_DIR)/usr/include \
+NATIVE_EXTRA_CFLAGS += \
+	-I/usr/include/libnl-tiny \
+	-I/usr/include \
 	-DLIBNL_TINY
 
 define Package/tunneldigger/description
@@ -48,7 +53,7 @@ endef
 
 define Package/tunneldigger/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/tunneldigger $(1)/usr/bin/tunneldigger
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/tunneldigger $(1)/usr/bin/tunneldigger
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./files/tunneldigger.init $(1)/etc/init.d/tunneldigger
 	$(INSTALL_DIR) $(1)/etc/config

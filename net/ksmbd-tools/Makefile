@@ -11,8 +11,9 @@ PKG_HASH:=d8e532b2d032e3f447f3fd19e0f9ea0abeb355285f8d6871ce9036bc6393a5b2
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 
-PKG_BUILD_DEPENDS:=glib2
 PKG_BUILD_FLAGS:=gc-sections
+
+NATIVE_DEV_DEPENDS:=glib2-dev libnl-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -71,7 +72,7 @@ MESON_ARGS += \
 	-Db_lto=true \
 	-Dkrb5=disabled
 
-TARGET_LDFLAGS += -Wl,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
 define Package/ksmbd-server/install
 	$(INSTALL_DIR) $(1)/usr/libexec

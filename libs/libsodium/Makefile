@@ -55,21 +55,11 @@ menu "Configuration"
 endmenu
 endef
 
-TARGET_CFLAGS += -std=gnu17
+NATIVE_EXTRA_CFLAGS += -std=gnu17
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-ssp \
 	$(if $(CONFIG_LIBSODIUM_MINIMAL),--enable,--disable)-minimal
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/sodium
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/sodium.h $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/sodium/*.h $(1)/usr/include/sodium
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsodium.{a,so*} $(1)/usr/lib
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libsodium.pc $(1)/usr/lib/pkgconfig/
-endef
 
 define Package/libsodium/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -77,3 +67,23 @@ define Package/libsodium/install
 endef
 
 $(eval $(call BuildPackage,libsodium))
+
+define Package/libsodium-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libsodium
+  DEPENDS:=+libsodium
+endef
+
+define Package/libsodium-dev/install
+	$(INSTALL_DIR) $(1)/usr/include/sodium
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/sodium.h $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/sodium/*.h $(1)/usr/include/sodium
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsodium.{a,so} $(1)/usr/lib
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libsodium.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libsodium-dev))

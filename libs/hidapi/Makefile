@@ -20,6 +20,8 @@ PKG_MAINTAINER:=Paul Fertser <fercerpav@gmail.com>
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE-bsd.txt
 
+NATIVE_DEV_DEPENDS += libusb-1.0-dev systemd-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -27,7 +29,7 @@ include $(INCLUDE_DIR)/cmake.mk
 define Package/hidapi
   SECTION:=libs
   CATEGORY:=Libraries
-  DEPENDS:=+libusb-1.0 +libudev $(ICONV_DEPENDS)
+  DEPENDS:=+libusb-1.0 +libudev-systemd $(ICONV_DEPENDS)
   TITLE:=Library to talk to HID devices
   URL:=https://github.com/libusb/hidapi
 endef
@@ -40,18 +42,6 @@ can be embedded directly into a target application by adding a single source
 file (per platform) and a single header.
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/hidapi
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/hidapi/hidapi.h $(1)/usr/include/hidapi/
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/hidapi/hidapi_libusb.h $(1)/usr/include/hidapi/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libhidapi-hidraw.so* $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libhidapi-libusb.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/hidapi-libusb.pc $(1)/usr/lib/pkgconfig/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/hidapi-hidraw.pc $(1)/usr/lib/pkgconfig/
-endef
-
 define Package/hidapi/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libhidapi-hidraw.so.* $(1)/usr/lib/
@@ -59,3 +49,24 @@ define Package/hidapi/install
 endef
 
 $(eval $(call BuildPackage,hidapi))
+
+define Package/hidapi-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for hidapi
+  DEPENDS:=+hidapi +libusb-1.0-dev +systemd-dev
+endef
+
+define Package/hidapi-dev/install
+	$(INSTALL_DIR) $(1)/usr/include/hidapi
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/hidapi/*.h $(1)/usr/include/hidapi/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libhidapi-hidraw.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libhidapi-libusb.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/hidapi-libusb.pc $(1)/usr/lib/pkgconfig/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/hidapi-hidraw.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,hidapi-dev))

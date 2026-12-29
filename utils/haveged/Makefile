@@ -39,16 +39,24 @@ define Package/libhavege
   URL:=https://www.issihosts.com/haveged/
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
       --enable-daemon=yes \
       --enable-threads=no \
       --enable-olt=no
 
-define Build/InstallDev
+define Package/libhavege-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=libhavege development files
+  DEPENDS:=+libhavege
+endef
+
+define Package/libhavege-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_BUILD_DIR)/src/havege.h $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/src/.libs/libhavege.{a,so*} $(1)/usr/lib/
+	$(CP) $(PKG_BUILD_DIR)/src/.libs/libhavege.{a,so} $(1)/usr/lib/
 endef
 
 define Package/haveged/install
@@ -60,8 +68,9 @@ endef
 
 define Package/libhavege/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/src/.libs/libhavege.so* $(1)/usr/lib/
+	$(CP) $(PKG_BUILD_DIR)/src/.libs/libhavege.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,haveged))
 $(eval $(call BuildPackage,libhavege))
+$(eval $(call BuildPackage,libhavege-dev))

@@ -33,7 +33,7 @@ define Package/microsocks/conffiles
 /etc/config/microsocks
 endef
 
-TARGET_LDFLAGS+= -Wl,--gc-sections,--as-needed
+NATIVE_EXTRA_LDFLAGS+= -Wl,--gc-sections,--as-needed
 
 define Package/microsocks/install
 	$(INSTALL_DIR) $(1)/usr/bin

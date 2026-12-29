@@ -16,11 +16,13 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 
 PKG_BUILD_PARALLEL:=1
-MAKE_PATH:=daemon
+NATIVE_MAKE_FLAGS += -C daemon
+
+NATIVE_DEV_DEPENDS:=libubus-dev libubox-dev libopenssl-dev
 
 include $(INCLUDE_DIR)/package.mk
 
-MAKE_FLAGS += STATEDIR=/var/lib/lease-sync
+NATIVE_MAKE_FLAGS += STATEDIR=/var/lib/lease-sync
 
 define Package/lease-sync
   SECTION:=net

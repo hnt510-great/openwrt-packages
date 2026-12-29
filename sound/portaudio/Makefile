@@ -22,8 +22,12 @@ PKG_LICENSE_FILES:=LICENSE.txt
 
 CMAKE_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += alsa-lib-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
+
+CMAKE_OPTIONS += -DPA_USE_ALSA=ON -DPA_BUILD_SHARED=ON -DPA_BUILD_STATIC=OFF
 
 define Package/portaudio
   SECTION:=sound
@@ -43,7 +47,28 @@ endef
 
 define Package/portaudio/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libportaudio.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libportaudio.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,portaudio))
+
+define Package/portaudio-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for portaudio
+  DEPENDS:=+portaudio +alsa-lib-dev
+endef
+
+define Package/portaudio-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libportaudio.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/portaudio-2.0.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/portaudio $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,portaudio-dev))

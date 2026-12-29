@@ -26,6 +26,9 @@ PKG_LIBTOOL_PATHS:=. sntp
 PKG_CHECK_FORMAT_SECURITY:=0
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev libcap-dev PACKAGE_ntp-utils:libevent2-pthreads-dev \
+	PACKAGE_ntp-keygen:libevent2-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/ntpd/Default
@@ -91,14 +94,7 @@ $(call Package/ntpd/Default/description)
  This package contains the ntp-keygen.
 endef
 
-CONFIGURE_VARS += \
-	ac_cv_header_md5_h=no \
-	ac_cv_lib_rt_sched_setscheduler=no \
-	ac_cv_header_dns_sd_h=no \
-	hw_cv_func_snprintf_c99=yes \
-	hw_cv_func_vsnprintf_c99=yes \
-
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-all-clocks \
 	--disable-parse-clocks \
 	--without-ntpsnmpd \
@@ -111,8 +107,8 @@ CONFIGURE_ARGS += \
 	--with-yielding-select=yes \
 	--with-crypto \
 	$(if $(CONFIG_PACKAGE_ntp-utils),--with-sntp,--without-sntp) \
-	--with-openssl-incdir="$(STAGING_DIR)/usr/include" \
-	--with-openssl-libdir="$(STAGING_DIR)/usr/lib"
+	--with-openssl-incdir="/usr/include" \
+	--with-openssl-libdir="/usr/lib"
 
 define Package/ntpd/install
 	$(INSTALL_DIR) $(1)/sbin

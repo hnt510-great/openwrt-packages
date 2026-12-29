@@ -19,21 +19,12 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:usc:cereal
 
-CMAKE_INSTALL:=1
-
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
-CMAKE_OPTIONS += \
-	-DCMAKE_CXX_FLAGS=-latomic \
-	-DBUILD_DOC=OFF \
-	-DJUST_INSTALL_CEREAL=ON \
-	-DSKIP_PORTABILITY_TEST=ON \
-	-DSKIP_PERFORMANCE_COMPARISON=ON \
-	-DWITH_WERROR=OFF
+CMAKE_OPTIONS += -DJUST_INSTALL_CEREAL=ON
 
-define Package/cereal
-  BUILDONLY:=1
+define Package/cereal-dev
   SECTION:=devel
   CATEGORY:=Development
   SUBMENU:=Libraries
@@ -42,8 +33,14 @@ define Package/cereal
 endef
 
 
-define Package/cereal/description
+define Package/cereal-dev/description
   Cereal is a library of C++ headers for serialization
 endef
 
-$(eval $(call BuildPackage,cereal))
+define Package/cereal-dev/install
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/include $(1)/usr/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/cereal $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,cereal-dev))

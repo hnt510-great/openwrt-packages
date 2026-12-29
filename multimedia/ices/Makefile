@@ -21,6 +21,9 @@ PKG_MAINTAINER:=Nicolas Thill <nico@openwrt.org>, \
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libshout-dev libxml2-dev zlib-dev libogg-dev libvorbis-dev alsa-lib-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -37,12 +40,6 @@ define Package/ices/description
   It began as the successor of the old "shout" utility, and has since gained a
   lot of useful features.
 endef
-
-CONFIGURE_ARGS+= \
-	--with-ogg="$(STAGING_DIR)/usr/include" \
-	--with-vorbis="$(STAGING_DIR)/usr/include"
-
-TARGET_LDFLAGS+= -logg -lvorbisidec
 
 define Package/ices/install
 	$(INSTALL_DIR) $(1)/usr/bin

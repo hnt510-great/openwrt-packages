@@ -18,9 +18,10 @@ PKG_MAINTAINER:=Josef Schlehofer <pepe.schlehofer@gmail.com>
 PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 
-PKG_BUILD_DEPENDS:=python-cython/host python-poetry-core/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-cython python3-poetry-core python3-setuptools
+NATIVE_DEV_DEPENDS:=python3-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -31,9 +32,7 @@ define Package/python3-zeroconf
   TITLE:=Multicast DNS Service Discovery Library
   URL:=https://github.com/python-zeroconf/python-zeroconf
   DEPENDS:= \
-	  +python3-light \
-	  +python3-asyncio \
-	  +python3-logging \
+	  +python3 \
 	  +python3-ifaddr
 endef
 
@@ -43,4 +42,3 @@ endef
 
 $(eval $(call Py3Package,python3-zeroconf))
 $(eval $(call BuildPackage,python3-zeroconf))
-$(eval $(call BuildPackage,python3-zeroconf-src))

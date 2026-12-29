@@ -21,6 +21,8 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -30,7 +32,7 @@ define Package/python3-flask-login
   SUBMENU:=Python
   TITLE:=User authentication and session management for Flask
   URL:=https://github.com/maxcountryman/flask-login
-  DEPENDS:=+python3-light +python3-urllib +python3-flask +python3-werkzeug
+  DEPENDS:=+python3 +python3-flask +python3-werkzeug
 endef
 
 define Package/python3-flask-login/description
@@ -41,4 +43,3 @@ endef
 
 $(eval $(call Py3Package,python3-flask-login))
 $(eval $(call BuildPackage,python3-flask-login))
-$(eval $(call BuildPackage,python3-flask-login-src))

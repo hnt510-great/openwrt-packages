@@ -19,6 +19,9 @@ PKG_MIRROR_HASH:=65322cd90305838d6aab49b433e37b4601b603184bfe2442bee6c996d2bf7ad
 PKG_MAINTAINER:=Toke Høiland-Jørgensen <toke@toke.dk>
 PKG_LICENSE:=GPL-2.0-only
 
+PKG_INSTALL:=1
+NATIVE_MAKE_INSTALL_FLAGS:=PLATFORM=openwrt
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/sqm-scripts
@@ -38,8 +41,14 @@ define Package/sqm-scripts/conffiles
 /etc/sqm/sqm.conf
 endef
 
+define Build/Configure
+endef
+
+define Build/Compile
+endef
+
 define Package/sqm-scripts/install
-	make -C $(PKG_BUILD_DIR) DESTDIR=$(1) PLATFORM=openwrt install
+	$(CP) $(PKG_INSTALL_DIR)/. $(1)/
 endef
 
 $(eval $(call BuildPackage,sqm-scripts))

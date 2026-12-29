@@ -36,7 +36,7 @@ define Package/hd-idle/description
 endef
 
 define Build/Compile
-	$(TARGET_CC) $(TARGET_CFLAGS) -o $(PKG_BUILD_DIR)/$(PKG_NAME) $(PKG_BUILD_DIR)/$(PKG_NAME).c
+	$(NATIVE_PKG_RUN) --script 'gcc $$$${CPPFLAGS-} $$$${CFLAGS-} $$$${LDFLAGS-} -o hd-idle hd-idle.c'
 endef
 
 define Package/hd-idle/conffiles

@@ -29,11 +29,12 @@ PKG_FIXUP:=autoreconf
 PKG_REMOVE_FILES:=build/ltversion.m4
 
 PKG_CONFIG_DEPENDS := \
-        CONFIG_OPENLDAP_DEBUG \
-        CONFIG_OPENLDAP_CRYPT \
-        CONFIG_OPENLDAP_MONITOR \
-        CONFIG_OPENLDAP_DB47 \
-        CONFIG_OPENLDAP_ICU
+	CONFIG_OPENLDAP_DEBUG \
+	CONFIG_OPENLDAP_CRYPT \
+	CONFIG_OPENLDAP_MONITOR
+
+NATIVE_DEV_DEPENDS += libopenssl-dev libsasl2-dev util-linux-dev OPENLDAP_CRYPT:libcrypt-compat-dev
+PKG_INSTALL:=1
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -49,15 +50,11 @@ endef
 define Package/libopenldap
   $(call Package/libopenldap/Default)
   MENU:=1
-  DEPENDS:=+libopenssl +libsasl2 +libpthread +libuuid +OPENLDAP_DB47:libdb47 +OPENLDAP_ICU:icu
+  DEPENDS:=+libopenssl +libsasl2 +libpthread +libuuid +OPENLDAP_CRYPT:libcrypt-compat
   TITLE+= (libraries)
 endef
 
 define Package/libopenldap/config
-  source "$(SOURCE)/Config.in"
-endef
-
-define Package/openldap/config
   source "$(SOURCE)/Config.in"
 endef
 
@@ -94,65 +91,40 @@ define Package/openldap-server/conffiles
 /etc/init.d/ldap
 endef
 
-TARGET_CFLAGS += $(FPIC) -lpthread \
-	-DURANDOM_DEVICE=\\\"/dev/urandom\\\"
-
-CONFIGURE_ARGS += \
+NATIVE_EXTRA_CFLAGS += $(FPIC) -pthread
+NATIVE_CONFIGURE_ARGS += \
+	--libexecdir=/usr/lib \
 	--enable-dynamic \
 	--enable-syslog \
 	--with-cyrus-sasl \
-	--with-threads \
-	--with-tls \
-	--with-yielding-select="yes" \
+	--with-threads=posix \
+	--with-tls=openssl \
+	--enable-mdb \
 	--enable-null \
 	--disable-relay
 
-
 ifdef CONFIG_OPENLDAP_CRYPT
-	CONFIGURE_ARGS+= --enable-crypt
+	NATIVE_CONFIGURE_ARGS+= --enable-crypt
 else
-	CONFIGURE_ARGS+= --disable-crypt
+	NATIVE_CONFIGURE_ARGS+= --disable-crypt
 endif
 
 ifdef CONFIG_OPENLDAP_MONITOR
-	CONFIGURE_ARGS+= --enable-monitor
+	NATIVE_CONFIGURE_ARGS+= --enable-monitor
 else
-	CONFIGURE_ARGS+= --disable-monitor
+	NATIVE_CONFIGURE_ARGS+= --disable-monitor
 endif
 
 ifdef CONFIG_OPENLDAP_DEBUG
-	CONFIGURE_ARGS+= --enable-debug
+	NATIVE_CONFIGURE_ARGS+= --enable-debug
 else
-	CONFIGURE_ARGS+= --disable-debug
+	NATIVE_CONFIGURE_ARGS+= --disable-debug
 endif
 
-ifdef CONFIG_OPENLDAP_DB47
-	CONFIGURE_ARGS+= \
-		--enable-bdb \
-		--enable-hdb
-else
-	CONFIGURE_ARGS+= \
-		--disable-bdb \
-		--disable-hdb
-endif
-
-ifndef CONFIG_OPENLDAP_ICU
-	CONFIGURE_VARS += \
-		ol_cv_lib_icu="no"
-endif
-
+# The source needs its generated dependency files before parallel compilation.
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		DESTDIR="$(PKG_INSTALL_DIR)" \
-		HOSTCC="$(HOSTCC)" \
-		depend all install
-	cd $(PKG_BUILD_DIR)/libraries/liblmdb && $(MAKE) $(CONFIGURE_VARS)
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/{lber,ldap}*.h $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib{lber,ldap}*.{a,so*} $(1)/usr/lib/
+	$(NATIVE_PKG_RUN) -- /usr/bin/make depend
+	$(call Build/Compile/Default,all)
 endef
 
 define Package/libopenldap/install
@@ -184,3 +156,22 @@ endef
 $(eval $(call BuildPackage,libopenldap))
 $(eval $(call BuildPackage,openldap-utils))
 $(eval $(call BuildPackage,openldap-server))
+
+define Package/libopenldap-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libopenldap
+  DEPENDS:=+libopenldap +libsasl2-dev +libopenssl-dev
+endef
+
+define Package/libopenldap-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib{ldap,lber}.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/{ldap,lber}.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libopenldap-dev))

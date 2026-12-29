@@ -22,10 +22,12 @@ PKG_CPE_ID:=cpe:/a:alpine_project:alpine
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libcrypt-compat-dev libopenssl-dev libncurses-dev libpam-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
-TARGET_CFLAGS += -std=gnu17
+NATIVE_EXTRA_CFLAGS += -std=gnu17
 
 define Package/alpine/Default
   SECTION:=mail
@@ -45,7 +47,6 @@ endef
 define Package/alpine
 $(call Package/alpine/Default)
   TITLE+= (with OpenSSL support)
-  DEPENDS+= +libopenssl
 endef
 
 define Package/alpine/description
@@ -53,9 +54,7 @@ $(call Package/alpine/Default/description)
  This package is built with OpenSSL support.
 endef
 
-CONFIGURE_ARGS += \
-	--with-libiconv-prefix=$(ICONV_PREFIX) \
-	--with-libintl-prefix=$(INTL_PREFIX) \
+NATIVE_CONFIGURE_ARGS += \
 	--without-tcl \
 	--without-ldap \
 	--without-krb5 \
@@ -67,23 +66,9 @@ CONFIGURE_ARGS += \
 	--disable-debug \
 	--disable-mouse \
 	--with-c-client-target=slx \
-	--with-ssl-include-dir=$(STAGING_DIR)/usr/include \
-	--with-ssl-lib-dir=$(STAGING_DIR)/usr/lib \
+	--with-ssl-include-dir=/usr/include \
+	--with-ssl-lib-dir=/usr/lib \
 	$(if $(CONFIG_IPV6),--with,--without)-ipv6
-
-CONFIGURE_VARS += \
-	ac_cv_func_qsort_argtype=void \
-	top_builddir=$(PKG_BUILD_DIR)
-
-define Build/Compile
-	( cd $(PKG_BUILD_DIR)/pith ; \
-		$(HOSTCC) help_h_gen.c -c -o help_h_gen.o ; \
-		$(HOSTCC) help_h_gen.o -o help_h_gen ; \
-		$(HOSTCC) help_c_gen.c -c -o help_c_gen.o ; \
-		$(HOSTCC) help_c_gen.o -o help_c_gen ; \
-	)
-	$(call Build/Compile/Default)
-endef
 
 define Package/alpine/install
 	$(INSTALL_DIR) $(1)/usr/bin

@@ -21,7 +21,11 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:sslh_project:sslh
 
+NATIVE_DEV_DEPENDS:=libconfig-dev libcap-dev libpcre2-dev
+
 include $(INCLUDE_DIR)/package.mk
+
+PKG_CONFIG_DEPENDS+=CONFIG_SSLH_SELECT
 
 define Package/sslh
   SECTION:=net
@@ -46,18 +50,7 @@ define Package/sslh/conffiles
 /etc/sslh.conf
 endef
 
-MAKE_FLAGS += \
-  USELIBCAP=1
-
-define Build/Compile
-
-ifeq ($(CONFIG_SSLH_SELECT),y)
-	$(call Build/Compile/Default,sslh-select)
-else
-	$(call Build/Compile/Default,sslh-fork)
-endif
-
-endef
+NATIVE_MAKE_FLAGS += USELIBCAP=1 $(if $(CONFIG_SSLH_SELECT),sslh-select,sslh-fork)
 
 define Package/sslh/install
 	$(INSTALL_DIR) $(1)/usr/sbin

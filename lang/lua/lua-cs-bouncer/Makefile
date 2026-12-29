@@ -19,10 +19,6 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Gerald Kerma <gandalf@gk2.net>
 
-HOST_BUILD_DEPENDS:=lua/host
-PKG_BUILD_DEPENDS:=luarocks/host
-
-include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/package.mk
 
 define Package/lua-cs-bouncer

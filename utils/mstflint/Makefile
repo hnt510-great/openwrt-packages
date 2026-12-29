@@ -24,6 +24,10 @@ PKG_LICENSE_FILES:=COPYING
 PKG_FIXUP:=autoreconf
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
+PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_MSTFLINT_INCLUDE_PYTHON
+
+NATIVE_DEV_DEPENDS:=libcurl-dev libexpat-dev liblzma-dev libopenssl-dev libsqlite3-dev libxml2-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool python3
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -35,7 +39,7 @@ define Package/mstflint
   URL:=https://github.com/Mellanox/mstflint
   DEPENDS:=@!(mips||mips64||mipsel) \
     +libcurl +libexpat +liblzma +libopenssl \
-    +libsqlite3 +libstdcpp +libxml2
+    +libsqlite3 +libstdcpp +libxml2 +PACKAGE_MSTFLINT_INCLUDE_PYTHON:python3
 endef
 
 define Package/mstflint/description
@@ -81,36 +85,37 @@ define Package/mstflint/config
     bool "Include Python-dependent tools"
     default y
     depends on PACKAGE_mstflint
-    select PACKAGE_python3-ctypes
-    select PACKAGE_python3-logging
-    select PACKAGE_python3-xml
+    select PACKAGE_python3
     help
       All mstflint tools including the following Python-dependent:
         msftwreset, mstfwtrace, mstprivhost,
         mstresourcedump, mstresourceparse
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-fw-mgr \
 	--disable-inband \
-	--enable-adb-generic-tools
+	--enable-adb-generic-tools \
+	--$(if $(CONFIG_PACKAGE_MSTFLINT_INCLUDE_PYTHON),enable,disable)-mstflint-sdk
 
-CONFIGURE_VARS += \
-	CXX_FOR_BUILD="$(HOSTCXX)" \
-	CPPFLAGS_FOR_BUILD="$(HOST_CPPFLAGS)" \
-	CXXFLAGS_FOR_BUILD="$(HOST_CXXFLAGS)" \
-	LDFLAGS_FOR_BUILD="$(HOST_LDFLAGS)"
-
-TARGET_CFLAGS += \
+NATIVE_EXTRA_CFLAGS += \
 	-D_GNU_SOURCE \
-	-I$(STAGING_DIR)/usr/include/libxml2
+	-I/usr/include/libxml2
 
-define Build/InstallDev
+define Package/mstflint-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=mstflint development files
+  DEPENDS:=+mstflint
+endef
+
+define Package/mstflint-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/mstflint $(1)/usr/include/
 
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/mstflint $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/mstflint
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/mstflint/libmtcr_ul.a $(1)/usr/lib/mstflint/
 endef
 
 define Package/mstflint/install
@@ -154,3 +159,4 @@ endif
 endef
 
 $(eval $(call BuildPackage,mstflint))
+$(eval $(call BuildPackage,mstflint-dev))

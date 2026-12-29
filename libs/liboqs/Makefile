@@ -18,6 +18,8 @@ PKG_MAINTAINER:=Christian Marangi <ansuelsmth@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE.txt
 
+NATIVE_DEV_DEPENDS += libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -50,31 +52,32 @@ endef
 
 CMAKE_OPTIONS += \
 	-DBUILD_SHARED_LIBS=ON \
-	-DOQS_BUILD_ONLY_LIB=ON \
-	-DOQS_PERMIT_UNSUPPORTED_ARCHITECTURE=ON
-
-define Build/InstallDev
-
-	$(INSTALL_DIR) $(1)/usr/include/oqs
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/oqs/*.h \
-		$(1)/usr/include/oqs/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liboqs.so* \
-		$(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/liboqs.pc \
-		$(1)/usr/lib/pkgconfig/liboqs.pc
-
-	$(INSTALL_DIR) $(1)/usr/lib/cmake/liboqs
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/cmake/liboqs/*.cmake \
-		$(1)/usr/lib/cmake/liboqs/
-endef
+	-DOQS_BUILD_ONLY_LIB=ON
 
 define Package/liboqs/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liboqs.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liboqs.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,liboqs))
+
+define Package/liboqs-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for liboqs
+  DEPENDS:=+liboqs +libopenssl-dev
+endef
+
+define Package/liboqs-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/oqs $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liboqs.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/liboqs.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/liboqs $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,liboqs-dev))

@@ -20,51 +20,38 @@ PKG_SOURCE_URL:=https://github.com/NICMx/Jool.git
 PKG_SOURCE_VERSION:=01ffe8a6fa33e1c2ad79a3fdbc4300cbb0c32c38
 PKG_MIRROR_HASH:=c29cd2434d97be166500cd6fedfd497116b51556961a5e8f2e06c54d000924cc
 
-PKG_BUILD_DIR=$(KERNEL_BUILD_DIR)/$(PKG_SOURCE_SUBDIR)
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=!USE_GLIBC:argp-standalone
 PKG_FLAGS:=nonshared
 
-PKG_FIXUP:=autoreconf
+ifeq ($(NATIVE_USERSPACE_BUILD),1)
+  PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
+  PKG_FIXUP:=autoreconf
+  PKG_AUTOMAKE_PATHS:=src/usr
+  NATIVE_DEV_DEPENDS:=libnl-dev
+else
+  PKG_BUILD_DIR=$(KERNEL_BUILD_DIR)/$(PKG_SOURCE_SUBDIR)
+endif
 
-MAKE_PATH:=src/usr
-CONFIGURE_PATH:=src/usr
+PKG_CONFIG_DEPENDS += CONFIG_NATIVE_AMD64_KERNEL
 
+PKG_EXTMOD_SUBDIRS:=src/mod/common src/mod/nat64 src/mod/siit
 include $(INCLUDE_DIR)/package.mk
 
-define Build/Compile
-	$(MAKE) -C "$(LINUX_DIR)" \
-		KERNEL_DIR="$(LINUX_DIR)" \
-		ARCH="$(LINUX_KARCH)" \
-		CROSS_COMPILE="$(TARGET_CROSS)" \
-		M="$(PKG_BUILD_DIR)/src/mod/common" \
-		V="$(V)" \
-		CFLAGS_MODULE=$(NOXTABLES) \
-		modules
-	$(MAKE) -C "$(LINUX_DIR)" \
-		KERNEL_DIR="$(LINUX_DIR)" \
-		ARCH="$(LINUX_KARCH)" \
-		CROSS_COMPILE="$(TARGET_CROSS)" \
-		M="$(PKG_BUILD_DIR)/src/mod/nat64" \
-		CFLAGS_MODULE=$(NOXTABLES) \
-		V="$(V)" \
-		modules
-	$(MAKE) -C "$(LINUX_DIR)" \
-		KERNEL_DIR="$(LINUX_DIR)" \
-		ARCH="$(LINUX_KARCH)" \
-		CROSS_COMPILE="$(TARGET_CROSS)" \
-		M="$(PKG_BUILD_DIR)/src/mod/siit" \
-		CFLAGS_MODULE=$(NOXTABLES) \
-		V="$(V)" \
-		modules
-	$(call Build/Compile/Default)
-endef
+ifeq ($(NATIVE_USERSPACE_BUILD),1)
+NATIVE_MAKE_FLAGS += -C src/usr
 
 define Build/Configure
-	(cd $(PKG_BUILD_DIR); ./autogen.sh );
-	$(call Build/Configure/Default, --with-xtables=no)
+	$(NATIVE_PKG_RUN) --script 'cd src/usr && exec ./configure $(NATIVE_CONFIGURE_ARGS) --with-xtables=no'
 endef
-
+else
+define Build/Compile
+	+$(KERNEL_MAKE) M="$(PKG_BUILD_DIR)/src/mod/common" CFLAGS_MODULE="$(NOXTABLES)" modules
+	+$(KERNEL_MAKE) M="$(PKG_BUILD_DIR)/src/mod/nat64" \
+		KBUILD_EXTRA_SYMBOLS="$(PKG_BUILD_DIR)/src/mod/common/Module.symvers" CFLAGS_MODULE="$(NOXTABLES)" modules
+	+$(KERNEL_MAKE) M="$(PKG_BUILD_DIR)/src/mod/siit" \
+		KBUILD_EXTRA_SYMBOLS="$(PKG_BUILD_DIR)/src/mod/common/Module.symvers" CFLAGS_MODULE="$(NOXTABLES)" modules
+endef
+endif
 
 define Package/jool/Default
   SECTION:=net
@@ -103,7 +90,7 @@ endef
 define Package/jool-tools-netfilter
   $(call Package/jool/Default)
   TITLE:=Jool userspace control programs
-  DEPENDS:=+libnl +libnl-genl +kmod-jool-netfilter +ethtool
+  DEPENDS:=+libnl-core +libnl-genl +kmod-jool-netfilter +ethtool
 endef
 
 define Package/jool-tools-netfilter/description
@@ -125,6 +112,9 @@ define Package/jool-tools-netfilter/conffiles
 endef
 
 define Package/jool-tools-netfilter/install
+	$(if $(CONFIG_NATIVE_AMD64_KERNEL),\
+		$(INSTALL_DIR) $(1)/usr/lib/modules-load.d; \
+		printf '%s\n' $(JOOL_AUTOLOAD) > $(1)/usr/lib/modules-load.d/jool.conf)
 	$(INSTALL_DIR) $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/usr/nat64/jool		$(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/usr/joold/joold		$(1)/usr/bin/

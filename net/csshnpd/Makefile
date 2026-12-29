@@ -17,16 +17,19 @@ PKG_LICENSE_FILES:=LICENSE
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-c$(PKG_VERSION)
 
+NATIVE_DEV_DEPENDS:=libcurl-dev libmbedtls-dev cJSON-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
+define Build/Install
+endef
+
 CMAKE_OPTIONS += \
-	-S . \
 	-DATSDK_BUILD_TESTS="OFF" \
 	-DATSDK_MEMCHECK="OFF" \
 	-DBUILD_SHARED_AND_STATIC_LIBS="OFF" \
 	-DCMAKE_EXPORT_COMPILE_COMMANDS="OFF" \
-	-DCMAKE_INSTALL_PREFIX="${PKG_BUILD_DIR}/build/release-static/tmp-install-dir" \
 	-DENABLE_PROGRAMS="OFF" \
 	-DENABLE_TARGET_EXPORT="OFF" \
 	-DENABLE_TESTING="OFF" \
@@ -54,8 +57,8 @@ endef
 
 define Package/csshnpd/install	
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/sshnpd/sshnpd $(1)/usr/bin/
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/sshnpd/at_activate $(1)/usr/bin/
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/sshnpd/sshnpd $(1)/usr/bin/
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/sshnpd/at_activate $(1)/usr/bin/
 	$(INSTALL_BIN) ./files/at_enroll.sh $(1)/usr/bin/
 
 	$(INSTALL_DIR) $(1)/etc/config

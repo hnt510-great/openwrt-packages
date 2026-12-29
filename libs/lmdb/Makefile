@@ -16,7 +16,8 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_INSTALL:=1
 
 include $(INCLUDE_DIR)/package.mk
-MAKE_PATH:=libraries/liblmdb
+
+LMDB_DIR:=libraries/liblmdb
 
 define Package/lmdb/Default
   SECTION:=libs
@@ -38,7 +39,7 @@ endef
 define Package/lmdb-utils
 	$(call Package/lmdb/Default)
   TITLE+= utils
-  MDEPENDS+= lmdb
+  DEPENDS+= +lmdb
 endef
 
 define Package/lmdb-utils/description
@@ -48,7 +49,7 @@ endef
 define Package/lmdb-test
 	$(call Package/lmdb/Default)
   TITLE+= test
-  MDEPENDS+= lmdb
+  DEPENDS+= +lmdb
 endef
 
 define Package/lmdb-test/description
@@ -60,39 +61,43 @@ define Build/Prepare
 	$(SED) 's,%%PKG_VERSION%%,$(PKG_VERSION),g' $(PKG_BUILD_DIR)/liblmdb.pc
 endef
 
-define Build/Compile
-	$(MAKE) -C "$(PKG_BUILD_DIR)/$(MAKE_PATH)/" \
-		CC="$(TARGET_CC)" \
-		CFLAGS+="$(TARGET_CFLAGS)" \
-		LDFLAGS+="$(TARGET_LDFLAGS) $(if $(CONFIG_USE_GLIBC),-lpthread)" \
-		FPIC="$(FPIC)" \
-		AR="$(TARGET_AR)"
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/$(MAKE_PATH)/lmdb.h $(1)/usr/include
-	$(CP) $(PKG_BUILD_DIR)/$(MAKE_PATH)/liblmdb.{a,so} $(1)/usr/lib
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
-	$(CP) $(PKG_BUILD_DIR)/liblmdb.pc $(1)/usr/lib/pkgconfig/lmdb.pc
-endef
+NATIVE_MAKE_FLAGS += -C $(LMDB_DIR) prefix=/usr FPIC="$(FPIC)"
+NATIVE_MAKE_INSTALL_FLAGS += -C $(LMDB_DIR) prefix=/usr
 
 define Package/lmdb/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/local/lib/*.so $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so $(1)/usr/lib
 endef
 
 define Package/lmdb-utils/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/local/bin/mdb_{stat,copy,dump,load} $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/mdb_{stat,copy,dump,load} $(1)/usr/bin
 endef
 
 define Package/lmdb-test/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/$(MAKE_PATH)/mtest $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/$(LMDB_DIR)/mtest $(1)/usr/bin
 endef
 
 $(eval $(call BuildPackage,lmdb))
 $(eval $(call BuildPackage,lmdb-utils))
 $(eval $(call BuildPackage,lmdb-test))
+
+define Package/lmdb-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for lmdb
+  DEPENDS:=+lmdb
+endef
+
+define Package/lmdb-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_BUILD_DIR)/$(LMDB_DIR)/lmdb.h $(1)/usr/include
+	$(CP) $(PKG_BUILD_DIR)/$(LMDB_DIR)/liblmdb.a $(1)/usr/lib
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
+	$(CP) $(PKG_BUILD_DIR)/liblmdb.pc $(1)/usr/lib/pkgconfig/lmdb.pc
+endef
+
+$(eval $(call BuildPackage,lmdb-dev))

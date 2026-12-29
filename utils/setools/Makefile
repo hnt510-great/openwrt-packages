@@ -13,12 +13,13 @@ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.bz2
 PKG_SOURCE_URL:=https://github.com/SELinuxProject/setools/releases/download/$(PKG_VERSION)
 PKG_HASH:=97319aabaf9d4237841ee60dcc9b2f291e73a761f317fd13e293ea2367d5806c
 
-PKG_BUILD_DEPENDS:=python-cython/host # Cython>=0.29.14
-
 PKG_MAINTAINER:=W. Michael Petullo <mike@flyn.org>
 PKG_LICENSE:=GPL-2.0-only LGPL-2.1-only
 PKG_LICENSE_FILES:=COPYING COPYING.GPL COPYING.LGPL
 PKG_CPE_ID:=cpe:/a:selinuxproject:setools
+
+NATIVE_TOOL_DEPENDS += python3-cython python3 python3-build python3-installer python3-setuptools python3-wheel
+NATIVE_DEV_DEPENDS += python3-dev libselinux-dev libsepol-dev
 
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/python/python3-package.mk
@@ -31,7 +32,7 @@ define Package/setools/Default
   CATEGORY:=Utilities
   TITLE:=SELinux policy analysis tool
   URL:=https://github.com/selinuxproject
-  DEPENDS:=+python3-light +python3-logging +python3-setools
+  DEPENDS:=+python3 +python3-setools
 endef
 
 define Package/setools/Default/description
@@ -45,7 +46,7 @@ define Package/python3-setools
   SUBMENU:=Python
   TITLE:=SETools Python bindings
   URL:=https://github.com/selinuxproject
-  DEPENDS:=+python3-light +python3-logging +python3-urllib +libselinux +libsepol
+  DEPENDS:=+python3 +libselinux +libsepol
 endef
 
 define Package/python3-setools/description
@@ -102,7 +103,6 @@ endef
 
 $(eval $(call Py3Package,python3-setools))
 $(eval $(call BuildPackage,python3-setools))
-$(eval $(call BuildPackage,python3-setools-src))
 
 $(eval $(call BuildPackage,setools))
 

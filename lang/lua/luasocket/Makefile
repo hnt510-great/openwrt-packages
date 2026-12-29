@@ -20,6 +20,10 @@ PKG_MAINTAINER:=W. Michael Petullo <mike@flyn.org>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS/lua-51:=liblua-dev
+NATIVE_DEV_DEPENDS/lua-53:=liblua5.3-dev
+NATIVE_DEV_DEPENDS/lua-54:=liblua5.4-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/luasocket/default
@@ -63,7 +67,6 @@ ifeq ($(BUILD_VARIANT),lua-54)
   LUA_VERSION=5.4
 endif
 
-
 define Package/luasocket/default/description
   LuaSocket is the most comprehensive networking support
   library for the Lua language. It provides easy access to
@@ -77,12 +80,8 @@ define Build/Configure
 endef
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR)/ \
-		LIBDIR="$(TARGET_LDFLAGS)" \
-		CC="$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_CPPFLAGS) $(FPIC)" \
-		LD="$(TARGET_CROSS)ld -shared" \
-		LUAV=$(LUA_VERSION) LUAINC_linux_base=$(STAGING_DIR)/usr/include \
-		all
+	$(NATIVE_PKG_RUN) --script 'make LUAV=$(LUA_VERSION) LUAINC_linux_base=/usr/include \
+		CC="gcc $$$${CPPFLAGS:-} $$$${CFLAGS:-} -fPIC" LD="gcc $$$${LDFLAGS:-} -shared" all'
 endef
 
 define Package/luasocket/install
@@ -99,22 +98,17 @@ define Package/luasocket/install
 	ln -sf ../socket-3.0.0.so $(1)/usr/lib/lua/socket/core.so
 endef
 
+ifneq ($(BUILD_VARIANT),lua-51)
+define Build/Install
+	$(call Build/Install/Default,-C src LUAV=$(LUA_VERSION) $(if $(filter lua-54,$(BUILD_VARIANT)),prefix=/usr) install)
+endef
+endif
 
 define Package/luasocket5.3/install
-	$(MAKE) -C $(PKG_BUILD_DIR)/src \
-		DESTDIR="$(1)" \
-		LUAV=$(LUA_VERSION) \
-		install
+	$(CP) $(PKG_INSTALL_DIR)/usr $(1)/
 endef
 
-define Package/luasocket5.4/install
-	$(MAKE) -C $(PKG_BUILD_DIR)/src \
-		DESTDIR="$(1)" \
-		prefix=/usr \
-		LUAV=$(LUA_VERSION) \
-		install
-endef
-
+Package/luasocket5.4/install = $(Package/luasocket5.3/install)
 
 $(eval $(call BuildPackage,luasocket))
 $(eval $(call BuildPackage,luasocket5.3))

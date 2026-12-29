@@ -26,6 +26,8 @@ PKG_CPE_ID:=cpe:/a:haproxy:haproxy
 NATIVE_DEV_DEPENDS:=libpcre2-dev zlib-dev liblua5.4-dev libcrypt-compat-dev
 NATIVE_DEV_DEPENDS/ssl:=libopenssl-dev
 
+PKG_CONFIG_DEPENDS+=CONFIG_PACKAGE_halog
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/haproxy/Default

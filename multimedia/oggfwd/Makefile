@@ -23,7 +23,11 @@ PKG_LICENSE:=GPL-2.0
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Nicolas Thill <nico@openwrt.org>
 
+NATIVE_DEV_DEPENDS:=libshout-full-dev
+
 include $(INCLUDE_DIR)/package.mk
+
+NATIVE_MAKE_FLAGS += LINKFLAGS="-lshout"
 
 define Package/oggfwd
   SECTION:=multimedia
@@ -38,10 +42,6 @@ define Package/oggfwd/description
  A basic icecast client that is very simple but also very useful for video
  streaming.
 endef
-
-MAKE_FLAGS += \
-	INCLUDEFLAGS="$(TARGET_LDFLAGS)" \
-	LINKFLAGS="$(TARGET_LDFLAGS) -lshout" \
 
 define Package/oggfwd/install
 	$(INSTALL_DIR) $(1)/usr/bin

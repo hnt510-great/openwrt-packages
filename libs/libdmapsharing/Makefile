@@ -24,7 +24,7 @@ PKG_LICENSE_FILES:=COPYING
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=glib2/host
+NATIVE_DEV_DEPENDS += glib2-dev libsoup3-dev mdnsd-dev gst1-plugins-base-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -41,31 +41,36 @@ define Package/libdmapsharing/description
   Libdmapsharing is a DMAP library implementation in C
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
+	--with-mdns=dns_sd \
 	--disable-tests \
 	--disable-gtk-doc \
 	--disable-introspection
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/include/libdmapsharing-4.0/ \
-		$(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/*.so* \
-		$(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc \
-		$(1)/usr/lib/pkgconfig/
-endef
-
 define Package/libdmapsharing/install
 	$(INSTALL_DIR) $(1)/usr/lib/
 	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/*.so* \
+		$(PKG_INSTALL_DIR)/usr/lib/*.so.* \
 		$(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libdmapsharing))
+
+define Package/libdmapsharing-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libdmapsharing
+  DEPENDS:=+libdmapsharing +glib2-dev +libsoup3-dev +mdnsd-dev +gst1-plugins-base-dev
+endef
+
+define Package/libdmapsharing-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libdmapsharing-4.0 $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdmapsharing*.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libdmapsharing-4.0.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libdmapsharing-dev))

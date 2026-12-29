@@ -15,6 +15,8 @@ PKG_LICENSE_FILES:=license.txt
 PKG_MAINTAINER:=David Bauer <mail@david-bauer.net>
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -24,7 +26,7 @@ define Package/python3-pycrate
   SUBMENU:=Python
   TITLE:=A software suite to handle various data formats
   URL:=https://github.com/P1sec/pycrate
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-pycrate/description
@@ -34,4 +36,3 @@ endef
 
 $(eval $(call Py3Package,python3-pycrate))
 $(eval $(call BuildPackage,python3-pycrate))
-$(eval $(call BuildPackage,python3-pycrate-src))

@@ -16,12 +16,14 @@ PKG_SOURCE_URL:=https://github.com/pagekite/libpagekite.git
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_VERSION:=v$(PKG_VERSION)
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev libev-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 
-CONFIGURE_ARGS += --without-java
+NATIVE_CONFIGURE_ARGS += --without-java
 
 define Package/pagekitec/default
   SECTION:=net
@@ -75,21 +77,28 @@ define Package/pagekitec/conffiles
 endef
 
 define Build/Configure
-	(cd $(PKG_BUILD_DIR); ./autogen.sh );
+	$(NATIVE_PKG_RUN) -- ./autogen.sh
 	$(call Build/Configure/Default)
 endef
 
 #this installs files into ./staging_dir/. so that you can cross compile from the host
-define Build/InstallDev
+define Package/libpagekite-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=libpagekite development files
+  DEPENDS:=+libpagekite
+endef
+
+define Package/libpagekite-dev/install
 	$(INSTALL_DIR) $(1)/usr/{include,lib/pkgconfig}
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/libpagekite/pagekite.h $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpagekite.{a,so*} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpagekite.{a,so} $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/* $(1)/usr/lib/pkgconfig
 endef
 
 define Package/libpagekite/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpagekite.so* $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpagekite.so.* $(1)/usr/lib
 endef
 
 define Package/pagekitec/install
@@ -100,3 +109,4 @@ endef
 
 $(eval $(call BuildPackage,pagekitec))
 $(eval $(call BuildPackage,libpagekite))
+$(eval $(call BuildPackage,libpagekite-dev))

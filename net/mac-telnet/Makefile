@@ -19,9 +19,11 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_MAINTAINER:=
 PKG_CPE_ID:=cpe:/a:mac-telnet_project:mac-telnet
 
+NATIVE_DEV_DEPENDS:=libubox-dev
+
 include $(INCLUDE_DIR)/package.mk
 
-TARGET_CFLAGS += $(if $(CONFIG_MACTELNET_PLAIN_SUPPORT),-DTELNET_SUPPORT)
+NATIVE_EXTRA_CFLAGS += $(if $(CONFIG_MACTELNET_PLAIN_SUPPORT),-DTELNET_SUPPORT)
 
 # 1: name
 # 2: executable

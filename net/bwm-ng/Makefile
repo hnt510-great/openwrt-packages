@@ -21,6 +21,8 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=BWMNG_LIBNCURSES:libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/bwm-ng
@@ -41,7 +43,7 @@ define Package/bwm-ng/config
   source "$(SOURCE)/Config.in"
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	$(if $(CONFIG_BWMNG_CONFIGFILE),--enable,--disable)-configfile \
 	$(if $(CONFIG_BWMNG_HTML),--enable,--disable)-html \
 	$(if $(CONFIG_BWMNG_CSV),--enable,--disable)-csv \

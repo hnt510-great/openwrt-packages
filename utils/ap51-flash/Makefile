@@ -30,11 +30,11 @@ define Package/ap51-flash
 endef
 
 # pass optimization flags
-MAKE_FLAGS += \
+NATIVE_MAKE_FLAGS += \
 	REVISION="$(PKG_VERSION)" \
 	ap51-flash
 
-TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections,--as-needed
 
 define Package/ap51-flash/install
 	$(INSTALL_DIR) $(1)/etc/config $(1)/etc/init.d $(1)/usr/sbin \

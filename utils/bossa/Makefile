@@ -32,14 +32,7 @@ define Package/bossa/description
 endef
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) bin/bossac \
-    OS="Linux" \
-    CC="$(TARGET_CC_NOCACHE)" \
-    CXX="$(TARGET_CXX_NOCACHE)" \
-    CFLAGS="$(TARGET_CFLAGS) $(EXTRA_CFLAGS)" \
-    CXXFLAGS="$(TARGET_CXXFLAGS) $(EXTRA_CXXFLAGS)" \
-    CPPFLAGS="$(TARGET_CPPFLAGS) $(EXTRA_CPPFLAGS)" \
-    LDFLAGS="$(TARGET_LDFLAGS) $(EXTRA_LDFLAGS)"
+	$(call Build/Compile/Default,OS=Linux bin/bossac)
 endef
 
 define Package/bossa/install

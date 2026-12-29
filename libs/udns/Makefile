@@ -34,16 +34,9 @@ define Package/libudns/description
   and asynchronous DNS queries.
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/* $(1)/usr/lib
-endef
-
 define Package/libudns/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libudns.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libudns.so.* $(1)/usr/lib/
 endef
 
 define udns-utility-template
@@ -62,7 +55,7 @@ define udns-utility-template
 
 endef
 
-CONFIGURE_ARGS += $(DISABLE_IPV6)
+NATIVE_CONFIGURE_ARGS += $(DISABLE_IPV6)
 
 $(eval $(call udns-utility-template,dnsget,a simple DNS query tool))
 $(eval $(call udns-utility-template,rblcheck,a simple DNSBL lookups tool))
@@ -72,3 +65,20 @@ $(eval $(call BuildPackage,libudns))
 $(eval $(call BuildPackage,udns-dnsget))
 $(eval $(call BuildPackage,udns-rblcheck))
 $(eval $(call BuildPackage,udns-ex-rdns))
+
+define Package/libudns-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libudns
+  DEPENDS:=+libudns
+endef
+
+define Package/libudns-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/udns.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libudns.so $(1)/usr/lib/
+endef
+
+$(eval $(call BuildPackage,libudns-dev))

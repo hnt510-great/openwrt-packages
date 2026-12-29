@@ -34,6 +34,15 @@ PKG_FIXUP:=autoreconf
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += libapr-dev libexpat-dev util-linux-dev \
+	PACKAGE_libaprutil-crypto-openssl:libopenssl-dev \
+	PACKAGE_libaprutil-dbd-mysql:libmariadb-dev \
+	PACKAGE_libaprutil-dbd-odbc:libodbc-dev \
+	PACKAGE_libaprutil-dbd-pgsql:libpq-dev \
+	PACKAGE_libaprutil-dbd-sqlite3:libsqlite3-dev \
+	PACKAGE_libaprutil-dbm-gdbm:libgdbm-dev \
+	PACKAGE_libaprutil-ldap:libopenldap-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -49,71 +58,56 @@ $(call Package/libaprutil/Default)
   TITLE:=Apache Portable Runtime Utility Library
 endef
 
-## Prevent apu-iconv.m4 to append "/lib" to LDFLAGS if ICONV_PREFIX is empty
-ifeq ($(ICONV_PREFIX),)
-ICONV_PREFIX=no
-endif
-
-CONFIGURE_ARGS += \
-	--with-apr="$(STAGING_DIR)/usr/bin/apr-1-config" \
-	--with-expat="$(STAGING_DIR)/usr" \
-	--with-iconv="$(ICONV_PREFIX)" \
+NATIVE_CONFIGURE_ARGS += \
+	--with-apr="/usr/bin/apr-1-config" \
+	--with-expat="/usr" \
+	--with-iconv \
 	--without-sqlite2
 
 ifneq ($(CONFIG_PACKAGE_libaprutil-crypto-openssl),)
-CONFIGURE_ARGS += --with-crypto --with-openssl="$(STAGING_DIR)/usr"
+NATIVE_CONFIGURE_ARGS += --with-crypto --with-openssl="/usr"
 else
-CONFIGURE_ARGS += --without-crypto
+NATIVE_CONFIGURE_ARGS += --without-crypto
 endif
 
 ifneq ($(CONFIG_PACKAGE_libaprutil-dbd-mysql),)
-CONFIGURE_ARGS += --with-mysql="$(STAGING_DIR)/usr"
+NATIVE_CONFIGURE_ARGS += --with-mysql="/usr"
 else
-CONFIGURE_ARGS += --without-mysql
+NATIVE_CONFIGURE_ARGS += --without-mysql
 endif
 
 ifneq ($(CONFIG_PACKAGE_libaprutil-dbd-odbc),)
-CONFIGURE_ARGS += --with-odbc="$(STAGING_DIR)/usr"
+NATIVE_CONFIGURE_ARGS += --with-odbc="/usr"
 else
-CONFIGURE_ARGS += --without-odbc
+NATIVE_CONFIGURE_ARGS += --without-odbc
 endif
 
 ifneq ($(CONFIG_PACKAGE_libaprutil-dbd-pgsql),)
-CONFIGURE_ARGS += --with-pgsql="$(STAGING_DIR)/usr"
+NATIVE_CONFIGURE_ARGS += --with-pgsql="/usr"
 else
-CONFIGURE_ARGS += --without-pgsql
+NATIVE_CONFIGURE_ARGS += --without-pgsql
 endif
 
 ifneq ($(CONFIG_PACKAGE_libaprutil-dbd-sqlite3),)
-CONFIGURE_ARGS += --with-sqlite3="$(STAGING_DIR)/usr"
+NATIVE_CONFIGURE_ARGS += --with-sqlite3="/usr"
 else
-CONFIGURE_ARGS += --without-sqlite3
+NATIVE_CONFIGURE_ARGS += --without-sqlite3
 endif
 
 ifneq ($(CONFIG_PACKAGE_libaprutil-dbm-gdbm),)
-CONFIGURE_ARGS += --with-gdbm="$(STAGING_DIR)/usr"
+NATIVE_CONFIGURE_ARGS += --with-gdbm="/usr"
 else
-CONFIGURE_ARGS += --without-gdbm
+NATIVE_CONFIGURE_ARGS += --without-gdbm
 endif
 
 ifneq ($(CONFIG_PACKAGE_libaprutil-ldap),)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--with-ldap \
-	--with-ldap-include="$(STAGING_DIR)/usr/include" \
-	--with-ldap-lib="$(STAGING_DIR)/usr/lib"
+	--with-ldap-include="/usr/include" \
+	--with-ldap-lib="/usr/lib"
 else
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-ldap
-endif
-
-CONFIGURE_VARS += \
-	ac_cv_path_ODBC_CONFIG= \
-	apu_cv_weak_symbols=yes \
-	APR_BUILD_DIR="$(STAGING_DIR)/usr/share/build-1"
-
-ifeq ($(CONFIG_USE_GLIBC)$(CONFIG_USE_MUSL),y)
-CONFIGURE_VARS += \
-	apu_cv_explicit_bzero=yes
 endif
 
 define Package/libaprutil/install/driver
@@ -134,30 +128,6 @@ endef
 $$(eval $$(call BuildPackage,libaprutil-$(subst _,-,$(1))))
 endef
 
-# PKG_CONFIG_DEPENDS trigger configure, but the compile afterward may be
-# incomplete if the build directory is not cleaned before. This is not a
-# general observation, yet it is valid for apr-util :/
-define Build/Compile
-	$(call Build/Compile/Default,clean all)
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/include/apr-1 \
-		$(1)/usr/lib/apr-util-1 $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/bin/apu-1-config $(1)/usr/bin
-	$(SED) '/^prefix=\|^exec_prefix=/s|/usr|$(STAGING_DIR)/usr|' $(1)/usr/bin/apu-1-config
-	$(SED) '/^bindir=/s|/usr|$$$${prefix}|' $(1)/usr/bin/apu-1-config
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/apr-1/* $(1)/usr/include/apr-1
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/apr-util-1/apr_*.{a,so} \
-			$(1)/usr/lib/apr-util-1 2>/dev/null || :
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libaprutil-1.{a,so*} \
-						$(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/apr-util-1.pc \
-					$(1)/usr/lib/pkgconfig
-	$(INSTALL_DIR) $(2)/bin
-	$(LN) ../../usr/bin/apu-1-config $(2)/bin/apu-1-config
-endef
-
 define Package/libaprutil/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libaprutil-1.so.* $(1)/usr/lib
@@ -171,3 +141,24 @@ $(eval $(call Package/libaprutil/Driver,dbd_pgsql,PostgreSQL,+libpq))
 $(eval $(call Package/libaprutil/Driver,dbd_sqlite3,SQLite3,+libsqlite3))
 $(eval $(call Package/libaprutil/Driver,dbm_gdbm,GDBM dbm,+libgdbm))
 $(eval $(call Package/libaprutil/Driver,ldap,LDAP,+libopenldap))
+
+define Package/libaprutil-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libaprutil
+  DEPENDS:=+libaprutil +libapr-dev +libexpat-dev
+endef
+
+define Package/libaprutil-dev/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(CP) $(PKG_INSTALL_DIR)/usr/bin/apu-1-config $(1)/usr/bin/
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/apr-1 $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libaprutil-1.{a,so} $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/apr-util-1.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libaprutil-dev))

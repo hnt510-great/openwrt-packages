@@ -32,18 +32,28 @@ define Package/ell/description
 	It integrates with standard libc functionality and replaces some parts of it with more optimal implementations.
 endef
 
-define Build/InstallDev
+define Package/ell/install
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libell.so.* $(1)/usr/lib/
+endef
+
+$(eval $(call BuildPackage,ell))
+
+define Package/ell-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for ell
+  DEPENDS:=+ell
+endef
+
+define Package/ell-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/ell $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libell.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libell.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/ell.pc $(1)/usr/lib/pkgconfig/
 endef
 
-define Package/ell/install
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libell.so* $(1)/usr/lib/
-endef
-
-$(eval $(call BuildPackage,ell))
+$(eval $(call BuildPackage,ell-dev))

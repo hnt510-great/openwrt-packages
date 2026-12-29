@@ -23,13 +23,17 @@ PKG_CPE_ID:=cpe:/a:xiph:icecast
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:= 1
 
+NATIVE_DEV_DEPENDS:=libcurl-dev libxml2-dev libxslt-dev libogg-dev x86_64:libvorbis-dev \
+	!x86_64:libvorbisidec-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
 define Package/icecast
   SECTION:=multimedia
   CATEGORY:=Multimedia
-  DEPENDS:=+libcurl +libxml2 +libxslt +libogg +libvorbisidec $(ICONV_DEPENDS)
+  DEPENDS:=+libcurl +libxml2 +libxslt +libogg +x86_64:libvorbis +!x86_64:libvorbisidec $(ICONV_DEPENDS)
   TITLE:=A streaming media server for Ogg/Vorbis and MP3 audio streams
   USERID:=icecast=87:icecast=87
   URL:=https://icecast.org/
@@ -44,24 +48,28 @@ define Package/icecast/description
 	interaction.
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-yp \
 	--with-openssl="no" \
 	--with-curl="yes" \
-	--with-curl-config="$(STAGING_DIR)/usr/bin/curl-config" \
-	--with-ogg="$(STAGING_DIR)/usr" \
+	--with-curl-config="/usr/bin/curl-config" \
+	--with-ogg="/usr" \
 	--with-speex="no" \
 	--with-theora="no" \
-	--with-vorbis="$(STAGING_DIR)/usr" \
-	--with-xslt-config="$(STAGING_DIR)/usr/bin/xslt-config"
+	--with-vorbis="/usr" \
+	--with-xslt-config="/usr/bin/xslt-config"
 
-TARGET_CFLAGS+= -I$(STAGING_DIR)/usr/include/libxml2
+NATIVE_EXTRA_CFLAGS+= -I/usr/include/libxml2
 
-# Manually edit configure in case both vorbis and tremor host packages are installed
-define Build/Configure
-	$(SED) 's,-lvorbis -lm,-lvorbisidec -logg ,g' $(PKG_BUILD_DIR)/configure
-	$(call Build/Configure/Default)
-endef
+# Keep the legacy fixed-point codec port isolated from x86/64.
+ifneq ($(ARCH),x86_64)
+  PKG_FILE_DEPENDS += $(CURDIR)/patches-tremor
+
+  define Build/Prepare
+	$(call Build/Prepare/Default)
+	$(call PatchDir,$(PKG_BUILD_DIR),$(CURDIR)/patches-tremor,tremor/)
+  endef
+endif
 
 define Package/icecast/install
 	$(INSTALL_DIR) $(1)/etc

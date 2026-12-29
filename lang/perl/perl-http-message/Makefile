@@ -22,7 +22,7 @@ define Package/perl-http-message
   CATEGORY:=Languages
   TITLE:=HTTP style messages
   URL:=https://metacpan.org/pod/HTTP::Message
-  DEPENDS:=perl +perlbase-base +perlbase-compress +perlbase-encode +perlbase-essential +perlbase-io +perlbase-mime +perl-clone +perl-encode-locale +perl-http-date +perl-io-html +perl-lwp-mediatypes +perl-uri
+  DEPENDS:=perl +perl-clone +perl-encode-locale +perl-http-date +perl-io-html +perl-lwp-mediatypes +perl-uri
 endef
 
 define Package/perl-http-message/description

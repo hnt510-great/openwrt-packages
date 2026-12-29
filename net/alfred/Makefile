@@ -24,6 +24,8 @@ PKG_CONFIG_DEPENDS += \
 	CONFIG_PACKAGE_ALFRED_BATHOSTS \
 	CONFIG_PACKAGE_ALFRED_GPSD
 
+NATIVE_DEV_DEPENDS:=libnl-tiny-dev ALFRED_NEEDS_lua:liblua-dev ALFRED_NEEDS_libgps:libgps-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/alfred
@@ -62,7 +64,7 @@ define Package/alfred/config
 	source "$(SOURCE)/Config.in"
 endef
 
-MAKE_FLAGS += \
+NATIVE_MAKE_FLAGS += \
 	CONFIG_ALFRED_VIS=$(if $(CONFIG_PACKAGE_ALFRED_VIS),y,n) \
 	CONFIG_ALFRED_GPSD=$(if $(CONFIG_PACKAGE_ALFRED_GPSD),y,n) \
 	CONFIG_ALFRED_CAPABILITIES=n \

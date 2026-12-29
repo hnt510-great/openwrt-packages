@@ -21,6 +21,8 @@ PKG_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
 
+NATIVE_CONFIGURE_ARGS:=--prefix=/usr
+
 define Package/gddrescue
   SECTION:=utils
   CATEGORY:=Utilities
@@ -34,12 +36,6 @@ define Package/gddrescue/description
 	or block device (hard disc, cdrom, etc) to another, trying to rescue
 	the good parts first in case of read errors.
 endef
-
-CONFIGURE_ARGS += \
-	CXX="$(TARGET_CXX)" \
-	CPPFLAGS="$(TARGET_CPPFLAGS)" \
-	CXXFLAGS="$(TARGET_CXXFLAGS)" \
-	LDFLAGS="$(TARGET_LDFLAGS)"
 
 define Package/gddrescue/install
 	$(INSTALL_DIR) $(1)/usr/sbin

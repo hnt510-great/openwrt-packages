@@ -16,6 +16,8 @@ PKG_MAINTAINER:=Linus Lüssing <linus.luessing@c0d3.blue>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS:=libpcap-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/bpfcountd

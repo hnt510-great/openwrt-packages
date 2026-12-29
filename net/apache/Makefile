@@ -24,7 +24,11 @@ PKG_LICENSE_FILES:=LICENSE
 
 PKG_CPE_ID:=cpe:/a:apache:http_server
 
-PKG_BUILD_DEPENDS:=openssl
+NATIVE_DEV_DEPENDS += libapr-dev libaprutil-dev libpcre2-dev libopenssl-dev \
+	PACKAGE_apache-mod-deflate:zlib-dev PACKAGE_apache-mod-http2:libnghttp2-dev \
+	PACKAGE_apache-mod-ldap:libopenldap-dev PACKAGE_apache-mod-lua:liblua-dev \
+	PACKAGE_apache-mod-md:libcurl-dev PACKAGE_apache-mod-md:jansson-dev \
+	PACKAGE_apache-mod-proxy-html:libxml2-dev
 
 PKG_BUILD_PARALLEL:=1
 
@@ -37,6 +41,7 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_PACKAGE_apache-mod-proxy \
 	CONFIG_PACKAGE_apache-mod-proxy-html \
 	CONFIG_PACKAGE_apache-mod-session-crypto \
+	CONFIG_PACKAGE_apache-mod-ssl \
 	CONFIG_PACKAGE_apache-mod-suexec \
 	CONFIG_PACKAGE_apache-mod-webdav \
 	CONFIG_PACKAGE_apache-suexec
@@ -172,7 +177,7 @@ define Package/apache/install/mod
 					$(1)/usr/lib/apache2
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--$(if $(CONFIG_PACKAGE_apache-mod-http2),en,dis)able-http2 \
 	--$(if $(CONFIG_PACKAGE_apache-mod-lua),en,dis)able-lua \
 	--$(if $(CONFIG_PACKAGE_apache-mod-md),en,dis)able-md \
@@ -198,96 +203,75 @@ CONFIGURE_ARGS+= \
 	--enable-so \
 	--libexecdir=/usr/lib/apache2 \
 	--sysconfdir=/etc/apache2 \
-	--with-apr-util="$(STAGING_DIR)/usr/bin/apu-1-config" \
-	--with-apr="$(STAGING_DIR)/usr/bin/apr-1-config" \
+	--with-apr-util="/usr/bin/apu-1-config" \
+	--with-apr="/usr/bin/apr-1-config" \
 	--with-mpm=prefork \
-	--with-pcre="$(STAGING_DIR)/usr/bin/pcre2-config" \
+	--with-pcre="/usr/bin/pcre2-config" \
 	--with-program-name=apache2 \
 	--with-ssl
 
 ifneq ($(CONFIG_PACKAGE_apache-mod-deflate),)
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-deflate \
-	--with-z="$(STAGING_DIR)/usr"
+	--with-z="/usr"
 else
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-deflate \
 	--without-z
 endif
 
 ifneq ($(CONFIG_PACKAGE_apache-mod-ldap),)
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-authnz-ldap \
 	--enable-ldap
 else
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-authnz-ldap \
 	--disable-ldap
 endif
 
 ifneq ($(CONFIG_PACKAGE_apache-mod-proxy),)
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-proxy \
 	--enable-proxy-connect \
 	--enable-proxy-ftp \
 	--enable-proxy-http
 else
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-proxy
 endif
 
 ifneq ($(CONFIG_PACKAGE_apache-mod-proxy-html),)
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-proxy-html \
 	--enable-xml2enc \
-	--with-libxml2="$(STAGING_DIR)/usr"
+	--with-libxml2="/usr"
 else
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-proxy-html \
 	--disable-xml2enc
 endif
 
 ifneq ($(CONFIG_PACKAGE_apache-mod-suexec)$(CONFIG_PACKAGE_apache-suexec),)
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-suexec \
 	--with-suexec-bin=/usr/lib/apache2/suexec_dir/suexec \
 	--with-suexec-caller=apache \
 	--with-suexec-logfile=/var/log/apache2/suexec.log
 else
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-suexec
 endif
 
 ifneq ($(CONFIG_PACKAGE_apache-mod-webdav),)
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-dav \
 	--enable-dav-fs \
 	--enable-dav-lock
 else
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-dav
 endif
-
-CONFIGURE_VARS += \
-	ac_cv_gettid=yes \
-	ap_cv_void_ptr_lt_long=no
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/apxs $(1)/usr/bin
-	$(INSTALL_DIR) $(1)/usr/include/apache2
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/apache2/* \
-					$(1)/usr/include/apache2
-	$(INSTALL_DIR) $(1)/usr/lib/apache2
-	$(INSTALL_DIR) $(1)/usr/share/apache2/build
-	$(CP) $(PKG_INSTALL_DIR)/usr/share/apache2/build/* \
-				$(1)/usr/share/apache2/build
-	$(SED) 's%"/usr/bin"%"$(STAGING_DIR)/usr/bin"%' $(1)/usr/bin/apxs
-	$(SED) 's%/usr/share/apache2/build%$(STAGING_DIR)/usr/share/apache2/build%' \
-		$(1)/usr/bin/apxs
-	$(SED) 's%^prefix =.*%prefix = $(STAGING_DIR)/usr%' \
-		$(1)/usr/share/apache2/build/config_vars.mk
-endef
 
 define Package/apache/install
 	$(INSTALL_DIR) $(1)/etc/apache2/extra
@@ -379,3 +363,22 @@ $(eval $(call Package/apache/Module,session-crypto,Session crypto,Session encryp
 $(eval $(call Package/apache/Module,ssl,SSL/TLS,SSL/TLS module for the Apache HTTP Server.,+libopenssl,ssl))
 $(eval $(call Package/apache/Module,suexec,suEXEC,suEXEC module for the Apache HTTP Server.,+apache-suexec,suexec))
 $(eval $(call Package/apache/Module,webdav,WebDAV,WebDAV support for the Apache HTTP Server.,,dav dav_fs dav_lock))
+
+define Package/apache-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for apache
+  DEPENDS:=+apache +perl +libapr-dev +libaprutil-dev +libpcre2-dev
+endef
+
+define Package/apache-dev/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(CP) $(PKG_INSTALL_DIR)/usr/bin/apxs $(1)/usr/bin/
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/apache2 $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/share/apache2
+	$(CP) $(PKG_INSTALL_DIR)/usr/share/apache2/build $(1)/usr/share/apache2/
+endef
+
+$(eval $(call BuildPackage,apache-dev))

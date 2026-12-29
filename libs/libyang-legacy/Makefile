@@ -25,6 +25,8 @@ PKG_CPE_ID:=cpe:/a:cesnet:libyang
 CMAKE_INSTALL:=1
 CMAKE_BINARY_SUBDIR:=build
 
+NATIVE_DEV_DEPENDS += libpcre2-dev libxxhash-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -41,26 +43,7 @@ define Package/libyang-legacy/description
   still linked against the legacy ABI. It is install-time co-installable
   with libyang 5.x (libyang.so.5), whose SONAME differs.
 
-  Build-time consumers should point CMAKE_PREFIX_PATH (or PKG_CONFIG_PATH)
-  at $$$$(STAGING_DIR)/usr/lib/libyang-legacy so that the legacy headers,
-  library and pkg-config file are picked up in preference to libyang 5.x.
-endef
-
-# Staged under a self-contained /usr/lib/libyang-legacy prefix, with a
-# sysroot-relative .pc prefix so pkg-config does not double-prepend.
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/lib/libyang-legacy/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/libyang \
-		$(1)/usr/lib/libyang-legacy/include/
-	$(INSTALL_DIR) $(1)/usr/lib/libyang-legacy/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libyang.so* \
-		$(1)/usr/lib/libyang-legacy/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/libyang-legacy/lib/pkgconfig
-	sed -e 's|^prefix=.*|prefix=/usr/lib/libyang-legacy|' \
-	    -e 's|^libdir=.*|libdir=$${prefix}/lib|' \
-	    -e 's|^includedir=.*|includedir=$${prefix}/include|' \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libyang.pc \
-		> $(1)/usr/lib/libyang-legacy/lib/pkgconfig/libyang.pc
+  Select libyang-legacy-dev in an isolated build root for the v3 API.
 endef
 
 define Package/libyang-legacy/install
@@ -69,3 +52,23 @@ define Package/libyang-legacy/install
 endef
 
 $(eval $(call BuildPackage,libyang-legacy))
+
+define Package/libyang-legacy-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libyang-legacy
+  DEPENDS:=+libyang-legacy +libpcre2-dev +libxxhash-dev
+  CONFLICTS:=libyang-dev
+endef
+
+define Package/libyang-legacy-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libyang $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libyang.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libyang.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libyang-legacy-dev))

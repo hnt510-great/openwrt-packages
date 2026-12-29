@@ -22,6 +22,10 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libogg-dev libvorbis-dev
+NATIVE_DEV_DEPENDS/notheora += libopenssl-dev
+NATIVE_DEV_DEPENDS/full += libopenssl-dev libtheora-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libshout/default
@@ -29,7 +33,7 @@ define Package/libshout/default
   CATEGORY:=Libraries
   TITLE:=Shoutcast client library
   URL:=https://www.icecast.org
-  DEPENDS:= +libvorbisidec +libpthread
+  DEPENDS:= +libogg +libvorbis +libpthread
 endef
 
 define Package/libshout
@@ -79,37 +83,21 @@ endef
 
 Package/libshout-full/description=$(Package/libshout/description/default)
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
 	--enable-static \
 	--disable-speex \
 	--without-pic
 
 ifeq ($(BUILD_VARIANT),notheora)
-  CONFIGURE_ARGS += --disable-theora
+  NATIVE_CONFIGURE_ARGS += --disable-theora
 endif
 
 ifeq ($(BUILD_VARIANT),nossl)
-  CONFIGURE_ARGS += --disable-theora --without-openssl
+  NATIVE_CONFIGURE_ARGS += --disable-theora --without-openssl
 endif
 
-CONFIGURE_VARS += \
-	VORBIS_CFLAGS="-I$(STAGING_DIR)/usr/include/tremor/" \
-	VORBIS_LIBS="$(TARGET_LDFLAGS) -lvorbisidec" \
-
-TARGET_CFLAGS += $(FPIC)
-
-PACKAGE_CONFIG_FILE=shout$(if $(findstring $(BUILD_VARIANT),full),-full).pc
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/shout $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libshout.{a,so*} $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/shout.pc $(1)/usr/lib/pkgconfig/$(PACKAGE_CONFIG_FILE)
-	$(SED) 's| -I/usr/include||' $(1)/usr/lib/pkgconfig/$(PACKAGE_CONFIG_FILE)
-endef
+NATIVE_EXTRA_CFLAGS += $(FPIC)
 
 define Package/libshout/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -122,3 +110,48 @@ Package/libshout-nossl/install=$(Package/libshout/install)
 $(eval $(call BuildPackage,libshout))
 $(eval $(call BuildPackage,libshout-nossl))
 $(eval $(call BuildPackage,libshout-full))
+
+define Package/libshout-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libshout (notheora)
+  VARIANT:=notheora
+  DEFAULT_VARIANT:=1
+  DEPENDS:=+libshout +libogg-dev +libvorbis-dev +libopenssl-dev
+  CONFLICTS:=libshout-nossl-dev libshout-full-dev
+endef
+
+define Package/libshout-nossl-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libshout (nossl)
+  VARIANT:=nossl
+  DEPENDS:=+libshout-nossl +libogg-dev +libvorbis-dev
+  CONFLICTS:=libshout-dev libshout-full-dev
+endef
+
+define Package/libshout-full-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libshout (full)
+  VARIANT:=full
+  DEPENDS:=+libshout-full +libogg-dev +libvorbis-dev +libopenssl-dev +libtheora-dev
+  CONFLICTS:=libshout-dev libshout-nossl-dev
+endef
+
+define Package/libshout/install-dev
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/shout $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libshout.{a,so} $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/shout.pc $(1)/usr/lib/pkgconfig/
+endef
+
+Package/libshout-dev/install = $(Package/libshout/install-dev)
+Package/libshout-nossl-dev/install = $(Package/libshout/install-dev)
+Package/libshout-full-dev/install = $(Package/libshout/install-dev)
+
+$(eval $(call BuildPackage,libshout-dev))
+$(eval $(call BuildPackage,libshout-nossl-dev))
+$(eval $(call BuildPackage,libshout-full-dev))

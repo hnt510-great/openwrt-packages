@@ -44,4 +44,3 @@ endef
 
 $(eval $(call Py3Package,python3-pathspec))
 $(eval $(call BuildPackage,python3-pathspec))
-$(eval $(call BuildPackage,python3-pathspec-src))

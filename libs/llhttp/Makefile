@@ -16,8 +16,6 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE-MIT
 PKG_CPE_ID:=cpe:/a:llhttp:llhttp
 
-CMAKE_INSTALL:=1
-
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -34,15 +32,30 @@ define Package/libllhttp/description
   It replaces the unmaintained http-parser.
 endef
 
-define Build/InstallDev
-	$(call Build/InstallDev/cmake,$(1))
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/libllhttp.pc
-	$(SED) 's,/usr/lib,$$$${prefix}/lib,g' $(1)/usr/lib/pkgconfig/libllhttp.pc
-endef
-
 define Package/libllhttp/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libllhttp.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libllhttp))
+
+define Package/libllhttp-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libllhttp
+  DEPENDS:=+libllhttp
+endef
+
+define Package/libllhttp-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/llhttp.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libllhttp.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libllhttp.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/llhttp $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,libllhttp-dev))

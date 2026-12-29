@@ -23,7 +23,12 @@ PKG_CPE_ID:=cpe:/a:barton:ngircd
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=zlib-dev
+NATIVE_DEV_DEPENDS/ssl:=libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
+
+PKG_CONFIG_DEPENDS+=CONFIG_IPV6
 
 define Package/ngircd/Default
   SECTION:=net
@@ -72,27 +77,19 @@ define Package/ngircd-nossl/description
 endef
 
 ifeq ($(CONFIG_IPV6),y)
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--enable-ipv6
 endif
 
 ifeq ($(BUILD_VARIANT),ssl)
-	CONFIGURE_ARGS += \
-		--with-openssl="$(STAGING_DIR)/usr"
+	NATIVE_CONFIGURE_ARGS += \
+		--with-openssl="/usr"
 endif
 
 ifeq ($(BUILD_VARIANT),nossl)
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--without-openssl
 endif
-
-# The test for HAVE_WORKING_GETADDRINFO fails
-# when cross-compiling.
-#
-define Build/Configure
-	$(call Build/Configure/Default)
-	$(SED) 's/\/\* #undef HAVE_WORKING_GETADDRINFO \*\//#define HAVE_WORKING_GETADDRINFO 1/' $(PKG_BUILD_DIR)/src/config.h
-endef
 
 define Package/ngircd/install
 	$(INSTALL_DIR) $(1)/usr/sbin

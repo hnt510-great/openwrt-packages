@@ -51,7 +51,7 @@ NATIVE_CONFIGURE_ARGS += \
 	--disable-static \
 	--disable-doc
 
-TARGET_CFLAGS += $(FPIC)
+NATIVE_EXTRA_CFLAGS += $(FPIC)
 
 define Package/libgcrypt/install
 	$(INSTALL_DIR) $(1)/usr/lib

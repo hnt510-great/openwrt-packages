@@ -14,16 +14,20 @@ PKG_RELEASE:=1
 PYPI_NAME:=tornado
 PKG_HASH:=192b8f3ea91bd7f1f50c06955416ed76c6b72f96779b962f07f911b91e8d30e9
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
 PKG_MAINTAINER:=Josef Schlehofer <pepe.schlehofer@gmail.com>
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:tornadoweb:tornado
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
+NATIVE_DEV_DEPENDS:=python3-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
+
+PYTHON3_PKG_BUILD_VARS:=TORNADO_EXTENSION=1
 
 define Package/python3-tornado
   SECTION:=lang
@@ -44,4 +48,3 @@ endef
 
 $(eval $(call Py3Package,python3-tornado))
 $(eval $(call BuildPackage,python3-tornado))
-$(eval $(call BuildPackage,python3-tornado-src))

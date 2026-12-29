@@ -29,7 +29,7 @@ define Package/perl-encode-locale
   CATEGORY:=Languages
   TITLE:=Determine the locale encoding
   URL:=https://metacpan.org/dist/Encode-Locale/
-  DEPENDS:=perl +perlbase-base +perlbase-encode +perlbase-essential
+  DEPENDS:=perl
 endef
 
 define Build/Configure

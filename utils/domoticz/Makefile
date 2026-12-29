@@ -22,8 +22,13 @@ PKG_LICENSE:=GPL-3.0
 PKG_LICENSE_FILES:=License.txt
 PKG_CPE_ID:=cpe:/a:domoticz:domoticz
 
-PKG_BUILD_DEPENDS:=python3 minizip cereal boost jwt-cpp
 PKG_BUILD_FLAGS:=no-mips16
+
+NATIVE_DEV_DEPENDS:=python3-dev minizip-dev cereal-dev boost-dev jwt-cpp-dev jsoncpp-dev libcurl-dev \
+	liblua5.3-dev libfmt-dev PACKAGE_libmosquitto-nossl:libmosquitto-nossl-dev \
+	!PACKAGE_libmosquitto-nossl:libmosquitto-ssl-dev libopenssl-dev libopenzwave-dev \
+	libsqlite3-dev zlib-dev
+NATIVE_TOOL_DEPENDS:=python3
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -62,11 +67,10 @@ define Package/domoticz/description
   Domoticz is a Home Automation System that lets you monitor and configure various devices like: Lights, Switches, various sensors/meters like Temperature, Rain, Wind, UV, Electra, Gas, Water and much more. Notifications/Alerts can be sent to any mobile device.
 endef
 
-TARGET_LDFLAGS += -latomic
+NATIVE_EXTRA_LDFLAGS += -latomic
 
 CMAKE_OPTIONS += \
 	-DBoost_NO_BOOST_CMAKE=yes \
-	-DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=ONLY \
 	-DGIT_SUBMODULE=no \
 	-DCMAKE_BUILD_TYPE=Release \
 	-DUSE_BUILTIN_MQTT=no \
@@ -84,7 +88,7 @@ CMAKE_OPTIONS += \
 	-DWITH_LIBUSB=no \
 	-DWITH_TELLDUSCORE=no
 
-TARGET_CXXFLAGS += -DWITH_GPIO
+NATIVE_EXTRA_CXXFLAGS += -DWITH_GPIO
 
 define Build/Prepare
 	$(call Build/Prepare/Default)

@@ -28,6 +28,8 @@ PKG_CONFIG_DEPENDS:=CONFIG_IPERF_ENABLE_MULTICAST
 
 include $(INCLUDE_DIR)/package.mk
 
+PKG_CONFIG_DEPENDS+=CONFIG_IPV6
+
 define Package/iperf
   SECTION:=net
   CATEGORY:=Network
@@ -48,13 +50,13 @@ define Package/iperf/config
 		bool "Enable multicast support"
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-fastsampling \
 	$(call autoconf_bool,CONFIG_IPERF_ENABLE_MULTICAST,multicast) \
 	$(call autoconf_bool,CONFIG_IPV6,ipv6)
 
-TARGET_CXXFLAGS += -fno-rtti -static-libstdc++ -std=c++11
-TARGET_LDFLAGS += $(if $(CONFIG_USE_GLIBC),-lpthread -lm)
+NATIVE_EXTRA_CXXFLAGS += -fno-rtti -static-libstdc++ -std=c++11
+NATIVE_EXTRA_LDFLAGS += -lpthread -lm
 
 define Package/iperf/install
 	$(INSTALL_DIR) $(1)/usr/bin

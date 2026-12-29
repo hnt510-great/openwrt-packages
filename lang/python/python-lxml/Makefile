@@ -46,4 +46,3 @@ endef
 
 $(eval $(call Py3Package,python3-lxml))
 $(eval $(call BuildPackage,python3-lxml))
-$(eval $(call BuildPackage,python3-lxml-src))

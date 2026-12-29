@@ -21,11 +21,13 @@ PKG_BUILD_FLAGS:=gc-sections
 PKG_MAINTAINER:=Nicholas Smith <nicholas@nbembedded.com>
 PKG_CPE_ID:=cpe:/a:freedesktop:libmbim
 
+NATIVE_DEV_DEPENDS += glib2-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
 
-TARGET_CFLAGS += -fno-merge-all-constants -fmerge-constants
+NATIVE_EXTRA_CFLAGS += -fno-merge-all-constants -fmerge-constants
 
 MESON_ARGS += \
 	-Dintrospection=false \
@@ -58,23 +60,6 @@ define Package/mbim-utils
   LICENSE_FILES:=COPYING
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/include/libmbim-glib \
-		$(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libmbim*.so* \
-		$(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/mbim-glib.pc \
-		$(1)/usr/lib/pkgconfig
-endef
-
 define Package/libmbim/install
 	$(INSTALL_DIR) \
 		$(1)/usr/lib \
@@ -95,3 +80,22 @@ endef
 
 $(eval $(call BuildPackage,libmbim))
 $(eval $(call BuildPackage,mbim-utils))
+
+define Package/libmbim-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libmbim
+  DEPENDS:=+libmbim +glib2-dev
+endef
+
+define Package/libmbim-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libmbim-glib $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmbim-glib.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/mbim-glib.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libmbim-dev))

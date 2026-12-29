@@ -19,8 +19,14 @@ PKG_MAINTAINER:=Jianhui Zhao <zhaojh329@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS:=libcrypt-compat-dev libev-dev libinih-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
+
+NATIVE_DEV_DEPENDS/openssl:=libopenssl-dev
+NATIVE_DEV_DEPENDS/wolfssl:=libwolfssl-dev
+NATIVE_DEV_DEPENDS/mbedtls:=libmbedtls-dev zlib-dev
 
 define Package/rtty/Default
   TITLE:=Access your terminals from anywhere via the web
@@ -59,7 +65,7 @@ endif
 
 define Package/rtty-$(BUILD_VARIANT)/install
 	$(INSTALL_DIR) $(1)/usr/sbin $(1)/etc/init.d $(1)/etc/config
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/rtty $(1)/usr/sbin
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/src/rtty $(1)/usr/sbin
 	$(INSTALL_BIN) ./files/rtty.init $(1)/etc/init.d/rtty
 	$(INSTALL_CONF) ./files/rtty.config $(1)/etc/config/rtty
 endef

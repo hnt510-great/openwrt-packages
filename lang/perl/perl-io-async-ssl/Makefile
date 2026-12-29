@@ -15,6 +15,7 @@ PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 PKG_LICENSE_FILES:=LICENSE
 
 include $(INCLUDE_DIR)/package.mk
+PERL_BACKEND:=Module::Build
 include ../perlmod.mk
 
 define Package/perl-io-async-ssl
@@ -23,7 +24,7 @@ define Package/perl-io-async-ssl
   CATEGORY:=Languages
   TITLE:=SSL/TLS with IO::Async
   URL:=https://metacpan.org/pod/IO::Async::SSL
-  DEPENDS:=perl +perlbase-io +perl-future +perl-io-async
+  DEPENDS:=perl +perl-future +perl-io-async +perl-io-socket-ssl
 endef
 
 define Package/perl-io-async-ssl/description

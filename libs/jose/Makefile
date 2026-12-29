@@ -20,6 +20,8 @@ PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:latchset:jose
 
+NATIVE_DEV_DEPENDS += jansson-dev libopenssl-dev zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 
@@ -49,19 +51,9 @@ define Package/libjose/description
 	crypto stack including key generation, signing and encryption.
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR)	$(1)/usr/lib
-	$(INSTALL_DIR)  $(1)/usr/include
-	$(INSTALL_DIR)	$(1)/usr/include/$(PKG_NAME)
-	$(INSTALL_DIR)	$(1)/usr/lib/pkgconfig
-	$(CP)	$(PKG_INSTALL_DIR)/usr/lib/lib$(PKG_NAME).so*	$(1)/usr/lib
-	$(CP)	$(PKG_INSTALL_DIR)/usr/include/$(PKG_NAME)/*.h	$(1)/usr/include/$(PKG_NAME)
-	$(CP)	$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc	$(1)/usr/lib/pkgconfig
-endef
-
 define Package/libjose/install
 	$(INSTALL_DIR)	$(1)/usr/lib
-	$(CP)		$(PKG_INSTALL_DIR)/usr/lib/lib$(PKG_NAME).so*	$(1)/usr/lib/
+	$(CP)		$(PKG_INSTALL_DIR)/usr/lib/lib$(PKG_NAME).so.*	$(1)/usr/lib/
 endef
 
 define Package/jose/install
@@ -71,3 +63,22 @@ endef
 
 $(eval $(call BuildPackage,libjose))
 $(eval $(call BuildPackage,jose))
+
+define Package/libjose-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libjose
+  DEPENDS:=+libjose +jansson-dev +libopenssl-dev +zlib-dev
+endef
+
+define Package/libjose-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/jose $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libjose.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libjose-dev))

@@ -22,6 +22,9 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=cligen-dev libopenssl-dev libnghttp2-dev libcurl-dev libxml2-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool flex bison
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/clixon
@@ -29,7 +32,7 @@ define Package/clixon
   CATEGORY:=Utilities
   URL:=https://www.clicon.org
   TITLE:=YANG-based toolchain
-  DEPENDS:=+cligen +libopenssl +libnghttp2 +libcurl \
+  DEPENDS:=+cligen +openssh-client +libopenssl +libnghttp2 +libcurl \
 	 @(PACKAGE_openssh-server||PACKAGE_openssh-server-pam||PACKAGE_openssh-server-gssapi||PACKAGE_openssh-server-pam-gssapi)
   USERID:=clicon=61:clicon=61
 endef
@@ -43,29 +46,28 @@ define Package/clixon/conffiles
 /etc/ssh/sshd_config.d/90-netconf-subsystem.conf
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--exec-prefix=/usr \
 	--with-restconf=native \
 	--with-configfile=/etc/clixon/clixon.xml \
-	--with-cligen=$(STAGING_DIR)/usr
+	--with-cligen=/usr
 
-CONFIGURE_ARGS:=$(filter-out --disable-dependency-tracking,$(CONFIGURE_ARGS))
+# The SSH client is a runtime program called by clixon_client.c.
+NATIVE_CONFIGURE_ARGS += SSH_BIN=/usr/bin/ssh
 
-INSTALLFLAGS:=-s --strip-program=$(TARGET_CROSS)strip
+define Package/clixon-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=clixon development files
+  DEPENDS:=+clixon +cligen-dev +libxml2-dev
+endef
 
-CONFIGURE_VARS+= \
-	INSTALLFLAGS="$(INSTALLFLAGS)" \
-	SSH_BIN=/usr/bin/ssh
-
-define Build/InstallDev
+define Package/clixon-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/clixon $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libclixon.so* \
-	      $(PKG_INSTALL_DIR)/usr/lib/libclixon_backend.so* \
-	      $(PKG_INSTALL_DIR)/usr/lib/libclixon_restconf.so* \
-	      $(PKG_INSTALL_DIR)/usr/lib/libclixon_cli.so* \
-	      $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libclixon*.so $(1)/usr/lib/
 endef
 
 define Package/clixon/install
@@ -78,10 +80,10 @@ define Package/clixon/install
 	$(INSTALL_DIR) $(1)/usr/share/clixon
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/clixon/*.yang $(1)/usr/share/clixon/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libclixon.so* \
-	      $(PKG_INSTALL_DIR)/usr/lib/libclixon_backend.so* \
-	      $(PKG_INSTALL_DIR)/usr/lib/libclixon_restconf.so* \
-	      $(PKG_INSTALL_DIR)/usr/lib/libclixon_cli.so* \
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libclixon.so.* \
+	      $(PKG_INSTALL_DIR)/usr/lib/libclixon_backend.so.* \
+	      $(PKG_INSTALL_DIR)/usr/lib/libclixon_restconf.so.* \
+	      $(PKG_INSTALL_DIR)/usr/lib/libclixon_cli.so.* \
 	      $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./files/clixon.init $(1)/etc/init.d/clixon
@@ -90,4 +92,5 @@ define Package/clixon/install
 endef
 
 $(eval $(call BuildPackage,clixon))
+$(eval $(call BuildPackage,clixon-dev))
 

@@ -26,6 +26,11 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_OCSERV_RADIUS \
 	CONFIG_OCSERV_LIBOATH
 
+NATIVE_DEV_DEPENDS:=libcrypt-compat-dev OCSERV_RADIUS:libradcli-dev \
+	OCSERV_SECCOMP:libseccomp-dev libgnutls-dev libncurses-dev libreadline-dev \
+	OCSERV_PAM:libpam-dev OCSERV_PROTOBUF:libprotobuf-c-dev OCSERV_LIBOATH:liboath-dev libev-dev
+NATIVE_TOOL_DEPENDS:=OCSERV_PROTOBUF:protoc-c
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 

@@ -18,6 +18,8 @@ PKG_FIXUP:=autoreconf
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libevent2-dev libncurses-dev libssh-dev msgpack-c-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/tmate-ssh-server
@@ -32,12 +34,8 @@ define Package/tmate-ssh-server/description
   tmate-ssh-server is the server side part of tmate.io.
 endef
 
-CONFIGURE_VARS+= \
-	LIBSSH_CFLAGS="-I$(STAGING_DIR)/usr/include" \
-	LIBSSH_LIBS="-lssh"
-
-TARGET_CFLAGS+= \
-	-D_GNU_SOURCE \
+NATIVE_EXTRA_CFLAGS+= \
+	-D_GNU_SOURCE
 
 define Package/tmate-ssh-server/install
 	$(INSTALL_DIR) $(1)/usr/bin

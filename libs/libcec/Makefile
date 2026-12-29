@@ -62,12 +62,6 @@ endef
 
 # upstream's .pc file carries absolute paths, which the pkg-config wrapper
 # does not remap
-define Build/InstallDev
-	$(call Build/InstallDev/cmake,$(1))
-	$(SED) 's,^libdir=.*,libdir=$$$${prefix}/lib,;s,^includedir=.*,includedir=$$$${prefix}/include,' \
-		$(1)/usr/lib/pkgconfig/libcec.pc
-endef
-
 define Package/libcec/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcec.so.* $(1)/usr/lib/
@@ -80,3 +74,24 @@ endef
 
 $(eval $(call BuildPackage,libcec))
 $(eval $(call BuildPackage,cec-client))
+
+define Package/libcec-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libcec
+  DEPENDS:=+libcec
+endef
+
+define Package/libcec-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libcec $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcec.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libcec.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/libcec $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,libcec-dev))

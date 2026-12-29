@@ -25,15 +25,13 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_BUILD_DEPENDS:=python-maturin/host
-
 include ../pypi.mk
-include $(INCLUDE_DIR)/package.mk
-include ../python3-package.mk
-include $(INCLUDE_DIR)/rust-values.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-maturin
+NATIVE_DEV_DEPENDS:=python3-dev
 
-PKG_BUILD_DEPENDS+=$(RUST_PKG_BUILD_DEPENDS)
-PKG_CONFIG_DEPENDS+=$(RUST_PKG_CONFIG_DEPENDS)
+include $(INCLUDE_DIR)/package.mk
+include $(INCLUDE_DIR)/rust-package.mk
+include ../python3-package.mk
 
 define Package/python3-rpds-py
   SECTION:=lang
@@ -41,7 +39,7 @@ define Package/python3-rpds-py
   SUBMENU:=Python
   TITLE:=Bindings to Rust's persistent data structures
   URL:=https://github.com/crate-py/rpds
-  DEPENDS:=+python3-light $(RUST_PKG_DEPENDS)
+  DEPENDS:=+python3 $(RUST_PKG_DEPENDS)
 endef
 
 define Package/python3-rpds-py/description
@@ -50,4 +48,3 @@ endef
 
 $(eval $(call Py3Package,python3-rpds-py))
 $(eval $(call BuildPackage,python3-rpds-py))
-$(eval $(call BuildPackage,python3-rpds-py-src))

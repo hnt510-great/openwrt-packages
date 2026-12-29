@@ -24,8 +24,9 @@ PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=0
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS:=libcurl-dev libbz2-dev libopenssl-dev zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/target.mk
 
 define Package/boinc
   SECTION:=net
@@ -52,25 +53,32 @@ define Package/boinc/description
   machine from the BOINC Manager of your desktop computer.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-server --disable-manager --enable-client --enable-libraries \
 	--disable-boinczip --enable-install-headers --enable-dynamic-client-linkage \
-	--with-boinc-platform=$(REAL_GNU_TARGET_NAME) \
-	--with-boinc-alt-platform=$(ARCH)-$(BOARD)-$(DEVICE_TYPE)-openwrt-$(TARGET_SUFFIX)
+	--with-boinc-platform=x86_64-pc-linux-gnu \
+	--with-boinc-alt-platform=x86_64-openwrt-linux-gnu
 
-define Build/InstallDev
+define Package/boinc-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=boinc development files
+  DEPENDS:=+boinc
+endef
+
+define Package/boinc-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/boinc
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/boinc/* $(1)/usr/include/boinc/
 	$(CP) $(PKG_BUILD_DIR)/*.h $(1)/usr/include/boinc/ # project_specific_defines.h, config.h, version.h, svn_version.h
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.a $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.{a,so} $(1)/usr/lib/
 endef
 
 define Package/boinc/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/* $(1)/usr/bin/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.{la,so}* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so.* $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./files/boinc-client.init $(1)/etc/init.d/boinc-client
 	$(INSTALL_DIR) $(1)/opt/boinc
@@ -80,3 +88,4 @@ define Package/boinc/install
 endef
 
 $(eval $(call BuildPackage,boinc))
+$(eval $(call BuildPackage,boinc-dev))

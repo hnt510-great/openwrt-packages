@@ -14,6 +14,8 @@ PKG_LICENSE_FILES:=COPYING
 
 CMAKE_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += liblua-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -31,7 +33,7 @@ endef
 
 define Package/ethtool-lua/install
 	$(INSTALL_DIR) $(1)/usr/lib/lua
-	$(CP) $(PKG_BUILD_DIR)/ethtool.so $(1)/usr/lib/lua/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lua/ethtool.so $(1)/usr/lib/lua/
 endef
 
 $(eval $(call BuildPackage,ethtool-lua))

@@ -23,7 +23,8 @@ PKG_CPE_ID:=cpe:/a:gnupg:gnupg
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
-NATIVE_DEV_DEPENDS:=libgpg-error-dev libgcrypt-dev libassuan-dev libksba-dev libnpth-dev libreadline-dev
+NATIVE_DEV_DEPENDS:=libgpg-error-dev libgcrypt-dev libassuan-dev libksba-dev libnpth-dev libreadline-dev \
+	PACKAGE_gnupg2-dirmngr:libgnutls-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -33,7 +34,7 @@ define Package/gnupg2/Default
   SECTION:=utils
   CATEGORY:=Utilities
   SUBMENU:=Encryption
-  DEPENDS:=+libgpg-error +libnpth +libassuan +libksba +libgcrypt +zlib +libncurses +libreadline $(ICONV_DEPENDS) $(INTL_DEPENDS)
+  DEPENDS:=+libgpg-error +libnpth +libassuan +libksba +libgcrypt +libncurses +libreadline $(ICONV_DEPENDS) $(INTL_DEPENDS)
   TITLE:=GNU privacy guard (version 2) - a free PGP replacement
   URL:=https://gnupg.org/
 endef
@@ -60,7 +61,7 @@ endef
 
 define Package/gnupg2-utils
   $(call Package/gnupg2/Default)
-  DEPENDS:=+gnupg2 +libcurl
+  DEPENDS:=+gnupg2
   TITLE:=Key management utilities for GnuPG (version 2)
   PROVIDES:=gnupg-utils
 endef
@@ -101,6 +102,7 @@ NATIVE_CONFIGURE_ARGS += \
 	--disable-ccid-driver \
 	--disable-ldap \
 	--disable-ntbtls \
+	$(call autoconf_bool,CONFIG_PACKAGE_gnupg2-dirmngr,dirmngr gnutls) \
 	--disable-rpath \
 	--disable-sqlite \
 	--disable-tests \

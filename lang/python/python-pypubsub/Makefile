@@ -12,15 +12,17 @@ PYPI_NAME:=Pypubsub
 PYPI_SOURCE_NAME:=pypubsub
 PKG_HASH:=ec8b5cb147624958320e992602380cc5d0e4b36b1c59844d05e425a3003c09dc
 
-PKG_BUILD_DEPENDS:=python-setuptools/host python-setuptools-scm/host
-
 PKG_MAINTAINER:=Austin Lane <vidplace7@gmail.com>
 PKG_LICENSE:=BSD-2-Clause
 PKG_LICENSE_FILES:=src/pubsub/LICENSE_BSD_Simple.txt
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools-build74 python3-setuptools-scm
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
+
+PYTHON3_PKG_BUILD_VARS:=PYTHONPATH=/usr/lib/python3-build/setuptools-74.1.3
 
 define Package/python3-pypubsub
   SECTION:=lang
@@ -28,7 +30,7 @@ define Package/python3-pypubsub
   SUBMENU:=Python
   TITLE:=Python Publish-Subscribe Package
   URL:=https://pypi.org/project/pypubsub
-  DEPENDS:=+python3-light +python3-xml
+  DEPENDS:=+python3
 endef
 
 define Package/python3-pypubsub/description

@@ -13,6 +13,8 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -22,7 +24,7 @@ define Package/python3-dotenv
   SUBMENU:=Python
   TITLE:=Add .env support to your django/flask apps in development and deployments
   URL:=https://github.com/theskumar/python-dotenv
-  DEPENDS:=+python3-click +python3-light +python3-logging
+  DEPENDS:=+python3-click +python3
 endef
 
 define Package/python3-dotenv/description
@@ -33,4 +35,3 @@ endef
 
 $(eval $(call Py3Package,python3-dotenv))
 $(eval $(call BuildPackage,python3-dotenv))
-$(eval $(call BuildPackage,python3-dotenv-src))

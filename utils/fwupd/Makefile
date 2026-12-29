@@ -20,16 +20,18 @@ PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:fwupd:fwupd
 
-PKG_BUILD_DEPENDS:= \
-	glib2/host \
-	python3/host \
-	python-jinja2/host \
-	gettext-full/host
+
+NATIVE_TOOL_DEPENDS += python3 python3-jinja2 glib2-utils gettext-tools pciids pnpids usbids
+
+NATIVE_DEV_DEPENDS:=glib2-dev dbus-dev libxmlb-dev libusb-1.0-dev libsqlite3-dev libcurl-dev liblzma-dev \
+	systemd-dev FWUPD_GNUTLS:libgnutls-dev FWUPD_OPENSSL:libopenssl-dev \
+	FWUPD_LIBDRM:libdrm-dev FWUPD_PLUGIN_DEVLINK:libmnl-dev \
+	FWUPD_PLUGIN_MODEMMANAGER:modemmanager-dev FWUPD_PLUGIN_MODEMMANAGER:libqmi-dev \
+	FWUPD_PLUGIN_MODEMMANAGER:libmbim-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
-include ../../lang/python/python3-host.mk
 
 define Package/fwupd/Default
   SECTION:=utils
@@ -118,7 +120,7 @@ MESON_ARGS += \
 	-Dplugin_modem_manager=$(if $(CONFIG_FWUPD_PLUGIN_MODEMMANAGER),enabled,disabled) \
 	-Dplugin_uefi_capsule_splash=false \
 	-Dpolkit=disabled \
-	-Dpython=$(HOST_PYTHON3_BIN) \
+	-Dpython=/usr/bin/python3 \
 	-Dqubes=false \
 	-Dreadline=disabled \
 	-Dstatic_analysis=false \
@@ -130,7 +132,15 @@ MESON_ARGS += \
 	-Dvendor_ids_dir=/usr/share/hwdata \
 	-Dvendor_metadata=false
 
-define Build/InstallDev
+define Package/libfwupd-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=fwupd-libs development files
+  DEPENDS:=+fwupd-libs +glib2-dev
+endef
+
+define Package/libfwupd-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/fwupd-3
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/fwupd-3/fwupd.h $(1)/usr/include/fwupd-3
 
@@ -138,10 +148,7 @@ define Build/InstallDev
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/fwupd-3/libfwupd/*.h $(1)/usr/include/fwupd-3/libfwupd
 
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfwupd.so* $(1)/usr/lib
-
-	$(INSTALL_DIR) $(1)/usr/lib/fwupd-$(PKG_VERSION)
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/fwupd-$(PKG_VERSION)/*.so* $(1)/usr/lib/fwupd-$(PKG_VERSION)
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfwupd.so $(1)/usr/lib
 
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/fwupd.pc $(1)/usr/lib/pkgconfig
@@ -168,7 +175,7 @@ define Package/fwupd-libs/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/share/fwupd/quirks.d $(1)/usr/share/fwupd
 
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfwupd.so* $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfwupd.so.* $(1)/usr/lib
 
 	$(INSTALL_DIR) $(1)/usr/lib/fwupd-$(PKG_VERSION)
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/fwupd-$(PKG_VERSION)/*.so* $(1)/usr/lib/fwupd-$(PKG_VERSION)
@@ -191,5 +198,6 @@ define Package/fwupd-daemon/install
 endef
 
 $(eval $(call BuildPackage,fwupd-libs))
+$(eval $(call BuildPackage,libfwupd-dev))
 $(eval $(call BuildPackage,fwupd-tools))
 $(eval $(call BuildPackage,fwupd-daemon))

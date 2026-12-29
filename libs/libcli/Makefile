@@ -19,6 +19,8 @@ PKG_LICENSE_FILES:=COPYING
 
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libcrypt-compat-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libcli
@@ -34,25 +36,30 @@ define Package/libcli/description
   command-line interface into other software.
 endef
 
-define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		CC="$(TARGET_CC)" \
-		LDFLAGS="$(TARGET_LDFLAGS)" \
-		DESTDIR="$(PKG_INSTALL_DIR)" \
-		TESTS=0 \
-		all install
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/local/include/libcli.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/local/lib/libcli.so* $(1)/usr/lib/
-endef
+PKG_INSTALL:=1
+NATIVE_MAKE_FLAGS += PREFIX=/usr TESTS=0
+NATIVE_MAKE_INSTALL_FLAGS += PREFIX=/usr TESTS=0
 
 define Package/libcli/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/local/lib/libcli.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcli.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libcli))
+
+define Package/libcli-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libcli
+  DEPENDS:=+libcli
+endef
+
+define Package/libcli-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libcli.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcli.so $(1)/usr/lib/
+endef
+
+$(eval $(call BuildPackage,libcli-dev))

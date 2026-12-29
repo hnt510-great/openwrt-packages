@@ -21,7 +21,8 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=APSL-2.0
 PKG_LICENSE_FILES:=COPYING
 
-PKG_BUILD_DEPENDS:=util-linux
+
+NATIVE_DEV_DEPENDS:=util-linux-dev libopenssl-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -55,14 +56,10 @@ endef
 define Build/Configure
 endef
 
-TARGET_CFLAGS+=$(if $(CONFIG_USE_MUSL),-D__P\(x\)=x -D__va_copy=va_copy -DBSD_SOURCE)
-
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		$(TARGET_CONFIGURE_OPTS) \
-		CFLAGS+="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS) -I$(PKG_BUILD_DIR)/include -DDEBUG_BUILD=0 -D_FILE_OFFSET_BITS=64 -D LINUX=1 -D BSD=1 -D VERSION=\\\"$(PKG_REAL_VERSION)\\\"" \
-		LDFLAGS+="$(TARGET_LDFLAGS)" \
-		all
+	$(NATIVE_PKG_RUN) --script 'make all \
+		CFLAGS="$$$${CPPFLAGS-} $$$${CFLAGS-} -I/work/src/include -DDEBUG_BUILD=0 -D_FILE_OFFSET_BITS=64 \
+			-DLINUX=1 -DBSD=1 -DVERSION=\\\"$(PKG_REAL_VERSION)\\\""'
 endef
 
 define Package/hfsfsck/install

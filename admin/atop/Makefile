@@ -19,9 +19,11 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:atop_project:atop
 
+NATIVE_DEV_DEPENDS:=zlib-dev libncurses-dev glib2-dev
+
 include $(INCLUDE_DIR)/package.mk
 
-TARGET_CFLAGS += -DNCURSES_WIDECHAR=1
+NATIVE_EXTRA_CFLAGS += -DNCURSES_WIDECHAR=1
 
 define Package/atop
   SECTION:=admin

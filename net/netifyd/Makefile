@@ -25,6 +25,9 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_NETIFYD_BUILD_SHARED_LIBRARY \
 	CONFIG_NETIFYD_WITH_LOCAL_LIBGCRYPT
 
+NATIVE_DEV_DEPENDS:=libcurl-dev libmnl-dev libnetfilter-conntrack-dev libpcap-dev zlib-dev \
+	NETIFYD_WITH_LOCAL_LIBGCRYPT:libgcrypt-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/netifyd
@@ -60,10 +63,10 @@ define Package/netifyd/conffiles
 /etc/netify.d/site.uuid
 endef
 
-TARGET_CFLAGS+=-Wno-psabi
-TARGET_CXXFLAGS+=-std=c++11 -Wno-psabi
+NATIVE_EXTRA_CFLAGS+=-Wno-psabi
+NATIVE_EXTRA_CXXFLAGS+=-std=c++11 -Wno-psabi
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	$(if $(CONFIG_NETIFYD_BUILD_SHARED_LIBRARY),--enable-shared,--disable-shared) \
 	$(if $(CONFIG_NETIFYD_WITH_LOCAL_LIBGCRYPT),--with-local-libgcrypt,--without-local-libgcrypt) \
 	--sharedstatedir=/var/run \
@@ -75,15 +78,22 @@ CONFIGURE_ARGS+= \
 
 # Disable configuration file-watch support (deprecated feature).
 # Not to be confused with kernel/system-level inotify support.
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-inotify
 
 ifneq ($(CONFIG_LIBCURL_ZLIB),y)
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--without-libcurl-zlib
 endif
 
-define Build/InstallDev
+define Package/netifyd-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=netifyd development files
+  DEPENDS:=+netifyd
+endef
+
+define Package/netifyd-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/netifyd
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/netifyd/*.h $(1)/usr/include/netifyd
 	$(INSTALL_DIR) $(1)/usr/include/netifyd/pcap-compat
@@ -96,7 +106,7 @@ define Build/InstallDev
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/ndpi/*.h $(1)/usr/include/ndpi
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnetifyd.a $(1)/usr/lib
-	$(if $(CONFIG_NETIFYD_BUILD_SHARED_LIBRARY),$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnetifyd.so.* $(1)/usr/lib,)
+	$(if $(CONFIG_NETIFYD_BUILD_SHARED_LIBRARY),$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnetifyd.so $(1)/usr/lib,)
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libnetifyd.pc $(1)/usr/lib/pkgconfig
 endef
@@ -120,3 +130,4 @@ define Package/netifyd/install
 endef
 
 $(eval $(call BuildPackage,netifyd))
+$(eval $(call BuildPackage,netifyd-dev))

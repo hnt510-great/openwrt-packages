@@ -22,7 +22,7 @@ define Package/perl-lwp-protocol-https
   CATEGORY:=Languages
   TITLE:=https support for LWP::UserAgent
   URL:=https://metacpan.org/pod/LWP::Protocol::https
-  DEPENDS:=perl +perlbase-essential +perl-io-socket-ssl +perl-www +perl-net-http
+  DEPENDS:=perl +perl-io-socket-ssl +perl-www +perl-net-http
 endef
 
 define Package/perl-lwp-protocol-https/description

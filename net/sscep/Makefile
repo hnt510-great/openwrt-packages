@@ -12,8 +12,13 @@ PKG_MAINTAINER:=John Marrett <johnf@zioncluster.ca>
 PKG_LICENSE:=BSD-2-Clause OpenSSL VSL-1.0
 PKG_LICENSE_FILES:=COPYING
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
+
+define Build/Install
+endef
 
 define Package/sscep
   SECTION:=net
@@ -39,7 +44,7 @@ define Package/sscep/install
 	$(INSTALL_CONF) $(PKG_BUILD_DIR)/sscep.conf $(1)/etc/
 
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/sscep $(1)/usr/bin/sscep
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/sscep $(1)/usr/bin/sscep
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/mkrequest $(1)/usr/bin/mkrequest
 endef
 

@@ -21,6 +21,8 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_MINISATIP_AES \
 	CONFIG_MINISATIP_CLIENT
 
+NATIVE_DEV_DEPENDS:=libdvbcsa-dev MINISATIP_AES:libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/minisatip
@@ -45,12 +47,12 @@ define Package/minisatip/config
 	endif
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-dvbcsa \
 	--$(if $(CONFIG_MINISATIP_AES),en,dis)able-dvbca \
 	--$(if $(CONFIG_MINISATIP_CLIENT),en,dis)able-satipc
 
-MAKE_FLAGS += \
+NATIVE_MAKE_FLAGS += \
 	MAJOR="$(basename $(PKG_VERSION))." \
 	MINOR="$(lastword $(subst ., ,$(PKG_VERSION)))" \
 	REVISION=

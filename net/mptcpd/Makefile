@@ -12,15 +12,16 @@ PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=COPYING
 
-PKG_BUILD_DEPENDS:=USE_MUSL:argp-standalone
 PKG_BUILD_PARALLEL:=1
 PKG_CHECK_FORMAT_SECURITY:=0
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=ell-dev
+
 include $(INCLUDE_DIR)/package.mk
 
-CONFIGURE_ARGS += --with-kernel=upstream
+NATIVE_CONFIGURE_ARGS += --with-kernel=upstream
 
 define Package/mptcpd/Default
   SECTION:=net

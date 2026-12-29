@@ -4,7 +4,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-meshtastic
 PKG_VERSION:=2.7.11
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 
 PYPI_NAME:=meshtastic
 PKG_HASH:=41a8c84b577daff173d36db9fdbc8bf2c7228b58e580474e9f53802ed8ea7d4a
@@ -13,12 +13,13 @@ PKG_MAINTAINER:=Austin Lane <vidplace7@gmail.com>, George Sapkin <george@sapk.in
 PKG_LICENSE:=GPL-3.0-only
 PKG_LICENSE_FILES:=LICENSE.md
 
-PKG_BUILD_DEPENDS:=python-poetry-core/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-poetry-core
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
+# Ship both the cli and tunnel extras for the installed console scripts.
 define Package/python3-meshtastic
   SECTION:=lang
   CATEGORY:=Languages
@@ -33,7 +34,13 @@ define Package/python3-meshtastic
     +python3-pypubsub \
     +python3-pyserial \
     +python3-requests \
-    +python3-tabulate \
+    +python3-meshtastic-tabulate \
+    +python3-argcomplete \
+    +python3-dotmap \
+    +python3-print-color \
+    +python3-pyqrcode \
+    +python3-pytap2 \
+    +python3-wcwidth \
     +python3-yaml
 endef
 
@@ -48,4 +55,3 @@ endef
 
 $(eval $(call Py3Package,python3-meshtastic))
 $(eval $(call BuildPackage,python3-meshtastic))
-$(eval $(call BuildPackage,python3-meshtastic-src))

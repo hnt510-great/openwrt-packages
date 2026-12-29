@@ -10,7 +10,6 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=file
 PKG_VERSION:=5.45
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
-PKG_BUILD_DEPENDS:=bzip2 xz
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=http://download.openpkg.org/components/cache/file/ \
@@ -67,7 +66,8 @@ NATIVE_CONFIGURE_ARGS += \
 	--enable-xzlib \
 	--enable-zstdlib \
 	--disable-libseccomp \
-	--disable-lzlib
+	--disable-lzlib \
+	--disable-warnings
 
 define Package/libmagic-dev/install
 	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
@@ -76,19 +76,8 @@ define Package/libmagic-dev/install
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libmagic.pc $(1)/usr/lib/pkgconfig/
 endef
 
-TARGET_CFLAGS += $(FPIC)
-TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed
-
-CONFIGURE_ARGS += \
-	--enable-static \
-	--enable-bzlib \
-	--enable-xzlib \
-	--enable-zlib \
-	--disable-libseccomp \
-	--disable-lzlib \
-	--disable-warnings \
-	--disable-zstdlib \
-	--without-pic
+NATIVE_EXTRA_CFLAGS += $(FPIC)
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections,--as-needed
 
 define Package/file/install
 	$(INSTALL_DIR) $(1)/usr/bin

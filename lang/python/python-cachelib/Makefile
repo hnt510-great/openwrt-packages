@@ -16,6 +16,8 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE.rst
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -25,7 +27,7 @@ define Package/python3-cachelib
   SUBMENU:=Python
   TITLE:=Collection of cache libraries
   URL:=https://github.com/pallets-eco/cachelib/
-  DEPENDS:=+python3-light +python3-logging
+  DEPENDS:=+python3
 endef
 
 define Package/python3-cachelib/description
@@ -35,4 +37,3 @@ endef
 
 $(eval $(call Py3Package,python3-cachelib))
 $(eval $(call BuildPackage,python3-cachelib))
-$(eval $(call BuildPackage,python3-cachelib-src))

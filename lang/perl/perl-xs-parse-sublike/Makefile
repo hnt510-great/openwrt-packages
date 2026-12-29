@@ -15,7 +15,10 @@ PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 PKG_LICENSE_FILES:=LICENSE
 
 include $(INCLUDE_DIR)/package.mk
+PERL_BACKEND:=Module::Build
 include ../perlmod.mk
+
+NATIVE_DEV_DEPENDS+=perl-dev
 
 define Package/perl-xs-parse-sublike
   SUBMENU:=Perl
@@ -23,7 +26,7 @@ define Package/perl-xs-parse-sublike
   CATEGORY:=Languages
   TITLE:=XS functions to assist in parsing sub-like syntax
   URL:=https://metacpan.org/pod/XS::Parse::Sublike
-  DEPENDS:=perl +perlbase-essential +perlbase-xsloader
+  DEPENDS:=perl +perl-file-sharedir
 endef
 
 define Package/perl-xs-parse-sublike/description
@@ -44,9 +47,16 @@ define Package/perl-xs-parse-sublike/install
 	$(call perlmod/Install,$(1),Sublike XS auto/XS)
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/share/perl/include
-	$(CP) $(PKG_BUILD_DIR)/share/include/XSParseSublike.h $(1)/usr/share/perl/include/
+define Package/perl-xs-parse-sublike-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development headers for perl-xs-parse-sublike
+  DEPENDS:=+perl-xs-parse-sublike +perl-dev +perl-file-sharedir
+endef
+
+define Package/perl-xs-parse-sublike-dev/install
+	$(call perlmod/Install/NoStrip,$(1),auto/share/module/XS-Parse-Sublike)
 endef
 
 $(eval $(call BuildPackage,perl-xs-parse-sublike))
+$(eval $(call BuildPackage,perl-xs-parse-sublike-dev))

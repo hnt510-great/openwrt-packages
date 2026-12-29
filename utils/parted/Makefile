@@ -22,7 +22,7 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_PARTED_LVM2 \
 	CONFIG_PARTED_READLINE
 
-NATIVE_DEV_DEPENDS += util-linux-dev libreadline-dev
+NATIVE_DEV_DEPENDS += util-linux-dev PARTED_READLINE:libreadline-dev PARTED_LVM2:libdevmapper-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -59,16 +59,24 @@ NATIVE_CONFIGURE_ARGS += \
 	$(if $(CONFIG_PARTED_READLINE),--with-readline,--without-readline) \
 	$(if $(CONFIG_PARTED_LVM2),--enable-device-mapper,--disable-device-mapper)
 
-define Build/InstallDev
+define Package/libparted-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=libparted development files
+  DEPENDS:=+libparted +util-linux-dev
+endef
+
+define Package/libparted-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/parted $(1)/usr/lib/ $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so** $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/parted/*.h $(1)/usr/include/parted/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/libparted/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so** $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so.* $(1)/usr/lib/
 endef
 
 define Package/parted/install
@@ -78,4 +86,5 @@ define Package/parted/install
 endef
 
 $(eval $(call BuildPackage,libparted))
+$(eval $(call BuildPackage,libparted-dev))
 $(eval $(call BuildPackage,parted))

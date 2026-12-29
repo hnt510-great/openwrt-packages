@@ -19,6 +19,9 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+NATIVE_DEV_DEPENDS:=python3-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -42,4 +45,3 @@ endef
 
 $(eval $(call Py3Package,python3-websockets))
 $(eval $(call BuildPackage,python3-websockets))
-$(eval $(call BuildPackage,python3-websockets-src))

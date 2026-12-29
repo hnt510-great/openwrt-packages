@@ -29,6 +29,8 @@ ifneq ($(CONFIG_BUILD_PATENTED),y)
 PATCH_DIR:=./patches-free
 endif
 
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/fdk-aac
@@ -47,9 +49,9 @@ define Package/fdk-aac/description
 endef
 
 ifeq ($(CONFIG_FDK-AAC_OPTIMIZE_SPEED),y)
-	TARGET_CFLAGS:= $(filter-out -O%,$(TARGET_CFLAGS)) -O2 -flto
-	TARGET_CXXFLAGS:= $(filter-out -O%,$(TARGET_CXXFLAGS)) -O2 -flto
-	TARGET_LDFLAGS += -flto
+	NATIVE_EXTRA_CFLAGS += -O2 -flto
+	NATIVE_EXTRA_CXXFLAGS += -O2 -flto
+	NATIVE_EXTRA_LDFLAGS += -flto
 endif
 
 define Package/fdk-aac-dev

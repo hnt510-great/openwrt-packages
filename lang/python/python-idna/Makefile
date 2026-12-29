@@ -43,4 +43,3 @@ endef
 
 $(eval $(call Py3Package,python3-idna))
 $(eval $(call BuildPackage,python3-idna))
-$(eval $(call BuildPackage,python3-idna-src))

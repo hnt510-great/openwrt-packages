@@ -15,6 +15,7 @@ PKG_LICENSE_FILES:=COPYING
 
 PKG_MAINTAINER:=Damien Mascord <tusker@tusker.org>
 
+PKG_EXTMOD_SUBDIRS:=kernel
 include $(INCLUDE_DIR)/package.mk
 
 define KernelPackage/mdio-netlink

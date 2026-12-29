@@ -15,7 +15,7 @@ PKG_LICENSE_FILES:=BSD-3Clause COPYING LICENSE-pffft
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
-TARGET_LDFLAGS += -Wl,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
 CMAKE_OPTIONS +=\
 	-DALSOFT_ENABLE_MODULES=OFF \
@@ -38,22 +38,32 @@ define Package/openal-soft/description
  implementation of the OpenAL 3D audio API.
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/AL
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/AL/* $(1)/usr/include/AL
-	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopenal.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/cmake/OpenAL
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/OpenAL/* $(1)/usr/lib/cmake/OpenAL/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/openal.pc $(1)/usr/lib/pkgconfig/
-endef
-
 define Package/openal-soft/install
 	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopenal.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopenal.so.* $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/share/openal
 	$(CP) $(PKG_INSTALL_DIR)/usr/share/openal/* $(1)/usr/share/openal
 endef
 
 $(eval $(call BuildPackage,openal-soft))
+
+define Package/openal-soft-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for openal-soft
+  DEPENDS:=+openal-soft
+endef
+
+define Package/openal-soft-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/AL $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopenal.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/openal.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/OpenAL $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,openal-soft-dev))

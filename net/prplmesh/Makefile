@@ -15,12 +15,14 @@ PKG_MAINTAINER:=Andrei Ovcharenko <a@krot.name>
 
 # The tlvf code generator (framework/tlvf/tlvf.py) runs at build time and
 # needs a host Python with PyYAML
-PKG_BUILD_DEPENDS:=python3/host python-yaml/host
 CMAKE_BINARY_SUBDIR:=build-openwrt-stock
+
+NATIVE_TOOL_DEPENDS += python3 python3-yaml
+
+NATIVE_DEV_DEPENDS:=libjson-c-dev libopenssl-dev libnl-dev libuci-dev libubus-dev libubox-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
-include ../../lang/python/python3-host.mk
 
 define Package/prplmesh
   SECTION:=net
@@ -54,11 +56,10 @@ CMAKE_OPTIONS += \
 	-DBUILD_TESTS=OFF \
 	-DPRPLMESH_VERSION=$(PKG_VERSION) \
 	-DPRPLMESH_REVISION=openwrt-r$(PKG_RELEASE) \
-	-DBUILD_DATE=$(SOURCE_DATE_EPOCH) \
+	-DBUILD_DATE=$(PKG_SOURCE_DATE_EPOCH) \
 	-DCMAKE_INSTALL_PREFIX=/usr/libexec/prplmesh \
-	-DPLATFORM_STAGING_DIR=$(STAGING_DIR) \
-	-DPLATFORM_INCLUDE_DIR=$(STAGING_DIR)/usr/include \
-	-DPython3_EXECUTABLE=$(HOST_PYTHON3_BIN)
+	-DPLATFORM_INCLUDE_DIR=/usr/include \
+	-DPython3_EXECUTABLE=/usr/bin/python3
 
 define Package/prplmesh/install
 	$(INSTALL_DIR) $(1)/usr/libexec/prplmesh/bin $(1)/usr/libexec/prplmesh/scripts $(1)/usr/share/prplmesh/config $(1)/usr/lib $(1)/etc/init.d $(1)/etc/config

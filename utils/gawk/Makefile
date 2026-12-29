@@ -7,7 +7,6 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=gawk
 PKG_VERSION:=5.4.2
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
-PKG_BUILD_DEPENDS:=ncurses readline mpfr gmp
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@GNU/gawk
@@ -37,8 +36,6 @@ NATIVE_CONFIGURE_ARGS += \
 	--libexecdir=/usr/lib \
 	$(if $(filter m1-host-tools,$(NATIVE_BOOTSTRAP_STAGE)),--without-mpfr,--with-mpfr) \
 	--disable-nls
-
-CONFIGURE_ARGS+= --disable-mpfr
 
 define Package/gawk/install
 	$(INSTALL_DIR) $(1)/usr/bin

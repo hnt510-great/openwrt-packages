@@ -18,7 +18,8 @@ PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:libvips:libvips
 
-PKG_BUILD_DEPENDS:=glib2/host
+NATIVE_DEV_DEPENDS += glib2-dev libexif-dev libexpat-dev libjpeg-turbo-dev libpng-dev \
+	libcgif-dev libimagequant-dev libxml2-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -30,7 +31,7 @@ define Package/vips
   CATEGORY:=Multimedia
   TITLE:=An image manipulation library
   URL:=https://libvips.github.io/libvips/
-  DEPENDS:=+glib2 +libexif +libexpat +libjpeg +libpng +giflib +libxml2
+  DEPENDS:=+glib2 +libexif +libexpat +libjpeg +libpng +libcgif +libimagequant +libxml2
 endef
 
 MESON_ARGS += \
@@ -41,7 +42,7 @@ MESON_ARGS += \
 	-Dcfitsio=disabled \
 	-Dfftw=disabled \
 	-Darchive=disabled \
-	-Dimagequant=disabled \
+	-Dimagequant=enabled \
 	-Dlcms=disabled \
 	-Dwebp=disabled \
 	-Dmagick=disabled \
@@ -62,20 +63,9 @@ MESON_ARGS += \
 	-Dcgif=enabled \
 	-Djpeg=enabled \
 	-Dexif=enabled \
-	-Dpng=enabled \
+	-Dpng=enabled
 
-TARGET_CXXFLAGS += -fno-rtti
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/vips
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/vips/* $(1)/usr/include/vips
-
-	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libvips.so* $(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/vips.pc $(1)/usr/lib/pkgconfig/vips.pc
-endef
+NATIVE_EXTRA_CXXFLAGS += -fno-rtti
 
 define Package/vips/install
 	$(INSTALL_DIR) $(1)/usr/lib/
@@ -83,3 +73,22 @@ define Package/vips/install
 endef
 
 $(eval $(call BuildPackage,vips))
+
+define Package/vips-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for vips
+  DEPENDS:=+vips +glib2-dev +libexif-dev +libexpat-dev +libjpeg-turbo-dev +libpng-dev +libcgif-dev +libimagequant-dev +libxml2-dev
+endef
+
+define Package/vips-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/vips $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libvips.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/vips.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,vips-dev))

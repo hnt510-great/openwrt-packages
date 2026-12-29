@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: hnt510 <hnt510@gmail.com>
+Date: Wed, 30 Dec 2026 02:04:06 +0800
+Subject: [PATCH] build: select the poetry-core backend
+
+Use the PEP 517 backend now maintained in poetry-core.
+
+Upstream-Status: Pending [PEP 517 compatibility for the packaged release, not submitted]
+
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -41,3 +41,3 @@
+ [build-system]
+-requires = ["poetry>=0.12"]
+-build-backend = "poetry.masonry.api"
++requires = ["poetry-core>=1.0.0"]
++build-backend = "poetry.core.masonry.api"

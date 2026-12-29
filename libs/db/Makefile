@@ -19,8 +19,8 @@ PKG_MAINTAINER:=Marcel Denia <naoir@gmx.net>
 PKG_LICENSE:=Sleepycat
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_FIXUP:=autoreconf
-PKG_BUILD_DEPENDS:=libxml2
+PKG_INSTALL:=1
+PKG_CONFIG_DEPENDS += CONFIG_PACKAGE_libdb47xx
 PKG_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
@@ -52,10 +52,10 @@ define Package/libdb47xx/description
   Berkeley DB library C++ wrapper.
 endef
 
-CONFIGURE_PATH = build_unix
-CONFIGURE_CMD = ../dist/configure
+NATIVE_MAKE_FLAGS += -C build_unix
+NATIVE_MAKE_INSTALL_FLAGS += -C build_unix
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
 	--enable-static \
 	--disable-java \
@@ -65,13 +65,12 @@ CONFIGURE_ARGS += \
 	--disable-debug \
 	$(if $(CONFIG_PACKAGE_libdb47xx),--enable-cxx,--disable-cxx)
 
-TARGET_CFLAGS += $(FPIC) -std=gnu17
+NATIVE_EXTRA_CFLAGS += $(FPIC) -std=gnu17
 
-define Build/Compile
-	+$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR)/build_unix \
-		DESTDIR="$(PKG_INSTALL_DIR)" all
-	$(MAKE) -C $(PKG_BUILD_DIR)/build_unix \
-		DESTDIR="$(PKG_INSTALL_DIR)" install
+# dist/s_config combines Berkeley DB's own macros and substitutes its release.
+define Build/Configure
+	$(NATIVE_PKG_RUN) --chdir /work/src/dist -- /usr/bin/bash -e ./s_config
+	$(NATIVE_PKG_RUN) --chdir /work/src/build_unix -- ../dist/configure $(NATIVE_CONFIGURE_ARGS)
 endef
 
 define Package/libdb47/install
@@ -84,13 +83,42 @@ define Package/libdb47xx/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdb_cxx-*.so $(1)/usr/lib/
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/db.h $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/db_cxx.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdb*.{a,so} $(1)/usr/lib
-endef
-
 $(eval $(call BuildPackage,libdb47))
 $(eval $(call BuildPackage,libdb47xx))
+
+define Package/libdb47-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libdb47
+  DEPENDS:=+libdb47
+endef
+
+define Package/libdb47-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/db.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/db_185.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdb.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdb-*.a $(1)/usr/lib/
+endef
+
+$(eval $(call BuildPackage,libdb47-dev))
+
+define Package/libdb47xx-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libdb47xx
+  DEPENDS:=+libdb47xx +libdb47-dev
+endef
+
+define Package/libdb47xx-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/db_cxx.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdb_cxx.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdb_cxx-*.a $(1)/usr/lib/
+endef
+
+$(eval $(call BuildPackage,libdb47xx-dev))

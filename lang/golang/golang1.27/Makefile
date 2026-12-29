@@ -63,12 +63,10 @@ define Build/Compile
 	+$(NATIVE_PKG_RUN) --env GOROOT_BOOTSTRAP=/work/src/.stage0 \
 		--env GOROOT_FINAL=/usr/lib/go-$(GO_VERSION_MAJOR_MINOR) \
 		--env GOAMD64=v1 --env GOENV=off --env GOTOOLCHAIN=local \
-		--env GOPROXY=off --env GOSUMDB=off --env GOCACHE=/work/build/.go-cache \
+		--env GOPROXY=off --env GOCACHE=/work/build/.go-cache \
 		--env GOMAXPROCS=$(NATIVE_PKG_JOBS) \
 		-- /usr/bin/bash -ec 'cd /work/src/src; exec ./make.bash --no-banner'
 endef
-
-$(eval $(call GoCompiler/AddProfile,Package,$(PKG_BUILD_DIR),/usr,$(GO_VERSION_MAJOR_MINOR),linux/amd64))
 
 define Package/$(PKG_NAME)/Default
   $(call GoPackage/GoSubMenu)
@@ -108,6 +106,13 @@ define Package/$(PKG_NAME)
   ALTERNATIVES:=\
   $(ALT_PRIORITY):/usr/bin/go:/usr/lib/go-$(GO_VERSION_MAJOR_MINOR)/bin/go \
   $(ALT_PRIORITY):/usr/bin/gofmt:/usr/lib/go-$(GO_VERSION_MAJOR_MINOR)/bin/gofmt
+endef
+
+define Package/$(PKG_NAME)/config
+  config GOLANG_SPECTRE
+	bool "Enable Spectre mitigations in Go packages"
+	default n
+	depends on x86_64
 endef
 
 define Package/$(PKG_NAME)/description
@@ -156,14 +161,14 @@ endef
 define Package/$(PKG_NAME)-src/description
   $(call Package/$(PKG_NAME)/Default/description)
 
-  This package provides the Go programming language source files needed for
-  cross-compilation.
+  This package provides sources and data used by the Go toolchain.
 endef
 
 define Package/$(PKG_NAME)-tests
   $(call Package/$(PKG_NAME)/Default)
   TITLE+= (compiler tests)
-  DEPENDS+= +golang$(GO_VERSION_MAJOR_MINOR)-src
+  # src/debug/elf/testdata/libtiffxx.so_ references both shared libraries.
+  DEPENDS+= +golang$(GO_VERSION_MAJOR_MINOR)-src +libstdcpp +libtiff
   EXTRA_DEPENDS:=golang$(GO_VERSION_MAJOR_MINOR)-src (=$(PKG_VERSION)-r$(PKG_RELEASE))
   PKGARCH:=all
   PROVIDES:=@golang-tests
@@ -177,7 +182,7 @@ define Package/$(PKG_NAME)-tests/description
 endef
 
 define Package/$(PKG_NAME)/install
-	$(call GoCompiler/Package/Install/Bin,$(1)/usr,target)
+	$(call GoCompiler/Package/Install/Bin,$(1)/usr)
 endef
 
 define Package/$(PKG_NAME)-doc/install
@@ -189,17 +194,11 @@ define Package/$(PKG_NAME)-misc/install
 endef
 
 define Package/$(PKG_NAME)-src/install
-	$(call GoCompiler/Package/Install/Src,$(1)/usr,target)
+	$(call GoCompiler/Package/Install/Src,$(1)/usr)
 endef
 
 define Package/$(PKG_NAME)-tests/install
 	$(call GoCompiler/Package/Install/Tests,$(1)/usr)
-endef
-
-# src/debug contains ELF executables as test data and they reference these
-# libraries we need to call this to pass CheckDependencies in package-pack.mk
-define Package/$(PKG_NAME)-tests/extra_provides
-	echo 'libc.so.6 libstdc++.so.6 libtiff.so.6' | tr ' ' '\n'
 endef
 
 $(eval $(call BuildPackage,$(PKG_NAME)))

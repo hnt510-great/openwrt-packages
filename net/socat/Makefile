@@ -21,6 +21,8 @@ PKG_CPE_ID:=cpe:/a:dest-unreach:socat
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += SOCAT_SSL:libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/socat
@@ -54,33 +56,12 @@ define Package/socat/conffiles
 /etc/config/socat
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-libwrap \
 	--disable-readline \
 	--enable-termios
 
-ifneq ($(CONFIG_SOCAT_SSL),y)
-  CONFIGURE_ARGS+= --disable-openssl
-endif
-
-# PowerPC has different TERMIOS bits
-ifneq ($(findstring powerpc,$(CONFIG_ARCH)),)
-  CONFIGURE_VARS += \
-	  sc_cv_sys_crdly_shift=12 \
-	  sc_cv_sys_tabdly_shift=10 \
-	  sc_cv_sys_csize_shift=8
-else
-  CONFIGURE_VARS += \
-	  sc_cv_sys_crdly_shift=9 \
-	  sc_cv_sys_tabdly_shift=11 \
-	  sc_cv_sys_csize_shift=4
-endif
-
-CONFIGURE_VARS += \
-	sc_cv_termios_ispeed="no" \
-	ac_cv_header_bsd_libutil_h=no \
-	ac_cv_lib_bsd_openpty=no \
-	BUILD_DATE=$(SOURCE_DATE_EPOCH)
+NATIVE_CONFIGURE_ARGS += $(call autoconf_bool,CONFIG_SOCAT_SSL,openssl)
 
 define Package/socat/install
 	$(INSTALL_DIR) $(1)/usr/bin

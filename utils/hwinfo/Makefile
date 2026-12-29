@@ -12,48 +12,17 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_MAINTAINER:=Alberto Bursi <bobafetthotmail@gmail.com>
 
-PKG_BUILD_DEPENDS:= hwinfo/host
+
+NATIVE_DEV_DEPENDS:=util-linux-dev
+NATIVE_TOOL_DEPENDS:=perl flex
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 
-define Host/Compile
-	# Build using host compiler and let it generate the files we need
-	# CFLAGS, CPPFLAGS & LDFLAGS need to be passed with CC because they are being ignored
-	CC="$(HOSTCC) $(HOST_CFLAGS) $(HOST_CPPFLAGS) $(HOST_LDFLAGS)" $(MAKE) \
-		-C $(HOST_BUILD_DIR)/src/isdn/cdb
-	CC="$(HOSTCC) $(HOST_CFLAGS) $(HOST_CPPFLAGS) $(HOST_LDFLAGS)" $(MAKE) \
-		-C $(HOST_BUILD_DIR)/src/ids
+define Build/Compile
+	$(call Build/Compile/Default,-C src/isdn/cdb)
+	$(call Build/Compile/Default,-C src/ids)
+	$(call Build/Compile/Default)
 endef
-
-define Host/Install
-	$(INSTALL_DIR) $(STAGING_DIR_HOST)/share/hwinfo
-	$(CP) $(HOST_BUILD_DIR)/src/isdn/cdb/isdn_cdb $(STAGING_DIR_HOST)/share/hwinfo/
-	$(CP) $(HOST_BUILD_DIR)/src/isdn/cdb/mk_isdnhwdb $(STAGING_DIR_HOST)/share/hwinfo/
-		
-	$(CP) $(HOST_BUILD_DIR)/src/ids/check_hd $(STAGING_DIR_HOST)/share/hwinfo/
-endef
-
-define Build/Configure
-	# Fetch prebuilt files from host build dir
-	$(INSTALL_DIR) $(PKG_BUILD_DIR)/src/isdn/cdb/
-	$(CP) $(STAGING_DIR_HOST)/share/hwinfo/isdn_cdb $(PKG_BUILD_DIR)/src/isdn/cdb/
-	$(CP) $(STAGING_DIR_HOST)/share/hwinfo/mk_isdnhwdb $(PKG_BUILD_DIR)/src/isdn/cdb/
-		
-	$(INSTALL_DIR) $(PKG_BUILD_DIR)/src/ids/
-	$(CP) $(STAGING_DIR_HOST)/share/hwinfo/check_hd $(PKG_BUILD_DIR)/src/ids/
-
-
-	# Set copied files modtime to one day in the future
-	# to prevent rebuilding them
-	perl -e 'utime(time() + 86400, time() + 86400, $$$$ARGV[0])' \
-		$(PKG_BUILD_DIR)/src/isdn/cdb/isdn_cdb
-	perl -e 'utime(time() + 86400, time() + 86400, $$$$ARGV[0])' \
-		$(PKG_BUILD_DIR)/src/isdn/cdb/mk_isdnhwdb
-	perl -e 'utime(time() + 86400, time() + 86400, $$$$ARGV[0])' \
-		$(PKG_BUILD_DIR)/src/ids/check_hd
-endef
-
 
 define Package/hwinfo
   SECTION:=utils
@@ -81,4 +50,3 @@ define Package/hwinfo/install
 endef
 
 $(eval $(call BuildPackage,hwinfo))
-$(eval $(call HostBuild))

@@ -14,14 +14,14 @@ PKG_RELEASE:=1
 PYPI_NAME:=$(PKG_NAME)
 PKG_HASH:=0eacd1f940d115611c1b8a4696f315b4b80caf2951e546893a3d0cd7f6bfd6fd
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
 PKG_MAINTAINER:=W. Michael Petullo <mike@flyn.org>
 PKG_LICENSE:=GPL-2.0-only
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:scapy:scapy
 
 include ../../lang/python/pypi.mk
+NATIVE_TOOL_DEPENDS += python3-setuptools python3 python3-build python3-installer python3-wheel
+
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/python/python3-package.mk
 
@@ -42,4 +42,3 @@ endef
 
 $(eval $(call Py3Package,scapy))
 $(eval $(call BuildPackage,scapy))
-$(eval $(call BuildPackage,scapy-src))

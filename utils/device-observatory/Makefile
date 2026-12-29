@@ -10,6 +10,9 @@ PKG_HASH:=83b3f362f154a427abbd3af31b3c2dda9983cdc15f6b833d804727ef0fbdc72e
 
 PKG_LICENSE:=GPL-3.0-or-later
 
+NATIVE_DEV_DEPENDS:=libpcap-dev PACKAGE_libmicrohttpd-ssl:libmicrohttpd-ssl-dev \
+	!PACKAGE_libmicrohttpd-ssl:libmicrohttpd-no-ssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/device-observatory

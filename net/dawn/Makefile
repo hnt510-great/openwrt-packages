@@ -19,6 +19,8 @@ PKG_LICENSE_FILES:=LICENSE
 
 PKG_BUILD_FLAGS:=no-lto
 
+NATIVE_DEV_DEPENDS:=libubus-dev libubox-dev libuci-dev libgcrypt-dev libiwinfo-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 

@@ -20,6 +20,8 @@ PKG_LICENSE_FILES:=COPYING
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libcurl-dev libplist-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libtatsu/Default
@@ -50,18 +52,9 @@ define Package/libtatsu/description
   $(call Package/libtatsu/Default/description)
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-static \
 	--without-cython
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/libtatsu $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libtatsu.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libtatsu-1.0.pc $(1)/usr/lib/pkgconfig/
-endef
 
 define Package/libtatsu/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -69,3 +62,22 @@ define Package/libtatsu/install
 endef
 
 $(eval $(call BuildPackage,libtatsu))
+
+define Package/libtatsu-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libtatsu
+  DEPENDS:=+libtatsu +libcurl-dev +libplist-dev
+endef
+
+define Package/libtatsu-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libtatsu $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libtatsu.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libtatsu-1.0.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libtatsu-dev))

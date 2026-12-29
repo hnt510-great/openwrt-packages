@@ -19,6 +19,8 @@ PKG_MAINTAINER:=Gabriel Kerneis <gabriel@kerneis.info>, \
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENCE
 
+NATIVE_DEV_DEPENDS:=libubus-dev libubox-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/babeld
@@ -43,9 +45,9 @@ define Package/babeld/conffiles
 /etc/config/babeld
 endef
 
-MAKE_FLAGS+= \
-	CFLAGS="$(TARGET_CFLAGS)" \
-	LDLIBS="-lubus -lubox"
+define Build/Compile
+	$(NATIVE_PKG_RUN) --script 'exec make -j$(NATIVE_PKG_JOBS) CFLAGS="$$$$CFLAGS" LDLIBS="-lubus -lubox"'
+endef
 
 define Package/babeld/install
 	$(INSTALL_DIR) $(1)/usr/sbin

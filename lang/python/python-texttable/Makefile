@@ -12,6 +12,8 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -21,7 +23,7 @@ define Package/python3-texttable
   SUBMENU:=Python
   TITLE:=Module for creating simple ASCII tables
   URL:=https://github.com/foutaise/texttable/
-  DEPENDS:=+python3-light +python3-codecs
+  DEPENDS:=+python3
 endef
 
 define Package/python3-texttable/description
@@ -30,4 +32,3 @@ endef
 
 $(eval $(call Py3Package,python3-texttable))
 $(eval $(call BuildPackage,python3-texttable))
-$(eval $(call BuildPackage,python3-texttable-src))

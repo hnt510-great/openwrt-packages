@@ -17,25 +17,15 @@ PKG_LICENSE_FILES:=LICENSE
 
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=zlib-dev libmbedtls-dev libiwinfo-dev libuci-dev libjson-c-dev
+
 include $(INCLUDE_DIR)/package.mk
 
-TARGET_CFLAGS += $(FPIC)
+NATIVE_EXTRA_CFLAGS += -fPIC
 
-MAKE_ARGS += EXTRA_CFLAGS="$(TARGET_CFLAGS) \
-				-I. \
-				-I$(STAGING_DIR)/usr/include \
-				-DCORE_LIMIT=20000 \
-				-DTRAFFIC_DUMP \
-				-DNO_TRACE_FUNCTION_CALLS \
-				-DBMX7_LIB_IWINFO" \
-				EXTRA_LDFLAGS="$(TARGET_LDFLAGS) \
-			 	-L$(STAGING_DIR)/usr/lib -liwinfo" \
-				GIT_REV="$(PKG_SOURCE_VERSION)" \
-				CC="$(TARGET_CC)" \
-				INSTALL_DIR="$(PKG_INSTALL_DIR)" \
-				build_all
+NATIVE_EXTRA_CFLAGS+=-I. -DCORE_LIMIT=20000 -DTRAFFIC_DUMP -DNO_TRACE_FUNCTION_CALLS -DBMX7_LIB_IWINFO
+NATIVE_EXTRA_LDFLAGS+=-liwinfo
 
-MAKE_PATH:=src
 
 define Package/bmx7/Default
   SECTION:=net
@@ -99,11 +89,12 @@ endef
 
 define Package/bmx7/install
 	$(INSTALL_DIR) $(1)/usr/sbin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/$(MAKE_PATH)/bmx7 $(1)/usr/sbin/bmx7
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/bmx7 $(1)/usr/sbin/bmx7
 endef
 
 define Build/Compile
-	+$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR)/$(MAKE_PATH) $(MAKE_ARGS)
+	$(NATIVE_PKG_RUN) --script 'exec make -j$(NATIVE_PKG_JOBS) -C src CC=gcc GIT_REV="$(PKG_SOURCE_VERSION)" \
+		EXTRA_CFLAGS="$$$$CFLAGS" EXTRA_LDFLAGS="$$$$LDFLAGS" INSTALL_DIR=/work/destdir build_all'
 endef
 
 define Package/bmx7-uci-config/conffiles
@@ -113,7 +104,7 @@ endef
 
 define Package/bmx7-uci-config/install
 	$(INSTALL_DIR) $(1)/usr/lib $(1)/etc/config $(1)/etc/init.d
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/$(MAKE_PATH)/lib/bmx7_uci_config/bmx7_config.so \
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/lib/bmx7_uci_config/bmx7_config.so \
 		$(1)/usr/lib/bmx7_config.so
 	$(INSTALL_BIN) ./files/etc/init.d/bmx7 $(1)/etc/init.d/bmx7
 	$(INSTALL_CONF) ./files/etc/config/bmx7 $(1)/etc/config/bmx7
@@ -121,37 +112,37 @@ endef
 
 define Package/bmx7-iwinfo/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/$(MAKE_PATH)/lib/bmx7_iwinfo/bmx7_iwinfo.so \
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/lib/bmx7_iwinfo/bmx7_iwinfo.so \
 		$(1)/usr/lib/bmx7_iwinfo.so
 endef
 
 define Package/bmx7-topology/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/$(MAKE_PATH)/lib/bmx7_topology/bmx7_topology.so \
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/lib/bmx7_topology/bmx7_topology.so \
 		$(1)/usr/lib/bmx7_topology.so
 endef
 
 define Package/bmx7-json/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/$(MAKE_PATH)/lib/bmx7_json/bmx7_json.so \
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/lib/bmx7_json/bmx7_json.so \
 		$(1)/usr/lib/bmx7_json.so
 endef
 
 define Package/bmx7-sms/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/$(MAKE_PATH)/lib/bmx7_sms/bmx7_sms.so \
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/lib/bmx7_sms/bmx7_sms.so \
 		$(1)/usr/lib/bmx7_sms.so
 endef
 
 define Package/bmx7-tun/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/$(MAKE_PATH)/lib/bmx7_tun/bmx7_tun.so \
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/lib/bmx7_tun/bmx7_tun.so \
 		$(1)/usr/lib/bmx7_tun.so
 endef
 
 define Package/bmx7-table/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/$(MAKE_PATH)/lib/bmx7_table/bmx7_table.so \
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/lib/bmx7_table/bmx7_table.so \
 		$(1)/usr/lib/bmx7_table.so
 endef
 

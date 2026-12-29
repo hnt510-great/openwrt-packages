@@ -16,6 +16,8 @@ PKG_MAINTAINER:=Karl Palsson <karlp@etactica.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=COPYRIGHT
 
+NATIVE_DEV_DEPENDS:=liblua-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/linotify
@@ -32,8 +34,8 @@ define Package/linotify/description
 endef
 
 define Build/Compile
-  cd $(PKG_BUILD_DIR) && \
-  $(TARGET_CC) -o inotify.so -shared $(FPIC) $(TARGET_CFLAGS) $(TARGET_LDFLAGS) linotify.c
+	$(NATIVE_PKG_RUN) --script 'gcc $$$${CPPFLAGS:-} $$$${CFLAGS:-} -fPIC -shared \
+		-o inotify.so linotify.c $$$${LDFLAGS:-}'
 endef
 
 define Package/$(PKG_NAME)/install

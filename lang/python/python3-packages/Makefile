@@ -13,124 +13,97 @@ PKG_RELEASE:=2
 
 PKG_MAINTAINER:=Yousong Zhou <yszhou4tech@gmail.com>
 
-#
-# NOTE: move the host module installation to Host/Compile when
-# HOST_CONFIG_DEPENDS is supported
-#
-# NOTE: PKG_CONFIG_DEPENDS cannot correctly track changes of string type config
-# options, so you may want to do manual cleanup on config change.
-#
+PKG_PREPARED_DEPENDS+=CONFIG_PACKAGE_python3-packages-wheels
 PKG_CONFIG_DEPENDS:= \
 	CONFIG_PACKAGE_python3-packages-list-host \
 	CONFIG_PACKAGE_python3-packages-list \
 	CONFIG_PACKAGE_python3-packages-list-cleanup \
 	CONFIG_PACKAGE_python3-packages-envs \
 	CONFIG_PACKAGE_python3-packages-extra-deps \
-	CONFIG_PACKAGE_python3-packages-index-url \
-	CONFIG_PACKAGE_python3-packages-pip-opts \
+	CONFIG_PACKAGE_python3-packages-wheels
 
-PKG_BUILD_DEPENDS:=python3 python3/host
-
-PYTHON3_PKG_BUILD:=0
+NATIVE_TOOL_DEPENDS:=python3 python3-pip @PACKAGE_python3-packages-list-host
+NATIVE_RUNTIME_DEPENDS_CONFIG:=PACKAGE_python3-packages-extra-deps
 
 include $(INCLUDE_DIR)/package.mk
-include ../python3-host.mk
-include ../python3-package.mk
 
 define Package/python3-packages
   SUBMENU:=Python
   SECTION:=lang
   CATEGORY:=Languages
-  TITLE:=A dummy package for packaging python3 modules with pip
+  TITLE:=Additional Python wheels
   DEPENDS:=@DEVEL +python3
 endef
 
 define Package/python3-packages/config
 if PACKAGE_python3-packages
-config PACKAGE_python3-packages-list-host
-	string "List of python3 packages to install on host"
+config PACKAGE_python3-packages-wheels
+	string "Locked wheel sources, as SHA256@https://.../filename.whl"
+	help
+	  Supply a space-separated list including all transitive dependencies.
+	  The download step verifies each archive. pip resolves packages against
+	  these wheels only, without access to an index or local user cache.
 config PACKAGE_python3-packages-list
-	string "List of python3 packages to install on target"
+	string "Python requirements to install, e.g. example==1.0"
 config PACKAGE_python3-packages-list-cleanup
-	string "List of python3 packages to cleanup to avoid clash with existing packages"
-config PACKAGE_python3-packages-envs
-	string "Extra environment variables to pass on to pip and its children on target build"
+	string "Requirements supplied by other signed runtime packages"
 config PACKAGE_python3-packages-extra-deps
-	string "List of deps fulfilled but not tracked by the build system"
-config PACKAGE_python3-packages-index-url
-	string "Index URL passed to pip with --index-url"
-config PACKAGE_python3-packages-pip-opts
-	string "Additional arguments to pip command line"
+	string "Additional APK runtime dependencies (space-separated APK names)"
+config PACKAGE_python3-packages-list-host
+	string "Additional signed build tool APKs (space-separated names)"
+config PACKAGE_python3-packages-envs
+	string "Environment variables passed to pip"
 endif
 endef
 
-CONFIG_PACKAGE_python3-packages-list-host:=$(call qstrip,$(CONFIG_PACKAGE_python3-packages-list-host))
-CONFIG_PACKAGE_python3-packages-list:=$(call qstrip,$(CONFIG_PACKAGE_python3-packages-list))
-CONFIG_PACKAGE_python3-packages-list-cleanup:=$(call qstrip,$(CONFIG_PACKAGE_python3-packages-list-cleanup))
-CONFIG_PACKAGE_python3-packages-envs:=$(call qstrip,$(CONFIG_PACKAGE_python3-packages-envs))
-CONFIG_PACKAGE_python3-packages-extra-deps:=$(call qstrip,$(CONFIG_PACKAGE_python3-packages-extra-deps))
-CONFIG_PACKAGE_python3-packages-index-url:=$(call qstrip,$(CONFIG_PACKAGE_python3-packages-index-url))
-CONFIG_PACKAGE_python3-packages-pip-opts:=$(call qstrip,$(CONFIG_PACKAGE_python3-packages-pip-opts))
+WHEELS:=$(call qstrip,$(CONFIG_PACKAGE_python3-packages-wheels))
+REQUIREMENTS:=$(call qstrip,$(CONFIG_PACKAGE_python3-packages-list))
+CLEANUP_REQUIREMENTS:=$(call qstrip,$(CONFIG_PACKAGE_python3-packages-list-cleanup))
+PIP_ENV:=$(call qstrip,$(CONFIG_PACKAGE_python3-packages-envs))
+wheel_url=$(word 2,$(subst @,$(space),$(1)))
+wheel_hash=$(firstword $(subst @,$(space),$(1)))
+wheel_name=$(notdir $(call wheel_url,$(1)))
 
-decr=$(word $(1),0 1 2 3 4 5 6 7 8 9 10)
-recur=$(if $(subst 0,,$(2)),$(call recur,$(1),$(call decr,$(2)),$(call $(1)$(2),$(3))),$(3))
-_req2dir1=$(subst >,gt,$(1))
-_req2dir2=$(subst <,lt,$(1))
-_req2dir3=$(subst >=,geq,$(1))
-_req2dir4=$(subst <=,leq,$(1))
-_req2dir5=$(subst ://,:::,$(1))
-_req2dir6=$(subst *,_,$(1))
-_req2dir7=$(subst ?,_,$(1))
-req2dir=$(call recur,_req2dir,7,$(1))
+define WheelDownload
+  define Download/$(call wheel_name,$(1))
+    FILE:=$(call wheel_name,$(1))
+    URL:=$(dir $(call wheel_url,$(1)))
+    HASH:=$(call wheel_hash,$(1))
+  endef
+  $$(eval $$(call Download,$(call wheel_name,$(1))))
+endef
 
-# --ignore-installed, it may happen that host pip will ignore target install if
-#  it was already installed as host module, e.g. cffi deps of cryptograph
-#
-# --no-build-isolation, this is a new addition in pip3 and is needed when build
-#  depends on host modules
-HOST_PYTHON3_PIP_INSTALL=$(HOST_PYTHON3_PIP) install \
-	--root=$(1) \
-	--prefix=$(2) \
-	--ignore-installed \
-	--no-build-isolation \
-	--no-compile \
-	$(if $(CONFIG_PACKAGE_python3-packages-index-url), --index-url "$(CONFIG_PACKAGE_python3-packages-index-url)") \
-	$(if $(CONFIG_PACKAGE_python3-packages-pip-opts), $(CONFIG_PACKAGE_python3-packages-pip-opts)) \
+ifndef DUMP
+  $(foreach item,$(WHEELS),\
+    $(if $(and $(filter https://%,$(call wheel_url,$(item))),$(filter %.whl,$(call wheel_name,$(item))),\
+      $(shell printf '%s' '$(call wheel_hash,$(item))' | grep -E '^[a-f0-9]{64}$$')),\
+      $(eval $(call WheelDownload,$(item))),$(error Invalid locked wheel: $(item))))
+endif
 
-HOST_PYTHON3_PIP_INSTALL_HOST:=$(call HOST_PYTHON3_PIP_INSTALL,$(STAGING_DIR_HOSTPKG),"")
-HOST_PYTHON3_PIP_INSTALL_TARGET=$(call HOST_PYTHON3_PIP_INSTALL,$(PKG_INSTALL_DIR)/$(call req2dir,$(pkg)),/usr)
-HOST_PYTHON3_PIP_INSTALL_CLEANUP:=$(call HOST_PYTHON3_PIP_INSTALL,$(PKG_INSTALL_DIR)/_cleanup,/usr)
+define Build/Prepare
+	$(INSTALL_DIR) $(PKG_BUILD_DIR)/wheels
+	$(foreach item,$(WHEELS),$(CP) "$(DL_DIR)/$(call wheel_name,$(item))" "$(PKG_BUILD_DIR)/wheels/";)
+endef
+
+define Pip/Install
+	$(NATIVE_PKG_RUN) $(if $(PIP_ENV),--env-list '$(subst ','\'',$(PIP_ENV))') -- \
+		/usr/bin/python3 -m pip --isolated install --no-index --no-cache-dir \
+		--find-links=/work/src/wheels --only-binary=:all: --ignore-installed \
+		--root=/work/destdir/$(1) --prefix=/usr --no-compile \
+		$(foreach req,$(2),'$(subst ','\'',$(req))')
+endef
 
 define Build/Compile
-	$(foreach pkg,$(CONFIG_PACKAGE_python3-packages-list-host),
-		$(call HostPython3/Run,,$(HOST_PYTHON3_PIP_INSTALL_HOST) $(pkg))
-	)
-	$(foreach pkg,$(CONFIG_PACKAGE_python3-packages-list),
-		$(call Python3/Run,,$(call HOST_PYTHON3_PIP_INSTALL_TARGET,$(pkg)) $(pkg),$(CONFIG_PACKAGE_python3-packages-envs))
-	)
-	$(foreach pkg,$(CONFIG_PACKAGE_python3-packages-list-cleanup),
-		$(call Python3/Run,,$(HOST_PYTHON3_PIP_INSTALL_CLEANUP) $(pkg),$(CONFIG_PACKAGE_python3-packages-envs))
-	)
+	$(if $(REQUIREMENTS),$(call Pip/Install,packages,$(REQUIREMENTS)))
+	$(if $(CLEANUP_REQUIREMENTS),$(call Pip/Install,cleanup,$(CLEANUP_REQUIREMENTS)))
 endef
 
 define Package/python3-packages/install
-	$(foreach pkg,$(CONFIG_PACKAGE_python3-packages-list),
-		$(CP) "$(PKG_INSTALL_DIR)/$(call req2dir,$(pkg))"/* $(1)
-	)
-
-	find "$(PKG_INSTALL_DIR)/_cleanup" -mindepth 1 -depth | while read sf; do \
-		tf="$$$${sf#$(PKG_INSTALL_DIR)/_cleanup/}"; \
-		tf="$(1)/$$$$tf"; \
-		if [ -f "$$$$tf" -o -L "$$$$tf" ]; then \
-			rm -vf "$$$$tf"; \
-		elif [ -d "$$$$tf" ]; then \
-			rmdir -v -p "$$$$tf" || true; \
-		fi \
-	done
-endef
-
-define Package/python3-packages/extra_provides
-	echo $(CONFIG_PACKAGE_python3-packages-extra-deps) | tr ' ' '\n'
+	$(if $(REQUIREMENTS),$(CP) "$(PKG_INSTALL_DIR)/packages/usr" $(1)/)
+	if [ -d "$(PKG_INSTALL_DIR)/cleanup" ]; then \
+		cd "$(PKG_INSTALL_DIR)/cleanup" && \
+		find . \( -type f -o -type l \) -exec rm -f "$(1)/{}" \; ; \
+	fi
 endef
 
 $(eval $(call BuildPackage,python3-packages))

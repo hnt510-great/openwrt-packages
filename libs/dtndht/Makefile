@@ -20,6 +20,8 @@ PKG_LICENSE:=Apache-2.0
 PKG_INSTALL:=1
 PKG_FIXUP:=libtool
 
+NATIVE_DEV_DEPENDS += libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/dtndht
@@ -33,12 +35,7 @@ define Package/dtndht/description
  A library with DHT functions for DTN name lookups.
 endef
 
-TARGET_CFLAGS += -std=gnu89
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)
-	$(CP) $(PKG_INSTALL_DIR)/* $(1)/
-endef
+NATIVE_EXTRA_CFLAGS += -std=gnu89
 
 define Package/dtndht/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -46,3 +43,22 @@ define Package/dtndht/install
 endef
 
 $(eval $(call BuildPackage,dtndht))
+
+define Package/dtndht-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for dtndht
+  DEPENDS:=+dtndht +libopenssl-dev
+endef
+
+define Package/dtndht-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdtndht.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/dtndht.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,dtndht-dev))

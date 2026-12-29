@@ -24,7 +24,11 @@ PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS/ssl:=libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
+
+PKG_CONFIG_DEPENDS+=CONFIG_IPV6
 
 define Package/nsd/default
   TITLE:=NSD Name Server Daemon
@@ -85,7 +89,7 @@ define Package/nsd-control-setup/description
   $(Package/nsd/default/description)
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-packed \
 	--enable-recvmmsg \
 	--enable-tcp-fastopen \
@@ -94,14 +98,10 @@ CONFIGURE_ARGS+= \
 	--without-libevent \
 	$(if $(CONFIG_IPV6),--with,--without)-ipv6
 
-CONFIGURE_VARS+= \
-	ac_cv_c_va_list_def=no \
-	ac_cv_c_strptime_needs_defs=no
-
 ifeq ($(BUILD_VARIANT),ssl)
-	CONFIGURE_ARGS += --with-ssl="$(STAGING_DIR)/usr"
+	NATIVE_CONFIGURE_ARGS += --with-ssl="/usr"
 else
-	CONFIGURE_ARGS += --without-ssl
+	NATIVE_CONFIGURE_ARGS += --without-ssl
 endif
 
 define Package/nsd/conffiles

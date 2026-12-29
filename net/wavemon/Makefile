@@ -22,6 +22,8 @@ PKG_LICENSE_FILES:=COPYING
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libncurses-dev libnl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/wavemon
@@ -40,10 +42,10 @@ define Package/wavemon/description
   and higher), e.g. the Lucent Orinoco cards.
 endef
 
-CONFIGURE_ARGS += --without-libcap
+NATIVE_CONFIGURE_ARGS += --without-libcap
 
-TARGET_CFLAGS += -I$(STAGING_DIR)/usr/include/libnl3
-TARGET_LDFLAGS += $(if $(CONFIG_USE_GLIBC),-lpthread)
+NATIVE_EXTRA_CFLAGS += -I/usr/include/libnl3
+NATIVE_EXTRA_LDFLAGS += $(if $(CONFIG_USE_GLIBC),-lpthread)
 
 define Package/wavemon/install
 	$(INSTALL_DIR) $(1)/usr/bin

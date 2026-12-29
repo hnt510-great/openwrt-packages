@@ -13,6 +13,9 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+NATIVE_DEV_DEPENDS:=python3-dev libmodbus-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -23,7 +26,7 @@ define Package/python3-libmodbus
   TITLE:=Wrapper for libmodbus
   URL:=https://github.com/stephane/pylibmodbus
   DEPENDS:=+libmodbus \
-     +python3-light \
+     +python3 \
      +python3-cffi
 endef
 
@@ -33,4 +36,3 @@ endef
 
 $(eval $(call Py3Package,python3-libmodbus))
 $(eval $(call BuildPackage,python3-libmodbus))
-$(eval $(call BuildPackage,python3-libmodbus-src))

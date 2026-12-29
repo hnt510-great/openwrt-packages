@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: hnt510 <hnt510@gmail.com>
+Date: Wed, 30 Dec 2026 02:04:06 +0800
+Subject: [PATCH] build: use the local npm cache and DVB tables
+
+Use the verified local npm tarballs and the unpacked DVB tables. The
+upstream fetch rule deletes an unpacked snapshot before updating it.
+
+Upstream-Status: Inappropriate [OpenWrt offline source preparation]
+
+--- a/Makefile
++++ b/Makefile
+@@ -863,2 +863,2 @@
+ $(VUE_STAMP): $(VUE_DIR)/package.json $(VUE_DIR)/package-lock.json
+-	cd $(VUE_DIR) && npm install
++	cd $(VUE_DIR) && npm ci --offline --no-audit --no-fund
+@@ -933,9 +933,2 @@
+-# linuxdvb git tree
+-$(ROOTDIR)/data/dvb-scan/.stamp:
+-	@echo "Receiving data/dvb-scan from https://github.com/tvheadend/dtv-scan-tables.git#tvheadend"
+-	@rm -rf $(ROOTDIR)/data/dvb-scan/*
+-	@$(ROOTDIR)/support/getmuxlist $(ROOTDIR)/data/dvb-scan
+-	@touch $@
+-
+ .PHONY: check_dvb_scan
+-check_dvb_scan: $(ROOTDIR)/data/dvb-scan/.stamp
++check_dvb_scan: $(ROOTDIR)/data/dvb-scan/README
+@@ -943,3 +936,3 @@
+ # dvb-s / enigma2 / satellites.xml
+ $(ROOTDIR)/data/dvb-scan/dvb-s/.stamp: $(ROOTDIR)/data/satellites.xml \
+-                                       $(ROOTDIR)/data/dvb-scan/.stamp
++                                       $(ROOTDIR)/data/dvb-scan/README

@@ -40,4 +40,3 @@ endef
 
 $(eval $(call Py3Package,python3-dateutil))
 $(eval $(call BuildPackage,python3-dateutil))
-$(eval $(call BuildPackage,python3-dateutil-src))

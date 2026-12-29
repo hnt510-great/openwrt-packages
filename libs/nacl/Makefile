@@ -22,29 +22,27 @@ PKG_BUILD_FLAGS:=no-mips16
 
 include $(INCLUDE_DIR)/package.mk
 
-define Package/nacl
-  SECTION:=libs
-  CATEGORY:=Libraries
+define Package/nacl-dev
+  SECTION:=devel
+  CATEGORY:=Development
   TITLE:=NaCl Networking and Cryptography library
   URL:=https://nacl.cr.yp.to/
-  BUILDONLY:=1
+endef
+
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	$(INSTALL_BIN) ./do-openwrt $(PKG_BUILD_DIR)/
 endef
 
 define Build/Compile
-	(cd $(PKG_BUILD_DIR) && \
-			CC="$(TARGET_CC)" \
-			CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS)" \
-			AR="$(TARGET_CROSS)ar" \
-			RANLIB="$(TARGET_CROSS)ranlib" \
-		$(CURDIR)/do-openwrt \
-	)
+	$(NATIVE_PKG_RUN) -- ./do-openwrt
 endef
 
-define Build/InstallDev
+define Package/nacl-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/nacl
 	$(CP) $(PKG_BUILD_DIR)/build/include/*.h $(1)/usr/include/nacl/
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_BUILD_DIR)/build/lib/libnacl.a $(1)/usr/lib/
 endef
 
-$(eval $(call BuildPackage,nacl))
+$(eval $(call BuildPackage,nacl-dev))

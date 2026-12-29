@@ -9,11 +9,11 @@ PKG_MIRROR_HASH:=e8ab35789be25780d9909ba20eaa88f174f240e4201ea2d6f98ea94a667515d
 PKG_SOURCE_DATE:=2026-10-22
 PKG_SOURCE_VERSION:=df617f0018616bd860ad1a0a1aa77e088ce7b1d4
 
-PKG_BUILD_DEPENDS:=lvgl
-
 PKG_LICENSE:=GPL-2.0-only OFL-1.1
 PKG_LICENSE_FILES:=LICENSE.txt assets/fonts/OFL.txt
 PKG_MAINTAINER:=John Crispin <john@phrozen.org>
+
+NATIVE_DEV_DEPENDS:=lvgl-dev libucode-dev libdrm-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk

@@ -22,8 +22,6 @@ PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-autoconf-$(PKG_SRC_VERSION)
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
-# The native build gets its features and readline selection from NATIVE_CONFIGURE_ARGS.
-ifneq ($(NATIVE_BUILD),1)
 PKG_CONFIG_DEPENDS := \
 	CONFIG_SQLITE3_BATCH_ATOMIC_WRITE \
 	CONFIG_SQLITE3_COLUMN_METADATA \
@@ -34,11 +32,12 @@ PKG_CONFIG_DEPENDS := \
 	CONFIG_SQLITE3_LIBEDIT \
 	CONFIG_SQLITE3_LINENOISE \
 	CONFIG_SQLITE3_READLINE \
+	CONFIG_SQLITE3_READLINE_NONE \
 	CONFIG_SQLITE3_RTREE \
 	CONFIG_SQLITE3_SESSION
-endif
 
-PKG_BUILD_DEPENDS:=readline ncurses
+NATIVE_DEV_DEPENDS += zlib-dev SQLITE3_LIBEDIT:libedit-dev \
+	SQLITE3_LINENOISE:linenoise-dev SQLITE3_READLINE:libreadline-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -76,8 +75,8 @@ define Package/sqlite3-cli
   $(call Package/sqlite3/Default)
   SECTION:=utils
   CATEGORY:=Utilities
-DEPENDS := +libsqlite3 +libreadline +libncurses
-EXTRA_DEPENDS:=libsqlite3-0 (=$(PKG_VERSION)-r$(PKG_RELEASE))
+  DEPENDS:=+libsqlite3 +SQLITE3_LIBEDIT:libedit +SQLITE3_READLINE:libreadline
+  EXTRA_DEPENDS:=libsqlite3-0 (=$(PKG_VERSION)-r$(PKG_RELEASE))
   TITLE+= (cli)
 endef
 
@@ -92,21 +91,20 @@ define Package/sqlite3-cli/config
   source "$(SOURCE)/Config-cli.in"
 endef
 
-TARGET_CFLAGS += \
-	-DHAVE_ISNAN \
-	-DHAVE_MALLOC_USABLE_SIZE \
-	-DSQLITE_ENABLE_UNLOCK_NOTIFY \
+NATIVE_EXTRA_CFLAGS += \
+	-DHAVE_ISNAN -DHAVE_MALLOC_USABLE_SIZE \
+	-DSQLITE_ENABLE_UNLOCK_NOTIFY -DSQLITE_ENABLE_DBSTAT_VTAB \
 	$(if $(CONFIG_SQLITE3_BATCH_ATOMIC_WRITE),-DSQLITE_ENABLE_BATCH_ATOMIC_WRITE) \
-	$(if $(CONFIG_SQLITE3_COLUMN_METADATA),-DSQLITE_ENABLE_COLUMN_METADATA) \
-	-DHAVE_EDITLINE=$(if $(CONFIG_SQLITE3_LIBEDIT),1,0) \
-	-DHAVE_READLINE=$(if $(CONFIG_SQLITE3_READLINE),1,0)
+	$(if $(CONFIG_SQLITE3_COLUMN_METADATA),-DSQLITE_ENABLE_COLUMN_METADATA)
 
-CONFIGURE_ARGS := \
-	$(filter-out --target=% $(DISABLE_IPV6) $(DISABLE_NLS),$(CONFIGURE_ARGS)) \
+# SQLite uses autosetup. Its native feature probes select the right
+# HAVE_* shell macros for the requested editing library.
+NATIVE_CONFIGURE_ARGS := \
+	--prefix=/usr --libdir=/usr/lib \
 	--disable-debug \
 	--disable-static-shell \
 	--enable-shared \
-	--enable-static \
+	--disable-static \
 	--enable-threadsafe \
 	--soname=legacy \
 	$(if $(CONFIG_SQLITE3_DYNAMIC_EXTENSIONS),--enable-load-extension,--disable-load-extension) \
@@ -117,13 +115,13 @@ CONFIGURE_ARGS := \
 	$(if $(CONFIG_SQLITE3_SESSION),--enable-session,--disable-session)
 
 ifeq ($(CONFIG_SQLITE3_LIBEDIT),y)
-CONFIGURE_ARGS+=--editline --with-readline-header=$(STAGING_DIR)/usr/include/editline/readline.h
+NATIVE_CONFIGURE_ARGS += --editline --with-readline-header=/usr/include/editline/readline.h
 else ifeq ($(CONFIG_SQLITE3_READLINE),y)
-CONFIGURE_ARGS+=--readline --with-readline-header=$(STAGING_DIR)/usr/include/readline/readline.h
+NATIVE_CONFIGURE_ARGS += --readline --with-readline-header=/usr/include/readline/readline.h
 else ifeq ($(CONFIG_SQLITE3_LINENOISE),y)
-CONFIGURE_ARGS+=--with-linenoise=$(STAGING_DIR)/usr/include/linenoise
+NATIVE_CONFIGURE_ARGS += --with-linenoise=/usr/include/linenoise
 else
-CONFIGURE_ARGS+=--disable-editline --disable-readline
+NATIVE_CONFIGURE_ARGS += --disable-editline --disable-readline
 endif
 
 define Package/libsqlite3/install
@@ -145,28 +143,6 @@ define Package/libsqlite3-dev
   DEPENDS:=+libsqlite3 +zlib-dev
   EXTRA_DEPENDS:=libsqlite3-0 (=$(PKG_VERSION)-r$(PKG_RELEASE))
 endef
-
-NATIVE_DEV_DEPENDS:=zlib-dev libreadline-dev libncurses-dev
-NATIVE_EXTRA_CFLAGS := \
-	-DHAVE_ISNAN \
-	-DHAVE_MALLOC_USABLE_SIZE \
-	-DSQLITE_ENABLE_UNLOCK_NOTIFY \
-	-DSQLITE_ENABLE_COLUMN_METADATA \
-	-DSQLITE_ENABLE_DBSTAT_VTAB
-NATIVE_CONFIGURE_ARGS := \
-	--prefix=/usr \
-	--libdir=/usr/lib \
-	--disable-debug \
-	--disable-static-shell \
-	--enable-shared \
-	--disable-static \
-	--enable-threadsafe \
-	--soname=legacy \
-	--enable-load-extension \
-	--enable-fts5 \
-	--enable-rtree \
-	--readline \
-	--with-readline-header=/usr/include/readline/readline.h
 
 define Package/libsqlite3-dev/install
 	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig

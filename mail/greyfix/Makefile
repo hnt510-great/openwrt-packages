@@ -20,6 +20,8 @@ PKG_LICENSE:=GPLv2
 
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libdb47-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/greyfix
@@ -34,8 +36,8 @@ define Package/greyfix/description
 	Greyfix is the greylisting policy daemon for Postfix written by Kim Minh Kaplan.
 endef
 
-CONFIGURE_ARGS += \
-	--localstatedir=/usr/lib \
+NATIVE_CONFIGURE_ARGS += \
+	--localstatedir=/usr/lib
 
 define Package/greyfix/install
 	$(INSTALL_DIR)  $(1)/usr/sbin \

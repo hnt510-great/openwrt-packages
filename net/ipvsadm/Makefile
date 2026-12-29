@@ -22,6 +22,8 @@ PKG_HASH:=1a0a5e25b5a1226435d2fb76341656f83a710183aebb0d204db39c0ec3bedfdb
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libnl-dev libpopt-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/ipvsadm

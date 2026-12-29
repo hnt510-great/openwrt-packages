@@ -1,14 +1,13 @@
-CC = gcc
-CFLAGS = -Wall
+CFLAGS += -Wall
 OBJS = main.o
 
 all: maccalc
 
 %.o: %.c
-	$(CC) $(CFLAGS) -c -o $@ $<
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c -o $@ $<
 
 maccalc: $(OBJS)
-	$(CC) -o $@ $(OBJS)
+	$(CC) $(LDFLAGS) -o $@ $(OBJS)
 
 clean:
 	rm -f maccalc *.o

@@ -19,9 +19,9 @@ PKG_MAINTAINER:=Josef Schlehofer <pepe.schlehofer@gmail.com>
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=python-poetry-core/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-poetry-core
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -32,7 +32,7 @@ define Package/python3-flask-babel
   TITLE:=i18n/l10n support for Flask applications
   URL:=https://github.com/python-babel/flask-babel
   DEPENDS:= \
-    +python3-light \
+    +python3 \
     +python3-flask \
     +python3-babel \
     +python3-jinja2 \
@@ -45,4 +45,3 @@ endef
 
 $(eval $(call Py3Package,python3-flask-babel))
 $(eval $(call BuildPackage,python3-flask-babel))
-$(eval $(call BuildPackage,python3-flask-babel-src))

@@ -21,13 +21,13 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:ruamel.yaml_project:ruamel.yaml
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
 include ../pypi.mk
 # The sdist tarball is ruamel_yaml-*.tar.gz (underscores) but internally
 # contains a directory ruamel.yaml-*/ (dots); override PKG_BUILD_DIR here,
 # before package.mk, so that STAMP_BUILT and friends use the correct path.
 PKG_BUILD_DIR:=$(BUILD_DIR)/pypi/$(PYPI_NAME)-$(PKG_VERSION)
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -38,7 +38,7 @@ define Package/python3-ruamel-yaml
   TITLE:=YAML 1.2 loader/dumper
   URL:=https://sourceforge.net/p/ruamel-yaml/code/ci/default/tree
   DEPENDS:= \
-      +python3-light
+      +python3
 endef
 
 define Package/python3-ruamel-yaml/description
@@ -48,4 +48,3 @@ endef
 
 $(eval $(call Py3Package,python3-ruamel-yaml))
 $(eval $(call BuildPackage,python3-ruamel-yaml))
-$(eval $(call BuildPackage,python3-ruamel-yaml-src))

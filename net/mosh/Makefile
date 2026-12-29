@@ -20,8 +20,10 @@ PKG_LICENSE_FILES:=COPYING
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=protobuf/host
 PKG_BUILD_FLAGS:=gc-sections lto
+
+NATIVE_DEV_DEPENDS:=libncurses-dev libopenssl-dev protobuf-dev
+NATIVE_TOOL_DEPENDS:=protoc
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -54,20 +56,7 @@ $(call Package/mosh/Default)
  DEPENDS:= \
     +mosh-client \
     +mosh-server \
-    +perlbase-autoloader \
-    +perlbase-config \
-    +perlbase-errno \
-    +perlbase-essential \
-    +perlbase-fcntl \
-    +perlbase-getopt \
-    +perlbase-io \
-    +perlbase-posix \
-    +perlbase-selectsaver \
-    +perlbase-socket \
-    +perlbase-symbol \
-    +perlbase-text \
-    +perlbase-tie \
-    +perlbase-xsloader
+    +perl
 endef
 
 define Package/mosh/Default/description
@@ -91,16 +80,13 @@ $(call Package/mosh/Default/description)
  This is a full package with perl wrapper script
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-compile-warnings \
 	--disable-hardening \
 	--without-utempter
 
-CONFIGURE_VARS += \
-	ac_cv_have_decl_ffs=yes
-
-TARGET_CXXFLAGS += -std=c++17
-TARGET_LDFLAGS += -latomic -lncurses
+NATIVE_EXTRA_CXXFLAGS += -std=c++17
+NATIVE_EXTRA_LDFLAGS += -latomic -lncurses
 
 define Package/mosh-client/install
 	$(INSTALL_DIR) $(1)/usr/bin

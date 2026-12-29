@@ -22,6 +22,8 @@ PKG_LICENSE_FILES:=COPYING
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libusb-compat-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libsispmctl
@@ -51,7 +53,7 @@ define Package/sispmctl/description
  multiple SIS-PM devices, too.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-webless \
 	--disable-dependency-tracking
 

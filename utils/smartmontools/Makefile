@@ -80,22 +80,18 @@ define Package/smartd-mail/description
   A script for mailing about SMART issues
 endef
 
-TARGET_CXXFLAGS +=-fno-rtti
-MAKE_FLAGS +=BUILD_INFO='"(localbuild)"' V=$(if $(V),1,0)
+NATIVE_EXTRA_CXXFLAGS +=-fno-rtti
+NATIVE_MAKE_FLAGS +=BUILD_INFO='"(localbuild)"' V=$(if $(V),1,0)
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-fast-lebe \
 	--without-gnupg \
 	--without-libcap-ng \
-	--without-libsystemd
+	--without-libsystemd \
+	--with-cxx11-regex --without-smartdplugindir \
+	--without-systemdenvfile --without-systemdsystemunitdir --without-update-smart-drivedb
 
 #lower file size vs. CONFIGURE_ARGS
-CONFIGURE_VARS += \
-	with_cxx11_regex=yes \
-	with_smartdplugindir=no \
-	with_systemdenvfile=no \
-	with_systemdsystemunitdir=no \
-	with_update_smart_drivedb=no
 
 define Package/smartmontools/install
 	$(INSTALL_DIR) $(1)/usr/sbin

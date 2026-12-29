@@ -23,6 +23,8 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libsqlite3-dev libgd-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/vnstat2/Default
@@ -65,11 +67,10 @@ define Package/vnstat2/conffiles
 /etc/config/vnstat
 endef
 
-CONFIGURE_ARGS += --disable-extra-paths
+NATIVE_CONFIGURE_ARGS += --disable-extra-paths
 
 # Prevent build failure for libgd without FreeType, and also avoid dependency
 # on it when libgd-full is available during build
-CONFIGURE_VARS += ac_cv_have_decl_gdImageStringFT="no"
 
 define Package/vnstat2/install
 	$(INSTALL_DIR) $(1)/usr/bin

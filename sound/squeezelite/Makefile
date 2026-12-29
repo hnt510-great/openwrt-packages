@@ -18,8 +18,21 @@ PKG_MAINTAINER:=Ted Hess <thess@kitschensync.net>
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=LICENSE.txt
 
-PKG_BUILD_DEPENDS:=faad2 ffmpeg flac libsoxr libvorbis openssl opusfile
 PKG_BUILD_PARALLEL:=1
+
+# flac.c and vorbis.c include their public headers even for dlopen builds.
+PKG_CONFIG_DEPENDS:=CONFIG_SQUEEZELITE_AAC CONFIG_SQUEEZELITE_DSD CONFIG_SQUEEZELITE_MP3_MAD \
+	CONFIG_SQUEEZELITE_MP3_MPG123 CONFIG_SQUEEZELITE_OPUS CONFIG_SQUEEZELITE_RESAMPLE \
+	CONFIG_SQUEEZELITE_SSL CONFIG_SQUEEZELITE_WMA_ALAC
+NATIVE_DEV_DEPENDS:=alsa-lib-dev libflac-dev libvorbis-dev libogg-dev
+
+NATIVE_DEV_DEPENDS/full:=libfaad2-dev libffmpeg-dev libmpg123-dev libopenssl-dev libopusfile-dev libopus-dev \
+	libsoxr-dev
+NATIVE_DEV_DEPENDS/dynamic:=$(NATIVE_DEV_DEPENDS/full)
+NATIVE_DEV_DEPENDS/custom:=SQUEEZELITE_AAC:libfaad2-dev SQUEEZELITE_MP3_MAD:libmad-dev \
+	SQUEEZELITE_MP3_MPG123:libmpg123-dev SQUEEZELITE_OPUS:libopusfile-dev \
+	SQUEEZELITE_OPUS:libopus-dev SQUEEZELITE_RESAMPLE:libsoxr-dev \
+	SQUEEZELITE_SSL:libopenssl-dev SQUEEZELITE_WMA_ALAC:libffmpeg-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -184,11 +197,11 @@ ifeq ($(BUILD_VARIANT),full)
     opts+= -DLINKALL
     opts+= -DDSD -DFFMPEG -DOPUS -DRESAMPLE -DUSE_SSL
     opts+= -DNO_MAD
-    TARGET_CFLAGS+=-I$(STAGING_DIR)/usr/include/opus
+    NATIVE_EXTRA_CFLAGS+=-I/usr/include/opus
 else ifeq ($(BUILD_VARIANT),dynamic)
     opts+= -DFFMPEG -DOPUS -DRESAMPLE -DUSE_SSL
     opts+= -DNO_MAD
-    TARGET_CFLAGS+=-I$(STAGING_DIR)/usr/include/opus
+    NATIVE_EXTRA_CFLAGS+=-I/usr/include/opus
 else ifeq ($(BUILD_VARIANT),custom)
 ifneq ($(CONFIG_SQUEEZELITE_AAC),y)
     opts+= -DNO_FAAD
@@ -208,7 +221,7 @@ endif
 
 ifeq ($(CONFIG_SQUEEZELITE_OPUS),y)
     opts+= -DOPUS
-    TARGET_CFLAGS+=-I$(STAGING_DIR)/usr/include/opus
+    NATIVE_EXTRA_CFLAGS+=-I/usr/include/opus
 endif
 
 ifeq ($(CONFIG_SQUEEZELITE_RESAMPLE),y)
@@ -225,7 +238,7 @@ endif
 
 endif
 
-MAKE_FLAGS+=OPTS="$(opts)"
+NATIVE_MAKE_FLAGS+=OPTS="$(opts)"
 
 define Package/squeezelite/conffiles
 /etc/config/squeezelite

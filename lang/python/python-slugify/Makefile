@@ -19,6 +19,8 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -29,8 +31,7 @@ define Package/python3-slugify
   TITLE:=Slugify application that handles Unicode
   URL:=https://github.com/un33k/python-slugify
   DEPENDS:= \
-    +python3-light \
-    +python3-codecs \
+    +python3 \
     +python3-text-unidecode
 endef
 
@@ -40,4 +41,3 @@ endef
 
 $(eval $(call Py3Package,python3-slugify))
 $(eval $(call BuildPackage,python3-slugify))
-$(eval $(call BuildPackage,python3-slugify-src))

@@ -24,10 +24,10 @@ PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
 
-HOST_BUILD_DEPENDS:=protobuf-compat/host
-PKG_BUILD_DEPENDS:=ola/host
+NATIVE_DEV_DEPENDS:=protobuf-compat-dev libftdi1-dev libusb-1.0-dev util-linux-dev zlib-dev \
+	libncurses-dev liblo-dev libmicrohttpd-no-ssl-dev
+NATIVE_TOOL_DEPENDS:=protoc-compat
 
-include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/package.mk
 
 define Package/ola
@@ -44,57 +44,33 @@ define Package/ola/description
   protocols. It enables software controllers talk to DMX hardware.
 endef
 
-HOST_CONFIGURE_ARGS += \
-	--disable-all-plugins \
-	--disable-doxygen-doc \
-	--disable-doxygen-html \
-	--disable-examples \
-	--disable-http  \
-	--disable-libusb \
-	--disable-osc \
-	--disable-uart \
-	--disable-unittests \
-	--with-protoc=$(STAGING_DIR_HOSTPKG)/bin/protoc-compat
-
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-dependency-tracking \
 	--without-dns-sd \
 	--disable-fatal-warnings \
 	--disable-static \
 	--disable-unittests \
-	--with-ola-protoc-plugin="$(STAGING_DIR_HOSTPKG)/bin/ola_protoc_plugin" \
-	--with-protoc=$(STAGING_DIR_HOSTPKG)/bin/protoc-compat
+	--with-protoc=/usr/protobuf-compat/bin/protoc
 
-HOST_CONFIGURE_VARS += \
-	PKG_CONFIG_PATH="$(STAGING_DIR_HOSTPKG)/usr/protobuf-compat/lib/pkgconfig:$$$$PKG_CONFIG_PATH" \
-	CPPFLAGS="-I$(STAGING_DIR_HOSTPKG)/usr/protobuf-compat/include $(HOST_CPPFLAGS)" \
-	CXXFLAGS="-I$(STAGING_DIR_HOSTPKG)/usr/protobuf-compat/include $(HOST_CXXFLAGS)" \
-	LDFLAGS="-L$(STAGING_DIR_HOSTPKG)/usr/protobuf-compat/lib $(HOST_LDFLAGS)"
+# Build the upstream protoc plugin together with the lighting framework.
+NATIVE_EXTRA_ENV+=PKG_CONFIG_PATH=/usr/protobuf-compat/lib/pkgconfig
+NATIVE_EXTRA_CPPFLAGS+=-I/usr/protobuf-compat/include
+NATIVE_EXTRA_LDFLAGS+=-L/usr/protobuf-compat/lib
 
-CONFIGURE_VARS += \
-	PKG_CONFIG_PATH="$(STAGING_DIR)/usr/protobuf-compat/lib/pkgconfig:$(PKG_CONFIG_PATH)" \
-	CPPFLAGS="-I$(STAGING_DIR)/usr/protobuf-compat/include $(TARGET_CPPFLAGS)" \
-	CXXFLAGS="-I$(STAGING_DIR)/usr/protobuf-compat/include $(TARGET_CXXFLAGS)" \
-	LDFLAGS="-L$(STAGING_DIR)/usr/protobuf-compat/lib $(TARGET_LDFLAGS)"
-
-# only build the ola_protoc thingy
-define Host/Compile
-	cd $(HOST_BUILD_DIR); \
-	$(MAKE) protoc/ola_protoc_plugin
+define Package/ola-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=ola development files
+  DEPENDS:=+ola +protobuf-compat-dev
 endef
 
-define Host/Install
-	$(INSTALL_DIR) $(STAGING_DIR_HOSTPKG)/bin
-	$(CP) $(HOST_BUILD_DIR)/protoc/ola_protoc_plugin $(STAGING_DIR_HOSTPKG)/bin
-endef
-
-define Build/InstallDev
+define Package/ola-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/ola $(1)/usr/include/
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/olad $(1)/usr/include/
 
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so $(1)/usr/lib/
 endef
 
 define Package/ola/install
@@ -102,7 +78,7 @@ define Package/ola/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/bin/* $(1)/usr/bin
 
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so.* $(1)/usr/lib
 
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./files/olad.init $(1)/etc/init.d/olad
@@ -123,5 +99,5 @@ chgrp nogroup $${IPKG_INSTROOT}/etc/ola
 chmod 775 $${IPKG_INSTROOT}/etc/ola
 endef
 
-$(eval $(call HostBuild))
 $(eval $(call BuildPackage,ola))
+$(eval $(call BuildPackage,ola-dev))

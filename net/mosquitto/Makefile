@@ -12,17 +12,21 @@ PKG_NAME:=mosquitto
 PKG_VERSION:=2.0.23
 PKG_RELEASE:=2
 
-#hack: adjust to upstream rebuild and silent re-release of 2.0.23
+# Upstream re-released 2.0.23. Keep the pinned download distinct.
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-rebuild1.tar.gz
 PKG_SOURCE_URL_FILE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 
-#PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://mosquitto.org/files/source/
 PKG_HASH:=dc815cbd9f27db2fa7fcb06390f7ec1d65b5300827f4c1c7402e62ce9cfd5660
 
 PKG_LICENSE:=EPL-2.0
 PKG_LICENSE_FILES:=LICENSE.txt
 PKG_CPE_ID:=cpe:/a:eclipse:mosquitto
+
+NATIVE_DEV_DEPENDS += libcares-dev cJSON-dev
+NATIVE_DEV_DEPENDS/ssl += libopenssl-dev MOSQUITTO_LWS:libwebsockets-openssl-dev
+PKG_CONFIG_DEPENDS += CONFIG_MOSQUITTO_CTRL CONFIG_MOSQUITTO_DYNAMIC_SECURITY \
+	CONFIG_MOSQUITTO_PASSWD CONFIG_OPENSSL_WITH_PSK
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -207,18 +211,6 @@ ifeq ($(CONFIG_MOSQUITTO_CTRL),y)
 endif
 endef
 
-# This installs files into ./staging_dir/. so that you can cross compile from the host
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmosquitto.so* $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmosquittopp.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig
-endef
-
-# This installs files on the target.  Compare with Build/InstallDev
 define Package/libmosquitto-ssl/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmosquitto.so.* $(1)/usr/lib/
@@ -258,3 +250,55 @@ $(eval $(call BuildPackage,libmosquitto-nossl))
 $(eval $(call BuildPackage,libmosquittopp))
 $(eval $(call BuildPackage,mosquitto-client-ssl))
 $(eval $(call BuildPackage,mosquitto-client-nossl))
+
+define Package/libmosquitto-ssl-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libmosquitto (ssl)
+  VARIANT:=ssl
+  DEPENDS:=+libmosquitto-ssl
+  CONFLICTS:=libmosquitto-nossl-dev
+endef
+
+define Package/libmosquitto-nossl-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libmosquitto (nossl)
+  VARIANT:=nossl
+  DEPENDS:=+libmosquitto-nossl
+  CONFLICTS:=libmosquitto-ssl-dev
+endef
+
+define Package/libmosquitto/install-dev
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/mosquitto{,_broker,_plugin}.h $(PKG_INSTALL_DIR)/usr/include/mqtt_protocol.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmosquitto.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libmosquitto.pc $(1)/usr/lib/pkgconfig/
+endef
+
+Package/libmosquitto-ssl-dev/install = $(Package/libmosquitto/install-dev)
+Package/libmosquitto-nossl-dev/install = $(Package/libmosquitto/install-dev)
+
+$(eval $(call BuildPackage,libmosquitto-ssl-dev))
+$(eval $(call BuildPackage,libmosquitto-nossl-dev))
+
+define Package/libmosquittopp-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libmosquittopp
+  DEPENDS:=+libmosquittopp +PACKAGE_libmosquitto-ssl:libmosquitto-ssl-dev +PACKAGE_libmosquitto-nossl:libmosquitto-nossl-dev
+endef
+
+define Package/libmosquittopp-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/mosquittopp.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmosquittopp.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libmosquittopp.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libmosquittopp-dev))

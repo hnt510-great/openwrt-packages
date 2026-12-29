@@ -17,6 +17,8 @@ PKG_LICENSE_FILES:=LICENSES/preferred/GPL-2.0 LICENSES/preferred/MIT LICENSES/de
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=gc-sections lto
 
+NATIVE_DEV_DEPENDS:=libnl-tiny-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/batctl/Default
@@ -60,11 +62,11 @@ define Package/batctl-default/description
   Standard subcommands for configuration and online debugging are enabled.
 endef
 
-MAKE_VARS += \
+NATIVE_MAKE_FLAGS += \
 	LIBNL_NAME="libnl-tiny" \
 	LIBNL_GENL_NAME="libnl-tiny"
 
-MAKE_FLAGS += \
+NATIVE_MAKE_FLAGS += \
 	REVISION="$(PKG_VERSION)-openwrt-$(PKG_RELEASE)"
 
 config-n := \
@@ -189,7 +191,7 @@ config-y := \
 
 endif
 
-MAKE_FLAGS += \
+NATIVE_MAKE_FLAGS += \
 	$(patsubst %,CONFIG_%=n,$(config-n)) \
 	$(patsubst %,CONFIG_%=y,$(config-y))
 

@@ -13,10 +13,10 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:google:fscrypt
 PKG_MAINTAINER:=John Audia <therealgraysky@proton.me>
 
-PKG_BUILD_DEPENDS:=golang/host
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
 
+NATIVE_DEV_DEPENDS:=libpam-dev
 GO_PKG:=github.com/google/fscrypt
 GO_PKG_LDFLAGS_X:=main.version=v$(PKG_VERSION)
 
@@ -39,13 +39,20 @@ define Package/fscrypt/description
   and provides a uniform interface for creating and modifying encrypted directories.
 endef
 
+define Build/Compile
+	$(INSTALL_DIR) $(GO_PKG_BUILD_BIN_DIR)
+	$(NATIVE_GO_RUN) -- go build -mod=$(NATIVE_GO_MOD) -trimpath -buildvcs=false \
+		-ldflags "$(strip $(GO_PKG_CUSTOM_LDFLAGS))" -o .go-bin/fscrypt ./cmd/fscrypt
+	$(NATIVE_GO_RUN) -- go build -mod=$(NATIVE_GO_MOD) -trimpath -buildvcs=false -buildmode=c-shared \
+		-o .go-bin/pam_fscrypt.so ./pam_fscrypt
+endef
+
 define Package/fscrypt/install
-	$(call GoPackage/Package/Install/Bin,$(1))
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_DIR) $(1)/usr/lib/security
 	$(INSTALL_DIR) $(1)/etc/pam.d
 	$(INSTALL_BIN) $(GO_PKG_BUILD_BIN_DIR)/fscrypt $(1)/usr/bin/fscrypt
-	$(INSTALL_BIN) $(GO_PKG_BUILD_BIN_DIR)/pam_fscrypt $(1)/usr/lib/security/pam_fscrypt.so
+	$(INSTALL_BIN) $(GO_PKG_BUILD_BIN_DIR)/pam_fscrypt.so $(1)/usr/lib/security/pam_fscrypt.so
 	$(INSTALL_DATA) ./files/pam_config $(1)/etc/pam.d/fscrypt
 endef
 

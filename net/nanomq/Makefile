@@ -21,7 +21,7 @@ PKG_CPE_ID:=cpe:/a:emqx:nanomq
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
-TARGET_LDFLAGS += -Wl,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
 CMAKE_OPTIONS+= \
 	-DBUILD_CLIENT=OFF

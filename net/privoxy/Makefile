@@ -50,7 +50,12 @@ PKG_CONFIG_DEPENDS:= \
   CONFIG_PRIVOXY_enable-compression \
   CONFIG_PRIVOXY_enable-https-inspection
 
+NATIVE_DEV_DEPENDS:=!PRIVOXY_no_pcre:libpcre2-dev !PRIVOXY_no_zlib:zlib-dev \
+	!PRIVOXY_no_openssl:libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
+
+PKG_CONFIG_DEPENDS+=CONFIG_IPV6
 
 define Package/privoxy
   SECTION:=net
@@ -84,7 +89,7 @@ define Package/privoxy/config
 	source "$(SOURCE)/Config.in"
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--sysconfdir=/etc/privoxy \
 	$(if $(CONFIG_IPV6),,--disable-ipv6-support) \
 	\
@@ -111,7 +116,6 @@ CONFIGURE_ARGS += \
 	$(if $(CONFIG_PRIVOXY_enable-https-inspection),--with-openssl)
 
 # needed otherwise errors during compile
-MAKE_FLAGS:=
 
 define Package/privoxy/conffiles
 /etc/config/privoxy

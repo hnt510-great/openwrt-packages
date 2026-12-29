@@ -20,12 +20,8 @@ PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 PKG_LICENSE_FILES:=LICENSE
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/perl/Inline-$(PKG_VERSION)
-HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/perl/Inline-$(PKG_VERSION)
-
-HOST_BUILD_DEPENDS:=perl/host
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../perlmod.mk
 
 define Package/perl-inline
@@ -34,7 +30,7 @@ define Package/perl-inline
   CATEGORY:=Languages
   TITLE:=Write subroutines in other languages
   URL:=https://search.cpan.org/dist/Inline/
-  DEPENDS:=perl +perlbase-base +perlbase-config +perlbase-cwd +perlbase-digest +perlbase-essential +perlbase-fcntl +perlbase-file
+  DEPENDS:=perl
 endef
 
 define Build/Configure
@@ -49,18 +45,4 @@ define Package/perl-inline/install
         $(call perlmod/Install,$(1),Inline.pm Inline auto/Inline)
 endef
 
-define Host/Configure
-	$(call perlmod/host/Configure,,,)
-endef
-
-define Host/Compile
-	$(call perlmod/host/Compile,,)
-endef
-
-define Host/Install
-	$(call perlmod/host/Install,$(1),)
-endef
-
-
 $(eval $(call BuildPackage,perl-inline))
-$(eval $(call HostBuild))

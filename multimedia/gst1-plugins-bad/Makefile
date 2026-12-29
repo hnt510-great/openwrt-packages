@@ -27,7 +27,12 @@ PKG_CONFIG_DEPENDS += CONFIG_PACKAGE_gst1-mod-unixfd
 NATIVE_DEV_DEPENDS:=gst1-plugins-base-dev PACKAGE_gst1-mod-faad:libfaad2-dev \
 	PACKAGE_libgst1gl:libmesa-dev PACKAGE_libgst1gl:libwayland-dev \
 	PACKAGE_libgst1gl:wayland-protocols-dev PACKAGE_libgst1gl:libgudev-dev \
-	TARGET_x86:libva-dev TARGET_x86:libdrm-dev
+	TARGET_x86:libva-dev TARGET_x86:libdrm-dev PACKAGE_gst1-mod-v4l2codecs:libgudev-dev \
+	PACKAGE_gst1-mod-bluez:bluez-dev PACKAGE_gst1-mod-dash:libxml2-dev \
+	PACKAGE_gst1-mod-dtls:libopenssl-dev PACKAGE_gst1-mod-hls:libnettle-dev \
+	PACKAGE_gst1-mod-opusparse:libopus-dev PACKAGE_gst1-mod-sbc:sbc-dev \
+	PACKAGE_gst1-mod-sndfile:libsndfile-dev PACKAGE_gst1-mod-srt:srt-dev \
+	PACKAGE_gst1-mod-webp:libwebp-dev
 NATIVE_TOOL_DEPENDS:=gettext-tools PACKAGE_libgst1gl:wayland-scanner
 
 include $(INCLUDE_DIR)/package.mk
@@ -280,32 +285,6 @@ MESON_ARGS += \
 	-Dextra-checks=disabled \
 	-Ddoc=disabled
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/gstreamer-$(GST_VERSION)
-	( cd $(PKG_INSTALL_DIR); $(CP) \
-		./usr/include/gstreamer-$(GST_VERSION)/* \
-		$(1)/usr/include/gstreamer-$(GST_VERSION)/ \
-	)
-	$(INSTALL_DIR) $(1)/usr/lib
-	( cd $(PKG_INSTALL_DIR); $(CP) \
-		./usr/lib/libgst*-$(GST_VERSION).so* \
-		$(1)/usr/lib/ \
-	)
-	if [ -d $(PKG_INSTALL_DIR)/usr/lib/gstreamer-$(GST_VERSION)/ ]; then \
-		$(INSTALL_DIR) $(1)/usr/lib/gstreamer-$(GST_VERSION); \
-		( cd $(PKG_INSTALL_DIR); $(FIND) \
-			./usr/lib/gstreamer-$(GST_VERSION)/ -name libgst*.so -print0 | \
-			xargs --null --no-run-if-empty $(CP) \
-			--target-directory=$(1)/usr/lib/gstreamer-$(GST_VERSION)/ \
-		) \
-	fi
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	( cd $(PKG_INSTALL_DIR); $(CP) \
-		./usr/lib/pkgconfig/gstreamer*-$(GST_VERSION).pc \
-		$(1)/usr/lib/pkgconfig/ \
-	)
-endef
-
 define Package/gst1-plugins-bad/install
 	/bin/true
 endef
@@ -471,3 +450,22 @@ $(eval $(call GstBuildPlugin,webp,webp support,,,+libwebp))
 
 $(eval $(call BuildPackage,gstreamer1-plugins-bad))
 $(eval $(call BuildPackage,gst1-plugins-bad))
+
+define Package/gst1-plugins-bad-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=GStreamer playback and transcoder development files
+  DEPENDS:=+libgst1player +libgst1play +libgst1transcoder +gst1-plugins-base-dev
+endef
+
+define Package/gst1-plugins-bad-dev/install
+	$(INSTALL_DIR) $(1)/usr/include/gstreamer-$(GST_VERSION)/gst $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/gstreamer-$(GST_VERSION)/gst/{play,player,transcoder} \
+		$(1)/usr/include/gstreamer-$(GST_VERSION)/gst/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgst{play,player,transcoder}-$(GST_VERSION).so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/gstreamer-{play,player,transcoder}-$(GST_VERSION).pc \
+		$(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,gst1-plugins-bad-dev))

@@ -13,7 +13,6 @@ PKG_HASH:=8816e8d4181d13012d16733e837425f5f67df57dfac28bc58a68f7dfcd54291b
 
 PKG_MAINTAINER:=Gerard Ryan <G.M0N3Y.2503@gmail.com>
 
-PKG_BUILD_DEPENDS:=golang/host dockerd
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
@@ -22,16 +21,12 @@ GO_PKG:=github.com/opencontainers/runc
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/golang/golang-package.mk
 
-EMPTY:=
-SPACE:= $(EMPTY) $(EMPTY)
-ARCH_DEPENDS:=@($(subst $(SPACE),||,$(strip $(filter-out mips mips64 mipsel mips64el,$(subst ||,$(SPACE),$(patsubst @(%),%,$(GO_ARCH_DEPENDS)))))))
-
 define Package/runc
   SECTION:=utils
   CATEGORY:=Utilities
   TITLE:=runc container runtime
   URL:=https://www.opencontainers.org/
-  DEPENDS:=$(ARCH_DEPENDS) +KERNEL_SECCOMP_FILTER:libseccomp
+  DEPENDS:=$(GO_ARCH_DEPENDS) +KERNEL_SECCOMP_FILTER:libseccomp
 endef
 
 define Package/runc/description
@@ -39,30 +34,22 @@ define Package/runc/description
   specification.
 endef
 
-GO_PKG_INSTALL_ALL:=1
-MAKE_PATH:=$(GO_PKG_WORK_DIR_NAME)/build/src/$(GO_PKG)
-MAKE_VARS += $(GO_PKG_VARS)
-MAKE_FLAGS += COMMIT=$(PKG_SOURCE_VERSION)
+NATIVE_DEV_DEPENDS+=KERNEL_SECCOMP_FILTER:libseccomp-dev
+NATIVE_MAKE_FLAGS+=COMMIT=491b69bab9fa206b984fb26ba07d3110d62e671f PREFIX=/usr \
+	BUILDTAGS="$(strip $(if $(CONFIG_KERNEL_SECCOMP_FILTER),seccomp) $(if $(CONFIG_SELINUX),selinux))"
+PKG_CONFIG_DEPENDS+=CONFIG_SELINUX
 
-ifeq ($(ARCH),mips)
-MAKE_FLAGS += EXTRA_FLAGS='-buildmode=default'
-endif
+define Build/Compile
+	$(NATIVE_GO_RUN) -- /usr/bin/make $(NATIVE_MAKE_FLAGS)
+endef
 
-BUILDTAGS:=
-ifeq ($(CONFIG_KERNEL_SECCOMP_FILTER),y)
-BUILDTAGS += seccomp
-endif
-ifeq ($(CONFIG_SELINUX),y)
-BUILDTAGS += selinux
-endif
-MAKE_FLAGS += BUILDTAGS='$(BUILDTAGS)'
-
-# Reset golang-package.mk overrides so we can use the Makefile
-Build/Compile=$(call Build/Compile/Default)
+define Build/Install
+	$(NATIVE_GO_RUN) -- /usr/bin/make $(NATIVE_MAKE_FLAGS) DESTDIR=/work/destdir install
+endef
 
 define Package/runc/install
 	$(INSTALL_DIR) $(1)/usr/sbin/
-	$(INSTALL_BIN) $(GO_PKG_BUILD_DIR)/src/$(GO_PKG)/runc $(1)/usr/sbin/
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/runc $(1)/usr/sbin/
 endef
 
 $(eval $(call BuildPackage,runc))

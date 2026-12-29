@@ -27,6 +27,10 @@ PKG_CPE_ID:=cpe:/a:heinz_mauelshagen:lvm2
 
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libaio-dev util-linux-dev
+NATIVE_DEV_DEPENDS/selinux += libselinux-dev
+PKG_INSTALL:=1
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libdevmapper/Default
@@ -101,7 +105,7 @@ $(call Package/lvm2/description)
 endef
 
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-o_direct \
 	--with-default-pid-dir=/var/run \
 	--with-default-dm-run-dir=/var/run \
@@ -113,27 +117,7 @@ CONFIGURE_ARGS += \
 	--disable-libedit \
 	--$(if $(findstring selinux,$(BUILD_VARIANT)),en,dis)able-selinux
 
-ifneq ($(shell /bin/sh -c "echo -n 'X'"),X)
-MAKE_SHELL = SHELL=/bin/bash
-endif
-
-define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		CC="$(TARGET_CC)" \
-		CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS) $(FPIC)" \
-		DESTDIR="$(PKG_INSTALL_DIR)" \
-		$(MAKE_SHELL) \
-		install
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/libdevmapper.h $(1)/usr/include
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdevmapper.so* $(1)/usr/lib
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_BUILD_DIR)/libdm/libdevmapper.pc $(1)/usr/lib/pkgconfig
-endef
+NATIVE_EXTRA_CFLAGS += $(FPIC)
 
 define Package/libdevmapper/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -173,3 +157,37 @@ $(eval $(call BuildPackage,libdevmapper))
 $(eval $(call BuildPackage,libdevmapper-selinux))
 $(eval $(call BuildPackage,lvm2))
 $(eval $(call BuildPackage,lvm2-selinux))
+
+define Package/libdevmapper-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libdevmapper (normal)
+  VARIANT:=normal
+  DEFAULT_VARIANT:=1
+  DEPENDS:=+libdevmapper +util-linux-dev
+  CONFLICTS:=libdevmapper-selinux-dev
+endef
+
+define Package/libdevmapper-selinux-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libdevmapper (selinux)
+  VARIANT:=selinux
+  DEPENDS:=+libdevmapper-selinux +util-linux-dev +libselinux-dev
+  CONFLICTS:=libdevmapper-dev
+endef
+
+define Package/libdevmapper/install-dev
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libdevmapper.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdevmapper.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/devmapper.pc $(1)/usr/lib/pkgconfig/
+endef
+
+Package/libdevmapper-dev/install = $(Package/libdevmapper/install-dev)
+Package/libdevmapper-selinux-dev/install = $(Package/libdevmapper/install-dev)
+
+$(eval $(call BuildPackage,libdevmapper-dev))
+$(eval $(call BuildPackage,libdevmapper-selinux-dev))

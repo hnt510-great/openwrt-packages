@@ -17,13 +17,15 @@ PKG_LICENSE_FILES:=LICENSE
 include $(INCLUDE_DIR)/package.mk
 include ../perlmod.mk
 
+NATIVE_TOOL_DEPENDS+=perl-file-sharedir-install
+
 define Package/perl-file-sharedir
   SUBMENU:=Perl
   SECTION:=lang
   CATEGORY:=Languages
   TITLE:=Locate per-dist and per-module shared files
   URL:=https://metacpan.org/pod/File::ShareDir
-  DEPENDS:=perl +perlbase-essential +perlbase-file +perl-class-inspector
+  DEPENDS:=perl +perl-class-inspector
 endef
 
 define Package/perl-file-sharedir/description

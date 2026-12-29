@@ -21,6 +21,10 @@ PKG_LICENSE_FILES:=LICENSE
 
 CMAKE_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += util-linux-dev libcurl-dev liblz4-dev \
+	PACKAGE_libzmq-curve:libzmq-curve-dev !PACKAGE_libzmq-curve:libzmq-nc-dev \
+	PACKAGE_libmicrohttpd-ssl:libmicrohttpd-ssl-dev !PACKAGE_libmicrohttpd-ssl:libmicrohttpd-no-ssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -40,6 +44,11 @@ endef
 
 CMAKE_OPTIONS += \
 	-DBUILD_TESTING=OFF \
+	-DCZMQ_BUILD_STATIC=OFF \
+	-DCZMQ_WITH_UUID=ON \
+	-DCZMQ_WITH_LZ4=ON \
+	-DCZMQ_WITH_LIBCURL=ON \
+	-DCZMQ_WITH_LIBMICROHTTPD=ON \
 	-DCMAKECONFIG_INSTALL_DIR=lib/cmake/czmq \
 	-DENABLE_DRAFTS=OFF
 
@@ -51,3 +60,24 @@ define Package/czmq/install
 endef
 
 $(eval $(call BuildPackage,czmq))
+
+define Package/czmq-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for czmq
+  DEPENDS:=+czmq +util-linux-dev +libcurl-dev +liblz4-dev +PACKAGE_libzmq-curve:libzmq-curve-dev +!PACKAGE_libzmq-curve:libzmq-nc-dev +PACKAGE_libmicrohttpd-ssl:libmicrohttpd-ssl-dev +!PACKAGE_libmicrohttpd-ssl:libmicrohttpd-no-ssl-dev
+endef
+
+define Package/czmq-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libczmq.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/czmq $(1)/usr/lib/cmake/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libczmq.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,czmq-dev))

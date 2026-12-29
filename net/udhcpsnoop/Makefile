@@ -6,8 +6,13 @@ PKG_RELEASE:=1
 PKG_LICENSE:=GPL-2.0
 PKG_MAINTAINER:=John Crispin <john@phrozen.org>
 
+NATIVE_DEV_DEPENDS:=libubox-dev libubus-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
+
+define Build/Install
+endef
 
 define Package/udhcpsnoop
   SECTION:=net
@@ -23,7 +28,7 @@ define Package/udhcpsnoop/install
 		$(1)/etc/config \
 		$(1)/etc/hotplug.d/net
 	$(INSTALL_DIR) $(1)/usr/sbin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/udhcpsnoop $(1)/usr/sbin/
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/udhcpsnoop $(1)/usr/sbin/
 	$(INSTALL_BIN) ./files/dhcpsnoop.init $(1)/etc/init.d/dhcpsnoop
 	$(INSTALL_DATA) ./files/dhcpsnoop.conf $(1)/etc/config/dhcpsnoop
 	$(INSTALL_DATA) ./files/dhcpsnoop.hotplug $(1)/etc/hotplug.d/net/10-dhcpsnoop

@@ -29,7 +29,7 @@ define Package/dhtd/description
   hash identifiers via command line interface.
 endef
 
-MAKE_FLAGS += FEATURES="cli lpd"
+NATIVE_MAKE_FLAGS += FEATURES="cli lpd"
 
 define Package/dhtd/install
 	$(INSTALL_DIR) $(1)/usr/bin

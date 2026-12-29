@@ -23,6 +23,9 @@ PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 PKG_BUILD_FLAGS:=lto
 
+NATIVE_DEV_DEPENDS:=libcrypt-compat-dev libevent2-dev libevent2-pthreads-dev libldns-dev libunbound-dev libnss-dev \
+	nspr-dev libcap-ng-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libreswan/default
@@ -67,9 +70,9 @@ define Package/libreswan/conffiles
 /etc/ipsec.user
 endef
 
-TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections,--as-needed
 
-MAKE_FLAGS+= \
+NATIVE_MAKE_FLAGS += \
     WERROR_CFLAGS=" " \
     NSS_REQ_AVA_COPY=false \
     USE_LINUX_AUDIT=false \
@@ -81,7 +84,7 @@ MAKE_FLAGS+= \
     USE_AUTHPAM=false \
     USE_LIBCAP_NG=true \
     USE_SYSTEMD_WATCHDOG=false \
-    USE_SECCOMP=false\
+    USE_SECCOMP=false \
     USE_XFRM_INTERFACE_IFLA_HEADER=false \
     PREFIX="/usr" \
     FINALRUNDIR="/var/run/pluto" \
@@ -91,7 +94,9 @@ MAKE_FLAGS+= \
     OSDEP=linux \
     BUILDENV=linux \
     LINUX_VARIANT="openwrt" \
-    ARCH="$(LINUX_KARCH)" \
+    ARCH=x86_64
+
+NATIVE_MAKE_INSTALL_FLAGS=$(NATIVE_MAKE_FLAGS)
 
 define Build/Prepare
 	$(call Build/Prepare/Default)

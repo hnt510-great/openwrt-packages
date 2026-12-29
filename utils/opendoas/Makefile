@@ -16,6 +16,8 @@ PKG_CPE_ID:=cpe:/a:opendoas_project:opendoas
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libcrypt-compat-dev BUSYBOX_CONFIG_PAM:libpam-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/opendoas
@@ -34,7 +36,7 @@ define Package/opendoas/description
  of sudo with a fraction of the codebase.
 endef
 
-CONFIGURE_ARGS += $(if $(CONFIG_BUSYBOX_CONFIG_PAM),--with,--without)-pam
+NATIVE_CONFIGURE_ARGS := --prefix=/usr $(if $(CONFIG_BUSYBOX_CONFIG_PAM),--with,--without)-pam
 
 define Package/opendoas/install
 	$(INSTALL_DIR) $(1)/usr/bin

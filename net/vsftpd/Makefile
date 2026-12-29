@@ -20,6 +20,9 @@ PKG_LICENSE:=GPL-2.0-only
 PKG_LICENSE_FILES:=COPYING COPYRIGHT LICENSE
 PKG_CPE_ID:=cpe:/a:vsftpd_project:vsftpd
 
+NATIVE_DEV_DEPENDS:=libcrypt-compat-dev
+NATIVE_DEV_DEPENDS/tls:=libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/vsftpd/Default
@@ -54,40 +57,13 @@ endef
 
 Package/vsftpd-tls/conffiles=$(Package/vsftpd/conffiles)
 
-ifneq ($(CONFIG_USE_MUSL),)
-  NLSSTRING:=-lcrypt
-  TARGET_CFLAGS += -D_LARGEFILE64_SOURCE
-else ifneq ($(CONFIG_USE_GLIBC),)
-  NLSSTRING:=-lcrypt
-else
-  NLSSTRING:=-lcrypt -lnsl
-endif
+NATIVE_EXTRA_CFLAGS+=-D_GNU_SOURCE -include fcntl.h
+NATIVE_MAKE_FLAGS:=LIBS="-lcrypt $(if $(filter tls,$(BUILD_VARIANT)),-lssl -lcrypto)"
 
-TARGET_CFLAGS += -D_GNU_SOURCE -include fcntl.h
-
-ifeq ($(BUILD_VARIANT),notls)
- define Build/Compile
-	$(SED) 's/-lcrypt -lnsl/$(NLSSTRING)/' $(PKG_BUILD_DIR)/Makefile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		CC="$(TARGET_CC)" \
-		CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS)" \
-		LDFLAGS="$(TARGET_LDFLAGS)" \
-		vsftpd
- endef
-endif
-
-ifeq ($(BUILD_VARIANT),tls)
- define Build/Compile
-	$(SED) 's/#undef VSF_BUILD_SSL/#define VSF_BUILD_SSL/' $(PKG_BUILD_DIR)/builddefs.h
-	$(SED) 's/-lcrypt -lnsl/-lcrypt -lnsl -lssl -lcrypto/' $(PKG_BUILD_DIR)/Makefile
-	$(SED) 's/-lcrypt -lnsl/$(NLSSTRING)/' $(PKG_BUILD_DIR)/Makefile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		CC="$(TARGET_CC)" \
-		CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS)" \
-		LDFLAGS="$(TARGET_LDFLAGS)" \
-		vsftpd
- endef
-endif
+define Build/Compile
+	$(if $(filter tls,$(BUILD_VARIANT)),$(SED) 's/#undef VSF_BUILD_SSL/#define VSF_BUILD_SSL/' $(PKG_BUILD_DIR)/builddefs.h)
+	$(NATIVE_PKG_RUN) --script 'exec make -j$(NATIVE_PKG_JOBS) CFLAGS="$$$$CFLAGS" $(NATIVE_MAKE_FLAGS) vsftpd'
+endef
 
 define Package/vsftpd/install
 	$(INSTALL_DIR) $(1)/usr/sbin

@@ -22,7 +22,7 @@ define Package/perl-lwp-mediatypes
   CATEGORY:=Languages
   TITLE:=Guess media type for a file or a URL
   URL:=https://metacpan.org/pod/LWP::MediaTypes
-  DEPENDS:=perl +perlbase-essential +perlbase-file +perlbase-scalar
+  DEPENDS:=perl
 endef
 
 define Package/perl-lwp-mediatypes/description

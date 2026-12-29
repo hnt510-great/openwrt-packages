@@ -20,7 +20,7 @@ PKG_SOURCE_PROTO:=git
 PKG_SOURCE_VERSION:=2a98633d7587a4900cfa7cbed340f377f4acd930
 PKG_SOURCE_SUBDIR:=$(PKG_NAME)-$(PKG_VERSION)
 
-PKG_INSTALL:=1
+NATIVE_DEV_DEPENDS:=liblua-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -37,34 +37,13 @@ define Package/lua-md5/description
   MD5 offers basic cryptographic facilities for Lua
 endef
 
-TARGET_CFLAGS += $(FPIC)
-
-# add make variable overrides here
-MAKE_FLAGS +=
+NATIVE_EXTRA_CFLAGS += -fPIC
 
 define Build/Configure
 endef
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		PREFIX="$(STAGING_DIR)/usr" \
-		LUA_LIBDIR="$(STAGING_DIR)/usr/lib/lua" \
-		clean
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		PREFIX="$(STAGING_DIR)/usr" \
-		LUA_LIBDIR="$(STAGING_DIR)/usr/lib/lua" \
-		LIB_OPTION="-shared" \
-		CC="$(TARGET_CROSS)gcc" \
-		CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS)" \
-		all
-endef
-
-define Build/Install
-	mkdir -p $(PKG_INSTALL_DIR)/usr/lib/lua
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		LUA_LIBDIR="$(PKG_INSTALL_DIR)/usr/lib/lua" \
-		LUA_DIR="$(PKG_INSTALL_DIR)/usr/lib/lua" \
-		install
+	$(call Build/Compile/Default,PREFIX=/usr LUA_LIBDIR=/usr/lib/lua LIB_OPTION=-shared all)
 endef
 
 define Package/lua-md5/install

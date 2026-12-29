@@ -22,6 +22,8 @@ PKG_LICENSE_FILES:=COPYING
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libpcsclite-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/pcsc-tools

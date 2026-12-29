@@ -19,20 +19,17 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=scons-LICENSE
 
-PKG_HOST_ONLY:=1
-HOST_BUILD_PARALLEL:=1
-
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 
-HOST_UNPACK:=$(DECOMPRESS_CMD) $(HOST_TAR) -C $(HOST_BUILD_DIR) $(TAR_OPTIONS)
+# The upstream scons-local distribution has no enclosing directory.
+TAR_CMD=$(HOST_TAR) -C $(1) $(TAR_OPTIONS)
 
 define Package/scons
   SECTION:=devel
   CATEGORY:=Development
   TITLE:=scons
   URL:=https://scons.org/
-  BUILDONLY:=1
+  DEPENDS:=+python3
 endef
 
 define Package/scons/description
@@ -43,24 +40,21 @@ define Package/scons/description
   SCons is an easier, more reliable and faster way to build software.
 endef
 
-define Host/Configure
+define Build/Configure
 endef
 
-define Host/Compile
+define Build/Compile
 endef
 
-define Host/Install
-	$(INSTALL_DIR) $(STAGING_DIR_HOSTPKG)/bin
-	for py in $(HOST_BUILD_DIR)/*.py; do \
-		bin=$$$${py%.py} ; \
-		$(CP) $$$$py $$$$bin ; \
-		$(SED) '1c#!$(STAGING_DIR_HOST)/bin/python' $$$$bin ; \
-		$(INSTALL_BIN) $$$$bin $(STAGING_DIR_HOSTPKG)/bin/ ; \
-	done
-
-	$(INSTALL_DIR) $(STAGING_DIR_HOSTPKG)/lib/scons
-	$(CP) $(HOST_BUILD_DIR)/scons-local-$(PKG_VERSION)/* $(STAGING_DIR_HOSTPKG)/lib/scons/
+define Package/scons/install
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/lib/scons
+	$(CP) $(PKG_BUILD_DIR)/scons-local-$(PKG_VERSION) $(1)/usr/lib/scons/
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/scons.py $(1)/usr/lib/scons/
+	$(SED) '1c#!/usr/bin/python3' $(1)/usr/lib/scons/scons.py
+	$(LN) ../lib/scons/scons.py $(1)/usr/bin/scons
+	# Keep PlatformIO's tool metadata with the signed distribution. Its
+	# upstream version scheme maps SCons 4.11.1 to 4.41101.0.
+	$(INSTALL_DATA) ./files/package.json $(1)/usr/lib/scons/
 endef
 
 $(eval $(call BuildPackage,scons))
-$(eval $(call HostBuild))

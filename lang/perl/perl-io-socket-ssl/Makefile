@@ -16,13 +16,15 @@ include ../metacpan.mk
 include $(INCLUDE_DIR)/package.mk
 include ../perlmod.mk
 
+NATIVE_TOOL_DEPENDS+=perl-net-ssleay
+
 define Package/perl-io-socket-ssl
   SUBMENU:=Perl
   SECTION:=lang
   CATEGORY:=Languages
   TITLE:=Perl SSL sockets with IO::Socket interface
   URL:=https://metacpan.org/pod/Net::SSLeay
-  DEPENDS:=perl +perlbase-autoloader +perlbase-io +perlbase-list +perl-net-ssleay
+  DEPENDS:=perl +perl-net-ssleay
 endef
 
 define Package/perl-io-socket-ssl/description

@@ -11,8 +11,9 @@ PKG_MIRROR_HASH:=ae5f3f18dd4b7415a6f79b76f6d563713e86e88138b374cb0b3546e75738bad
 
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
-PKG_BUILD_DEPENDS:=!USE_GLIBC:argp-standalone
 PKG_BUILD_FLAGS:=lto
+
+NATIVE_DEV_DEPENDS:=alsa-lib-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -31,13 +32,13 @@ ttymidi was to make Arduino boards talk to MIDI applications without
 the need to use (or build) any extra hardware. 
 endef
 
-TARGET_LDFLAGS += -lasound -Wl,--gc-sections,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections,--as-needed
 
 define Build/Configure
 endef
 
 define Build/Compile
-	( cd $(PKG_BUILD_DIR) ; $(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_CPPFLAGS) $(TARGET_LDFLAGS) -o ttymidi-sysex ttymidi-sysex.c $(if $(CONFIG_USE_GLIBC),,$(STAGING_DIR)/usr/lib/libargp.a) )
+	$(NATIVE_PKG_RUN) --script 'gcc $$$${CPPFLAGS-} $$$$CFLAGS -o ttymidi-sysex ttymidi-sysex.c $$$$LDFLAGS -lasound'
 endef
 
 define Package/ttymidi-sysex/install

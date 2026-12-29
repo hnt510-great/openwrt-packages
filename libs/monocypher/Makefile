@@ -41,23 +41,15 @@ define Package/libmonocypher/description
   Ed25519 proper) and Elligator 2 hidden key encoding.
 endef
 
-MAKE_FLAGS += \
+NATIVE_MAKE_FLAGS += \
 	PREFIX=/usr
 
 # The stock "install" target also runs install-doc, which drags in the man
 # pages we do not ship on the target.
+NATIVE_MAKE_INSTALL_FLAGS += PREFIX=/usr
+
 define Build/Install
 	$(call Build/Install/Default,install-lib install-pc)
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/monocypher.h $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/monocypher-ed25519.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmonocypher.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/monocypher.pc $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/libmonocypher/install
@@ -66,3 +58,23 @@ define Package/libmonocypher/install
 endef
 
 $(eval $(call BuildPackage,libmonocypher))
+
+define Package/libmonocypher-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libmonocypher
+  DEPENDS:=+libmonocypher
+endef
+
+define Package/libmonocypher-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/monocypher.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/monocypher-ed25519.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmonocypher.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/monocypher.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libmonocypher-dev))

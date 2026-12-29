@@ -13,6 +13,8 @@ PKG_HASH:=ac44e5d7e2079d84c1d52c50a615b9bec4b1ba958608c4c7fe40cbf33247b38e
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 
 include ../python3-package.mk
@@ -37,4 +39,3 @@ endef
 
 $(eval $(call Py3Package,python3-vobject))
 $(eval $(call BuildPackage,python3-vobject))
-$(eval $(call BuildPackage,python3-vobject-src))

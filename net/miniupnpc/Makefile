@@ -46,8 +46,8 @@ endef
 
 CMAKE_OPTIONS += -DUPNPC_BUILD_TESTS=OFF
 
-TARGET_CFLAGS += $(FPIC)
-TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed
+NATIVE_EXTRA_CFLAGS += $(FPIC)
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections,--as-needed
 
 define Package/libminiupnpc-dev
   $(call Package/libminiupnpc)

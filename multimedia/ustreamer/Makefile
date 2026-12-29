@@ -17,10 +17,12 @@ PKG_HASH:=6ebdb8776e983ec6d5312a3f44eb34eec23ba5fc90a5a5fba6d5fb49a2c08044
 PKG_LICENSE:=GPL-3.0
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS:=libjpeg-turbo-dev libevent2-dev libevent2-pthreads-dev
+
 include $(INCLUDE_DIR)/package.mk
 
-MAKE_FLAGS += WITH_SETPROCTITLE=0
-TARGET_LDFLAGS += -Wl,--as-needed
+NATIVE_MAKE_FLAGS += WITH_SETPROCTITLE=0
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
 define Package/ustreamer
   SECTION:=multimedia

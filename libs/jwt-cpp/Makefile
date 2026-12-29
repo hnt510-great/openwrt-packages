@@ -19,10 +19,7 @@ PKG_MAINTAINER:=David Woodhouse <dwmw2@infradead.org>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-# To build the examples and tests.
-PKG_BUILD_DEPENDS:=openssl nlohmannjson
-
-CMAKE_INSTALL:=1
+NATIVE_DEV_DEPENDS += libopenssl-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -30,15 +27,10 @@ include $(INCLUDE_DIR)/cmake.mk
 # The tarball doesn't include the top-level jwt-cpp-v$(PKG_VERSION)/ directory
 TAR_CMD=$(HOST_TAR) -C $(1) $(TAR_OPTIONS)
 
-# We *should* be able to build the examples and tests, but cmake insists on
-# finding it using its own nonsense instead of pkg-config, so it isn't found.
-CMAKE_OPTIONS += \
-	-DJWT_EXTERNAL_NLOHMANN_JSON=yes \
-	-DJWT_BUILD_TESTS=no \
-	-DJWT_BUILD_EXAMPLES=no
+CMAKE_OPTIONS += -DJWT_CMAKE_FILES_INSTALL_DIR=lib/cmake/jwt-cpp
 
-define Package/jwt-cpp
-  BUILDONLY:=1
+define Package/jwt-cpp-dev
+  DEPENDS:=+libopenssl-dev
   SECTION:=devel
   CATEGORY:=Development
   SUBMENU:=Libraries
@@ -46,8 +38,14 @@ define Package/jwt-cpp
   URL:=https://github.com/Thalhammer/jwt-cpp
 endef
 
-define Package/jwt-cpp/description
+define Package/jwt-cpp-dev/description
   jwt-cpp is a header only library for creating and validating JSON Web Tokens in C++11
 endef
 
-$(eval $(call BuildPackage,jwt-cpp))
+define Package/jwt-cpp-dev/install
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/include $(1)/usr/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/jwt-cpp $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,jwt-cpp-dev))

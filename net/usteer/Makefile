@@ -14,7 +14,8 @@ PKG_MIRROR_HASH:=5f8078883e9325920a97d45f8840649d8f1eacc5788c5531fac97da36b458e0
 PKG_MAINTAINER:=David Bauer <mail@david-bauer.net>
 PKG_LICENSE:=GPL-2.0-only
 
-PKG_BUILD_DEPENDS:=libpcap
+
+NATIVE_DEV_DEPENDS:=libpcap-dev libubox-dev libubus-dev libnl-tiny-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -30,7 +31,7 @@ define Package/usteer/conffiles
 /etc/config/usteer
 endef
 
-TARGET_CFLAGS += -Wno-unused-result
+NATIVE_EXTRA_CFLAGS += -Wno-unused-result
 
 define Package/usteer/install
 	$(INSTALL_DIR) $(1)/sbin $(1)/etc/init.d $(1)/etc/config

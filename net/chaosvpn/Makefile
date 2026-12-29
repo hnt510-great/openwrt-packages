@@ -18,6 +18,8 @@ PKG_HASH:=53625d131140529e88d8a14c34cc4d8d5d0134292d90f4ae55e9df29d3232828
 PKG_LICENSE:=Apache-2.0
 PKG_MAINTAINER:=Norbert Summer <git@o-g.at>
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/chaosvpn
@@ -37,9 +39,9 @@ define Package/chaosvpn/conffiles
 /etc/tinc/chaosvpn.conf
 endef
 
-MAKE_FLAGS += \
-		OS=Linux \
-		COPT="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS) $(TARGET_LDFLAGS)"
+define Build/Compile
+	$(NATIVE_PKG_RUN) --script 'exec make -j$(NATIVE_PKG_JOBS) OS=Linux COPT="$$$$CFLAGS $$$$LDFLAGS"'
+endef
 
 define Package/chaosvpn/install
 		$(INSTALL_DIR) $(1)/etc/tinc/chaos/ $(1)/usr/sbin/ $(1)/etc/init.d/ $(1)/etc/hotplug.d/iface/

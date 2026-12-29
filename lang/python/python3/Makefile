@@ -36,17 +36,6 @@ PKG_BUILD_FLAGS:=no-mips16 no-lto
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/Python-$(PKG_VERSION)
 
-PKG_CONFIG_DEPENDS:= \
-	CONFIG_PYTHON3_BLUETOOTH \
-	CONFIG_PACKAGE_python3-ctypes \
-	CONFIG_PACKAGE_python3-dbm \
-	CONFIG_PACKAGE_python3-lzma \
-	CONFIG_PACKAGE_python3-ncurses \
-	CONFIG_PACKAGE_python3-openssl \
-	CONFIG_PACKAGE_python3-readline \
-	CONFIG_PACKAGE_python3-sqlite3 \
-	CONFIG_PACKAGE_python3-uuid
-
 include $(INCLUDE_DIR)/package.mk
 
 define Package/python3/Default
@@ -83,24 +72,6 @@ $(call Package/python3/Default/description)
 This package contains only core Python library.
 endef
 
-define Py3BasePackage
-  PYTHON3_PACKAGES+=$(1)
-  ifeq ($(3),)
-    PYTHON3_PACKAGES_DEPENDS+=$(1)
-  endif
-  PYTHON3_LIB_FILES_DEL+=$(2)
-  ifeq ($(2),)
-    Py3Package/$(1)/filespec=
-  else
-    define Py3Package/$(1)/filespec
-      $(foreach lib_file,$(2),
-        +|$(lib_file)
-      )
-    endef
-  endif
-  Py3Package/$(1)/install?=:
-endef
-
 define Package/python3
 $(call Package/python3/Default)
   TITLE+= programming language (full standard library)
@@ -134,11 +105,14 @@ NATIVE_CONFIGURE_ARGS:= \
 	--disable-test-modules \
 	--with-lto
 
-NATIVE_EXTRA_ENV:= \
-	PYTHONSTRICTEXTENSIONBUILD=1 \
-	py_cv_module__tkinter=n/a \
-	py_cv_module_nis=n/a \
-	ac_cv_header_bluetooth_bluetooth_h=no
+NATIVE_EXTRA_ENV:=PYTHONSTRICTEXTENSIONBUILD=1
+
+# The base interpreter excludes the optional Tk GUI binding. Let configure
+# probe all headers and keep strict checking for every enabled extension.
+define Build/Configure
+	printf '%s\n' '*disabled*' '_tkinter' > $(PKG_BUILD_DIR)/Modules/Setup.local
+	$(call Build/Configure/Default)
+endef
 
 PKG_INSTALL:=1
 

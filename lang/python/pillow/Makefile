@@ -14,14 +14,15 @@ PYPI_NAME:=Pillow
 PYPI_SOURCE_NAME:=pillow
 PKG_HASH:=3b8182a766685eaa002637e28b4ec8d6b18819a0c71f579bf0dbaa5830297cce
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=HPND
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:python:pillow
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-pybind11
+NATIVE_DEV_DEPENDS:=python3-dev libfreetype-dev libjpeg-turbo-dev libtiff-dev zlib-dev libwebp-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -52,4 +53,3 @@ PYTHON3_PKG_BUILD_CONFIG_SETTINGS += \
 
 $(eval $(call Py3Package,python3-pillow))
 $(eval $(call BuildPackage,python3-pillow))
-$(eval $(call BuildPackage,python3-pillow-src))

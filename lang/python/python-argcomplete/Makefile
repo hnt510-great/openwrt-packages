@@ -23,7 +23,6 @@ include ../pypi.mk
 NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling python3-hatch-vcs python3-vcs-versioning
 
 include $(INCLUDE_DIR)/package.mk
-PYTHON3_PKG_BUILD_VARS += SETUPTOOLS_SCM_PRETEND_VERSION=$(PKG_VERSION)
 include ../python3-package.mk
 
 define Package/python3-argcomplete
@@ -42,4 +41,3 @@ endef
 
 $(eval $(call Py3Package,python3-argcomplete))
 $(eval $(call BuildPackage,python3-argcomplete))
-$(eval $(call BuildPackage,python3-argcomplete-src))

@@ -12,9 +12,10 @@ PKG_MAINTAINER:=Timothy Ace <openwrt@timothyace.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=python-cython/host python-poetry-core/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-cython python3-poetry-core python3-setuptools
+NATIVE_DEV_DEPENDS:=python3-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -24,7 +25,7 @@ define Package/python3-fnv-hash-fast
   SUBMENU:=Python
   TITLE:=A fast version of fnv1a
   URL:=https://github.com/bdraco/fnv-hash-fast
-  DEPENDS:=+libstdcpp +python3-light +python3-fnvhash
+  DEPENDS:=+libstdcpp +python3 +python3-fnvhash
 endef
 
 define Package/python3-fnv-hash-fast/description
@@ -35,4 +36,3 @@ endef
 
 $(eval $(call Py3Package,python3-fnv-hash-fast))
 $(eval $(call BuildPackage,python3-fnv-hash-fast))
-$(eval $(call BuildPackage,python3-fnv-hash-fast-src))

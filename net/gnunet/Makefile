@@ -18,7 +18,14 @@ PKG_FIXUP:=gettext-version
 PKG_INSTALL:=1
 
 # despite configure fails if sqlite3 isn't detected
-PKG_BUILD_DEPENDS:=sqlite3
+
+NATIVE_DEV_DEPENDS:=libsqlite3-dev libgcrypt-dev libgmp-dev libgpg-error-dev libidn2-dev \
+	libltdl-dev libsodium-dev libunistring-dev zlib-dev jansson-dev libcurl-gnutls-dev \
+	libmicrohttpd-ssl-dev libgnutls-dev PACKAGE_libgnutls-dane:libgnutls-dane-dev \
+	PACKAGE_gnunet-conversation:gst1-plugins-base-dev \
+	PACKAGE_gnunet-conversation:libpulse-dev PACKAGE_gnunet-conversation:libopus-dev \
+	PACKAGE_gnunet-conversation:libogg-dev PACKAGE_gnunet-fs:libextractor-dev \
+	PACKAGE_gnunet-rest:libjose-dev PACKAGE_gnunet-pgsql:libpq-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -30,7 +37,7 @@ MESON_ARGS += \
 	-Dexperimental=true
 
 # upstream now provides --with-pulse= but doesn't detect rpath
-TARGET_LDFLAGS+= -Wl,-rpath-link=$(STAGING_DIR)/usr/lib/pulseaudio
+NATIVE_EXTRA_LDFLAGS+= -Wl,-rpath-link=/usr/lib/pulseaudio
 
 define Package/gnunet/Default
   SECTION:=net
@@ -88,7 +95,7 @@ define BuildComponent
 	( if [ "$(LIB_$(1))" ]; then \
 		$(INSTALL_DIR) $$(1)/usr/lib && \
 		for lib in $(LIB_$(1)); do \
-			$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgnunet$$$$$$$$lib.so* $$(1)/usr/lib/ || exit 1; \
+			$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgnunet$$$$$$$$lib.so.* $$(1)/usr/lib/ || exit 1; \
 		done \
 	fi )
 
@@ -143,7 +150,7 @@ define Package/gnunet/install
 	    identity natauto natnew nse peerstore pils regexblock regex \
 	    scalarproduct set seti setu statistics transportapplication \
 	    transportcommunicator transportcore transportmonitor util; do \
-		$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgnunet$$$$lib.so* $(1)/usr/lib/ || exit 1; \
+		$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgnunet$$$$lib.so.* $(1)/usr/lib/ || exit 1; \
 	done )
 
 	( for plug in block_dht block_regex; do \
@@ -177,9 +184,16 @@ define Package/gnunet/install
 	$(INSTALL_BIN) ./files/gnunet-proto.sh $(1)/lib/netifd/proto/gnunet.sh
 endef
 
-define Build/InstallDev
+define Package/gnunet-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=gnunet development files
+  DEPENDS:=+gnunet +gnunet-fs
+endef
+
+define Package/gnunet-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/gnunet $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.{a,so}* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/gnunet/*.h $(1)/usr/include/gnunet
 endef
@@ -403,3 +417,4 @@ $(eval $(call BuildComponent,communicator-tcp,tng transport TCP communicator,y))
 $(eval $(call BuildComponent,communicator-udp,tng transport UDP communicator,y))
 $(eval $(call BuildComponent,utils,administration utilities,))
 $(eval $(call BuildComponent,vpn,vpn components,y))
+$(eval $(call BuildPackage,gnunet-dev))

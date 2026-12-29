@@ -21,6 +21,8 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES=LICENSE
 
+NATIVE_DEV_DEPENDS:=libcurl-dev libyang-dev libnetconf2-dev libsysrepo-dev libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 

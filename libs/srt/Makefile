@@ -31,6 +31,8 @@ PKG_CONFIG_DEPENDS:= \
   CONFIG_SRT_MONOTONIC_CLOCK \
   CONFIG_SRT_BONDING
 
+NATIVE_DEV_DEPENDS += SRT_OPENSSL:libopenssl-dev SRT_MBEDTLS:libmbedtls-dev SRT_GNUTLS:libgnutls-dev SRT_GNUTLS:libnettle-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -38,7 +40,7 @@ define Package/srt
   SECTION:=libs
   CATEGORY:=Libraries
   DEPENDS:=+libstdcpp $(ATOMIC64_DEPENDS)
-  DEPENDS += +SRT_OPENSSL:libopenssl +SRT_MBEDTLS:libmbedtls +SRT_GNUTLS:libgnutls
+  DEPENDS += +SRT_OPENSSL:libopenssl +SRT_MBEDTLS:libmbedtls +SRT_GNUTLS:libgnutls +SRT_GNUTLS:libnettle
   TITLE:=secure reliable transport
   URL:=https://github.com/Haivision/srt
   MENU:=1
@@ -53,7 +55,7 @@ define Package/srt/config
   source "$(SOURCE)/Config.in"
 endef
 
-TARGET_LDFLAGS += -Wl,--gc-sections
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections
 
 CMAKE_OPTIONS += \
 	-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
@@ -77,3 +79,23 @@ define Package/srt/install
 endef
 
 $(eval $(call BuildPackage,srt))
+
+define Package/srt-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for srt
+  DEPENDS:=+srt +SRT_OPENSSL:libopenssl-dev +SRT_MBEDTLS:libmbedtls-dev +SRT_GNUTLS:libgnutls-dev +SRT_GNUTLS:libnettle-dev
+endef
+
+define Package/srt-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/srt $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsrt.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/srt.pc $(1)/usr/lib/pkgconfig/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/haisrt.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,srt-dev))

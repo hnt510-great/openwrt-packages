@@ -31,7 +31,11 @@ PKG_INSTALL:=1
 # PKG_SSP:=0
 # PKG_RELRO:=0
 
+NATIVE_DEV_DEPENDS:=confuse-dev
+
 include $(INCLUDE_DIR)/package.mk
+
+PKG_CONFIG_DEPENDS+=CONFIG_IPV6
 
 define Package/mini_snmpd
   SECTION:=net
@@ -62,7 +66,7 @@ define Package/mini_snmpd-52
   CONFLICTS:=
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	$(if $(CONFIG_IPV6),,--disable-ipv6) \
 	--with-config --enable-ethtool
 
@@ -71,7 +75,7 @@ CONFIGURE_ARGS+= \
 #	--disable-demo - Upstream Github Issue #4 Fixed 20160707
 
 ifneq ($(BUILD_VARIANT),default)
-	CONFIGURE_ARGS += --with-interfaces=$(BUILD_VARIANT)
+	NATIVE_CONFIGURE_ARGS += --with-interfaces=$(BUILD_VARIANT)
 endif
 
 define Package/mini_snmpd/install

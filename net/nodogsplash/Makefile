@@ -20,6 +20,8 @@ PKG_LICENSE_FILES:=COPYING
 PKG_FIXUP:=autoreconf
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libmicrohttpd-no-ssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/nodogsplash

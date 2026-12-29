@@ -26,6 +26,10 @@ PKG_CPE_ID:=cpe:/a:imagemagick:imagemagick
 PKG_BUILD_FLAGS:=no-mips16 lto
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += libltdl-dev zlib-dev libfreetype-dev libpng-dev libjpeg-turbo-dev libtiff-dev \
+	PACKAGE_libzip-gnutls:libzip-gnutls-dev PACKAGE_libzip-openssl:libzip-openssl-dev \
+	PACKAGE_libzip-mbedtls:libzip-mbedtls-dev PACKAGE_libzip-nossl:libzip-nossl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/imagemagick/Default
@@ -65,7 +69,7 @@ define Package/imagemagick/conffiles
 /etc/ImageMagick-7/type.xml
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-cipher \
 	--disable-docs \
 	--disable-hdri \
@@ -95,31 +99,7 @@ CONFIGURE_ARGS += \
 	--without-zstd
 
 ## Avoid linking with libstdcpp
-TARGET_LDFLAGS+= -Wl,--as-needed
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/include/* \
-		$(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/*.so* \
-		$(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/* \
-		$(1)/usr/lib/pkgconfig/
-
-	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) \
-		$(PKG_INSTALL_DIR)/usr/bin/*-config \
-		$(1)/usr/bin/
-	$(SED) 's|prefix=/usr|prefix=$(STAGING_DIR)/usr|' \
-		$(1)/usr/bin/*-config
-endef
+NATIVE_EXTRA_LDFLAGS+= -Wl,--as-needed
 
 IMlibdir:=usr/lib/ImageMagick-$(_PKGVER)
 define Package/imagemagick/install
@@ -132,3 +112,24 @@ define Package/imagemagick/install
 endef
 
 $(eval $(call BuildPackage,imagemagick))
+
+define Package/imagemagick-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for imagemagick
+  DEPENDS:=+imagemagick
+endef
+
+define Package/imagemagick-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/ImageMagick-* $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(CP) $(PKG_INSTALL_DIR)/usr/bin/*-config $(1)/usr/bin/
+endef
+
+$(eval $(call BuildPackage,imagemagick-dev))

@@ -20,6 +20,8 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -30,7 +32,7 @@ define Package/python3-flask-httpauth
   TITLE:=HTTP authentication for Flask routes
   URL:=https://github.com/miguelgrinberg/flask-httpauth
   DEPENDS:= \
-	+python3-light \
+	+python3 \
 	+python3-flask
 endef
 
@@ -41,4 +43,3 @@ endef
 
 $(eval $(call Py3Package,python3-flask-httpauth))
 $(eval $(call BuildPackage,python3-flask-httpauth))
-$(eval $(call BuildPackage,python3-flask-httpauth-src))

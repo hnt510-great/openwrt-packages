@@ -22,20 +22,7 @@ PKG_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
 
-# quickjs uses the same flags both for host and target compiler, so we need
-# to separate these and build host and target parts separately.
-HOST_MAKE_FLAGS := \
-	$(MAKE_FLAGS) \
-	CC="$(HOSTCC_NOCACHE)" \
-	CFLAGS="$(HOST_CFLAGS) -D_GNU_SOURCE -DCONFIG_VERSION=\\\"$(PKG_SRC_VERSION)\\\"" \
-	CROSS_PREFIX="$(TARGET_CROSS)"
-
-TARGET_MAKE_FLAGS := \
-	$(MAKE_FLAGS) \
-	CC="$(TARGET_CC)" \
-	CFLAGS_OPT="$(TARGET_CFLAGS) -D_GNU_SOURCE -DCONFIG_VERSION=\\\"$(PKG_SRC_VERSION)\\\"" \
-	EXTRA_LIBS="-latomic" \
-	QJSC=./host-qjsc
+NATIVE_MAKE_FLAGS+=EXTRA_LIBS=-latomic
 
 define Package/quickjs
   SECTION:=lang
@@ -52,9 +39,7 @@ define Package/quickjs/description
 endef
 
 define Build/Compile
-	$(INSTALL_DIR) $(PKG_BUILD_DIR)/.obj
-	$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR) $(HOST_MAKE_FLAGS) host-qjsc
-	$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR) $(TARGET_MAKE_FLAGS) qjs
+	$(call Build/Compile/Default,qjs)
 endef
 
 define Package/quickjs/install

@@ -43,9 +43,7 @@ define Package/htpdate/conffiles
 endef
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		$(TARGET_CONFIGURE_OPTS) \
-		CFLAGS="$(TARGET_CFLAGS)"
+	$(NATIVE_PKG_RUN) --script 'exec make -j$(NATIVE_PKG_JOBS) CFLAGS="$$$$CFLAGS"'
 endef
 
 define Package/htpdate/install

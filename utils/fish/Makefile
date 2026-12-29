@@ -21,15 +21,17 @@ PKG_LICENSE:=GPL-2.0-only
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:fishshell:fish
 
-PKG_BUILD_DEPENDS:=pcre2
 PKG_BUILD_PARALLEL:=1
+
+NATIVE_DEV_DEPENDS:=libpcre2-dev libncurses-dev
+NATIVE_TOOL_DEPENDS:=rust cargo rust-std clang
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/rust-values.mk
 include $(INCLUDE_DIR)/cmake.mk
 
 # Disable static linking for pcre2-sys
-export PCRE2_SYS_STATIC=0
+NATIVE_EXTRA_ENV += PCRE2_SYS_STATIC=0
 
 define Package/fish
   SECTION:=utils

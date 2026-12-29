@@ -12,6 +12,8 @@ PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=COPYING
 
+NATIVE_DEV_DEPENDS += glib2-dev libevdev-dev libgudev-dev hidapi-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -38,18 +40,28 @@ MESON_ARGS += \
 	-Dvapi=false \
 	-Dgudev=enabled
 
-define Build/InstallDev
+define Package/libmanette/install
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so.* $(1)/usr/lib
+endef
+
+$(eval $(call BuildPackage,libmanette))
+
+define Package/libmanette-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libmanette
+  DEPENDS:=+libmanette +glib2-dev +libevdev-dev +libgudev-dev +hidapi-dev
+endef
+
+define Package/libmanette-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/libmanette
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/libmanette/*.h $(1)/usr/include/libmanette
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.{a,so*} $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so $(1)/usr/lib
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig
 endef
 
-define Package/libmanette/install
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib
-endef
-
-$(eval $(call BuildPackage,libmanette))
+$(eval $(call BuildPackage,libmanette-dev))

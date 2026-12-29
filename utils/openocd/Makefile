@@ -27,6 +27,9 @@ PKG_BUILD_PARALLEL:=1
 
 PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_openocd_with_usb
 
+NATIVE_DEV_DEPENDS:=libusb-1.0-dev libftdi1-dev hidapi-dev libgpiod-dev libjaylink-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool perl
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -60,29 +63,27 @@ the GNU GDB program (and the others who talk GDB protocol, e.g. IDA
 Pro).
 endef
 
-define Build/Prepare
-	$(call Build/Prepare/Default)
-	-$(RM) $(PKG_BUILD_DIR)/guess-rev.sh
-	-$(RM) $(PKG_BUILD_DIR)/jimtcl/configure.ac
-endef
-
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--prefix="/usr" \
 	--disable-werror \
-	MAKEINFO=true \
+	--disable-internal-libjaylink \
 	--enable-dummy \
 	--enable-sysfsgpio \
 	--enable-linuxgpiod
 
 ifeq ($(CONFIG_TARGET_bcm27xx),y)
-	CONFIGURE_ARGS += --enable-bcm2835gpio
+	NATIVE_CONFIGURE_ARGS += --enable-bcm2835gpio
 endif
 
-TARGET_CFLAGS += -DRELSTR=\\\"-$(PKG_VERSION)-$(PKG_RELEASE)-OpenWrt\\\"
-
+# Upstream links the bundled libjim.a into src/openocd. The APK ships that
+# binary and the Tcl scripts installed by install-data-hook.
 define Build/Compile
-        +$(MAKE_VARS) \
-        $(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR)/$(MAKE_PATH)
+	$(call Build/Compile/Default,-C jimtcl)
+	$(call Build/Compile/Default,src/openocd)
+endef
+
+define Build/Install
+	$(call Build/Install/Default,install-binPROGRAMS install-data-hook)
 endef
 
 define Package/openocd/install

@@ -23,9 +23,11 @@ PKG_CPE_ID:=cpe:/a:nongnu:oath_toolkit
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libpam-dev
+
 include $(INCLUDE_DIR)/package.mk
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-xmltest \
 	--disable-pskc
 
@@ -63,16 +65,9 @@ Package/oath-pam/description = $(Package/liboath/description)
 
 Package/oath-toolkit/description = $(Package/liboath/description)
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/liboath
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/* $(1)/usr/lib/
-endef
-
 define Package/liboath/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liboath.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liboath.so.* $(1)/usr/lib/
 endef
 
 define Package/oath-pam/install
@@ -88,3 +83,22 @@ endef
 $(eval $(call BuildPackage,liboath))
 $(eval $(call BuildPackage,oath-pam))
 $(eval $(call BuildPackage,oath-toolkit))
+
+define Package/liboath-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for liboath
+  DEPENDS:=+liboath
+endef
+
+define Package/liboath-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/liboath $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liboath.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/liboath.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,liboath-dev))

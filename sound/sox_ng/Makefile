@@ -19,6 +19,9 @@ PKG_CPE_ID:=cpe:/a:sound_exchange_project:sound_exchange
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=lame-lib-dev libmad-dev libid3tag-dev libmagic-dev libogg-dev libvorbis-dev \
+	alsa-lib-dev libflac-dev libopus-dev libopusfile-dev libwavpack-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/sox_ng
@@ -39,7 +42,7 @@ define Package/sox_ng/description
   several unix-style platforms.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 		--without-oss \
 		--without-ao \
 		--with-alsa \
@@ -55,13 +58,21 @@ CONFIGURE_ARGS += \
 		--with-id3tag \
 		--disable-openmp
 
-TARGET_CFLAGS += -I$(STAGING_DIR)/usr/include/opus
+NATIVE_EXTRA_CFLAGS += -I/usr/include/opus
 
-define Build/InstallDev
+define Package/sox_ng-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=sox_ng development files
+  DEPENDS:=+sox_ng
+endef
+
+define Package/sox_ng-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/sox_ng.h $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsox_ng.{a,so*,la} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsox_ng.so $(1)/usr/lib/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/* $(1)/usr/lib/pkgconfig/
 endef
 
@@ -71,7 +82,8 @@ define Package/sox_ng/install
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/sox_ng $(1)/usr/bin/
 	# Copy links
 	$(CP) $(PKG_INSTALL_DIR)/usr/bin/{play_ng,rec_ng,soxi_ng} $(1)/usr/bin/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsox_ng.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsox_ng.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,sox_ng))
+$(eval $(call BuildPackage,sox_ng-dev))

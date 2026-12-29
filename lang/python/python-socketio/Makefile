@@ -19,9 +19,9 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -32,12 +32,9 @@ define Package/python3-socketio
   TITLE:=Socket.IO server and client
   URL:=https://github.com/miguelgrinberg/python-socketio
   DEPENDS:= \
-	+python3-light \
+	+python3 \
 	+python3-bidict \
-	+python3-engineio \
-	+python3-asyncio \
-	+python3-logging \
-	+python3-uuid
+	+python3-engineio
 endef
 
 define Package/python3-socketio/description
@@ -46,4 +43,3 @@ endef
 
 $(eval $(call Py3Package,python3-socketio))
 $(eval $(call BuildPackage,python3-socketio))
-$(eval $(call BuildPackage,python3-socketio-src))

@@ -24,6 +24,8 @@ CMAKE_INSTALL:=1
 CMAKE_BINARY_SUBDIR:=build
 PKG_BUILD_FLAGS:=no-mips16
 
+NATIVE_DEV_DEPENDS += libmbedtls-dev zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -41,9 +43,6 @@ define Package/libssh/description
 endef
 
 CMAKE_OPTIONS += \
-	-DHAVE_STRTOULL=1 \
-	-DHAVE_GETADDRINFO=1 \
-	-DHAVE_TERMIOS_H=1 \
 	-DWITH_EXAMPLES:BOOL=OFF \
 	-DWITH_GCRYPT:BOOL=OFF \
 	-DWITH_MBEDTLS:BOOL=ON \
@@ -52,24 +51,32 @@ CMAKE_OPTIONS += \
 	-DWITH_NACL:BOOL=OFF \
 	-DWITH_PCAP:BOOL=OFF \
 	-DWITH_SERVER:BOOL=ON \
-	-DWITH_SFTP:BOOL=ON \
-	-UWITH_STACK_CLASH_PROTECTION \
-	-DWITH_STACK_CLASH_PROTECTION=0 \
-	-UWITH_STACK_PROTECTOR \
-	-DWITH_STACK_PROTECTOR=0 \
-	-UWITH_STACK_PROTECTOR_STRONG \
-	-DWITH_STACK_PROTECTOR_STRONG=0 \
-	-DHAVE_WORDS_BIGENDIAN=$(if $(CONFIG_BIG_ENDIAN),1,0)
-
-define Build/InstallDev
-	$(call Build/InstallDev/cmake,$(1))
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/libssh.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/libssh.pc
-endef
+	-DWITH_SFTP:BOOL=ON
 
 define Package/libssh/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libssh* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libssh.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libssh))
+
+define Package/libssh-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libssh
+  DEPENDS:=+libssh +libmbedtls-dev +zlib-dev
+endef
+
+define Package/libssh-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libssh $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libssh.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libssh.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/libssh $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,libssh-dev))

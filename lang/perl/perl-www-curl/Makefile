@@ -24,17 +24,19 @@ PKG_BUILD_DIR:=$(BUILD_DIR)/perl/WWW-Curl-$(PKG_VERSION)
 include $(INCLUDE_DIR)/package.mk
 include ../perlmod.mk
 
+NATIVE_DEV_DEPENDS+=perl-dev libcurl-dev
+
 define Package/perl-www-curl
   SUBMENU:=Perl
   SECTION:=lang
   CATEGORY:=Languages
   TITLE:=Perl bindings to libcurl
   URL:=https://metacpan.org/dist/WWW-Curl/
-  DEPENDS:=perl +libcurl +perlbase-essential +perlbase-xsloader
+  DEPENDS:=perl +libcurl
 endef
 
 define Build/Configure
-	$(call perlmod/Configure,$(STAGING_DIR)/usr/include,)
+	$(call perlmod/Configure,,)
 endef
 
 define Build/Compile
@@ -44,6 +46,5 @@ endef
 define Package/perl-www-curl/install
 	$(call perlmod/Install,$(1),WWW/Curl WWW/Curl.pm auto/WWW/Curl)
 endef
-
 
 $(eval $(call BuildPackage,perl-www-curl))

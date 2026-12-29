@@ -74,22 +74,6 @@ define BuildSubPackage
   $$(eval $$(call BuildPackage,$(1)))
 endef
 
-TARGET_LDFLAGS += -Wl,--gc-sections
-
-CONFIGURE_ARGS += \
-	$(if $(CONFIG_SMALL_FLASH),--enable-small) \
-	--enable-assume-ram=4 \
-	--disable-assembler \
-	--disable-debug \
-	--disable-doc \
-	--disable-rpath \
-	--disable-symbol-versions \
-	--disable-werror \
-	--with-pic
-
-CONFIGURE_VARS += \
-	gl_cv_posix_shell=/bin/sh
-
 define Package/xz-utils/install
 	true
 endef
@@ -110,6 +94,7 @@ $(call Package/xz/Default)
 endef
 
 NATIVE_CONFIGURE_ARGS += \
+	$(if $(CONFIG_SMALL_FLASH),--enable-small) \
 	--enable-threads=posix \
 	--disable-debug \
 	--disable-doc \

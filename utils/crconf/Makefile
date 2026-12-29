@@ -23,6 +23,8 @@ PKG_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
 
+NATIVE_EXTRA_CPPFLAGS += -I/work/src/include
+
 define Package/crconf
   SECTION:=utils
   CATEGORY:=Utilities
@@ -37,8 +39,6 @@ define Package/crconf/description
   Example: https://wiki.strongswan.org/projects/strongswan/wiki/Pcrypt
   Most interesting stuff you can find on https://wiki.strongswan.org
 endef
-
-MAKE_FLAGS += CFLAGS="$(TARGET_CFLAGS) -I../include"
 
 define Package/crconf/install
 	$(INSTALL_DIR) $(1)/sbin

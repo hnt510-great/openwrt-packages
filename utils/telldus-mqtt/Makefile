@@ -17,6 +17,9 @@ PKG_MAINTAINER:=Peter Liedholm <PeterFromSwe884@gmail.com>
 PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS:=telldus-core-dev PACKAGE_libmosquitto-nossl:libmosquitto-nossl-dev \
+	!PACKAGE_libmosquitto-nossl:libmosquitto-ssl-dev cJSON-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 

@@ -21,6 +21,10 @@ PKG_CPE_ID:=cpe:/a:ulfius_project:ulfius
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)-$(BUILD_VARIANT)/ulfius-$(PKG_VERSION)
 CMAKE_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += liborcania-dev libcurl-dev
+NATIVE_DEV_DEPENDS/gnutls += libmicrohttpd-ssl-dev libgnutls-dev zlib-dev
+NATIVE_DEV_DEPENDS/nossl += libmicrohttpd-no-ssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -36,7 +40,7 @@ define Package/libulfius-nossl
 $(call Package/libulfius/default)
   VARIANT:=nossl
   DEFAULT_VARIANT:=1
-  DEPENDS:=+libmicrohttpd +libcurl +liborcania
+  DEPENDS:=+libmicrohttpd-no-ssl +libcurl +liborcania
   PROVIDES:=libulfius
 endef
 
@@ -44,7 +48,7 @@ define Package/libulfius-gnutls
 $(call Package/libulfius/default)
   TITLE+= with SSL support
   VARIANT:=gnutls
-  DEPENDS:=+libmicrohttpd +libcurl +liborcania +libgnutls +zlib
+  DEPENDS:=+libmicrohttpd-ssl +libcurl +liborcania +libgnutls +zlib
   PROVIDES:=libulfius
 endef
 
@@ -64,7 +68,7 @@ endif
 
 define Package/libulfius/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libulfius.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libulfius.so.* $(1)/usr/lib/
 endef
 
 Package/libulfius-nossl/install = $(Package/libulfius/install)
@@ -72,3 +76,39 @@ Package/libulfius-gnutls/install = $(Package/libulfius/install)
 
 $(eval $(call BuildPackage,libulfius-gnutls))
 $(eval $(call BuildPackage,libulfius-nossl))
+
+define Package/libulfius-nossl-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libulfius (nossl)
+  VARIANT:=nossl
+  DEFAULT_VARIANT:=1
+  DEPENDS:=+libulfius-nossl +libmicrohttpd-no-ssl-dev +liborcania-dev +libcurl-dev
+  CONFLICTS:=libulfius-gnutls-dev
+endef
+
+define Package/libulfius-gnutls-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libulfius (gnutls)
+  VARIANT:=gnutls
+  DEPENDS:=+libulfius-gnutls +libmicrohttpd-ssl-dev +liborcania-dev +libcurl-dev +libgnutls-dev +zlib-dev
+  CONFLICTS:=libulfius-nossl-dev
+endef
+
+define Package/libulfius/install-dev
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libulfius.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libulfius.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/Ulfius $(1)/usr/lib/cmake/
+endef
+
+Package/libulfius-nossl-dev/install = $(Package/libulfius/install-dev)
+Package/libulfius-gnutls-dev/install = $(Package/libulfius/install-dev)
+
+$(eval $(call BuildPackage,libulfius-nossl-dev))
+$(eval $(call BuildPackage,libulfius-gnutls-dev))

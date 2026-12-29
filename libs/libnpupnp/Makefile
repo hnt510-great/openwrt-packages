@@ -12,7 +12,7 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 
-PKG_BUILD_DEPENDS:=libmicrohttpd
+NATIVE_DEV_DEPENDS += libexpat-dev libcurl-dev PACKAGE_libmicrohttpd-ssl:libmicrohttpd-ssl-dev !PACKAGE_libmicrohttpd-ssl:libmicrohttpd-no-ssl-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -31,17 +31,8 @@ venerable pupnp (https://github.com/pupnp/pupnp), based on its 1.6.x
 branch (around 1.6.25).
 endef
 
-MESON_OPTIONS += \
+MESON_ARGS += \
 	-Db_lto=true
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/npupnp
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/npupnp/* $(1)/usr/include/npupnp/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnpupnp.{a,so*} $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libnpupnp.pc $(1)/usr/lib/pkgconfig/
-endef
 
 define Package/libnpupnp/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -49,3 +40,22 @@ define Package/libnpupnp/install
 endef
 
 $(eval $(call BuildPackage,libnpupnp))
+
+define Package/libnpupnp-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libnpupnp
+  DEPENDS:=+libnpupnp +libexpat-dev +libcurl-dev
+endef
+
+define Package/libnpupnp-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/npupnp $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnpupnp.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libnpupnp.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libnpupnp-dev))

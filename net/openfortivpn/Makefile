@@ -25,6 +25,8 @@ PKG_INSTALL:=1
 
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/openfortivpn
@@ -42,14 +44,14 @@ define Package/openfortivpn/description
   It is compatible with Fortinet VPNs.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-proc \
 	--with-rt_dst="yes" \
 	--disable-resolvconf \
 	--with-resolvconf=DISABLED \
 	--with-pppd="/usr/sbin/pppd"
 
-TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections,--as-needed
 
 define Package/openfortivpn/install
 	$(INSTALL_DIR) \

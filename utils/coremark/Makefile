@@ -61,19 +61,17 @@ define Package/coremark/config
 endef
 
 ifeq ($(CONFIG_COREMARK_OPTIMIZE_O3),y)
-	TARGET_CFLAGS := $(filter-out -O%,$(TARGET_CFLAGS)) -O3
+  NATIVE_EXTRA_CFLAGS += -O3
 endif
-
 ifeq ($(CONFIG_COREMARK_ENABLE_MULTITHREADING),y)
-	EXTRA_CFLAGS := -DMULTITHREAD=$(CONFIG_COREMARK_NUMBER_OF_THREADS) -DUSE_PTHREAD
+  NATIVE_EXTRA_CFLAGS += -DMULTITHREAD=$(CONFIG_COREMARK_NUMBER_OF_THREADS) -DUSE_PTHREAD
 endif
 
 define Build/Compile
 	$(SED) 's|EXE = .exe|EXE =|' $(PKG_BUILD_DIR)/posix/core_portme.mak
 	mkdir -p $(PKG_BUILD_DIR)/$(ARCH)
 	$(CP) $(PKG_BUILD_DIR)/linux/* $(PKG_BUILD_DIR)/$(ARCH)/
-	$(MAKE) -C $(PKG_BUILD_DIR) PORT_DIR=$(ARCH) $(MAKE_FLAGS) \
-		PORT_CFLAGS="$(TARGET_CFLAGS)" XCFLAGS="$(EXTRA_CFLAGS)" compile
+	$(NATIVE_PKG_RUN) --script 'make PORT_DIR=$(ARCH) PORT_CFLAGS="$$$${CPPFLAGS-} $$$${CFLAGS-}" compile'
 endef
 
 define Package/coremark/install

@@ -48,35 +48,19 @@ define Package/sx1302_hal-utils/description
   Utilities for SX1302/SX1303 Hardware Abstraction Layer
 endef
 
-CFLAGS = $(TARGET_CFLAGS)
-
+# Use the upstream target graph so libtools and libloragw finish before
+# the requested utilities. Each subdirectory supplies its include paths.
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR)/libtools \
-		CROSS_COMPILE="$(TARGET_CROSS)" \
-		ARCH="$(ARCH)"
-
-	$(MAKE) -C $(PKG_BUILD_DIR)/libloragw \
-		CROSS_COMPILE="$(TARGET_CROSS)" \
-		ARCH="$(ARCH)"
-
-	$(MAKE) -C $(PKG_BUILD_DIR)/util_boot \
-		CROSS_COMPILE="$(TARGET_CROSS)" \
-		ARCH="$(ARCH)"
-
-	$(MAKE) -C $(PKG_BUILD_DIR)/util_chip_id \
-		CROSS_COMPILE="$(TARGET_CROSS)" \
-		ARCH="$(ARCH)"
-
-	$(MAKE) -C $(PKG_BUILD_DIR)/util_net_downlink \
-		CROSS_COMPILE="$(TARGET_CROSS)" \
-		ARCH="$(ARCH)"
-
-	$(MAKE) -C $(PKG_BUILD_DIR)/util_spectral_scan \
-		CROSS_COMPILE="$(TARGET_CROSS)" \
-		ARCH="$(ARCH)"
+	$(call Build/Compile/Default,libloragw util_boot util_chip_id util_net_downlink util_spectral_scan)
 endef
 
-define Build/InstallDev
+define Package/sx1302_hal-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=SX1302/SX1303 hardware abstraction headers and static libraries
+endef
+
+define Package/sx1302_hal-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_BUILD_DIR)/libtools/inc/tinymt32.h $(1)/usr/include
 
@@ -107,3 +91,5 @@ endef
 
 $(eval $(call BuildPackage,sx1302_hal-tests))
 $(eval $(call BuildPackage,sx1302_hal-utils))
+
+$(eval $(call BuildPackage,sx1302_hal-dev))

@@ -23,7 +23,9 @@ PKG_CPE_ID:=cpe:/a:rng-tools_project:rng-tools
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=!USE_GLIBC:argp-standalone
+
+NATIVE_DEV_DEPENDS:=libopenssl-dev libcap-dev libcurl-dev jansson-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -42,31 +44,16 @@ define Package/rng-tools/description
   to use a hardware source like /dev/hwrng if present
 endef
 
-TARGET_CFLAGS += -fno-stack-protector -fomit-frame-pointer
-TARGET_LDFLAGS += -Wl,-z,norelro
-
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-nistbeacon \
 	--without-pkcs11 \
 	--without-rtlsdr \
 	--disable-werror \
 	--disable-debug
 
-ifndef CONFIG_USE_GLIBC
-	CONFIGURE_VARS += LIBS="-largp"
-endif
-
 define Build/Prepare
 	$(call Build/Prepare/Default)
 	(cd $(PKG_BUILD_DIR); ln -s README.md README)
-endef
-
-define Build/Compile
-	$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR) \
-		DESTDIR="$(PKG_INSTALL_DIR)" \
-		CFLAGS="$(TARGET_CFLAGS)" \
-		LDFLAGS="$(TARGET_LDFLAGS)" \
-		MALLOC_CHECK_=0
 endef
 
 define Package/rng-tools/install

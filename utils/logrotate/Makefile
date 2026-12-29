@@ -20,6 +20,8 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:logrotate_project:logrotate
 
+NATIVE_DEV_DEPENDS:=libpopt-dev LOGROTATE_ACL:libacl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/logrotate
@@ -52,16 +54,12 @@ define Package/logrotate/conffiles
 /etc/logrotate.d/
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	$(if $(CONFIG_LOGROTATE_ACL),--with,--without)-acl \
 	--without-selinux
 
 define Build/Compile
-	$(call Build/Compile/Default, \
-		RPM_OPT_FLAGS:="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS)" \
-		LDFLAGS="$(TARGET_LDFLAGS)" \
-		logrotate \
-	)
+	$(call Build/Compile/Default,logrotate)
 endef
 
 define Package/logrotate/install

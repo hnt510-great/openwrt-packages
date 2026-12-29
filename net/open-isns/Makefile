@@ -20,6 +20,8 @@ PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 PKG_BUILD_FLAGS:=lto
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/open-isns
@@ -34,22 +36,30 @@ define Package/open-isns/description
 This is a partial implementation of iSNS, according to RFC4171.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
     --enable-shared
 
-TARGET_CFLAGS += $(FPIC)
-TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed
+NATIVE_EXTRA_CFLAGS += -fPIC
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections,--as-needed
 
-define Build/InstallDev
+define Package/open-isns-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=open-isns development files
+  DEPENDS:=+open-isns
+endef
+
+define Package/open-isns-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/libisns
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/include/libisns/* $(1)/usr/include/libisns/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/libisns.so* $(1)/usr/lib/
+	$(CP) $(PKG_BUILD_DIR)/libisns.so $(1)/usr/lib/
 endef
 
 define Package/open-isns/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/libisns.so* $(1)/usr/lib/
+	$(CP) $(PKG_BUILD_DIR)/libisns.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,open-isns))
+$(eval $(call BuildPackage,open-isns-dev))

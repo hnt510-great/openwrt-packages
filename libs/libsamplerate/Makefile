@@ -23,6 +23,8 @@ PKG_CPE_ID:=cpe:/a:libsamplerate_project:libsamplerate
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += libsndfile-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libsamplerate
@@ -38,15 +40,10 @@ define Package/libsamplerate/description
  Converter for audio.
 endef
 
-TARGET_CFLAGS += $(FPIC)
+NATIVE_EXTRA_CFLAGS += $(FPIC)
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-fftw \
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)
-	$(CP) $(PKG_INSTALL_DIR)/* $(1)/
-endef
 
 define Package/libsamplerate/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -54,3 +51,22 @@ define Package/libsamplerate/install
 endef
 
 $(eval $(call BuildPackage,libsamplerate))
+
+define Package/libsamplerate-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libsamplerate
+  DEPENDS:=+libsamplerate
+endef
+
+define Package/libsamplerate-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/samplerate.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsamplerate.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/samplerate.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libsamplerate-dev))

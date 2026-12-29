@@ -18,9 +18,7 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:fail2ban:fail2ban
 
-PKG_BUILD_DEPENDS:= \
-	python3/host \
-	python-setuptools/host
+NATIVE_TOOL_DEPENDS += python3 python3-setuptools python3-build python3-installer python3-wheel
 
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/python/python3-package.mk
@@ -32,11 +30,7 @@ define Package/fail2ban
   URL:=https://www.fail2ban.org/
   DEPENDS:= \
   +nftables \
-  +python3-light \
-  +python3-ctypes \
-  +python3-logging \
-  +python3-sqlite3 \
-  +python3-urllib
+  +python3
 endef
 
 define Package/fail2ban/description
@@ -83,4 +77,3 @@ endef
 
 $(eval $(call Py3Package,fail2ban))
 $(eval $(call BuildPackage,fail2ban))
-$(eval $(call BuildPackage,fail2ban-src))

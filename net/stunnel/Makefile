@@ -29,7 +29,11 @@ PKG_FIXUP:=patch-libtool
 PKG_INSTALL:=1
 PKG_BUILD_FLAGS:=no-mips16
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
+
+PKG_CONFIG_DEPENDS+=CONFIG_IPV6
 
 define Package/stunnel
   SECTION:=net
@@ -52,24 +56,19 @@ define Package/stunnel/conffiles
 /etc/config/stunnel
 endef
 
-
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--with-random=/dev/urandom \
 	--with-threads=pthread \
-	--with-ssl=$(STAGING_DIR)/usr \
+	--with-ssl=/usr \
 	--disable-libwrap \
 	--disable-systemd
 
-ifeq ($(CONFIG_IPV6),n)
-CONFIGURE_ARGS+= \
+ifneq ($(CONFIG_IPV6),y)
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-ipv6
 endif
 
-define Build/Compile
-	mkdir -p $(PKG_INSTALL_DIR)/etc/stunnel
-	echo '#dummy' > $(PKG_INSTALL_DIR)/etc/stunnel/stunnel.pem
-	$(call Build/Compile/Default)
-endef
+NATIVE_MAKE_INSTALL_FLAGS:=-C src
 
 define Package/stunnel/install
 	$(INSTALL_DIR) $(1)/usr/bin

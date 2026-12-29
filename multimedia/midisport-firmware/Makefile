@@ -41,11 +41,9 @@ MidiSport 2x4.)
 endef
 
 define Build/Configure
-	true
 endef
 
 define Build/Compile
-	true
 endef
 
 define Package/midisport-firmware/install

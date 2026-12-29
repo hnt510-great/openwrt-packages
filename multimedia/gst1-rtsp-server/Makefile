@@ -20,6 +20,9 @@ PKG_LICENSE_FILES:=COPYING COPYING.LIB
 
 GST_VERSION:=1.0
 
+NATIVE_DEV_DEPENDS:=gst1-plugins-base-dev
+NATIVE_TOOL_DEPENDS:=gettext-tools
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -83,12 +86,20 @@ MESON_ARGS += \
 	-Dglib_assert=false \
 	-Dglib_checks=false
 
-define Build/InstallDev
+define Package/libgst1rtspserver-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=libgst1rtspserver development files
+  DEPENDS:=+libgst1rtspserver +gst1-plugins-base-dev
+endef
+
+define Package/libgst1rtspserver-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/gstreamer-$(GST_VERSION)
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/gstreamer-$(GST_VERSION)/gst \
 		$(1)/usr/include/gstreamer-$(GST_VERSION)/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgstrtspserver-$(GST_VERSION).so* \
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgstrtspserver-$(GST_VERSION).so \
 		$(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/gstreamer-rtsp-server-$(GST_VERSION).pc \
@@ -121,5 +132,6 @@ define Package/gst1-rtsp-launch/install
 endef
 
 $(eval $(call BuildPackage,libgst1rtspserver))
+$(eval $(call BuildPackage,libgst1rtspserver-dev))
 $(eval $(call BuildPackage,gst1-mod-rtspclientsink))
 $(eval $(call BuildPackage,gst1-rtsp-launch))

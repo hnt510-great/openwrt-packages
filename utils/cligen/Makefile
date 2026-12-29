@@ -21,6 +21,9 @@ PKG_LICENSE_FILES:=LICENSE.md
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libxml2-dev
+NATIVE_TOOL_DEPENDS:=flex bison
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/cligen
@@ -36,26 +39,28 @@ define Package/cligen/description
   handled at run-time.
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--exec-prefix=/usr
 
-CONFIGURE_ARGS:=$(filter-out --disable-dependency-tracking,$(CONFIGURE_ARGS))
+define Package/cligen-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=cligen development files
+  DEPENDS:=+cligen +libxml2-dev
+endef
 
-INSTALLFLAGS:=-s --strip-program=$(TARGET_CROSS)strip
-
-CONFIGURE_VARS+= \
-	INSTALLFLAGS="$(INSTALLFLAGS)"
-
-define Build/InstallDev
+define Package/cligen-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/cligen $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcligen.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcligen*.so $(1)/usr/lib/
 endef
 
 define Package/cligen/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcligen.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcligen.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,cligen))
+$(eval $(call BuildPackage,cligen-dev))

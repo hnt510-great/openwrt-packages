@@ -6,7 +6,6 @@
 #
 
 include $(TOPDIR)/rules.mk
-include $(INCLUDE_DIR)/kernel.mk
 
 PKG_NAME:=python-evdev
 PKG_VERSION:=2.0.0
@@ -18,9 +17,11 @@ PKG_MAINTAINER:=Paulo Costa <me@paulo.costa.nom.br>, Alexandru Ardelean <ardelea
 PYPI_NAME:=evdev
 PKG_HASH:=442fb3f4c8dfc9e61e901133c356220c02d663eca8f34722e0cecdd637eba504
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
+NATIVE_DEV_DEPENDS:=python3-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -31,22 +32,12 @@ define Package/python3-evdev
   TITLE:=python3-evdev
   URL:=https://github.com/gvalkov/python-evdev
   DEPENDS:= \
-      +python3-light \
-      +python3-ctypes
+      +python3
 endef
 
 define Package/python3-evdev/description
 	Bindings to the Linux input handling subsystem
 endef
 
-LINUX_EVDEV_HEADERS="$(LINUX_DIR)/include/uapi/linux/input.h:$(LINUX_DIR)/include/uapi/linux/uinput.h:$(LINUX_DIR)/include/uapi/linux/input-event-codes.h"
-
-PYTHON3_PKG_BUILD_CONFIG_SETTINGS:= \
-	--build-option=build \
-	--build-option=build_ecodes \
-	--build-option=--evdev-headers="$(LINUX_EVDEV_HEADERS)" \
-	--build-option=build_ext
-
 $(eval $(call Py3Package,python3-evdev))
 $(eval $(call BuildPackage,python3-evdev))
-$(eval $(call BuildPackage,python3-evdev-src))

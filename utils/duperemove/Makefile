@@ -14,8 +14,9 @@ PKG_MAINTAINER:=Keith Garner <kgarner@kgarner.com>
 PKG_LICENSE:=GPL-2.0-only
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=xxhash libbsd
 PKG_BUILD_PARALLEL:=1
+
+NATIVE_DEV_DEPENDS:=libxxhash-dev libbsd-dev glib2-dev util-linux-dev libsqlite3-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -23,7 +24,7 @@ include $(INCLUDE_DIR)/package.mk
 # after the include since package-defaults.mk assigns MAKE_FLAGS with "=".
 # A plain "export VERSION=" doesn't work: Package/Default reassigns the
 # top-level VERSION to the ipk version string, clobbering it.
-MAKE_FLAGS += VERSION=$(PKG_VERSION) IS_RELEASE=1
+NATIVE_MAKE_FLAGS += VERSION=$(PKG_VERSION) IS_RELEASE=1
 
 define Package/duperemove
   SECTION:=utils

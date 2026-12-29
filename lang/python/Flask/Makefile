@@ -17,9 +17,9 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE.rst
 PKG_CPE_ID:=cpe:/a:palletsprojects:flask
 
-PKG_BUILD_DEPENDS:=python-flit-core/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-flit-core
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -29,9 +29,9 @@ define Package/python3-flask
   SUBMENU:=Python
   TITLE:=Flask
   URL:=https://palletsprojects.com/p/flask/
-  DEPENDS:=+python3-asyncio +python3-blinker +python3-click +python3-codecs \
-           +python3-decimal +python3-itsdangerous +python3-jinja2 +python3 \
-           +python3-logging +python3-markupsafe +python3-multiprocessing \
+  DEPENDS:=+python3-blinker +python3-click \
+            +python3-itsdangerous +python3-jinja2 +python3 \
+            +python3-markupsafe \
            +python3-setuptools +python3-werkzeug
 endef
 
@@ -42,4 +42,3 @@ endef
 
 $(eval $(call Py3Package,python3-flask))
 $(eval $(call BuildPackage,python3-flask))
-$(eval $(call BuildPackage,python3-flask-src))

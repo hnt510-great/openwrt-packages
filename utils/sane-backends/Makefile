@@ -25,6 +25,9 @@ PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS:=libusb-1.0-dev libtiff-dev libjpeg-turbo-dev libpng-dev libgphoto2-dev libv4l-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
 include $(INCLUDE_DIR)/package.mk
 
 SANE_BACKENDS:=
@@ -174,33 +177,24 @@ $(call Package/sane-backends/Default/description)
 This package contains the SANE frontends.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
 	--enable-static \
 	--disable-preload \
 	--without-snmp \
 	--without-avahi \
 	--disable-locking \
-	--without-usb-record-replay \
-
-# ./configure does not even try to detect mmap if crosscompiling
-CONFIGURE_VARS += \
-    ac_cv_func_mmap_fixed_mapped="yes"
-
-define Build/Configure
-	$(INSTALL_DIR) $(PKG_BUILD_DIR)/backend/.libs
-	$(Build/Configure/Default)
-endef
+	--without-usb-record-replay
 
 define Build/Install
 	$(call Build/Install/Default)
-	$(INSTALL_DIR) $(PKG_INSTALL_DIR)/usr/share/sane
-	cd $(PKG_BUILD_DIR)/doc/descriptions && for file in *.desc; do \
-		sed -rn -e '/^:usbid[[:blank:]]+"?0x(....)"?[[:blank:]]+"?0x(....)"?.*/{s//\1 \2/;p}' $$$$file | \
-			sort -u > $(PKG_INSTALL_DIR)/usr/share/sane/$$$${file/\.desc/}.usbid; \
-		awk -v path=$(PKG_INSTALL_DIR)/usr/share/sane -v file=$$$${file/\.desc/}.usbid '{ print $$$$2 > path"/"$$$$1"-"file }' \
-			$(PKG_INSTALL_DIR)/usr/share/sane/$$$${file/\.desc/}.usbid ; \
-	done
+	$(NATIVE_PKG_RUN) --script 'mkdir -p /work/destdir/usr/share/sane; \
+		cd /work/src/doc/descriptions && for file in *.desc; do \
+		sed -rn -e '\''/^:usbid[[:blank:]]+"?0x(....)"?[[:blank:]]+"?0x(....)"?.*/{s//\1 \2/;p}'\'' $$$$file | \
+			sort -u > /work/destdir/usr/share/sane/$$$${file/\.desc/}.usbid; \
+		awk -v path=/work/destdir/usr/share/sane -v file=$$$${file/\.desc/}.usbid '\''{ print $$$$2 > path"/"$$$$1"-"file }'\'' \
+			/work/destdir/usr/share/sane/$$$${file/\.desc/}.usbid ; \
+	done'
 endef
 
 define Package/libsane/install
@@ -242,11 +236,19 @@ define Package/sane-backends-all/install
 	true
 endef
 
-define Build/InstallDev
+define Package/libsane-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=libsane development files
+  DEPENDS:=+libsane
+endef
+
+define Package/libsane-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/sane $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsane.{a,so*} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsane.{a,so} $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_BUILD_DIR)/tools/sane-backends.pc $(1)/usr/lib/pkgconfig/
 endef
@@ -295,6 +297,7 @@ This package contains the SANE backend for $(2).
 endef
 
 $(eval $(call BuildPackage,libsane))
+$(eval $(call BuildPackage,libsane-dev))
 $(eval $(call BuildPackage,sane-daemon))
 $(eval $(call SaneBackend,abaton,Abaton flatbed scanners))
 $(eval $(call SaneBackend,agfafocus,AGFA Focus flatbed scanners))

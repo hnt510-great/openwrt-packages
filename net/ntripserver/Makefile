@@ -35,8 +35,9 @@ define Package/ntripserver/description
   Port, Serial port, or NtripCaster to support an Ntrip Version 1.0 or 2.0 Caster
 endef
 
-MAKE_FLAGS += \
-	OPTS="$(TARGET_CFLAGS)"
+define Build/Compile
+	$(NATIVE_PKG_RUN) --script 'exec make -j$(NATIVE_PKG_JOBS) OPTS="$$$$CFLAGS"'
+endef
 
 define Package/ntripserver/install
 	$(INSTALL_DIR) $(1)/usr/bin

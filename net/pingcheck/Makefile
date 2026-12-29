@@ -22,6 +22,8 @@ PKG_LICENSE_FILES:=LICENSE
 
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libubus-dev libuci-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/pingcheck

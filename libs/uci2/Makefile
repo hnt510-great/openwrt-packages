@@ -39,3 +39,20 @@ define Package/libuci2/install
 endef
 
 $(eval $(call BuildPackage,libuci2))
+
+define Package/libuci2-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libuci2
+  DEPENDS:=+libuci2
+endef
+
+define Package/libuci2-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/uci2.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libuci2.a $(1)/usr/lib/
+endef
+
+$(eval $(call BuildPackage,libuci2-dev))

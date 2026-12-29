@@ -20,25 +20,19 @@ PKG_MAINTAINER:=Florian Eckert <fe@dev.tdt.de>
 PKG_LICENSE:=LGPL-2.1
 PKG_LICENSE_FILES:=LGPL
 
-PKG_REMOVE_FILES:=autogen.sh
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=libatasmart/host
-
-# Do not do autoconf FIXUP for host.
-# We only need Host Compiled strpool binary.
-HOST_FIXUP:=
+NATIVE_DEV_DEPENDS += systemd-dev
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 
 define Package/libatasmart
   SECTION:=libs
   CATEGORY:=Libraries
   TITLE:=S.M.A.R.T. Reading and Parsing Library
   URL:=https://git.0pointer.net/libatasmart.git
-  DEPENDS:= +libudev
+  DEPENDS:= +libudev-systemd
 endef
 
 define Package/libatasmart/description
@@ -49,50 +43,29 @@ define Package/libatasmart/description
   your hardware please refer to smartmontools.
 endef
 
-define Host/Configure
-endef
-
-define Host/Compile
-	$(RM) -rf $(HOST_BUILD_DIR)/strpool
-	$(HOSTCC) $(HOST_CFLAGS) $(HOST_LDFLAGS) \
-		-o $(HOST_BUILD_DIR)/strpool \
-		$(HOST_BUILD_DIR)/strpool.c
-endef
-
-define Host/Install
-	$(INSTALL_DIR) $(STAGING_DIR_HOSTPKG)/bin
-	$(INSTALL_BIN) $(HOST_BUILD_DIR)/strpool $(STAGING_DIR_HOSTPKG)/bin
-endef
-
-define Build/Configure
-	$(RM) -rf $(PKG_BUILD_DIR)/strpool
-	$(RM) $(PKG_BUILD_DIR)/strpool.c
-	$(Build/Configure/Default)
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.la \
-		$(1)/usr/lib
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* \
-		$(1)/usr/lib
-
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h \
-		$(1)/usr/include
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc \
-		$(1)/usr/lib/pkgconfig/
-endef
-
 define Package/libatasmart/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* \
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libatasmart.so.* \
 		$(1)/usr/lib
 endef
 
-$(eval $(call HostBuild))
 $(eval $(call BuildPackage,libatasmart))
+
+define Package/libatasmart-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libatasmart
+  DEPENDS:=+libatasmart
+endef
+
+define Package/libatasmart-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/atasmart.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libatasmart.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libatasmart.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libatasmart-dev))

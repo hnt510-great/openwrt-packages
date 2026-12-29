@@ -17,6 +17,8 @@ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://www.inf.puc-rio.br/~roberto/lpeg/
 PKG_HASH:=48d66576051b6c78388faad09b70493093264588fcd0f258ddaab1cdd4a15ffe
 
+NATIVE_DEV_DEPENDS:=liblua-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/lpeg
@@ -36,8 +38,9 @@ define Build/Configure
 endef
 
 # add make variable overrides here
-MAKE_FLAGS += \
-	COPT="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS) -O2"
+define Build/Compile
+	$(NATIVE_PKG_RUN) --script 'make COPT="$$$${CFLAGS:-} $$$${CPPFLAGS:-} -fPIC"'
+endef
 
 define Package/lpeg/install
 	$(INSTALL_DIR) $(1)/usr/lib/lua

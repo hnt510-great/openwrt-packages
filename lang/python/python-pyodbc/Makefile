@@ -16,11 +16,11 @@ PKG_LICENSE_FILES:=LICENSE.txt
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
 # for odbc_config
-PKG_BUILD_DEPENDS:= \
-	python-setuptools/host \
-	unixodbc/host
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+NATIVE_DEV_DEPENDS:=python3-dev libodbc-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -30,7 +30,7 @@ define Package/python3-pyodbc
   SUBMENU:=Python
   TITLE:=DB API module for ODBC
   URL:=https://github.com/mkleehammer/pyodbc
-  DEPENDS:=+python3-light +python3-decimal +python3-uuid +libodbc +libstdcpp
+  DEPENDS:=+python3 +libodbc +libstdcpp
 endef
 
 define Package/python3-pyodbc/description

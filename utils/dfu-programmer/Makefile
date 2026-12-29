@@ -15,7 +15,11 @@ PKG_LICENSE_FILES:=COPYING
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-MAKE_PATH:=src
+NATIVE_MAKE_FLAGS += -C src
+NATIVE_MAKE_INSTALL_FLAGS += -C src
+
+NATIVE_DEV_DEPENDS:=libusb-1.0-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
 
 include $(INCLUDE_DIR)/package.mk
 

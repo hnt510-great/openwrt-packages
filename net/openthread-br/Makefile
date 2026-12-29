@@ -16,6 +16,9 @@ PKG_MAINTAINER:=Stijn Tintel <stijn@linux-ipv6.be>
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS:=libubox-dev libjson-c-dev cJSON-dev libmnl-dev libncurses-dev \
+	libnetfilter-queue-dev libnftnl-dev libreadline-dev libubus-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -68,7 +71,7 @@ CMAKE_OPTIONS += \
 	-DOTBR_VENDOR_NAME=OpenThread \
 	-DOTBR_VERSION=$(PKG_VERSION)
 
-TARGET_CFLAGS += -DOPENTHREAD_POSIX_CONFIG_DAEMON_SOCKET_BASENAME=\\\"/var/run/openthread-%s\\\"
+NATIVE_EXTRA_CFLAGS += -DOPENTHREAD_POSIX_CONFIG_DAEMON_SOCKET_BASENAME=\\\"/var/run/openthread-%s\\\"
 
 define Package/openthread-br/install
 	$(INSTALL_DIR) \

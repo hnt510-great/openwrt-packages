@@ -23,11 +23,15 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
-PKG_BUILD_DEPENDS:=libnetfilter-acct libnetfilter-conntrack libnetfilter-log
 PKG_CONFIG_DEPENDS:= \
 	CONFIG_PACKAGE_ulogd-mod-mysql \
 	CONFIG_PACKAGE_ulogd-mod-pgsql \
 	CONFIG_PACKAGE_ulogd-mod-sqlite
+
+NATIVE_DEV_DEPENDS:=libnetfilter-acct-dev libnetfilter-conntrack-dev libnetfilter-log-dev \
+	libmnl-dev libnfnetlink-dev PACKAGE_ulogd-mod-mysql:libmariadb-dev \
+	PACKAGE_ulogd-mod-pgsql:libpq-dev PACKAGE_ulogd-mod-sqlite:libsqlite3-dev \
+	PACKAGE_ulogd-mod-json:jansson-dev PACKAGE_ulogd-mod-pcap:libpcap-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -114,30 +118,30 @@ define Package/ulogd-mod-extra
   TITLE:=Extra plugins
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-nfacct \
 	--enable-nfct \
 	--enable-nflog
 
-CONFIGURE_ARGS += --disable-dbi
+NATIVE_CONFIGURE_ARGS += --disable-dbi
 
-ifneq ($(DEVELOPER)$(CONFIG_PACKAGE_ulogd-mod-mysql),)
-	CONFIGURE_ARGS += --enable-mysql \
-					  --with-mysql-config=$(STAGING_DIR)/usr/bin/mysql_config
+ifneq ($(CONFIG_PACKAGE_ulogd-mod-mysql),)
+	NATIVE_CONFIGURE_ARGS += --enable-mysql \
+					  --with-mysql-config=/usr/bin/mariadb_config
 else
-	CONFIGURE_ARGS += --disable-mysql
+	NATIVE_CONFIGURE_ARGS += --disable-mysql
 endif
 
-ifneq ($(DEVELOPER)$(CONFIG_PACKAGE_ulogd-mod-pgsql),)
-	CONFIGURE_ARGS += --enable-pgsql
+ifneq ($(CONFIG_PACKAGE_ulogd-mod-pgsql),)
+	NATIVE_CONFIGURE_ARGS += --enable-pgsql
 else
-	CONFIGURE_ARGS += --disable-pgsql
+	NATIVE_CONFIGURE_ARGS += --disable-pgsql
 endif
 
 ifneq ($(CONFIG_PACKAGE_ulogd-mod-sqlite),)
-	CONFIGURE_ARGS += --enable-sqlite3
+	NATIVE_CONFIGURE_ARGS += --enable-sqlite3
 else
-	CONFIGURE_ARGS += --disable-sqlite3
+	NATIVE_CONFIGURE_ARGS += --disable-sqlite3
 endif
 
 define Package/ulogd/install

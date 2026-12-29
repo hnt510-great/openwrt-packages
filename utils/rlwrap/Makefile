@@ -14,6 +14,8 @@ PKG_MAINTAINER:=Jeronimo Pellegrini <j_p@aleph0.info>
 PKG_LICENSE:=GPL-2.0-only
 PKG_LICENSE_FILES:=COPYING
 
+NATIVE_DEV_DEPENDS:=libreadline-dev libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/rlwrap
@@ -31,7 +33,7 @@ define Package/rlwrap/description
   and completion are supported
 endef
 
-CONFIGURE_ARGS += --without-libptytty
+NATIVE_CONFIGURE_ARGS += --without-libptytty
 
 define Package/rlwrap/install
 	$(INSTALL_DIR) $(1)/usr/bin

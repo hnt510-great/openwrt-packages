@@ -27,6 +27,8 @@ PKG_LICENSE:=GPL-2.0
 PKG_MAINTAINER:=Luiz Angelo Daros de Luca <luizluca@gmail.com>
 PKG_BUILD_DIR:=$(BUILD_DIR)/easy-rsa-$(PKG_VERSION)
 
+NATIVE_TOOL_DEPENDS:=bash coreutils
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/openvpn-easy-rsa
@@ -49,8 +51,7 @@ define Build/Configure
 endef
 
 define Build/Compile
-	cd $(PKG_BUILD_DIR); \
-	$(PKG_BUILD_DIR)/build/build-dist.sh \
+	$(NATIVE_PKG_RUN) -- ./build/build-dist.sh \
 		--no-windows \
 		--no-compress \
 		--dist-clean \

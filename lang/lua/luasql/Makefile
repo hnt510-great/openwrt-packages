@@ -19,6 +19,11 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=doc/us/license.html
 
+NATIVE_DEV_DEPENDS:=liblua-dev
+NATIVE_DEV_DEPENDS/mysql:=libmariadb-dev zlib-dev
+NATIVE_DEV_DEPENDS/postgres:=libpq-dev
+NATIVE_DEV_DEPENDS/sqlite3:=libsqlite3-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/luasql/Default
@@ -34,7 +39,6 @@ define Package/luasql/Default/description
  LuaSQL is a simple interface from Lua to a DBMS.
 endef
 
-
 define Package/luasql-mysql
 $(call Package/luasql/Default)
   TITLE+= for MySQL
@@ -47,7 +51,6 @@ $(call Package/luasql/Default/description)
  .
  This package contains the MySQL binding.
 endef
-
 
 define Package/luasql-pgsql
 $(call Package/luasql/Default)
@@ -62,7 +65,6 @@ $(call Package/luasql/Default/description)
  This package contains the PostgreSQL binding.
 endef
 
-
 define Package/luasql-sqlite3
 $(call Package/luasql/Default)
   TITLE+= for SQLite 3
@@ -76,27 +78,19 @@ $(call Package/luasql/Default/description)
  This package contains the SQLite 3 binding.
 endef
 
-
-TARGET_CFLAGS += $(FPIC) -std=gnu99
-TARGET_CPPFLAGS += -DLUA_USE_LINUX
-
+NATIVE_EXTRA_CFLAGS+=-fPIC -std=gnu99 -DLUA_USE_LINUX
+NATIVE_MAKE_FLAGS+=LIB_OPTION=-shared
 ifeq ($(BUILD_VARIANT),mysql)
-  MAKE_FLAGS += DRIVER_INCS_mysql='-I$(STAGING_DIR)/usr/include/mysql' \
-		DRIVER_LIBS_mysql='$(TARGET_LDFLAGS) -L$(STAGING_DIR)/usr/lib/mysql -lmysqlclient -lz'
+  NATIVE_MAKE_FLAGS+=DRIVER_INCS_mysql=-I/usr/include/mariadb DRIVER_LIBS_mysql="-lmariadb -lz"
+else ifeq ($(BUILD_VARIANT),postgres)
+  NATIVE_MAKE_FLAGS+=DRIVER_LIBS_postgres=-lpq
+else ifeq ($(BUILD_VARIANT),sqlite3)
+  NATIVE_MAKE_FLAGS+=DRIVER_LIBS_sqlite="-lsqlite3 -lpthread"
 endif
 
-ifeq ($(BUILD_VARIANT),postgres)
-  MAKE_FLAGS += DRIVER_LIBS_postgres='$(TARGET_LDFLAGS) -lpq'
-endif
-
-ifeq ($(BUILD_VARIANT),sqlite3)
-  MAKE_FLAGS += DRIVER_LIBS_sqlite='$(TARGET_LDFLAGS) -lsqlite3 -lpthread'
-endif
-
-MAKE_FLAGS += \
-	LIB_OPTION="-shared" \
-	CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS)" \
-	$(BUILD_VARIANT)
+define Build/Compile
+	$(call Build/Compile/Default,$(BUILD_VARIANT))
+endef
 
 define Package/Install/Default
 	$(INSTALL_DIR) $(1)/usr/lib/lua/luasql

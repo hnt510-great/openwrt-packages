@@ -19,8 +19,10 @@ PKG_LICENSE_FILES:=COPYING LICENSE
 PKG_CPE_ID:=cpe:/a:hp:linux_imaging_and_printing
 
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=libcups
 PKG_FIXUP:=autoreconf
+
+NATIVE_DEV_DEPENDS:=libcups-dev libsane-dev libusb-1.0-dev libjpeg-turbo-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool python3
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -59,7 +61,7 @@ $(call Package/hplip/Default/description)
 S.A.N.E backend for HP Scanners
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-gui-build \
 	--disable-network-build \
 	--disable-fax-build \
@@ -72,16 +74,11 @@ CONFIGURE_ARGS += \
 	--disable-cups-drv-install \
 	--enable-lite-build
 
-# hplip adds its own hardening flags. -fstack-clash-protection fails on
-# MIPS16 and -D_FORTIFY_SOURCE=2 overrides the toolchain's setting; leave
-# hardening to the OpenWrt toolchain options instead.
-MAKE_FLAGS += SECURITY_CFLAGS= SECURITY_LDFLAGS=
-
 define Build/Install
-	mkdir -p $(PKG_INSTALL_DIR)/usr/share/sane
-	sed -n -e '/key="usb.product_id"/{s/.*int_outof="0x//;s/;0x/\n/g;s/".*//;p}' \
-		$(PKG_BUILD_DIR)/data/rules/20-hplip-devices.fdi | sort -u > \
-		$(PKG_INSTALL_DIR)/usr/share/sane/03f0-hplip.usbid
+	$(NATIVE_PKG_RUN) --script 'mkdir -p /work/destdir/usr/share/sane; \
+		sed -n -e '\''/key="usb.product_id"/{s/.*int_outof="0x//;s/;0x/\n/g;s/".*//;p}'\'' \
+		/work/src/data/rules/20-hplip-devices.fdi | sort -u > \
+		/work/destdir/usr/share/sane/03f0-hplip.usbid'
 endef
 
 define Package/hplip-common/install

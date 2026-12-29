@@ -37,35 +37,10 @@ define Package/libdnet/description
  networking routines.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-check \
 	--without-python \
 	--without-wpdpack
-
-CONFIGURE_VARS += \
-	ac_cv_dnet_bsd_bpf=no \
-	ac_cv_dnet_linux_pf_packet=yes
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/dnet-config $(1)/usr/bin/
-	$(SED) 's,^\(prefix\|exec_prefix\)=.*,\1=$(STAGING_DIR)/usr,g' $(1)/usr/bin/dnet-config
-	$(INSTALL_DIR) $(2)/bin
-	$(LN) ../../usr/bin/dnet-config $(2)/bin/
-
-	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_DATA)\
-		$(PKG_INSTALL_DIR)/usr/include/dnet.h \
-		$(1)/usr/include/
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/include/dnet \
-		$(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libdnet.{la,a,so*} \
-		$(1)/usr/lib/
-endef
 
 define Package/libdnet/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -75,3 +50,23 @@ define Package/libdnet/install
 endef
 
 $(eval $(call BuildPackage,libdnet))
+
+define Package/libdnet-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libdnet
+  DEPENDS:=+libdnet
+endef
+
+define Package/libdnet-dev/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(CP) $(PKG_INSTALL_DIR)/usr/bin/dnet-config $(1)/usr/bin/
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/dnet.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/dnet $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdnet.{a,so} $(1)/usr/lib/
+endef
+
+$(eval $(call BuildPackage,libdnet-dev))

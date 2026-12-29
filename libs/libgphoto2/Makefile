@@ -26,6 +26,8 @@ PKG_LIBTOOL_PATHS:=. libgphoto2_port
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libltdl-dev libusb-1.0-dev libusb-compat-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -44,7 +46,7 @@ endef
 
 define Package/libgphoto2-port
   $(call Package/libgphoto2/Default)
-  DEPENDS:=libgphoto2 +libusb-1.0 +libusb-compat
+  DEPENDS:=+libgphoto2 +libusb-1.0 +libusb-compat
   TITLE:=Gphoto2 drivers for connect cameras
 endef
 
@@ -432,7 +434,7 @@ define Package/libgphoto2-drivers-tp6801
 	TITLE:=Gphoto2 drivers for tp6801 cameras
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
 	--enable-static \
 	--disable-rpath \
@@ -448,29 +450,11 @@ CONFIGURE_ARGS += \
 	--without-libintl-prefix \
 	--with-pic
 
-TARGET_LDFLAGS += $(if $(INTL_FULL),-lintl) -lltdl
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/gphoto2{,-port}-config $(1)/usr/bin/
-	$(SED) 's,^\(prefix\|exec_prefix\)=.*,\1=$(STAGING_DIR)/usr,g' $(1)/usr/bin/gphoto2{,-port}-config
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/gphoto2 $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgphoto2{,_port}.{a,so*} $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libgphoto2{,_port}.pc $(1)/usr/lib/pkgconfig/
-	# remove annoying recursive symlink
-	rm -f $(1)/usr/include/gphoto2/gphoto2
-	$(INSTALL_DIR) $(2)/bin
-	$(LN) ../../usr/bin/gphoto2-config $(2)/bin/gphoto2-config
-	$(LN) ../../usr/bin/gphoto2-port-config $(2)/bin/gphoto2-port-config
-endef
+NATIVE_EXTRA_LDFLAGS += -lltdl
 
 define Package/libgphoto2/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgphoto2{,_port}.so.* $(1)/usr/lib/
-	$(LN) libgphoto2_port.so.12 $(1)/usr/lib/libgphoto2_port.so.10
 	$(INSTALL_DIR) $(1)/usr/lib/libgphoto2
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgphoto2/print-camera-list $(1)/usr/lib/libgphoto2/print-camera-list
 endef
@@ -866,3 +850,22 @@ $(eval $(call BuildPackage,libgphoto2-drivers-sx330z))
 $(eval $(call BuildPackage,libgphoto2-drivers-topfield))
 $(eval $(call BuildPackage,libgphoto2-drivers-toshiba_pdrm11))
 $(eval $(call BuildPackage,libgphoto2-drivers-tp6801))
+
+define Package/libgphoto2-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libgphoto2
+  DEPENDS:=+libgphoto2 +libltdl-dev +libusb-1.0-dev
+endef
+
+define Package/libgphoto2-dev/install
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/gphoto2{,-port}-config $(1)/usr/bin/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/gphoto2 $(1)/usr/include/
+	$(RM) $(1)/usr/include/gphoto2/gphoto2
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgphoto2{,_port}.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libgphoto2{,_port}.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libgphoto2-dev))

@@ -38,7 +38,16 @@ PKG_CONFIG_DEPENDS:= \
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=linux-uapi-headers libnl-dev libmagic-dev libkmod-dev libjson-c-dev \
+	KEEPALIVED_NFTABLES:libnftnl-dev KEEPALIVED_VRRP:libnfnetlink-dev \
+	KEEPALIVED_SHA1:libopenssl-dev KEEPALIVED_IPTABLES:iptables-dev \
+	KEEPALIVED_IP6TABLES:iptables-dev KEEPALIVED_IPTABLES:libipset-dev KEEPALIVED_DBUS:glib2-dev \
+	KEEPALIVED_SNMP_VRRP:libnetsnmp-nossl-dev KEEPALIVED_SNMP_CHECKER:libnetsnmp-nossl-dev \
+	KEEPALIVED_SNMP_RFC2:libnetsnmp-nossl-dev KEEPALIVED_SNMP_RFC3:libnetsnmp-nossl-dev
+
 include $(INCLUDE_DIR)/package.mk
+
+PKG_CONFIG_DEPENDS+=CONFIG_IPV6
 include $(INCLUDE_DIR)/kernel.mk
 
 define Package/keepalived/config
@@ -85,7 +94,7 @@ define Package/keepalived/conffiles
 /etc/keepalived.user
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-json \
 	--enable-reproducible-build \
 	--with-init=SYSV \
@@ -93,22 +102,22 @@ CONFIGURE_ARGS+= \
 	--runstatedir="/var/run"
 
 ifeq ($(CONFIG_KEEPALIVED_VRRP),)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-vrrp
 endif
 
 ifeq ($(CONFIG_KEEPALIVED_LVS),)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-lvs
 endif
 
 ifeq ($(CONFIG_KEEPALIVED_BFD),y)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-bfd
 endif
 
 ifeq ($(CONFIG_KEEPALIVED_SHA1),y)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-sha1
 endif
 
@@ -116,64 +125,64 @@ endif
 ifeq ($(CONFIG_KEEPALIVED_VRRP),y)
 
 ifeq ($(CONFIG_KEEPALIVED_NFTABLES),)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-nftables
 endif
 
 ifeq ($(CONFIG_KEEPALIVED_IPTABLES),)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-iptables
 endif
 
 ifeq ($(CONFIG_KEEPALIVED_IPSETS),)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-libipset-dynamic
 endif
 
 ifeq ($(CONFIG_KEEPALIVED_SNMP_VRRP),y)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-snmp-vrrp
 endif
 
 ifeq ($(CONFIG_KEEPALIVED_SNMP_RFC2),y)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-snmp-rfcv2
 endif
 
 ifeq ($(CONFIG_KEEPALIVED_SNMP_RFC3),y)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-snmp-rfcv3
 endif
 
 ifeq ($(CONFIG_KEEPALIVED_SNMP_RFC3),y)
 ifeq ($(CONFIG_KEEPALIVED_SNMP_REPLY_V3_FOR_V2),)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-snmp-reply-v3-for-v2
 endif
 endif # CONFIG_KEEPALIVED_SNMP_RFC3
 
 ifeq ($(CONFIG_KEEPALIVED_VRRP_AUTH),)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-vrrp-auth
 endif
 
 ifeq ($(CONFIG_KEEPALIVED_CHECKSUM_COMPAT),)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-checksum-compat
 endif
 
 ifeq ($(CONFIG_KEEPALIVED_DBUS),y)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-dbus
 endif
 
 ifeq ($(CONFIG_KEEPALIVED_LINKBEAT),)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-linkbeat
 endif
 
 ifeq ($(CONFIG_KEEPALIVED_ROUTES),)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-routes
 endif
 endif # CONFIG_KEEPALIVED_VRRP
@@ -181,30 +190,28 @@ endif # CONFIG_KEEPALIVED_VRRP
 
 ifeq ($(CONFIG_KEEPALIVED_LVS),y)
 ifeq ($(CONFIG_KEEPALIVED_LVS_SYNCD),)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-lvs-syncd
 endif
 
 ifeq ($(CONFIG_KEEPALIVED_LVS_64BIT_STATS),)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-lvs-64bit-stats
 endif
 
 ifeq ($(CONFIG_KEEPALIVED_FWMARK),)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-fwmark
 endif
 
 ifeq ($(CONFIG_KEEPALIVED_SNMP_CHECKER),y)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-snmp-checker
 endif
 
 endif # CONFIG_KEEPALIVED_LVS
 
 
-MAKE_FLAGS += STRIP="/bin/true"
-TARGET_CFLAGS += -I$(LINUX_DIR)
 
 define Package/keepalived/install
 	$(INSTALL_DIR) $(1)/usr/sbin
@@ -290,7 +297,7 @@ define Package/keepalived-sync
   SECTION:=net
   CATEGORY:=Network
   TITLE:=Keepalived Master and Backup Synchronization
-  DEPENDS:= +keepalived +rsync +inotifywait +sudo +coreutils-timeout
+  DEPENDS:= +keepalived +rsync +inotifywait +sudo +coreutils
 endef
 
 define Package/keepalived-sync/description

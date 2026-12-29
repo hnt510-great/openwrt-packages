@@ -41,10 +41,6 @@ define Package/diffutils/description
   files or directories.
 endef
 
-CONFIGURE_VARS += \
-	gl_cv_func_getopt_gnu=yes \
-	ac_cv_func_mempcpy=n
-
 define Package/diffutils/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/{sdiff,diff3} $(1)/usr/bin/

@@ -21,6 +21,8 @@ PKG_CPE_ID:=cpe:/a:irssi:irssi
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=glib2-dev libncurses-dev libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -39,7 +41,7 @@ define Package/irssi/description
 	Irssi is a terminal based IRC client for UNIX systems.
 endef
 
-TARGET_LDFLAGS += -Wl,--gc-sections
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections
 
 MESON_ARGS += \
 	-Dwithout-textui=no \
@@ -49,7 +51,14 @@ MESON_ARGS += \
 	-Dwith-proxy=no \
 	-Ddisable-utf8proc=yes \
 
-define Build/InstallDev
+define Package/irssi-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=irssi development files
+  DEPENDS:=+glib2-dev
+endef
+
+define Package/irssi-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/irssi
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/irssi/* $(1)/usr/include/irssi/
 endef
@@ -60,4 +69,4 @@ define Package/irssi/install
 endef
 
 $(eval $(call BuildPackage,irssi))
-
+$(eval $(call BuildPackage,irssi-dev))

@@ -20,6 +20,8 @@ PKG_LICENSE_FILES:=AUTHORS LICENSE LICENSE.python
 PKG_CPE_ID:=cpe:/a:djangoproject:django
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -44,4 +46,3 @@ endef
 
 $(eval $(call Py3Package,python3-django))
 $(eval $(call BuildPackage,python3-django))
-$(eval $(call BuildPackage,python3-django-src))

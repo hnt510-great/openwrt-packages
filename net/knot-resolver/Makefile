@@ -22,7 +22,9 @@ PKG_LICENSE:=GPL-3.0-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:nic:knot_resolver
 
-PKG_BUILD_DEPENDS:=protobuf-c/host
+NATIVE_DEV_DEPENDS:=knot-dev libuv-dev luajit-dev libnghttp2-dev lmdb-dev \
+	PACKAGE_knot-resolver_dnstap:libfstrm-dev PACKAGE_knot-resolver_dnstap:libprotobuf-c-dev
+NATIVE_TOOL_DEPENDS:=luajit PACKAGE_knot-resolver_dnstap:protoc-c
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk

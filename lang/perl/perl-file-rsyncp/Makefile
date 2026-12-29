@@ -18,26 +18,28 @@ PKG_LICENSE_FILES:=LICENSE README
 include $(INCLUDE_DIR)/package.mk
 include ../perlmod.mk
 
+NATIVE_DEV_DEPENDS+=perl-dev
+
 define Package/perl-file-rsyncp
   SUBMENU:=Perl
   SECTION:=lang
   CATEGORY:=Languages
   TITLE:=Perl Rsync client
   URL:=https://metacpan.org/dist/File-RsyncP/
-  DEPENDS:=perl +perlbase-autoloader +perlbase-socket +perlbase-getopt +perlbase-data +perlbase-config +perlbase-encode +perlbase-fcntl +perlbase-file
+  DEPENDS:=perl
 endef
 
 define Build/Configure
 	$(call perlmod/Configure,,)
 	$(call perlmod/Configure,,,$(PKG_BUILD_DIR)/Digest)
 	$(call perlmod/Configure,,,$(PKG_BUILD_DIR)/FileList)
-	$(call Build/Configure/Default,,rsync_cv_HAVE_LONGLONG=yes,FileList)
+	$(NATIVE_PKG_RUN) --chdir /work/src/FileList -- ./configure $(NATIVE_CONFIGURE_ARGS)
 endef
 
 define Build/Compile
-	PERL5LIB=$(PERL_LIB) $(MAKE) -C $(PKG_BUILD_DIR)/Digest
-	PERL5LIB=$(PERL_LIB) $(MAKE) -C $(PKG_BUILD_DIR)/FileList
-	PERL5LIB=$(PERL_LIB) $(MAKE) -C $(PKG_BUILD_DIR)
+	$(NATIVE_PKG_RUN) -- /usr/bin/make -C /work/src/Digest
+	$(NATIVE_PKG_RUN) -- /usr/bin/make -C /work/src/FileList
+	$(NATIVE_PKG_RUN) -- /usr/bin/make -C /work/src
 endef
 
 define Package/perl-file-rsyncp/install

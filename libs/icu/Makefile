@@ -73,7 +73,6 @@ define Package/icu-data-tools/description
  This package provides tools for manipulating ICU data.
 endef
 
-CONFIGURE_CMD:= ./runConfigureICU
 NATIVE_TOOL_DEPENDS:=python3
 NATIVE_CONFIGURE_ARGS += \
 	--disable-debug --enable-release --enable-shared --disable-static \
@@ -82,12 +81,7 @@ NATIVE_CONFIGURE_ARGS += \
 
 define Build/Prepare
 	$(call Build/Prepare/Default)
-	mkdir -p $(PKG_BUILD_DIR)/data/out
-endef
-
-define Build/Compile
 	mkdir -p $(PKG_BUILD_DIR)/data/out/tmp
-	$(call Build/Compile/Default)
 endef
 
 define Package/icu-dev

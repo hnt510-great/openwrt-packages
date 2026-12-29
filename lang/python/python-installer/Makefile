@@ -10,7 +10,6 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=python-installer
 PKG_VERSION:=1.1.0
 PKG_RELEASE:=1
-PKG_BUILD_DEPENDS:=python3 python-flit-core
 
 PYPI_NAME:=installer
 PKG_HASH:=5adc0c01ce62d809989e246987cd68944fe5df8af562d0358f65b2ab15cb5de7
@@ -29,7 +28,7 @@ define Package/python3-installer
   SUBMENU:=Python
   TITLE:=A library for installing Python wheels
   URL:=https://github.com/pypa/installer
-DEPENDS:=+python3
+  DEPENDS:=+python3
 endef
 
 NATIVE_TOOL_DEPENDS:=python3 python3-flit-core

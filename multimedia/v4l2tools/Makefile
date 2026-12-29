@@ -17,6 +17,8 @@ PKG_MAINTAINER:=Michel Promonet<michel.promonet@free.fr>
 PKG_LICENSE:=Unlicense
 PKG_LICENSE_FILES:=LICENCE
 
+NATIVE_DEV_DEPENDS:=libjpeg-turbo-dev PACKAGE_libvpx:libvpx-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 

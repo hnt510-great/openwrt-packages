@@ -25,9 +25,9 @@ PKG_INSTALL:=1
 
 PKG_FIXUP:=autoreconf
 
-include $(INCLUDE_DIR)/package.mk
+NATIVE_DEV_DEPENDS/ssl += libopenssl-dev
 
-DISABLE_NLS:=
+include $(INCLUDE_DIR)/package.mk
 
 define Package/iperf3/default
   SECTION:=net
@@ -75,18 +75,19 @@ $(call Package/libiperf3/default)
   PROVIDES:=libiperf3
 endef
 
-TARGET_CFLAGS += -D_GNU_SOURCE
-TARGET_LDFLAGS += -latomic
+NATIVE_EXTRA_CFLAGS += -D_GNU_SOURCE
+NATIVE_EXTRA_LDFLAGS += -latomic
 
 ifeq ($(BUILD_VARIANT),ssl)
-	CONFIGURE_ARGS += --with-openssl="$(STAGING_DIR)/usr"
+	NATIVE_CONFIGURE_ARGS += --with-openssl
 else
-	CONFIGURE_ARGS += --without-openssl
+	NATIVE_CONFIGURE_ARGS += --without-openssl
 endif
 
-CONFIGURE_ARGS += --without-sctp
+NATIVE_CONFIGURE_ARGS += --without-sctp
 
-MAKE_FLAGS += noinst_PROGRAMS=
+NATIVE_MAKE_FLAGS += noinst_PROGRAMS=
+NATIVE_MAKE_INSTALL_FLAGS += $(NATIVE_MAKE_FLAGS)
 
 define Package/iperf3/description
  Iperf is a modern alternative for measuring TCP and UDP bandwidth
@@ -99,13 +100,6 @@ define Package/libiperf3/description
 endef
 
 Package/libiperf3-ssl/description = $(Package/libiperf3/description)
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libiperf.* $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-endef
 
 # autoreconf fails if the README file isn't present
 define Build/Prepare
@@ -133,3 +127,36 @@ $(eval $(call BuildPackage,iperf3))
 $(eval $(call BuildPackage,iperf3-ssl))
 $(eval $(call BuildPackage,libiperf3))
 $(eval $(call BuildPackage,libiperf3-ssl))
+
+define Package/libiperf3-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libiperf3
+  DEPENDS:=+libiperf3
+  VARIANT:=nossl
+  DEFAULT_VARIANT:=1
+  CONFLICTS:=libiperf3-ssl-dev
+endef
+
+define Package/libiperf3-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/iperf_api.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libiperf.so $(1)/usr/lib/
+endef
+
+$(eval $(call BuildPackage,libiperf3-dev))
+
+define Package/libiperf3-ssl-dev
+  $(call Package/libiperf3-dev)
+  TITLE:=Development files for libiperf3 with OpenSSL
+  DEPENDS:=+libiperf3-ssl
+  VARIANT:=ssl
+  DEFAULT_VARIANT:=
+  CONFLICTS:=libiperf3-dev
+endef
+
+Package/libiperf3-ssl-dev/install = $(Package/libiperf3-dev/install)
+
+$(eval $(call BuildPackage,libiperf3-ssl-dev))

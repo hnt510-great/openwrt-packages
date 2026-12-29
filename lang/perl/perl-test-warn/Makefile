@@ -28,7 +28,7 @@ define Package/perl-test-warn
   CATEGORY:=Languages
   TITLE:=Perl extension to test methods for warnings
   URL:=https://search.cpan.org/dist/Test-Warn/
-  DEPENDS:=perl +perl-sub-uplevel +perlbase-essential +perlbase-test
+  DEPENDS:=perl +perl-sub-uplevel
 endef
 
 define Build/Configure

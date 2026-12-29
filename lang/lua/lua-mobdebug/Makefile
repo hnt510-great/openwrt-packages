@@ -48,9 +48,6 @@ endef
 define Build/Install
 endef
 
-# add make variable overrides here
-MAKE_FLAGS +=
-
 define Package/lua-mobdebug/install
 	$(INSTALL_DIR) $(1)/usr/lib/lua
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/src/mobdebug.lua $(1)/usr/lib/lua

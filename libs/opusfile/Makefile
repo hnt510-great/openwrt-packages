@@ -22,6 +22,8 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libopus-dev libogg-dev libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libopusfile
@@ -36,18 +38,7 @@ define Package/libopusfile/description
  The opusfile library provides seeking, decode, and playback of Opus streams in the Ogg container (.opus files)
 endef
 
-CONFIGURE_ARGS += \
-	--without-flac \
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/opusfile.pc $(1)/usr/lib/pkgconfig/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/opusurl.pc $(1)/usr/lib/pkgconfig/
-endef
+NATIVE_CONFIGURE_ARGS += --enable-http
 
 define Package/libopusfile/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -55,3 +46,23 @@ define Package/libopusfile/install
 endef
 
 $(eval $(call BuildPackage,libopusfile))
+
+define Package/libopusfile-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libopusfile
+  DEPENDS:=+libopusfile +libopus-dev +libogg-dev +libopenssl-dev
+endef
+
+define Package/libopusfile-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/opusfile.pc $(1)/usr/lib/pkgconfig/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/opusurl.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libopusfile-dev))

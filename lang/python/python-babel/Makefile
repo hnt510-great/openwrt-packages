@@ -19,22 +19,10 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 
 NATIVE_TOOL_DEPENDS:=python3-build python3-installer python3-setuptools python3-wheel
-ifneq ($(NATIVE_BUILD),1)
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-setuptools/host \
-	python-build/host \
-	python-installer/host \
-	python-wheel/host
-endif
 
 include ../pypi.mk
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
-ifneq ($(NATIVE_BUILD),1)
-  include $(INCLUDE_DIR)/host-build.mk
-  include ../python3-host-build.mk
-endif
 
 define Package/python3-babel
   SUBMENU:=Python
@@ -53,7 +41,3 @@ endef
 
 $(eval $(call Py3Package,python3-babel))
 $(eval $(call BuildPackage,python3-babel))
-$(eval $(call BuildPackage,python3-babel-src))
-ifneq ($(NATIVE_BUILD),1)
-  $(eval $(call HostBuild))
-endif

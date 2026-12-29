@@ -39,7 +39,8 @@ define Package/udpspeeder-simd/description
   alongside the udpspeeder package with distinct paths, so the two do not conflict.
 endef
 
-MAKE_FLAGS += cross gitversion="$(PKG_VERSION)"
+# Upstream names the configurable compiler target and its output “cross”.
+NATIVE_MAKE_FLAGS += CXX=g++ cross gitversion="$(PKG_VERSION)"
 
 define Package/udpspeeder-simd/install
 	$(INSTALL_DIR) $(1)/usr/bin

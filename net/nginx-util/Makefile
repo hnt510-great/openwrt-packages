@@ -27,7 +27,7 @@ define Package/nginx-ssl-util
   $(Package/nginx-ssl-util/default)
   TITLE+= (using PCRE)
   DEPENDS+= +libpcre2
-  CONFLICTS:=nginx-ssl-util-nopcre,
+  CONFLICTS:=nginx-ssl-util-nopcre
 endef
 
 

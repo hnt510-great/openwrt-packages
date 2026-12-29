@@ -25,6 +25,8 @@ PKG_BUILD_FLAGS:=no-mips16
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += liburcu-dev util-linux-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/lttng-ust
@@ -35,21 +37,12 @@ define Package/lttng-ust
   DEPENDS:= +liburcu +libuuid +librt
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-numa \
 	--disable-python-agent \
 	--disable-examples \
 	--disable-man-pages \
 	--with-pic
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/lttng $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liblttng-ust*.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/lttng-ust* $(1)/usr/lib/pkgconfig/
-endef
 
 define Package/lttng-ust/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -57,3 +50,22 @@ define Package/lttng-ust/install
 endef
 
 $(eval $(call BuildPackage,lttng-ust))
+
+define Package/lttng-ust-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for lttng-ust
+  DEPENDS:=+lttng-ust +liburcu-dev +util-linux-dev
+endef
+
+define Package/lttng-ust-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/lttng $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liblttng-ust*.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/lttng-ust*.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,lttng-ust-dev))

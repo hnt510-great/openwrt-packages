@@ -20,11 +20,11 @@ PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:selinuxproject:libsemanage
 
-PKG_BUILD_DEPENDS:= \
-	swig/host \
-	python-setuptools/host
 PKG_BUILD_PARALLEL:=1
 PYTHON3_PKG_BUILD:=0
+
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer swig python3-setuptools python3-pip
+NATIVE_DEV_DEPENDS:=python3-dev libsemanage-dev libselinux-dev libsepol-dev
 
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
@@ -34,7 +34,7 @@ define Package/python3-semanage
   SECTION:=lang
   CATEGORY:=Languages
   TITLE:=SELinux policy management library bindings
-  DEPENDS:=+python3-light +libsemanage
+  DEPENDS:=+python3 +libsemanage
   URL:=https://github.com/selinuxproject
 endef
 
@@ -50,11 +50,10 @@ define Package/python3-semanage/description
 	This package provides the Python bindings for libsemanage.
 endef
 
-MAKE_VARS += \
-	$(PYTHON3_VARS) \
-	$(HOST_PYTHON3_PIP_VARS) \
-	PYCEXT=.cpython-$(PYTHON3_VERSION_MAJOR)$(PYTHON3_VERSION_MINOR)$(ABIFLAGS)-$(MULTIARCH).so \
+NATIVE_EXTRA_ENV+=PIP_NO_INDEX=1
+NATIVE_MAKE_FLAGS+=PYTHON=/usr/bin/python3 SHLIBDIR=/usr/lib \
 	PYTHON_SETUP_ARGS="--no-compile --no-build-isolation"
+NATIVE_MAKE_INSTALL_FLAGS+=$(NATIVE_MAKE_FLAGS)
 
 define Build/Compile
 	$(call Build/Compile/Default,pywrap)
@@ -66,4 +65,3 @@ endef
 
 $(eval $(call Py3Package,python3-semanage))
 $(eval $(call BuildPackage,python3-semanage))
-$(eval $(call BuildPackage,python3-semanage-src))

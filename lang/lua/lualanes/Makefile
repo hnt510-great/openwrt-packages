@@ -20,7 +20,8 @@ PKG_MAINTAINER:=Vladimir Malyutin <first-leon@yandex.ru>
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=COPYRIGHT
 
-PKG_BUILD_DEPENDS:=lua/host
+NATIVE_DEV_DEPENDS:=liblua-dev
+NATIVE_TOOL_DEPENDS:=lua
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk

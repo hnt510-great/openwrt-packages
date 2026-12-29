@@ -10,7 +10,6 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=python-pyproject-hooks
 PKG_VERSION:=1.3.3
 PKG_RELEASE:=1
-PKG_BUILD_DEPENDS:=python3 python-flit-core python-installer
 
 PYPI_NAME:=pyproject_hooks
 PKG_HASH:=defda19b854fa0d3bd4f76ea4ddcba8abd7dcfcdd585a6690ade050744fc5f43
@@ -29,7 +28,7 @@ define Package/python3-pyproject-hooks
   SUBMENU:=Python
   TITLE:=Wrappers to call pyproject.toml-based build backend hooks
   URL:=https://github.com/pypa/pyproject-hooks
-DEPENDS:=+python3
+  DEPENDS:=+python3
 endef
 
 NATIVE_TOOL_DEPENDS:=python3 python3-flit-core python3-installer

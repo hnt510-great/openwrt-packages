@@ -25,15 +25,13 @@ PKG_LICENSE_FILES:=LICENSE.APACHE LICENSE.BSD
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_CPE_ID:=cpe:/a:cryptography.io:cryptography
 
-PKG_BUILD_DEPENDS:=libffi/host python-cffi/host python-maturin/host python-setuptools/host
-
 include ../pypi.mk
-include $(INCLUDE_DIR)/package.mk
-include ../python3-package.mk
-include $(INCLUDE_DIR)/rust-values.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-cffi python3-maturin python3-setuptools
+NATIVE_DEV_DEPENDS:=python3-dev libffi-dev libopenssl-dev
 
-PKG_BUILD_DEPENDS+=$(RUST_PKG_BUILD_DEPENDS)
-PKG_CONFIG_DEPENDS+=$(RUST_PKG_CONFIG_DEPENDS)
+include $(INCLUDE_DIR)/package.mk
+include $(INCLUDE_DIR)/rust-package.mk
+include ../python3-package.mk
 
 define Package/python3-cryptography
   SECTION:=lang
@@ -43,9 +41,7 @@ define Package/python3-cryptography
   URL:=https://github.com/pyca/cryptography
   DEPENDS:= \
       +libopenssl \
-      +libopenssl-legacy \
-      +python3-light \
-      +python3-urllib \
+      +python3 \
       +python3-cffi \
       $(RUST_PKG_DEPENDS)
 endef
@@ -58,4 +54,3 @@ endef
 
 $(eval $(call Py3Package,python3-cryptography))
 $(eval $(call BuildPackage,python3-cryptography))
-$(eval $(call BuildPackage,python3-cryptography-src))

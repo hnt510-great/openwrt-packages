@@ -20,6 +20,9 @@ PKG_LICENSE_FILES:=COPYING
 PKG_INSTALL:=1
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS:=libftdi1-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/relayctl
@@ -35,7 +38,7 @@ define Package/relayctl/description
  FTDI chips using bitbang mode.
 endef
 
-TARGET_CFLAGS += -I$(STAGING_DIR)/usr/include/libftdi1
+NATIVE_EXTRA_CFLAGS += -I/usr/include/libftdi1
 
 define Package/relayctl/install
 	$(INSTALL_DIR) $(1)/usr/bin

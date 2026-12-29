@@ -12,7 +12,6 @@ PKG_HASH:=98903a1993617c8692bc35cdbd1ed9577f1ea044fa476b0f378566ba8e52e56c
 
 PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>, Paul Spooren <mail@aparcar.org>, Oskari Rauta <oskari.rauta@gmail.com>
 
-PKG_BUILD_DEPENDS:=golang/host
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
 

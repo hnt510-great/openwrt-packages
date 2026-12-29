@@ -12,6 +12,8 @@ PKG_LICENSE:=GPL-3.0-only
 PKG_LICENSE_FILES:=LICENSE
 
 include ../../lang/python/pypi.mk
+NATIVE_TOOL_DEPENDS += python3 python3-build python3-installer python3-setuptools python3-wheel
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include ../../lang/python/python3-package.mk
@@ -23,9 +25,7 @@ define Package/flent
   URL:=https://flent.org
   CONFLICTS:=python3-flent
   DEPENDS:= \
-    +python3-light \
-    +python3-uuid \
-    +python3-logging \
+    +python3 \
     +python3-defusedxml \
     +flent-tools \
     +netperf \
@@ -37,13 +37,12 @@ define Package/flent/description
   netperf/iperf/ping instances and aggregate the results.
 endef
 
-
 define Package/flent-tools
   SECTION:=utils
   CATEGORY:=Utilities
   TITLE:=Helper programs for the Flent test tool
   URL:=https://flent.org
-  DEPENDS+=+librt +coreutils-sleep +coreutils-date
+  DEPENDS+=+librt +coreutils
 endef
 
 define Package/flent-tools/description
@@ -53,10 +52,10 @@ define Package/flent-tools/description
 	perform better than the shell equivalents).
 endef
 
+NATIVE_EXTRA_CFLAGS+=-std=gnu99
+
 define Build/Compile/flent-tools
-	$(MAKE) -C $(PKG_BUILD_DIR)/misc \
-		CC="$(TARGET_CC)" \
-		CFLAGS="$(TARGET_CFLAGS) -std=gnu99"
+	$(call Build/Compile/Default,-C misc)
 endef
 
 define Package/flent-tools/install
@@ -72,5 +71,4 @@ endef
 
 $(eval $(call Py3Package,flent))
 $(eval $(call BuildPackage,flent))
-$(eval $(call BuildPackage,flent-src))
 $(eval $(call BuildPackage,flent-tools))

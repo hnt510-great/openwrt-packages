@@ -22,6 +22,10 @@ PKG_LICENSE_FILES:=COPYING
 
 CMAKE_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libcurl-dev glib2-dev PACKAGE_bluez-libs:bluez-dev PACKAGE_libmariadb:libmariadb-dev \
+	PACKAGE_unixodbc:libodbc-dev PACKAGE_libpq:libpq-dev \
+	PACKAGE_libusb-1.0:libusb-1.0-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -38,7 +42,7 @@ define Package/gammu
 endef
 
 CMAKE_OPTIONS += \
-	-DDWITH_GettextLibs=OFF \
+	-DWITH_GettextLibs=OFF \
 	-DWITH_Iconv=OFF \
 	-DWITH_Libintl=OFF \
 	-DWITH_LibDBI:BOOL=OFF

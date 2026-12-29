@@ -18,6 +18,8 @@ PKG_CPE_ID:=cpe:/a:python:networkx
 PKG_MAINTAINER:=W. Michael Petullo <mike@flyn.org>
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -27,7 +29,7 @@ define Package/python3-networkx
   SUBMENU:=Python
   TITLE:=Creating and manipulating graphs and networks
   URL:=https://networkx.org/
-  DEPENDS:=+python3-light +python3-logging +python3-uuid +python3-xml
+  DEPENDS:=+python3
 endef
 
 define Package/python3-networkx/description
@@ -37,4 +39,3 @@ endef
 
 $(eval $(call Py3Package,python3-networkx))
 $(eval $(call BuildPackage,python3-networkx))
-$(eval $(call BuildPackage,python3-networkx-src))

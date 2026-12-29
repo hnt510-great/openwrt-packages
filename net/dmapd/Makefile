@@ -23,6 +23,9 @@ PKG_HASH:=09990f7e76f62245c42472c4d31ee65003666632fda87c4ce07d5321a32716d6
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libdmapsharing-dev libdb47-dev vips-dev gst1-plugins-base-dev \
+	totem-pl-parser-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -39,7 +42,7 @@ define Package/dmapd/description
 	Dmapd is a DMAP server
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-check
 
 define Package/dmapd/conffiles

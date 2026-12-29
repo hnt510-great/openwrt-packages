@@ -20,6 +20,8 @@ PKG_SOURCE_URL:=https://invisible-mirror.net/archives/lynx/tarballs/ \
 PKG_HASH:=174b7f2866a60f3247ba75f5c7dbb10b124aede4a1359312de15f3bfebd2050f
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)$(PKG_VERSION)
 
+NATIVE_DEV_DEPENDS:=libncurses-dev zlib-dev libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/lynx
@@ -34,12 +36,8 @@ define Package/lynx/description
 	Classic non-graphical (text-mode) web browser
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--with-ssl \
-	--with-build-cc="$(HOSTCC)" \
-	--with-build-cflags="$(HOST_CFLAGS)" \
-	--with-build-cppflags="$(HOST_CPPFLAGS)" \
-	--with-build-ldflags="$(HOST_LDFLAGS)" \
 	--enable-ipv6 \
 	--with-screen=ncursesw \
 	--enable-widec \
@@ -58,11 +56,6 @@ CONFIGURE_ARGS += \
 	--without-brotli \
 	--without-bzlib \
 	--without-zstd
-
-CONFIGURE_VARS += \
-	ac_cv_lib_bsd_arc4random=no \
-	cf_cv_ncurses_header="ncursesw/curses.h" \
-	ac_cv_path_NCURSES_CONFIG=""
 
 define Package/lynx/conffiles
 /etc/lynx.cfg

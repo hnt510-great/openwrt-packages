@@ -12,6 +12,8 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Nick Hainke <nick.hainke@posteo.de>
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -21,7 +23,7 @@ define Package/python3-iperf3
   CATEGORY:=Languages
   TITLE:=Python wrapper around iperf3.
   URL:=https://github.com/thiezn/iperf3-python
-  DEPENDS:=+python3-light +python3-ctypes +libiperf3
+  DEPENDS:=+python3 +libiperf3
 endef
 
 define Package/python3-iperf3/description
@@ -30,4 +32,3 @@ endef
 
 $(eval $(call Py3Package,python3-iperf3))
 $(eval $(call BuildPackage,python3-iperf3))
-$(eval $(call BuildPackage,python3-iperf3-src))

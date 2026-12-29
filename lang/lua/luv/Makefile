@@ -15,6 +15,9 @@ PKG_MAINTAINER:=Morteza Milani <milani@pichak.co>
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 
+PKG_CONFIG_DEPENDS+=CONFIG_LUV_USE_LUAJIT_ENGINE
+NATIVE_DEV_DEPENDS:=libuv-dev !LUV_USE_LUAJIT_ENGINE:liblua-dev LUV_USE_LUAJIT_ENGINE:luajit-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -24,7 +27,7 @@ define Package/luv
   CATEGORY:=Languages
   TITLE:=Luv
   URL:=https://github.com/luvit/luv
-  DEPENDS:=+libuv +!LUV_USE_LUAJIT_ENGINE:lua
+  DEPENDS:=+libuv +!LUV_USE_LUAJIT_ENGINE:lua +LUV_USE_LUAJIT_ENGINE:luajit
 endef
 
 define Package/luv/description
@@ -40,23 +43,28 @@ CMAKE_OPTIONS += \
 	-DWITH_SHARED_LIBUV=ON \
 	-DBUILD_MODULE=OFF \
 	-DBUILD_SHARED_LIBS=ON \
-	-DWITH_LUA_ENGINE=$(if $(CONFIG_LUV_USE_LUAJIT_ENGINE),Luajit,Lua)
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/luv
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/luv/*.h $(1)/usr/include/luv
-	$(INSTALL_DIR) $(1)/usr/lib/lua
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libluv.so* $(1)/usr/lib
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libluv.pc $(1)/usr/lib/pkgconfig
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/libluv.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/libluv.pc
-endef
+	-DWITH_LUA_ENGINE=$(if $(CONFIG_LUV_USE_LUAJIT_ENGINE),LuaJIT,Lua)
 
 define Package/luv/install
 	$(INSTALL_DIR) $(1)/usr/lib/lua
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libluv.so.1.51.0 $(1)/usr/lib/lua/luv.so
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libluv.so.* $(1)/usr/lib
+	$(LN) ../libluv.so.1 $(1)/usr/lib/lua/luv.so
 endef
 
-
 $(eval $(call BuildPackage,luv))
+
+define Package/luv-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=luv development files
+  DEPENDS:=+luv +libuv-dev +LUV_USE_LUAJIT_ENGINE:luajit-dev +!LUV_USE_LUAJIT_ENGINE:liblua-dev
+endef
+
+define Package/luv-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/luv $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libluv.so $(1)/usr/lib
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libluv.pc $(1)/usr/lib/pkgconfig
+endef
+
+$(eval $(call BuildPackage,luv-dev))

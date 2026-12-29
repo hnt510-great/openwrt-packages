@@ -16,6 +16,8 @@ PYPI_NAME:=et_xmlfile
 PKG_HASH:=dab3f4764309081ce75662649be815c4c9081e88f0837825f90fd28317d4da54
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -26,9 +28,8 @@ define Package/python3-et_xmlfile
   TITLE:=Low memory library for creating large XML files.
   URL:=https://bitbucket.org/openpyxl/et_xmlfile
   DEPENDS:= \
-	+python3-light \
-	+python3-lxml \
-	+python3-xml
+	+python3 \
+	+python3-lxml
 endef
 
 define Package/python3-et_xmlfile/description
@@ -39,4 +40,3 @@ endef
 
 $(eval $(call Py3Package,python3-et_xmlfile))
 $(eval $(call BuildPackage,python3-et_xmlfile))
-$(eval $(call BuildPackage,python3-et_xmlfile-src))

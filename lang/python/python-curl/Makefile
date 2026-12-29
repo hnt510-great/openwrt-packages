@@ -15,12 +15,10 @@ PKG_MAINTAINER:=Waldemar Konik <informatyk74@interia.pl>
 PKG_LICENSE:=LGPL-2.1
 PKG_LICENSE_FILES:=COPYING-LGPL
 
-PKG_BUILD_DEPENDS:= \
-	python3/host \
-	python-setuptools/host \
-	python-wheel/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-wheel
+NATIVE_DEV_DEPENDS:=python3-dev libcurl-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -55,4 +53,3 @@ endif
 
 $(eval $(call Py3Package,python3-curl))
 $(eval $(call BuildPackage,python3-curl))
-$(eval $(call BuildPackage,python3-curl-src))

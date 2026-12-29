@@ -21,6 +21,11 @@ PKG_LICENSE_FILES:=COPYING
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libao-dev libfaad2-dev libmpg123-dev libmbedtls-dev libjson-c-dev libgcrypt-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
+PKG_PREPARED_DEPENDS+=CONFIG_PACKAGE_pianod-client
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/pianod
@@ -56,7 +61,7 @@ define Package/pianod-client/description
                  http://pianod-host:4446/pianod/viewer.html?server=pianod-host:4446
 endef
 
-CONFIGURE_ARGS+= --with-mbedtls
+NATIVE_CONFIGURE_ARGS+= --with-mbedtls
 
 PIANOD_CLIENT:=pianod-client-compiled-51.tar.gz
 
@@ -71,19 +76,17 @@ define Package/pianod/conffiles
 /etc/pianod/users
 endef
 
+ifneq ($(CONFIG_PACKAGE_pianod-client),)
+  $(eval $(call Download,pianod-client))
+  $(STAMP_PREPARED): $(DL_DIR)/$(PIANOD_CLIENT)
+endif
+
 define Build/Prepare
-    $(call Build/Prepare/Default)
-    ifneq ($(CONFIG_PACKAGE_pianod-client),)
-	$(eval $(call Download,pianod-client))
+	$(call Build/Prepare/Default)
+ifneq ($(CONFIG_PACKAGE_pianod-client),)
 	mkdir -p $(PKG_BUILD_DIR)/pianod-client
-	$(TAR) -xf $(DL_DIR)/$(PIANOD_CLIENT) --strip=1 -C $(PKG_BUILD_DIR)/pianod-client
-    endif
-endef
-
-define Package/pianod-client/Configure
-endef
-
-define Package/pianod-client/Compile
+	$(TAR) -xf $(DL_DIR)/$(PIANOD_CLIENT) --strip-components=1 -C $(PKG_BUILD_DIR)/pianod-client
+endif
 endef
 
 define Package/pianod/install

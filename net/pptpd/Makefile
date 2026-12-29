@@ -22,6 +22,8 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:poptop:pptp_server
 
+NATIVE_DEV_DEPENDS:=ppp-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/pptpd
@@ -33,17 +35,12 @@ define Package/pptpd
   SUBMENU:=VPN
 endef
 
-CONFIGURE_ARGS += \
-	--enable-bcrelay \
+NATIVE_CONFIGURE_ARGS += \
+	--enable-bcrelay
 
-CONFIGURE_VARS += \
-	ac_cv_header_libintl_h=no \
+NATIVE_MAKE_FLAGS += INSTALL=install
 
-MAKE_FLAGS += \
-	COPTS="$(TARGET_CFLAGS)" \
-	INSTALL="install" \
-
-TARGET_CFLAGS += -std=gnu17
+NATIVE_EXTRA_CFLAGS += -std=gnu17
 
 define Package/pptpd/conffiles
 /etc/pptpd.conf

@@ -16,11 +16,20 @@ PKG_CPE_ID:=cpe:/a:powerdns:dnsdist
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
-PKG_BUILD_DEPENDS:=boost python-yaml/host
 
 PKG_CONFIG_DEPENDS:= \
   CONFIG_DNSDIST_GNUTLS \
   CONFIG_DNSDIST_OPENSSL
+
+NATIVE_TOOL_DEPENDS += python3-yaml python3
+
+NATIVE_DEV_DEPENDS:=boost-dev libcap-dev luajit-dev
+NATIVE_DEV_DEPENDS/mini:=DNSDIST_LIBEDIT:libedit-dev DNSDIST_DNSTAP:libfstrm-dev \
+	DNSDIST_GNUTLS:libgnutls-dev DNSDIST_DNS_OVER_HTTPS:libnghttp2-dev \
+	DNSDIST_NET_SNMP:libnetsnmp-nossl-dev DNSDIST_OPENSSL:libopenssl-dev \
+	DNSDIST_SODIUM:libsodium-dev DNSDIST_LMDB:lmdb-dev DNSDIST_CDB:tinycdb-dev DNSDIST_RE2:re2-dev
+NATIVE_DEV_DEPENDS/full:=libedit-dev libfstrm-dev libgnutls-dev libnetsnmp-nossl-dev \
+	libnghttp2-dev libopenssl-dev libsodium-dev lmdb-dev tinycdb-dev re2-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -108,7 +117,7 @@ Package/dnsdist-full/conffiles=$(call Package/dnsdist/conffiles/Default)
 Package/dnsdist-full/install=$(call Package/dnsdist/install/Default,$1)
 
 # not everything groks --disable-nls
-DISABLE_NLS:=
+NATIVE_CONFIGURE_NLS:=
 
 # disable PIE for this package, see CONFIG_DNSDIST_PIE
 PKG_ASLR_PIE:=0
@@ -125,9 +134,9 @@ IsEnabled = $(or $(filter full,$(BUILD_VARIANT)),$(CONFIG_$(1)))
 # so this addition is for the --without-re2 case
 #
 # none of this is pretty
-TARGET_CXX+=-std=c++17
-TARGET_CFLAGS+=-Os -fvisibility=hidden -flto -fno-ipa-cp -DNDEBUG
-TARGET_CXXFLAGS+=-Os -fvisibility=hidden -flto -fno-ipa-cp -DNDEBUG \
+NATIVE_EXTRA_CXXFLAGS+=-std=c++17
+NATIVE_EXTRA_CFLAGS+=-Os -fvisibility=hidden -flto -fno-ipa-cp -DNDEBUG
+NATIVE_EXTRA_CXXFLAGS+=-Os -fvisibility=hidden -flto -fno-ipa-cp -DNDEBUG \
 	-DDISABLE_DEPRECATED_DYNBLOCK -DDISABLE_RECVMMSG -DDISABLE_NPN -DDISABLE_FALSE_SHARING_PADDING -DUSE_SINGLE_ACCEPTOR_THREAD -DOPENSSL_NO_ENGINE -DDISABLE_OPENSSL_ERROR_STRINGS \
 	$(if $(call IsEnabled,DNSDIST_CARBON),,-DDISABLE_CARBON) \
 	$(if $(call IsEnabled,DNSDIST_COMPLETION),,-DDISABLE_COMPLETION) \
@@ -146,7 +155,7 @@ TARGET_CXXFLAGS+=-Os -fvisibility=hidden -flto -fno-ipa-cp -DNDEBUG \
 	$(if $(call IsEnabled,DNSDIST_TOP_N),,-DDISABLE_TOP_N_BINDINGS) \
 	$(if $(call IsEnabled,DNSDIST_WEB),,-DDISABLE_WEB_CONFIG -DDISABLE_BUILTIN_HTML -DDISABLE_LUA_WEB_HANDLERS)
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--with-pic \
 	--with-lua=luajit \
 	--with-libcap \

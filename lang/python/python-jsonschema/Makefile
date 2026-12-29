@@ -11,9 +11,9 @@ PKG_MAINTAINER:=Javier Marcet <javier@marcet.info>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=COPYING
 
-PKG_BUILD_DEPENDS:=python-hatchling/host python-hatch-vcs/host python-hatch-fancy-pypi-readme/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling python3-hatch-vcs python3-hatch-fancy-pypi-readme
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -24,10 +24,7 @@ define Package/python3-jsonschema
   TITLE:=An implementation of JSON Schema validation
   URL:=https://github.com/python-jsonschema/jsonschema
   DEPENDS:= \
-	  +python3-light \
-	  +python3-decimal \
-	  +python3-urllib \
-	  +python3-uuid \
+	  +python3 \
 	  +python3-attrs \
 	  +python3-jsonschema-specifications \
 	  +python3-referencing \
@@ -40,4 +37,3 @@ endef
 
 $(eval $(call Py3Package,python3-jsonschema))
 $(eval $(call BuildPackage,python3-jsonschema))
-$(eval $(call BuildPackage,python3-jsonschema-src))

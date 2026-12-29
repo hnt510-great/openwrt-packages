@@ -45,20 +45,12 @@ define Package/libdvbcsa/config
   endmenu
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--$(if $(CONFIG_LIBDVBCSA_DEBUG),en,dis)able-debug \
 	--$(if $(CONFIG_LIBDVBCSA_MMX),en,dis)able-mmx \
 	--$(if $(CONFIG_LIBDVBCSA_SSE2),en,dis)able-sse2 \
 	--$(if $(CONFIG_LIBDVBCSA_ALTIVEC),en,dis)able-altivec \
 	--$(if $(CONFIG_LIBDVBCSA_NEON),en,dis)able-neon
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/dvbcsa
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/dvbcsa/*.h $(1)/usr/include/dvbcsa/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
-endef
 
 define Package/libdvbcsa/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -66,3 +58,20 @@ define Package/libdvbcsa/install
 endef
 
 $(eval $(call BuildPackage,libdvbcsa))
+
+define Package/libdvbcsa-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libdvbcsa
+  DEPENDS:=+libdvbcsa
+endef
+
+define Package/libdvbcsa-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/dvbcsa $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdvbcsa.so $(1)/usr/lib/
+endef
+
+$(eval $(call BuildPackage,libdvbcsa-dev))

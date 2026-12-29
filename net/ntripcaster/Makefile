@@ -23,7 +23,7 @@ PKG_MAINTAINER:=Nuno Goncalves <nunojpg@gmail.com>
 include $(INCLUDE_DIR)/package.mk
 
 # old K&R style code, does not build as C23 (GCC 15 default)
-TARGET_CFLAGS += -std=gnu17
+NATIVE_EXTRA_CFLAGS += -std=gnu17
 
 define Package/ntripcaster
   SECTION:=net

@@ -29,7 +29,7 @@ define Package/perl-net-telnet
   CATEGORY:=Languages
   TITLE:=Telnet client
   URL:=https://metacpan.org/dist/Net-Telnet/
-  DEPENDS:=perl +perlbase-essential +perlbase-socket +perlbase-symbol
+  DEPENDS:=perl
 endef
 
 define Build/Configure

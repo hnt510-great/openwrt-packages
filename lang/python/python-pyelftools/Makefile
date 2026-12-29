@@ -15,20 +15,11 @@ PKG_MAINTAINER:=Austin Lane <vidplace7@gmail.com>
 PKG_LICENSE:=Unlicense
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-build/host \
-	python-installer/host \
-	python-setuptools/host \
-	python-wheel/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-pyelftools
   SECTION:=lang
@@ -36,7 +27,7 @@ define Package/python3-pyelftools
   SUBMENU:=Python
   TITLE:=Library for analyzing ELF files and DWARF debugging information
   URL:=https://pypi.org/project/pyelftools
-  DEPENDS:=+python3-light +python3-logging +python3-asyncio +python3-codecs
+  DEPENDS:=+python3
 endef
 
 define Package/python3-pyelftools/description
@@ -50,5 +41,3 @@ endef
 
 $(eval $(call Py3Package,python3-pyelftools))
 $(eval $(call BuildPackage,python3-pyelftools))
-$(eval $(call BuildPackage,python3-pyelftools-src))
-$(eval $(call HostBuild))

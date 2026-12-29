@@ -21,37 +21,22 @@ PKG_MAINTAINER:=Michael Heimpold <mhei@heimpold.de>
 PKG_LICENSE:=BSD-2-Clause
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=php8 php8-pecl-raphf
 PKG_BUILD_DIR:=$(BUILD_DIR)/pecl-php8/$(PECL_NAME)-$(PKG_VERSION)
 PKG_BUILD_PARALLEL:=1
+
+NATIVE_DEV_DEPENDS:=php8-pecl-raphf-dev libcurl-dev libevent2-dev libidn2-dev PACKAGE_libidn:libidn-dev icu-dev zlib-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include ../php8/pecl.mk
 
-CONFIGURE_VARS+= \
-	PECL_cv_HAVE_EXT_raphf=yes \
-	PECL_cv_HAVE_LIBCURL_ARES=no \
-	PECL_cv_HAVE_LIBCURL_OpenSSL=$(if $(CONFIG_LIBCURL_OPENSSL),yes,no) \
-	PECL_cv_HAVE_LIBCURL_GnuTLS=$(if $(CONFIG_LIBCURL_GNUTLS),yes,no) \
-	PECL_cv_HAVE_LIBCURL_NSS=no \
-	PECL_cv_HAVE_LIBCURL_SecureTransport=no \
-	PECL_cv_HAVE_LIBCURL_GSKit=no \
-	PECL_cv_HAVE_LIBCURL_PolarSSL=no \
-	PECL_cv_HAVE_LIBCURL_WolfSSL=$(if $(CONFIG_LIBCURL_WOLFSSL),yes,no) \
-	PECL_cv_HAVE_LIBCURL_mbedTLS=$(if $(CONFIG_LIBCURL_MBEDTLS),yes,no) \
-	PECL_cv_HAVE_LIBCURL_axTLS=no \
-	PECL_cv_LIBCURL_TLSAUTH_SRP=no \
-	PECL_cv_LIBCURL_SHARE_SSL=yes \
-	PECL_cv_LIBCURL_TLS13_CIPHERS=$(if $(CONFIG_OPENSSL_WITH_TLS13),yes,no) \
-
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--with-http \
 	--without-http-shared-deps \
-	--with-http-zlib-dir="$(STAGING_DIR)/usr" \
-	--with-http-libcurl-dir="$(STAGING_DIR)/usr" \
-	--with-http-libevent-dir="$(STAGING_DIR)/usr" \
-	--with-http-libidn-dir="$(STAGING_DIR)/usr" \
+	--with-http-zlib-dir="/usr" \
+	--with-http-libcurl-dir="/usr" \
+	--with-http-libevent-dir="/usr" \
+	--with-http-libidn-dir="/usr" \
 	--with-http-libidnkit-dir=no \
 	--with-http-libidnkit2-dir=no
 

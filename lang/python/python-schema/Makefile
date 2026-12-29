@@ -15,9 +15,9 @@ PKG_HASH:=e86cc08edd6fe6e2522648f4e47e3a31920a76e82cce8937535422e310862ab5
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE-MIT
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -27,7 +27,7 @@ define Package/python3-schema
   SUBMENU:=Python
   URL:=https://github.com/keleshev/schema
   TITLE:=Simple data validation library
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-schema/description
@@ -39,4 +39,3 @@ endef
 
 $(eval $(call Py3Package,python3-schema))
 $(eval $(call BuildPackage,python3-schema))
-$(eval $(call BuildPackage,python3-schema-src))

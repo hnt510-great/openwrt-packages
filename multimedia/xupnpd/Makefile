@@ -13,22 +13,19 @@ PKG_MAINTAINER:=Álvaro Fernández Rojas <noltari@gmail.com>
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS:=liblua-dev libopenssl-dev libcrypt-compat-dev
+
 include $(INCLUDE_DIR)/package.mk
 
-LUA_FLAGS:=-llua -lssl -lcrypto
-
-ifneq ($(CONFIG_USE_MUSL),)
-  TARGET_CFLAGS += -D_LARGEFILE64_SOURCE
-endif
-
 define Build/Compile
-	(cd $(PKG_BUILD_DIR)/src; $(TARGET_CC) -v $(LUA_FLAGS) $(TARGET_CFLAGS) -fno-exceptions -fno-rtti -DWITH_URANDOM $(TARGET_CPPFLAGS) $(TARGET_LDFLAGS) -lm -ldl -lcrypt -o xupnpd *.c *.cpp)
+	$(NATIVE_PKG_RUN) --script 'cd src; gcc $$$${CPPFLAGS-} $$$$CFLAGS -fno-exceptions -fno-rtti -DWITH_URANDOM \
+		-o xupnpd *.c *.cpp $$$$LDFLAGS -llua -lssl -lcrypto -lm -ldl -lcrypt -lstdc++'
 endef
 
 define Package/xupnpd
   SECTION:=multimedia
   CATEGORY:=Multimedia
-  DEPENDS:= +USE_GLIBC:libcrypt-compat +liblua +libopenssl
+  DEPENDS:= +libcrypt-compat +liblua +libopenssl +libstdcpp
   TITLE:=eXtensible UPnP agent
   URL:=https://github.com/clark15b/xupnpd
 endef

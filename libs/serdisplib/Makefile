@@ -15,7 +15,8 @@ PLG_LICENSE_FILES:=COPYING
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=libusb-compat
+
+NATIVE_DEV_DEPENDS += libusb-compat-dev libgd-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -51,23 +52,13 @@ define Package/serdisplib-tools/description
  * touchscreen_tool
 endef
 
-CONFIGURE_VARS += \
-	ac_cv_build=$(GNU_TARGET_NAME)
-
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-dynloading \
 	--disable-statictools
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/serdisplib
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/serdisplib/*.h $(1)/usr/include/serdisplib
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libserdisp.{a,so*} $(1)/usr/lib/
-endef
-
 define Package/serdisplib/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libserdisp.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libserdisp.so.* $(1)/usr/lib/
 endef
 
 define Package/serdisplib-tools/install
@@ -81,3 +72,22 @@ endef
 
 $(eval $(call BuildPackage,serdisplib))
 $(eval $(call BuildPackage,serdisplib-tools))
+
+define Package/serdisplib-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for serdisplib
+  DEPENDS:=+serdisplib
+endef
+
+define Package/serdisplib-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/serdisplib $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libserdisp.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/serdisplib.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,serdisplib-dev))

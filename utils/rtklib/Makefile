@@ -57,13 +57,11 @@ $(call Package/rtklib/default)
 endef
 
 define Build/Compile
-	rm -rf $(PKG_INSTALL_DIR)
-	mkdir -p $(PKG_INSTALL_DIR)
-	$(MAKE) -C $(PKG_BUILD_DIR)/app/consapp/convbin/gcc CC="$(TARGET_CC) $(TARGET_CFLAGS)"
-	$(MAKE) -C $(PKG_BUILD_DIR)/app/consapp/pos2kml/gcc CC="$(TARGET_CC) $(TARGET_CFLAGS)"
-	$(MAKE) -C $(PKG_BUILD_DIR)/app/consapp/rnx2rtkp/gcc CC="$(TARGET_CC) $(TARGET_CFLAGS)"
-	$(MAKE) -C $(PKG_BUILD_DIR)/app/consapp/rtkrcv/gcc CC="$(TARGET_CC) $(TARGET_CFLAGS)"
-	$(MAKE) -C $(PKG_BUILD_DIR)/app/consapp/str2str/gcc CC="$(TARGET_CC) $(TARGET_CFLAGS)"
+	$(call Build/Compile/Default,-C app/consapp/convbin/gcc)
+	$(call Build/Compile/Default,-C app/consapp/pos2kml/gcc)
+	$(call Build/Compile/Default,-C app/consapp/rnx2rtkp/gcc)
+	$(call Build/Compile/Default,-C app/consapp/rtkrcv/gcc)
+	$(call Build/Compile/Default,-C app/consapp/str2str/gcc)
 endef
 
 define Package/convbin/install

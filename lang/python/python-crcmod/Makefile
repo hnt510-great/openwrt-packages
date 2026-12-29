@@ -14,6 +14,9 @@ PKG_LICENSE:=MIT
 PKG_MAINTAINER:=David Bauer <mail@david-bauer.net>
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+NATIVE_DEV_DEPENDS:=python3-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -23,7 +26,7 @@ define Package/python3-crcmod
   SUBMENU:=Python
   TITLE:=python3-crcmod
   URL:=https://crcmod.sourceforge.net/
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-crcmod/description
@@ -33,4 +36,3 @@ endef
 
 $(eval $(call Py3Package,python3-crcmod))
 $(eval $(call BuildPackage,python3-crcmod))
-$(eval $(call BuildPackage,python3-crcmod-src))

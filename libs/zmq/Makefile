@@ -24,6 +24,10 @@ PKG_CPE_ID:=cpe:/a:zeromq:libzmq
 
 CMAKE_BINARY_SUBDIR:=openwrt-build
 
+NATIVE_DEV_DEPENDS += util-linux-dev
+NATIVE_DEV_DEPENDS/nc += LIBZMQ_NC_WITH_OPENPGM:openpgm-dev
+NATIVE_DEV_DEPENDS/curve += libsodium-dev LIBZMQ_CURVE_WITH_OPENPGM:openpgm-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -79,12 +83,6 @@ CMAKE_OPTIONS += \
 	-DA2X_EXECUTABLE=OFF \
 	-DASCIIDOC_EXECUTABLE=OFF \
 	-DBUILD_STATIC=OFF \
-	-DZMQ_HAVE_SOCK_CLOEXEC=ON \
-	-DZMQ_HAVE_SO_KEEPALIVE=ON \
-	-DZMQ_HAVE_TCP_KEEPCNT=ON \
-	-DZMQ_HAVE_TCP_KEEPIDLE=ON \
-	-DZMQ_HAVE_TCP_KEEPINTVL=ON \
-	-DZMQ_HAVE_TCP_KEEPALIVE=ON \
 	-DENABLE_CURVE=ON \
 	-DENABLE_EVENTFD=ON \
 	-DPOLLER=epoll \
@@ -92,30 +90,10 @@ CMAKE_OPTIONS += \
 	-DZMQ_BUILD_TESTS=OFF
 
 ifeq ($(BUILD_VARIANT),curve)
-	CMAKE_OPTIONS += -DWITH_LIBSODIUM=ON
+	CMAKE_OPTIONS += -DWITH_LIBSODIUM=ON $(call cmake_bool,CONFIG_LIBZMQ_CURVE_WITH_OPENPGM,WITH_OPENPGM)
 else
-  	CMAKE_OPTIONS += -DWITH_LIBSODIUM=OFF
+	CMAKE_OPTIONS += -DWITH_LIBSODIUM=OFF $(call cmake_bool,CONFIG_LIBZMQ_NC_WITH_OPENPGM,WITH_OPENPGM)
 endif
-
-ifeq ($(CONFIG_LIBZMQ_NC_WITH_OPENPGM),y)
-	CMAKE_OPTIONS += -DWITH_OPENPGM=ON
-else ifeq ($(CONFIG_LIBZMQ_CURVE_WITH_OPENPGM),y)
-	CMAKE_OPTIONS += -DWITH_OPENPGM=ON
-else
-	CMAKE_OPTIONS += -DWITH_OPENPGM=OFF
-endif
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/zmq.h $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/zmq_utils.h $(1)/usr/include
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libzmq.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libzmq.pc $(1)/usr/lib/pkgconfig/
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/libzmq.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/libzmq.pc
-endef
 
 define Package/libzmq-nc/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -126,3 +104,39 @@ Package/libzmq-curve/install=$(Package/libzmq-nc/install)
 
 $(eval $(call BuildPackage,libzmq-nc))
 $(eval $(call BuildPackage,libzmq-curve))
+
+define Package/libzmq-nc-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libzmq (nc)
+  VARIANT:=nc
+  DEFAULT_VARIANT:=1
+  DEPENDS:=+libzmq-nc
+  CONFLICTS:=libzmq-curve-dev
+endef
+
+define Package/libzmq-curve-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libzmq (curve)
+  VARIANT:=curve
+  DEPENDS:=+libzmq-curve
+  CONFLICTS:=libzmq-nc-dev
+endef
+
+define Package/libzmq/install-dev
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/zmq*.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libzmq.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libzmq.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/ZeroMQ $(1)/usr/lib/cmake/
+endef
+
+Package/libzmq-nc-dev/install = $(Package/libzmq/install-dev)
+Package/libzmq-curve-dev/install = $(Package/libzmq/install-dev)
+
+$(eval $(call BuildPackage,libzmq-nc-dev))
+$(eval $(call BuildPackage,libzmq-curve-dev))

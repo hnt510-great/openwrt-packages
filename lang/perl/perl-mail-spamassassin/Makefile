@@ -14,23 +14,22 @@ PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:apache:spamassassin
 
-PKG_BUILD_DEPENDS:=perl-dbi/host perl-html-parser/host perl-net-dns/host perl-netaddr-ip/host
-PKG_INSTALL:=1
+NATIVE_TOOL_DEPENDS:=perl-dbi perl-html-parser perl-net-dns perl-netaddr-ip
 PKG_SOURCE_VERSION:=$(PKG_VERSION)
 
 include $(INCLUDE_DIR)/package.mk
 include ../perlmod.mk
 
-CONFIGURE_PATH:=spamc
+NATIVE_DEV_DEPENDS+=perl-dev zlib-dev
+
+NATIVE_DEV_DEPENDS/ssl+=libopenssl-dev
 
 define Package/spamassassin
   SECTION:=mail
   CATEGORY:=Mail
   TITLE:=SpamAssassin
   URL:=https://spamassassin.apache.org/
-  DEPENDS:=perl +perlbase-autoloader +perlbase-config +perlbase-data +perlbase-digest \
-          +perlbase-encode +perlbase-essential +perlbase-file +perlbase-getopt \
-          +perlbase-hash +perlbase-mime +perlbase-net +perlbase-socket \
+  DEPENDS:=perl \
           +perl-dbi +perl-html-parser +perl-net-dns +perl-netaddr-ip
   VARIANT:=ssl
 endef
@@ -57,8 +56,10 @@ define Package/spamc-ssl
 endef
 
 ifeq ($(BUILD_VARIANT),ssl)
-TARGET_CFLAGS += -DSPAMC_SSL
-CONFIGURE_ARGS += --enable-ssl
+NATIVE_EXTRA_CFLAGS += -DSPAMC_SSL
+NATIVE_CONFIGURE_ARGS += --enable-ssl
+else
+NATIVE_CONFIGURE_ARGS += --disable-ssl
 endif
 
 define Package/spamassassin/conffiles
@@ -67,13 +68,13 @@ endef
 
 define Build/Configure
 	$(call perlmod/Configure,,)
-	$(call Build/Configure/Default)
-	( cd "$(PKG_BUILD_DIR)/$(CONFIGURE_PATH)" && ./version.h.pl --with-version=$(PKG_SOURCE_VERSION) )
+	$(NATIVE_PKG_RUN) --chdir /work/src/spamc -- ./configure $(NATIVE_CONFIGURE_ARGS)
+	$(NATIVE_PKG_RUN) --chdir /work/src/spamc -- /usr/bin/perl version.h.pl --with-version=$(PKG_SOURCE_VERSION)
 endef
 
 define Build/Compile
+	$(call Build/Compile/Default,-C spamc)
 	$(call perlmod/Compile,,)
-	$(call Build/Compile/Default,,,spamc)
 endef
 
 define Package/spamassassin/install

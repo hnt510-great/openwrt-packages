@@ -18,6 +18,10 @@ PKG_LICENSE_FILES:=LICENSE
 
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libconfig-dev libprotobuf-c-dev
+NATIVE_DEV_DEPENDS/openssl:=libopenssl-dev
+NATIVE_DEV_DEPENDS/mbedtls:=libmbedtls-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -77,21 +81,21 @@ endef
 Package/umurmur-mbedtls/install = $(Package/umurmur-openssl/install)
 
 CMAKE_OPTIONS += \
-	-DLIBCONFIG_INCLUDE_DIR="$(STAGING_DIR)/usr/include" \
-	-DLIBCONFIG_LIBRARIES="$(STAGING_DIR)/usr/lib/libconfig.so" \
-	-DLIBCONFIG_LIB_DIR="$(STAGING_DIR)/usr/lib" \
-	-DPROTOBUFC_INCLUDE_DIR="$(STAGING_DIR)/usr/include" \
-	-DPROTOBUFC_LIBRARIES="$(STAGING_DIR)/usr/lib/libprotobuf-c.so" \
-	-DPROTOBUFC_LIB_DIR="$(STAGING_DIR)/usr/lib" \
+	-DLIBCONFIG_INCLUDE_DIR="/usr/include" \
+	-DLIBCONFIG_LIBRARIES="/usr/lib/libconfig.so" \
+	-DLIBCONFIG_LIB_DIR="/usr/lib" \
+	-DPROTOBUFC_INCLUDE_DIR="/usr/include" \
+	-DPROTOBUFC_LIBRARIES="/usr/lib/libprotobuf-c.so" \
+	-DPROTOBUFC_LIB_DIR="/usr/lib" \
 	-DCMAKE_INSTALL_BINDIR=sbin
 
 ifeq ($(BUILD_VARIANT),openssl)
 CMAKE_OPTIONS += -DSSL=openssl
 else
 CMAKE_OPTIONS += -DSSL=mbedtls \
-	-DMBEDTLS_INCLUDE_DIR="$(STAGING_DIR)/usr/include/mbedtls" \
-	-DMBEDTLS_LIBRARIES="$(STAGING_DIR)/usr/lib" \
-	-DMBEDTLS_LIB_DIR="$(STAGING_DIR)/usr/lib"
+	-DMBEDTLS_INCLUDE_DIR="/usr/include/mbedtls" \
+	-DMBEDTLS_LIBRARIES="/usr/lib" \
+	-DMBEDTLS_LIB_DIR="/usr/lib"
 endif
 
 $(eval $(call BuildPackage,umurmur-openssl))

@@ -23,6 +23,10 @@ PKG_ASLR_PIE:=0
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=gc-sections no-mips16
 
+NATIVE_DEV_DEPENDS:=libminiupnpc-dev libnatpmp-dev
+
+PKG_CONFIG_DEPENDS+=CONFIG_ZEROTIER_ENABLE_SELFTEST CONFIG_ZEROTIER_ENABLE_DEBUG
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/zerotier
@@ -43,15 +47,15 @@ define Package/zerotier/config
 endef
 
 ifeq ($(CONFIG_ZEROTIER_ENABLE_DEBUG),y)
-MAKE_FLAGS += ZT_DEBUG=1
+NATIVE_MAKE_FLAGS += ZT_DEBUG=1
 endif
 
-MAKE_FLAGS += \
+NATIVE_MAKE_FLAGS += \
 	ZT_EMBEDDED=1 \
 	ZT_SSO_SUPPORTED=0 \
 	ZT_NONFREE=0 \
 	DEFS="" \
-	OSTYPE="Linux" \
+	OSTYPE="Linux"
 
 define Build/Compile
 	$(call Build/Compile/Default,one)
@@ -61,11 +65,8 @@ endif
 endef
 
 # Make binary smaller
-TARGET_CFLAGS += -Wl,-z,noexecstack
-TARGET_LDFLAGS += -Wl,--as-needed -Wl,-z,noexecstack
-
-# Prevent `-isystem ext` from causing the wrong miniupnpc header to be used (OpenWrt packages issue - 18019)
-TARGET_CFLAGS += -isystem $(STAGING_DIR)/usr/include
+NATIVE_EXTRA_CFLAGS += -Wl,-z,noexecstack
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed -Wl,-z,noexecstack
 
 define Package/zerotier/conffiles
 /etc/config/zerotier

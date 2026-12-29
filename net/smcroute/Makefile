@@ -37,7 +37,7 @@ define Package/smcroute/conffiles
 /etc/smcroute.conf
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-libcap
 
 define Package/smcroute/install

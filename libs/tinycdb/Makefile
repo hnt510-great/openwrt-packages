@@ -21,14 +21,6 @@ PKG_INSTALL:=1
 
 include $(INCLUDE_DIR)/package.mk
 
-# Pass CPPFLAGS in the CFLAGS as otherwise the build system will
-# ignore them.
-TARGET_CFLAGS+=$(TARGET_CPPFLAGS)
-
-MAKE_FLAGS+= \
-	CFLAGS="$(TARGET_CFLAGS)" \
-	LDFLAGS="$(TARGET_LDFLAGS)"
-
 CDB_INST_STRING:=prefix=/usr install install-sharedlib install-piclib
 
 define Package/tinycdb
@@ -49,15 +41,29 @@ define Package/tinycdb/install
 endef
 
 define Build/Compile
-	$(call Build/Compile/Default,shared staticlib piclib)
+	$(NATIVE_PKG_RUN) --script 'exec make CFLAGS="$$$${CPPFLAGS:-} $$$$CFLAGS" LDFLAGS="$$$$LDFLAGS" shared staticlib piclib'
 endef
 
 define Build/Install
 	$(call Build/Install/Default,$(CDB_INST_STRING))
 endef
 
-define Build/InstallDev
-	cd $(PKG_BUILD_DIR); $(MAKE) DESTDIR=$(1) $(CDB_INST_STRING)
+$(eval $(call BuildPackage,tinycdb))
+
+define Package/tinycdb-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for tinycdb
+  DEPENDS:=+tinycdb
 endef
 
-$(eval $(call BuildPackage,tinycdb))
+define Package/tinycdb-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/cdb.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcdb.{a,so} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcdb_pic.a $(1)/usr/lib/
+endef
+
+$(eval $(call BuildPackage,tinycdb-dev))

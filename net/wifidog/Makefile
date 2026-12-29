@@ -23,9 +23,11 @@ PKG_LICENSE_FILES:=COPYING
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=0
 
+NATIVE_DEV_DEPENDS/tls:=libwolfssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
-TARGET_CFLAGS += -std=gnu17
+NATIVE_EXTRA_CFLAGS += -std=gnu17
 
 define Package/wifidog/Default
   SUBMENU:=Captive Portals
@@ -70,7 +72,7 @@ Package/wifidog-tls/conffiles = $(Package/wifidog/conffiles)
 
 ifeq ($(BUILD_VARIANT),tls)
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
   --enable-wolfssl
 
 endif

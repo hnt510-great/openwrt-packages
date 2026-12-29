@@ -12,6 +12,9 @@ PKG_MAINTAINER:=Andy Voigt <a.voigt@mailbox.org>
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=COPYING
 
+NATIVE_DEV_DEPENDS:=libcurl-dev libgcrypt-dev libgnutls-dev libjson-c-dev libmicrohttpd-no-ssl-dev \
+	libmosquitto-ssl-dev libsasl2-dev libsml-dev libunistring-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 

@@ -22,13 +22,15 @@ PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 include $(INCLUDE_DIR)/package.mk
 include ../perlmod.mk
 
+NATIVE_DEV_DEPENDS+=perl-dev
+
 define Package/perl-text-csv_xs
   SUBMENU:=Perl
   SECTION:=lang
   CATEGORY:=Languages
   TITLE:=Text comma-separated values manipulation routines
   URL:=https://search.cpan.org/dist/Text-CSV_XS/
-  DEPENDS:=perl +perlbase-essential +perlbase-config +perlbase-io +perlbase-dynaloader
+  DEPENDS:=perl
 endef
 
 define Build/Configure
@@ -42,6 +44,5 @@ endef
 define Package/perl-text-csv_xs/install
         $(call perlmod/Install,$(1),Text Text/CSV_XS.pm auto/Text/CSV_XS)
 endef
-
 
 $(eval $(call BuildPackage,perl-text-csv_xs))

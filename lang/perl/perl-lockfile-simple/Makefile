@@ -29,7 +29,7 @@ define Package/perl-lockfile-simple
   CATEGORY:=Languages
   TITLE:=Simple advisory file locking
   URL:=https://metacpan.org/dist/LockFile-Simple/
-  DEPENDS:=perl +perlbase-essential +perlbase-sys
+  DEPENDS:=perl
 endef
 
 define Build/Configure

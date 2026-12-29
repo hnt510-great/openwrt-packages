@@ -21,23 +21,16 @@ PKG_LICENSE_FILES:=COPYING exe/COPYING
 PKG_CPE_ID:=cpe:/a:unixodbc:unixodbc
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/unixODBC-$(PKG_VERSION)
-HOST_BUILD_DIR:=$(BUILD_DIR)/host/unixODBC-$(PKG_VERSION)
 
 PKG_INSTALL:=1
 PKG_FIXUP:=autoreconf
 PKG_BUILD_PARALLEL:=1
 
-HOST_BUILD_DEPENDS:=unixodbc
-HOST_BUILD_PARALLEL:=1
-
-# if your other package depends on unixodbc and needs
-# odbc_config, add to your other Makefile
-#  PKG_BUILD_DEPENDS:=unixodbc/host
+NATIVE_DEV_DEPENDS += libltdl-dev libreadline-dev libpq-dev
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-gui \
 	--with-pic \
 	--enable-drivers
@@ -144,26 +137,11 @@ $(call Package/unixodbc/Default/description)
 This package provides the PostgreSQL driver for ODBC.
 endef
 
-TARGET_CFLAGS += -std=gnu11
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
-	# Save autoconf config.h file for host build
-	# copy target autoconf config.h and unixodbc_conf.h file for host build
-	$(INSTALL_DIR) $(1)/usr/include/unixodbc
-	$(CP) $(PKG_BUILD_DIR)/config.h $(1)/usr/include/unixodbc/
-	$(CP) $(PKG_BUILD_DIR)/unixodbc_conf.h $(1)/usr/include/unixodbc/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/etc
-	$(CP) $(PKG_INSTALL_DIR)/etc/odbc* $(1)/etc/
-	$(INSTALL_DIR) $(1)/etc/ODBCDataSources
-endef
+NATIVE_EXTRA_CFLAGS += -std=gnu11
 
 define Package/libodbc/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libodbc.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libodbc.so.* $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./files/odbc.init $(1)/etc/init.d/odbc
 	$(LN) /tmp/etc/odbcinst.ini $(1)/etc/odbcinst.ini
@@ -171,12 +149,12 @@ endef
 
 define Package/libodbccr/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libodbccr.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libodbccr.so.* $(1)/usr/lib/
 endef
 
 define Package/libodbcinst/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libodbcinst.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libodbcinst.so.* $(1)/usr/lib/
 endef
 
 Package/unixodbc/install:=:
@@ -193,30 +171,30 @@ define Package/pgsqlodbc/install
 	$(INSTALL_DATA) ./files/pgsqlodbc.ini $(1)/etc/odbcinst.ini.d/
 endef
 
-define Host/Configure
-	$(call Host/Configure/Default)
-	$(CP) $(STAGING_DIR)/usr/include/unixodbc/config.h $(HOST_BUILD_DIR)
-	$(CP) $(STAGING_DIR)/usr/include/unixodbc/unixodbc_conf.h $(HOST_BUILD_DIR)
-	$(CP) $(STAGING_DIR)/usr/include/unixodbc.h $(HOST_BUILD_DIR)
-	$(SED) 's!^#define INCLUDE_PREFIX ".*"!#define INCLUDE_PREFIX "$(STAGING_DIR)/usr/include"!' \
-		-e 's!^#define LIB_PREFIX ".*"!#define LIB_PREFIX "$(STAGING_DIR)/usr/lib"!' \
-		$(HOST_BUILD_DIR)/config.h \
-		$(HOST_BUILD_DIR)/unixodbc_conf.h
-endef
-
-define Host/Compile
-	$(call Host/Compile/Default,-C $(HOST_BUILD_DIR)/exe odbc_config)
-endef
-
-define Host/Install
-	$(INSTALL_DIR) $(STAGING_DIR)/host/bin
-	$(INSTALL_BIN) $(HOST_BUILD_DIR)/exe/odbc_config $(STAGING_DIR)/host/bin/
-endef
-
 $(eval $(call BuildPackage,libodbc))
 $(eval $(call BuildPackage,libodbccr))
 $(eval $(call BuildPackage,libodbcinst))
 $(eval $(call BuildPackage,unixodbc))
 $(eval $(call BuildPackage,unixodbc-tools))
 $(eval $(call BuildPackage,pgsqlodbc))
-$(eval $(call HostBuild))
+
+define Package/libodbc-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libodbc
+  DEPENDS:=+libodbc +libodbcinst +libodbccr
+endef
+
+define Package/libodbc-dev/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(CP) $(PKG_INSTALL_DIR)/usr/bin/odbc_config $(1)/usr/bin/
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libodbc{,cr,inst}.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libodbc-dev))

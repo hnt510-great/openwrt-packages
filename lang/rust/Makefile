@@ -7,7 +7,7 @@ PKG_NAME:=rust
 PKG_VERSION:=$(RUST_VERSION)
 PKG_RELEASE:=1
 PKG_SOURCE:=rustc-$(PKG_VERSION)-src.tar.xz
-PKG_SOURCE_URL:=https://static.rust-lang.org/dist/
+PKG_SOURCE_URL:=$(RUST_DIST_URL)
 PKG_HASH:=$(RUST_SRC_TARBALL_HASH)
 PKG_BUILD_DIR:=$(BUILD_DIR)/rustc-$(PKG_VERSION)-src
 PKG_LICENSE:=Apache-2.0 MIT
@@ -26,16 +26,11 @@ NATIVE_TOOL_DEPENDS:=cmake ninja python3
 
 include $(INCLUDE_DIR)/package.mk
 
-RUST_STAGE0_DATE:=2026-08-20
-RUST_STAGE0_VERSION:=1.98.0
 RUST_STAGE0_URL:=https://static.rust-lang.org/dist/$(RUST_STAGE0_DATE)
-RUST_STAGE0_TARGET:=x86_64-unknown-linux-gnu
+RUST_STAGE0_TARGET:=$(RUSTC_TARGET_ARCH)
 RUST_STAGE0_CACHE:=$(PKG_BUILD_DIR)/stage0-cache/$(RUST_STAGE0_DATE)
 rust_stage0_file = $(1)-$(RUST_STAGE0_VERSION)-$(RUST_STAGE0_TARGET).tar.xz
 
-RUST_STAGE0_HASH_rustc:=0e37cb339f447fc44d6d781073bacacebfdc5612f2600e4c7e84c266f5f3aced
-RUST_STAGE0_HASH_rust-std:=f5022e6c95a5ad23cca2513dc8281200f585fa188de6370aa37b128a43f876a3
-RUST_STAGE0_HASH_cargo:=2f512d170d3dd23e16ababcda32ee2e6d5172d861a7af1f504e0b1e270cafab9
 RUST_STAGE0_COMPONENTS:=rustc rust-std cargo
 
 define RustStage0Download
@@ -158,7 +153,7 @@ endef
 define Package/cargo
   $(call Package/rust/common)
   TITLE:=Rust package manager and build driver
-  DEPENDS+=+rust +libopenssl3 +libcurl +zlib +libzstd +libsqlite3 +ca-bundle
+  DEPENDS+=+rust +libopenssl +libcurl +zlib +libzstd +libsqlite3 +ca-bundle
 endef
 
 define Package/rust-std

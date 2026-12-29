@@ -26,7 +26,6 @@ PKG_BUILD_FLAGS:=lto
 
 include $(INCLUDE_DIR)/package.mk
 
-CONFIGURE_PATH = ./nspr
 PKG_AUTOMAKE_PATHS = $(PKG_BUILD_DIR)/nspr
 
 NATIVE_CONFIGURE_ARGS += --disable-debug --with-pthreads --enable-ipv6 --enable-64bit

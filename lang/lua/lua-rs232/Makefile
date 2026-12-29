@@ -23,8 +23,10 @@ PKG_LICENSE_FILES:=COPYING
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=lua/host
 PKG_BUILD_FLAGS:=gc-sections
+
+NATIVE_DEV_DEPENDS:=liblua-dev
+NATIVE_TOOL_DEPENDS:=lua
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -41,25 +43,29 @@ define Package/lua-rs232/description
   multiplatform library for serial communications over RS-232
 endef
 
-TARGET_LDFLAGS += -Wl,--as-needed
-MAKE_FLAGS += luadir='$$$${prefix}/lib/lua' luaexecdir='$$$${exec_prefix}/lib/lua'
+NATIVE_MAKE_FLAGS+=luadir=/usr/lib/lua luaexecdir=/usr/lib/lua
+NATIVE_MAKE_INSTALL_FLAGS+=$(NATIVE_MAKE_FLAGS)
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/librs232
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/librs232/rs232* $(1)/usr/include/librs232
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/librs232* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/lua
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/lua/luars232* $(1)/usr/lib/lua
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/librs232.pc $(1)/usr/lib/pkgconfig
+define Package/librs232-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=RS-232 library headers and pkg-config file
+  DEPENDS:=+lua-rs232
+endef
+
+define Package/librs232-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/librs232 $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/librs232.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/librs232.pc $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/lua-rs232/install
 	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/librs232.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/librs232.so.* $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/lua
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/lua/luars232* $(1)/usr/lib/lua
 endef
 
 $(eval $(call BuildPackage,lua-rs232))
+$(eval $(call BuildPackage,librs232-dev))

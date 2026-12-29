@@ -50,24 +50,8 @@ are available. It has sensible defaults as usual with BSD.
 endef
 
 define Build/Compile
-	# -DMKSH_SMALL=1 ⇒ reduce functionality quite a lot
-	# -DMKSH_ASSUME_UTF8=0 ⇒ never automatically enable
-	#	UTF-8 mode, neither use setlocale/nl_langinfo
-	#	nor look at $LC_* and $LANG (not recommended)
-	# -DMKSH_BINSHPOSIX ⇒ enable POSIX mode if called as sh
-	#XXX maybe change to -DMKSH_ASSUME_UTF8=1 now (which
-	#XXX is always assume UTF-8 mode)
-	# HAVE_CAN_FSTACKPROTECTORALL=0 ⇒ nuke libssp dependency
-	# HAVE_CAN_FSTACKPROTECTORSTRONG=0 ⇒ same, for gcc 4.9+
-	cd $(PKG_BUILD_DIR); \
-		CC="$(TARGET_CC)" \
-		TARGET_OS="$(shell uname -s)" \
-		CFLAGS="$(TARGET_CFLAGS)" \
-		CPPFLAGS="$(TARGET_CPPFLAGS) -DMKSH_SMALL=1 -DMKSH_ASSUME_UTF8=0 -DMKSH_BINSHPOSIX -DMKSHRC_PATH=\\\"/etc/mkshrc\\\"" \
-		HAVE_CAN_FSTACKPROTECTORALL=0 \
-		HAVE_CAN_FSTACKPROTECTORSTRONG=0 \
-		LDFLAGS="$(TARGET_LDFLAGS)" \
-			$(BASH) Build.sh -Q -r
+	$(NATIVE_PKG_RUN) --script 'CPPFLAGS="$$$${CPPFLAGS-} -DMKSH_SMALL=1 -DMKSH_ASSUME_UTF8=0 \
+		-DMKSH_BINSHPOSIX -DMKSHRC_PATH=\"/etc/mkshrc\"" bash Build.sh -Q -r'
 endef
 
 define Package/mksh/postinst

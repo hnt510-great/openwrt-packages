@@ -17,7 +17,6 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=Apache-2.0 BSD-2-Clause
 PKG_LICENSE_FILES:=LICENSE.APACHE LICENSE.BSD
 
-PKG_BUILD_DEPENDS:=python3 python-flit-core python-installer
 
 include ../pypi.mk
 include $(INCLUDE_DIR)/package.mk
@@ -29,7 +28,7 @@ define Package/python3-packaging
   SUBMENU:=Python
   TITLE:=Core utilities for Python packages
   URL:=https://github.com/pypa/packaging
-DEPENDS:=+python3
+  DEPENDS:=+python3
 endef
 
 NATIVE_TOOL_DEPENDS:=python3 python3-flit-core python3-installer

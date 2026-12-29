@@ -7,7 +7,6 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=python-jinja2
 PKG_VERSION:=3.1.6
 PKG_RELEASE:=1
-PKG_BUILD_DEPENDS:=python3 python-build python-installer python-flit-core
 
 PYPI_NAME:=Jinja2
 PYPI_SOURCE_NAME:=jinja2
@@ -28,7 +27,7 @@ define Package/python3-jinja2
   SUBMENU:=Python
   TITLE:=Very fast and expressive template engine
   URL:=https://palletsprojects.com/p/jinja/
-DEPENDS:=+python3 +python3-markupsafe
+  DEPENDS:=+python3 +python3-markupsafe
 endef
 
 NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-flit-core

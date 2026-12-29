@@ -21,6 +21,8 @@ PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:minicom_project:minicom
 
 include $(INCLUDE_DIR)/nls.mk
+NATIVE_DEV_DEPENDS:=libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/minicom

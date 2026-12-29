@@ -29,7 +29,7 @@ define Package/debootstrap
   CATEGORY:=Administration
   TITLE:=Bootstrap a basic Debian system
   URL:=https://wiki.debian.org/Debootstrap
-  DEPENDS:= +coreutils +coreutils-chroot +coreutils-sha1sum +ar +xz-utils +xz
+  DEPENDS:= +coreutils +ar +xz
 endef
 
 define Package/debootstrap/description
@@ -39,9 +39,14 @@ define Package/debootstrap/description
  can eventually be chrooted into.
 endef
 
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	$(CP) ./files/pkgdetails.c $(PKG_BUILD_DIR)/
+endef
+
 define Build/Compile
 # file pkgdetails.c was imported from debian package base-installer version 1.130
-	$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_LDFLAGS) ./files/pkgdetails.c -o $(PKG_BUILD_DIR)/usr/share/debootstrap/pkgdetails
+	$(NATIVE_PKG_RUN) --script 'gcc $$$${CPPFLAGS:-} $$$${CFLAGS:-} pkgdetails.c -o usr/share/debootstrap/pkgdetails $$$${LDFLAGS:-}'
 endef
 
 define Package/debootstrap/install

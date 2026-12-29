@@ -25,7 +25,8 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=!USE_GLIBC:argp-standalone
+
+NATIVE_DEV_DEPENDS:=libusb-1.0-dev libev-dev libfmt-dev libinih-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -45,10 +46,10 @@ define Package/knxd/conffiles
 /etc/config/knxd
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-systemd
 
-TARGET_LDFLAGS += $(if $(CONFIG_USE_GLIBC),-lm)
+NATIVE_EXTRA_LDFLAGS += $(if $(CONFIG_USE_GLIBC),-lm)
 
 define Package/knxd/install
 	$(INSTALL_DIR) $(1)/usr/lib

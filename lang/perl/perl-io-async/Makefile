@@ -15,6 +15,7 @@ PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 PKG_LICENSE_FILES:=LICENSE
 
 include $(INCLUDE_DIR)/package.mk
+PERL_BACKEND:=Module::Build
 include ../perlmod.mk
 
 define Package/perl-io-async
@@ -23,7 +24,7 @@ define Package/perl-io-async
   CATEGORY:=Languages
   TITLE:=Asynchronous event-driven programming for Perl
   URL:=https://metacpan.org/pod/Net::SSLeay
-  DEPENDS:=perl +perlbase-essential +perlbase-file +perlbase-io +perlbase-list +perlbase-socket +perlbase-storable +perlbase-time +perlbase-encode +perlbase-experimental +perl-future +perl-struct-dumb
+  DEPENDS:=perl +perl-future +perl-struct-dumb
 endef
 
 define Package/perl-io-async/description

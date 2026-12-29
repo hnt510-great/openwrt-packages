@@ -24,6 +24,10 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libexif-dev libjpeg-turbo-dev libsqlite3-dev libffmpeg-dev libid3tag-dev libflac-dev \
+	libvorbis-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -46,9 +50,7 @@ define Package/minidlna/conffiles
 /etc/config/minidlna
 endef
 
-CONFIGURE_ARGS += \
-	--with-libiconv-prefix="$(ICONV_PREFIX)" \
-	--with-libintl-prefix="$(INTL_PREFIX)" \
+NATIVE_CONFIGURE_ARGS += \
 	--with-os-name="OpenWrt Linux" \
 	--with-os-version="$(LINUX_VERSION)" \
 	--with-os-url="https://openwrt.org/" \

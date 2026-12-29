@@ -30,7 +30,11 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_POSTFIX_MYSQL \
 	CONFIG_POSTFIX_PGSQL \
 	CONFIG_POSTFIX_PCRE \
-	CONFIG_POSTFIX_EAI \
+	CONFIG_POSTFIX_EAI
+
+NATIVE_DEV_DEPENDS:=POSTFIX_CDB:tinycdb-dev POSTFIX_TLS:libopenssl-dev POSTFIX_SASL:libsasl2-dev \
+	POSTFIX_LDAP:libopenldap-dev POSTFIX_DB:libdb47-dev POSTFIX_SQLITE:libsqlite3-dev \
+	POSTFIX_MYSQL:libmariadb-dev POSTFIX_PGSQL:libpq-dev POSTFIX_EAI:icu-dev POSTFIX_PCRE:libpcre2-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -119,7 +123,7 @@ define Package/postfix/config
 endef
 
 CCARGS=-DNO_NIS -fcommon -std=gnu17
-AUXLIBS=-L$(STAGING_DIR)/usr/lib
+AUXLIBS:=
 
 ifdef CONFIG_POSTFIX_TLS
   CCARGS+=-DUSE_TLS
@@ -127,7 +131,7 @@ ifdef CONFIG_POSTFIX_TLS
 endif
 
 ifdef CONFIG_POSTFIX_SASL
-  CCARGS+=-DUSE_SASL_AUTH -DUSE_CYRUS_SASL -I$(STAGING_DIR)/usr/include/sasl
+  CCARGS+=-DUSE_SASL_AUTH -DUSE_CYRUS_SASL -I/usr/include/sasl
   AUXLIBS+=-lsasl2
 endif
 
@@ -155,23 +159,23 @@ else
 endif
 
 ifdef CONFIG_POSTFIX_SQLITE
-  CCARGS+=-DHAS_SQLITE -I$(STAGING_DIR)/usr/include/
-  AUXLIBS+=-L$(STAGING_DIR)/usr/lib -lsqlite3 -lpthread
+  CCARGS+=-DHAS_SQLITE -I/usr/include/
+  AUXLIBS+=-lsqlite3 -lpthread
 endif
 
 ifdef CONFIG_POSTFIX_MYSQL
-  CCARGS+=-DHAS_MYSQL -I$(STAGING_DIR)/usr/include/mysql
-  AUXLIBS+=-L$(STAGING_DIR)/usr/lib -lmysqlclient -lz -lm
+  CCARGS+=-DHAS_MYSQL -I/usr/include/mysql
+  AUXLIBS+=-lmariadb -lz -lm
 endif
 
 ifdef CONFIG_POSTFIX_PGSQL
-  CCARGS+=-DHAS_PGSQL -I$(STAGING_DIR)/usr/include/
-  AUXLIBS+=-L$(STAGING_DIR)/usr/lib -lpq
+  CCARGS+=-DHAS_PGSQL -I/usr/include/
+  AUXLIBS+=-lpq
 endif
 
 ifdef CONFIG_POSTFIX_PCRE
-  CCARGS+=-DHAS_PCRE=2 -I$(STAGING_DIR)/usr/include/
-  AUXLIBS+=-L$(STAGING_DIR)/usr/lib -lpcre2-8
+  CCARGS+=-DHAS_PCRE=2 -I/usr/include/
+  AUXLIBS+=-lpcre2-8
 else
   CCARGS+=-DNO_PCRE
 endif
@@ -186,10 +190,7 @@ else
 endif
 
 CCARGS+=-DDEF_DB_TYPE=\"$(default_database_type)\"
-TARGET_LDFLAGS += $(if $(CONFIG_USE_GLIBC),-lresolv)
 
-# prevent postfix-install from executing postconf at build time
-# by explicitly providing the default values to postfix-install
 config_directory=/etc/postfix
 sample_directory=/etc/postfix
 command_directory=/usr/sbin
@@ -214,17 +215,25 @@ define Package/postfix/conffiles
 $(config_directory)
 endef
 
+# Upstream 3.8.2 explicitly enumerates Linux major versions in both files.
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	$(SED) 's/Linux\.\[3456\]/Linux.[34567]/' $(PKG_BUILD_DIR)/makedefs
+	$(SED) 's/defined(LINUX6)/defined(LINUX6) || defined(LINUX7)/' $(PKG_BUILD_DIR)/src/util/sys_defs.h
+endef
+
 define Build/Configure
 	if [ "$(default_database_type)" = "" ]; then \
 		echo "Build error: CDB or BerkeleyDB support must be enabled."; \
 		exit 1; \
 	fi
-	cd $(PKG_BUILD_DIR); $(MAKE) makefiles CCARGS='$(CCARGS)' $(TARGET_CONFIGURE_OPTS) AUXLIBS="$(AUXLIBS)"
+	$(NATIVE_PKG_RUN) --env 'CCARGS=$(CCARGS)' --env 'AUXLIBS=$(AUXLIBS)' --script ' \
+		exec make makefiles CC=gcc CCARGS="$$$$CCARGS $$$${CPPFLAGS:-}" \
+			OPT="$$$${CFLAGS:-}" AUXLIBS="$$$$AUXLIBS $$$${LDFLAGS:-}"'
 endef
 
 define Build/Compile
-	# Currently postfix has a bug with Makefiles that CCARGS are not passed to the compiler, so we are copying them to CC as a workaround
-	cd $(PKG_BUILD_DIR); $(MAKE) $(TARGET_CONFIGURE_OPTS) CC='$(TARGET_CC) $(CCARGS) $(TARGET_CFLAGS) $(TARGET_LDFLAGS)'
+	$(call Build/Compile/Default)
 	$(foreach p, \
 		default_database_type config_directory command_directory daemon_directory \
 		shlib_directory manpage_directory data_directory queue_directory \
@@ -232,8 +241,20 @@ define Build/Compile
 	echo "$(p) = $($(p))" >> $(PKG_BUILD_DIR)/conf/main.cf;)
 endef
 
+define Build/Install
+	$(call Build/Install/Default,install_root=/work/destdir \
+		command_directory=$(command_directory) daemon_directory=$(daemon_directory) \
+		data_directory=$(data_directory) html_directory=$(html_directory) \
+		mail_owner=postfix mailq_path=$(mailq_path)$(ln_suffix) manpage_directory=$(manpage_directory) \
+		newaliases_path=$(newaliases_path)$(ln_suffix) queue_directory=$(queue_directory) \
+		readme_directory=$(readme_directory) sendmail_path=$(sendmail_path)$(ln_suffix) \
+		setgid_group=postdrop sample_directory=$(sample_directory) config_directory=$(config_directory) \
+		shlib_directory=$(shlib_directory) meta_directory=$(meta_directory) \
+		mail_version=$(PKG_VERSION) non-interactive-package)
+endef
+
 define Package/postfix/install
-	cd $(PKG_BUILD_DIR); $(MAKE) install_root=$(1) command_directory=$(command_directory) daemon_directory=$(daemon_directory) data_directory=$(data_directory) html_directory=$(html_directory) mail_owner=postfix mailq_path=$(mailq_path)$(ln_suffix) manpage_directory=$(manpage_directory) newaliases_path=$(newaliases_path)$(ln_suffix) queue_directory=$(queue_directory) readme_directory=$(readme_directory) sendmail_path=$(sendmail_path)$(ln_suffix) setgid_group=postdrop sample_directory=$(sample_directory) config_directory=$(config_directory) shlib_directory=$(shlib_directory) meta_directory=$(meta_directory) mail_version=$(PKG_VERSION) non-interactive-package
+	$(CP) $(PKG_INSTALL_DIR)/. $(1)/
 	$(INSTALL_DIR) $(1)/etc/init.d/
 	$(INSTALL_BIN) ./files/postfix.init $(1)/etc/init.d/postfix
 endef

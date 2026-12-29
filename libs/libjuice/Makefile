@@ -53,3 +53,22 @@ define Package/libjuice/install
 endef
 
 $(eval $(call BuildPackage,libjuice))
+
+define Package/libjuice-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libjuice
+  DEPENDS:=+libjuice
+endef
+
+define Package/libjuice-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/juice $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libjuice.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/LibJuice $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,libjuice-dev))

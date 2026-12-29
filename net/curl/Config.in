@@ -20,6 +20,7 @@ choice
 
 	config LIBCURL_NOSSL
 		bool "No SSL support"
+		depends on !PACKAGE_uacme
 
 endchoice
 

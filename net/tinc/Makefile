@@ -26,7 +26,8 @@ PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
 PKG_CONFIG_DEPENDS:=zlib lzo openssl
-PKG_BUILD_DEPENDS:=zlib lzo openssl
+
+NATIVE_DEV_DEPENDS:=zlib-dev liblzo-dev libopenssl-dev linux-uapi-headers
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -44,12 +45,11 @@ define Package/tinc/description
   encryption to create a secure private network between hosts on the Internet.
 endef
 
-CONFIGURE_ARGS += \
-	--with-kernel="$(LINUX_DIR)" \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-curses \
 	--disable-readline \
-	--with-lzo-include="$(STAGING_DIR)/usr/include/lzo" \
-	--with-zlib="$(STAGING_DIR)/usr"
+	--with-lzo-include="/usr/include/lzo" \
+	--with-zlib="/usr"
 
 define Package/tinc/install
 	$(INSTALL_DIR) $(1)/usr/sbin

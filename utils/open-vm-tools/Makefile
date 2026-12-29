@@ -23,7 +23,9 @@ PKG_CPE_ID:=cpe:/a:vmware:open-vm-tools
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=glib2/host rpcsvc-proto/host
+
+NATIVE_DEV_DEPENDS:=glib2-dev libtirpc-dev libmspack-dev libdnet-dev libfuse3-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool glib2-utils rpcsvc-proto
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -62,7 +64,7 @@ define Package/open-vm-tools-fuse/description
 	Shared Folders user mode FUSE client support for VMware guest OS
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--without-icu \
 	--disable-containerinfo \
 	--disable-multimon \
@@ -84,7 +86,7 @@ CONFIGURE_ARGS+= \
 	--enable-resolutionkms=no \
 	--disable-glibc-check
 
-TARGET_LDFLAGS+=$(if $(ICONV_FULL),-liconv)
+NATIVE_EXTRA_LDFLAGS+=$(if $(ICONV_FULL),-liconv)
 
 define Build/Prepare
 	$(call Build/Prepare/Default)

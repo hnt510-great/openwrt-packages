@@ -45,8 +45,9 @@ define Package/p910nd/description
  default is port 9100 to /dev/lp0.
 endef
 
-MAKE_FLAGS += \
-	CFLAGS="$(TARGET_CFLAGS) -DLOCKFILE_DIR=\"\\\"/tmp\"\\\""
+define Build/Compile
+	$(NATIVE_PKG_RUN) --script 'exec make -j$(NATIVE_PKG_JOBS) CFLAGS="$$$$CFLAGS -DLOCKFILE_DIR=\\\"/tmp\\\""'
+endef
 
 define Package/p910nd/install
 	$(INSTALL_DIR) $(1)/usr/sbin

@@ -21,6 +21,8 @@ PKG_LICENSE_FILES:=COPYING
 
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS:=libevent2-dev libopenssl-dev ppp-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/sstp-client
@@ -49,7 +51,7 @@ define Package/sstp-client/conffiles
 /etc/ppp/peers/peer-sstp-example.txt
 endef
 
-TARGET_CPPFLAGS += -I$(PKG_BUILD_DIR)/include
+NATIVE_EXTRA_CPPFLAGS += -I/work/src/include
 
 define Package/sstp-client/install
 	$(INSTALL_DIR) $(1)/usr/{bin,lib}

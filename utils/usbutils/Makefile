@@ -30,7 +30,7 @@ include $(INCLUDE_DIR)/meson.mk
 define Package/usbutils
   SECTION:=utils
   CATEGORY:=Utilities
-  DEPENDS:=+libusb-1.0 +libudev +usbids
+  DEPENDS:=+libusb-1.0 +libudev-systemd +usbids
   TITLE:=USB devices listing utilities
   URL:=http://www.linux-usb.org/
   ALTERNATIVES:=200:/usr/bin/lsusb:/usr/libexec/lsusb-usbutils

@@ -16,6 +16,8 @@ PKG_LICENSE:=BSD-2-Clause
 PKG_LICENSE_FILES:=COPYING
 PKG_MAINTAINER:=Philip Prindeville <philipp@redfish-solutions.com>
 
+NATIVE_DEV_DEPENDS += libunwind-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libjemalloc
@@ -32,30 +34,39 @@ define Package/libjemalloc/Description
   fragmentation avoidance and scalable concurrency support.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
 	--disable-static \
 	--enable-prof \
 	--enable-prof-libunwind \
 	--enable-readlinkat
 
-MAKE_FLAGS += enable_doc=0
+NATIVE_MAKE_FLAGS += enable_doc=0
 
-define Build/InstallDev
+define Package/libjemalloc/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/lib/libjemalloc.so* $(1)/usr/lib/
+	$(CP) $(PKG_BUILD_DIR)/lib/libjemalloc.so.$(ABI_VERSION) $(1)/usr/lib
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/bin/{jemalloc-config,jemalloc.sh,jeprof} $(1)/usr/bin/
+endef
+
+$(eval $(call BuildPackage,libjemalloc))
+
+define Package/libjemalloc-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libjemalloc
+  DEPENDS:=+libjemalloc
+endef
+
+define Package/libjemalloc-dev/install
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_BUILD_DIR)/lib/libjemalloc.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/include/jemalloc
 	$(CP) $(PKG_BUILD_DIR)/include/jemalloc/*.h $(1)/usr/include/jemalloc
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_BUILD_DIR)/jemalloc.pc $(1)/usr/lib/pkgconfig/
 endef
 
-define Package/libjemalloc/install
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/lib/libjemalloc.so.$(ABI_VERSION) $(1)/usr/lib
-	$(LN) libjemalloc.so.$(ABI_VERSION) $(1)/usr/lib/libjemalloc.so
-	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/bin/{jemalloc-config,jemalloc.sh,jeprof} $(1)/usr/bin/
-endef
-
-$(eval $(call BuildPackage,libjemalloc))
+$(eval $(call BuildPackage,libjemalloc-dev))

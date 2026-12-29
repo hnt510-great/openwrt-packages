@@ -15,8 +15,6 @@ PKG_LICENSE_FILES:=LICENSE
 
 include $(INCLUDE_DIR)/package.mk
 
-MAKE_FLAGS+=CFLAGS='$(TARGET_CFLAGS) $(TARGET_LDFLAGS)'
-
 define Package/dumb-init
   SECTION:=utils
   CATEGORY:=Utilities

@@ -23,6 +23,9 @@ PKG_LICENSE_FILES:=COPYING
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libgphoto2-dev libpopt-dev libreadline-dev libncurses-dev libexif-dev \
+	libjpeg-turbo-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -38,12 +41,8 @@ define Package/gphoto2/description
  For downloading and controlling digital cameras
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-aalib
-
-CONFIGURE_VARS += \
-	POPT_CFLAGS="-I$(STAGING_DIR)/usr/include" \
-	POPT_LIBS="-L$(STAGING_DIR)/usr/lib -lpopt"
 
 define Package/gphoto2/install
 	$(INSTALL_DIR) $(1)/usr/bin

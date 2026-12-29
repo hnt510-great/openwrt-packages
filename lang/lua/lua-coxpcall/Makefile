@@ -20,8 +20,6 @@ PKG_SOURCE_PROTO:=git
 PKG_SOURCE_VERSION:=ea22f44e490430e40217f0792bf82eaeaec51903
 PKG_SOURCE_SUBDIR:=$(PKG_NAME)-$(PKG_VERSION)
 
-PKG_INSTALL:=1
-
 include $(INCLUDE_DIR)/package.mk
 
 define Package/lua-coxpcall
@@ -38,18 +36,7 @@ define Package/lua-coxpcall/description
   so errors can be dealt without the usual pcall/xpcall issues with coroutines.
 endef
 
-TARGET_CFLAGS += $(FPIC)
-# add make variable overrides here
-MAKE_FLAGS +=
-
-define Build/Configure
-endef
-
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		T="$(BUILD_VARIANT)" \
-		LUA_DIR="$(PKG_INSTALL_DIR)/usr/lib/lua" \
-		install
 endef
 
 define Package/lua-coxpcall/install

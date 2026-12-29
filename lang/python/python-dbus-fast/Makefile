@@ -18,9 +18,9 @@ PKG_MAINTAINER:=Quintin Hill <stuff@quintin.me.uk>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=python-poetry-core/host python-cython/host python-wheel/host python-setuptools/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-poetry-core python3-cython python3-wheel python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -30,7 +30,7 @@ define Package/python3-dbus-fast
   SUBMENU:=Python
   TITLE:=A faster version of dbus-next
   URL:=https://github.com/Bluetooth-Devices/dbus-fast
-  DEPENDS:=+python3-light +python3-xml +python3-asyncio +python3-logging
+  DEPENDS:=+python3
 endef
 
 define Package/python3-dbus-fast/description
@@ -41,4 +41,3 @@ endef
 
 $(eval $(call Py3Package,python3-dbus-fast))
 $(eval $(call BuildPackage,python3-dbus-fast))
-$(eval $(call BuildPackage,python3-dbus-fast-src))

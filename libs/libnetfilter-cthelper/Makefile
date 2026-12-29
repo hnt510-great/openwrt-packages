@@ -21,6 +21,8 @@ PKG_CPE_ID:=cpe:/a:netfilter:libnetfilter_cthelper
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += libmnl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libnetfilter-cthelper
@@ -38,28 +40,11 @@ define Package/libnetfilter-cthelper/description
  This library is currently used by conntrack-tools.
 endef
 
-TARGET_CFLAGS += $(FPIC)
+NATIVE_EXTRA_CFLAGS += $(FPIC)
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-static \
 	--enable-shared \
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/libnetfilter_cthelper
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/include/libnetfilter_cthelper/*.h \
-		$(1)/usr/include/libnetfilter_cthelper/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libnetfilter_cthelper.{so*,a,la} \
-		$(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libnetfilter_cthelper.pc \
-		$(1)/usr/lib/pkgconfig/
-endef
 
 define Package/libnetfilter-cthelper/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -69,3 +54,22 @@ define Package/libnetfilter-cthelper/install
 endef
 
 $(eval $(call BuildPackage,libnetfilter-cthelper))
+
+define Package/libnetfilter-cthelper-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libnetfilter-cthelper
+  DEPENDS:=+libnetfilter-cthelper +libmnl-dev
+endef
+
+define Package/libnetfilter-cthelper-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libnetfilter_cthelper $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnetfilter_cthelper.{so,a} $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libnetfilter_cthelper.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libnetfilter-cthelper-dev))

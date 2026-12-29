@@ -24,6 +24,13 @@ PKG_CONFIG_DEPENDS:= \
 
 PKG_BUILD_FLAGS:=no-mips16
 
+NATIVE_DEV_DEPENDS:=zlib-dev libcurl-dev libmpdclient-dev libfmt-dev PACKAGE_audio-support:alsa-lib-dev \
+	libexpat-dev libflac-dev libid3tag-dev libfaad2-dev libopus-dev libogg-dev
+
+NATIVE_DEV_DEPENDS/full:=PACKAGE_audio-support:libpulse-dev libvorbis-dev libmms-dev libnpupnp-dev \
+	libshout-dev libffmpeg-dev lame-lib-dev libsoxr-dev !BUILD_PATENTED:libmad-dev
+NATIVE_DEV_DEPENDS/mini:=libmad-dev libvorbisidec-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -198,7 +205,7 @@ ifeq ($(BUILD_VARIANT),full)
 	-Dsoxr=enabled
 
 ifneq ($(CONFIG_PACKAGE_audio-support),)
-	TARGET_LDFLAGS += -Wl,-rpath-link=$(STAGING_DIR)/usr/lib/pulseaudio
+	NATIVE_EXTRA_LDFLAGS += -Wl,-rpath-link=/usr/lib/pulseaudio
 endif
 endif
 

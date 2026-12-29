@@ -22,13 +22,18 @@ PKG_CPE_ID:=cpe:/a:libgd:libgd
 
 PKG_BUILD_FLAGS:=lto
 
+NATIVE_DEV_DEPENDS += libjpeg-turbo-dev libpng-dev libwebp-dev zlib-dev
+NATIVE_DEV_DEPENDS/default += LIBGD_TIFF:libtiff-dev LIBGD_FREETYPE:libfreetype-dev
+NATIVE_DEV_DEPENDS/full += libtiff-dev libfreetype-dev
+PKG_CONFIG_DEPENDS += CONFIG_LIBGD_TIFF CONFIG_LIBGD_FREETYPE
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
 define Package/libgd/default
   SECTION:=libs
   CATEGORY:=Libraries
-  DEPENDS:=+libjpeg +libpng +libwebp
+  DEPENDS:=+libjpeg +libpng +libwebp +zlib
   TITLE:=The GD graphics library
   URL:=https://libgd.github.io/
 endef
@@ -79,7 +84,7 @@ define Package/libgd/config
 	endif
 endef
 
-TARGET_CFLAGS += $(FPIC) -ffunction-sections -fdata-sections
+NATIVE_EXTRA_CFLAGS += $(FPIC) -ffunction-sections -fdata-sections
 
 CMAKE_OPTIONS += \
 	-DENABLE_FONTCONFIG=OFF \
@@ -87,42 +92,50 @@ CMAKE_OPTIONS += \
 	-DENABLE_JPEG=ON \
 	-DENABLE_LIQ=OFF \
 	-DENABLE_PNG=ON \
-	-DENABLE_TIFF=$(if $(CONFIG_LIBGD_TIFF),ON,OFF) \
+	-DENABLE_TIFF=$(if $(filter full,$(BUILD_VARIANT))$(CONFIG_LIBGD_TIFF),ON,OFF) \
 	-DENABLE_WEBP=ON \
 	-DENABLE_XPM=OFF \
-	-DZLIB_INCLUDE_DIR="$(STAGING_DIR)/usr"
-
-ifeq ($(BUILD_VARIANT),full)
-	CMAKE_OPTIONS += \
-		-DENABLE_TIFF=ON \
-		-DFREETYPE_INCLUDE_DIRS=$(STAGING_DIR)/usr/include/freetype2/ \
-		-DENABLE_FREETYPE=ON
-
-else
-
-ifdef CONFIG_LIBGD_FREETYPE
-	CMAKE_OPTIONS += \
-		-DFREETYPE_INCLUDE_DIRS=$(STAGING_DIR)/usr/include/freetype2/ \
-		-DENABLE_FREETYPE=ON
-else
-	CMAKE_OPTIONS += \
-		-DENABLE_FREETYPE=OFF
-endif
-
-endif
-
-define Build/InstallDev
-	$(call Build/InstallDev/cmake,$(1))
-	$(SED) 's,/usr/lib,$(STAGING_DIR)/usr/lib,g' $(1)/usr/lib/pkgconfig/gdlib.pc
-	$(SED) 's,/usr/include,$(STAGING_DIR)/include,g' $(1)/usr/lib/pkgconfig/gdlib.pc
-endef
+	-DENABLE_FREETYPE=$(if $(filter full,$(BUILD_VARIANT))$(CONFIG_LIBGD_FREETYPE),ON,OFF)
 
 define Package/libgd/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgd.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgd.so.* $(1)/usr/lib/
 endef
 
 Package/libgd-full/install=$(Package/libgd/install)
 
 $(eval $(call BuildPackage,libgd))
 $(eval $(call BuildPackage,libgd-full))
+
+define Package/libgd-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libgd (default)
+  VARIANT:=default
+  DEPENDS:=+libgd +libjpeg-turbo-dev +libpng-dev +libwebp-dev +zlib-dev +LIBGD_TIFF:libtiff-dev +LIBGD_FREETYPE:libfreetype-dev
+  CONFLICTS:=libgd-full-dev
+endef
+
+define Package/libgd-full-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libgd (full)
+  VARIANT:=full
+  DEPENDS:=+libgd-full +libjpeg-turbo-dev +libpng-dev +libwebp-dev +zlib-dev +libtiff-dev +libfreetype-dev
+  CONFLICTS:=libgd-dev
+endef
+
+define Package/libgd/install-dev
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgd.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/gdlib.pc $(1)/usr/lib/pkgconfig/
+endef
+
+Package/libgd-dev/install = $(Package/libgd/install-dev)
+Package/libgd-full-dev/install = $(Package/libgd/install-dev)
+
+$(eval $(call BuildPackage,libgd-dev))
+$(eval $(call BuildPackage,libgd-full-dev))

@@ -18,7 +18,7 @@ PKG_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
 
-MAKE_PATH:=chipmunk
+NATIVE_MAKE_FLAGS:=-C chipmunk
 
 define Package/udpxy
   SECTION:=net
@@ -41,9 +41,12 @@ define Package/udpxy/conffiles
 /etc/config/udpxy
 endef
 
-MAKE_FLAGS += \
-	INSTALLROOT="$(PKG_INSTALL_DIR)/usr" \
-	ALL_CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS)"
+NATIVE_MAKE_FLAGS += INSTALLROOT=/work/destdir/usr
+NATIVE_MAKE_INSTALL_FLAGS:=$(NATIVE_MAKE_FLAGS)
+
+define Build/Compile
+	$(NATIVE_PKG_RUN) --script 'exec make -j$(NATIVE_PKG_JOBS) $(NATIVE_MAKE_FLAGS) ALL_CFLAGS="$$$$CFLAGS"'
+endef
 
 define Package/udpxy/install
 	$(INSTALL_DIR) $(1)/etc/init.d $(1)/etc/config

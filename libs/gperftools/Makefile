@@ -20,6 +20,8 @@ PKG_BUILD_PARALLEL:=1
 
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS += PACKAGE_libunwind:libunwind-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/gperftools
@@ -36,21 +38,33 @@ define Package/gperftools/description
   This package contains the shared libraries.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-frame-pointers \
 	$(if $(CONFIG_PACKAGE_libunwind),--enable-libunwind,--disable-libunwind) \
 	--disable-deprecated-pprof
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libtcmalloc.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/include/gperftools
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/gperftools/*.h $(1)/usr/include/gperftools/
-endef
-
 define Package/gperftools/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libtcmalloc.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libtcmalloc.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,gperftools))
+
+define Package/gperftools-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for gperftools
+  DEPENDS:=+gperftools +PACKAGE_libunwind:libunwind-dev
+endef
+
+define Package/gperftools-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/gperftools $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libtcmalloc.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libtcmalloc.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,gperftools-dev))

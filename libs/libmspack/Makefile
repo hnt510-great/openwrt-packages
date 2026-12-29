@@ -41,24 +41,29 @@ define Package/libmspack/description
   stable, robust and resource-efficient.
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/mspack.h \
-		$(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc \
-		$(1)/usr/lib/pkgconfig
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* \
-		$(1)/usr/lib
-endef
-
 define Package/libmspack/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* \
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so.* \
 		$(1)/usr/lib
 endef
 
 $(eval $(call BuildPackage,libmspack))
+
+define Package/libmspack-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libmspack
+  DEPENDS:=+libmspack
+endef
+
+define Package/libmspack-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/mspack.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmspack.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libmspack.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libmspack-dev))

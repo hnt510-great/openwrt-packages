@@ -24,7 +24,12 @@ PKG_CPE_ID:=cpe:/a:motion_project:motion
 PKG_FIXUP:=gettext-version
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=gettext-full/host
+
+NATIVE_DEV_DEPENDS:=libjpeg-turbo-dev PACKAGE_libmicrohttpd-ssl:libmicrohttpd-ssl-dev \
+	!PACKAGE_libmicrohttpd-ssl:libmicrohttpd-no-ssl-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool gettext-tools
+
+NATIVE_DEV_DEPENDS/ffmpeg:=libffmpeg-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -76,7 +81,7 @@ endef
 Package/motion-noffmpeg/conffiles = $(Package/motion/conffiles)
 Package/motion-ffmpeg/conffiles = $(Package/motion/conffiles)
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-bktr \
 	--without-webp \
 	--without-mariadb \
@@ -86,10 +91,10 @@ CONFIGURE_ARGS += \
 	--without-optimizecpu
 
 ifeq ($(BUILD_VARIANT),noffmpeg)
-	CONFIGURE_ARGS += --without-ffmpeg
+	NATIVE_CONFIGURE_ARGS += --without-ffmpeg
 endif
 ifeq ($(BUILD_VARIANT),ffmpeg)
-	CONFIGURE_ARGS += --with-ffmpeg
+	NATIVE_CONFIGURE_ARGS += --with-ffmpeg
 endif
 
 define Package/motion/install

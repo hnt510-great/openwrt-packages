@@ -21,8 +21,12 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING COPYRIGHT
 PKG_CPE_ID:=cpe:/a:rrdtool_project:rrdtool
 
+PKG_INSTALL:=1
 PKG_FIXUP:=autoreconf
 PKG_CHECK_FORMAT_SECURITY:=0
+
+NATIVE_DEV_DEPENDS:=zlib-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool perl
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -87,27 +91,14 @@ $(call Package/rrdtool1/description/Default)
  This package contains command line tools used to manage RRDs.
 endef
 
-TARGET_CFLAGS += $(FPIC) -std=gnu17
+NATIVE_EXTRA_CFLAGS += $(FPIC) -std=gnu17
 
-CONFIGURE_ARGS += \
-	$(DISABLE_NLS) \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-shared=yes \
 	--enable-static=yes \
 	--disable-rpath \
 	--with-gnu-ld \
 	--enable-local-zlib
-
-CONFIGURE_VARS += \
-	ac_cv_path_PERL=no \
-	rd_cv_ieee_works=yes \
-	shrext_cmds=".so"
-
-define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		DESTDIR="$(PKG_INSTALL_DIR)" \
-		shrext_cmds=".so" \
-		all install
-endef
 
 define Package/rrdtool1/install
 	$(INSTALL_DIR) $(1)/usr/bin
@@ -124,13 +115,23 @@ define Package/librrd1/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/librrd.so.* $(1)/usr/lib/
 endef
 
-define Build/InstallDev
+define Package/librrd1-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=librrd1 development files
+  DEPENDS:=+librrd1 +zlib-dev
+endef
+
+define Package/librrd1-dev/install
 	$(INSTALL_DIR) $(1)/usr/lib/rrdtool-1.0/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/rrd.h $(1)/usr/lib/rrdtool-1.0/include/
 	$(INSTALL_DIR)  $(1)/usr/lib/rrdtool-1.0/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/librrd.{a,so*} $(1)/usr/lib/rrdtool-1.0/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/librrd.a $(1)/usr/lib/rrdtool-1.0/lib/
+	$(LN) ../../$$$$(readlink $(PKG_INSTALL_DIR)/usr/lib/librrd.so) $(1)/usr/lib/rrdtool-1.0/lib/librrd.so
 endef
 
 $(eval $(call BuildPackage,librrd1))
+$(eval $(call BuildPackage,librrd1-dev))
 $(eval $(call BuildPackage,rrdcgi1))
 $(eval $(call BuildPackage,rrdtool1))

@@ -2,6 +2,11 @@
 
 if PACKAGE_coova-chilli
 
+config COOVACHILLI_NFCOOVA
+	bool "Enable Coova netfilter integration"
+	depends on NATIVE_AMD64_KERNEL
+	default y if PACKAGE_kmod-ipt-coova
+
 config COOVACHILLI_PROXY
 	bool "Enable support for chilli proxy. Required for AAA Proxy through http"
 	default n

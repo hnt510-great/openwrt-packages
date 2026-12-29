@@ -24,7 +24,11 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
-PKG_BUILD_DEPENDS:=!USE_GLIBC:argp-standalone
+
+NATIVE_DEV_DEPENDS:=util-linux-dev libpopt-dev libjson-c-dev libopenssl-dev \
+	PACKAGE_libdevmapper-selinux:libdevmapper-selinux-dev \
+	!PACKAGE_libdevmapper-selinux:libdevmapper-dev PACKAGE_cryptsetup-ssh:libssh-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -82,7 +86,7 @@ define Package/veritysetup/description
   Manage dm-verity (block level verification) volumes
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-asciidoc \
 	--disable-selinux \
 	--disable-rpath \
@@ -93,27 +97,31 @@ CONFIGURE_ARGS += \
 	--disable-kernel_crypto
 
 ifeq ($(CONFIG_PACKAGE_cryptsetup-ssh),)
-CONFIGURE_ARGS += --disable-ssh-token
+NATIVE_CONFIGURE_ARGS += --disable-ssh-token
 endif
 
-CONFIGURE_VARS += \
-	LIBSSH_CFLAGS="-I$(STAGING_DIR)/usr/include" \
-	LIBSSH_LIBS="-L$(STAGING_DIR)/usr/lib -lssh"
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections $(if $(INTL_FULL),-lintl)
 
-TARGET_LDFLAGS += -Wl,--gc-sections $(if $(INTL_FULL),-lintl)
+define Package/libcryptsetup-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=cryptsetup development files
+  DEPENDS:=+cryptsetup
+endef
 
-define Build/InstallDev
+define Package/libcryptsetup-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/libcryptsetup.h $(1)/usr/include
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcryptsetup.so* $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcryptsetup.so $(1)/usr/lib
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libcryptsetup.pc $(1)/usr/lib/pkgconfig
 endef
 
 define Package/cryptsetup/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcryptsetup.so* $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcryptsetup.so.* $(1)/usr/lib
 	$(INSTALL_DIR) $(1)/usr/sbin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/cryptsetup $(1)/usr/sbin
 endef
@@ -136,6 +144,7 @@ define Package/veritysetup/install
 endef
 
 $(eval $(call BuildPackage,cryptsetup))
+$(eval $(call BuildPackage,libcryptsetup-dev))
 $(eval $(call BuildPackage,cryptsetup-ssh))
 $(eval $(call BuildPackage,integritysetup))
 $(eval $(call BuildPackage,veritysetup))

@@ -12,9 +12,9 @@ PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:python-rsa_project:python-rsa
 
-PKG_BUILD_DEPENDS:=python-poetry-core/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-poetry-core
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -24,7 +24,7 @@ define Package/python3-rsa
   CATEGORY:=Languages
   TITLE:=Pure-Python RSA implementation
   URL:=https://stuvel.eu/rsa
-  DEPENDS:=+python3-light +python3-multiprocessing +python3-pydoc +python3-pyasn1
+  DEPENDS:=+python3 +python3-pyasn1
 endef
 
 define Package/python3-rsa/description
@@ -36,4 +36,3 @@ endef
 
 $(eval $(call Py3Package,python3-rsa))
 $(eval $(call BuildPackage,python3-rsa))
-$(eval $(call BuildPackage,python3-rsa-src))

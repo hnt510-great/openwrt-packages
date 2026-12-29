@@ -27,7 +27,7 @@ define Package/libinput
   CATEGORY:=Libraries
   TITLE:=a library to handle input devices
   URL:=https://freedesktop.org/wiki/Software/libinput/
-  DEPENDS:=+libevdev +mtdev +libudev +libwacom
+  DEPENDS:=+libevdev +mtdev +libudev-systemd +libwacom
 endef
 
 define Package/libinput/description

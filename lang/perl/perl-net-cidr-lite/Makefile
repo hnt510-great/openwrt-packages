@@ -28,7 +28,7 @@ define Package/perl-net-cidr-lite
   CATEGORY:=Languages
   TITLE:=Perl extension for merging IPv4 or IPv6 CIDR addresses
   URL:=https://search.cpan.org/dist/Net-CIDR-Lite/
-  DEPENDS:=perl +perlbase-essential +perlbase-config +perlbase-io +perlbase-dynaloader
+  DEPENDS:=perl
   PKGARCH:=all
 endef
 

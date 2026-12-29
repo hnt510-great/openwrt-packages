@@ -57,54 +57,24 @@ endef
 
 ifeq ($(CONFIG_TARGET_x86_64),y)
   MEMTEST_ARCH:=x86_64
-  MEMTEST_EFI:=bootx64.efi
 else ifeq ($(CONFIG_TARGET_loongarch64),y)
   MEMTEST_ARCH:=loongarch64
-  MEMTEST_EFI:=BOOTLOONGARCH64.EFI
 else
   MEMTEST_ARCH:=i586
 endif
 
 define Build/Compile
-	$(MAKE) -C "$(PKG_BUILD_DIR)/build/$(MEMTEST_ARCH)" all
+	$(call Build/Compile/Default,-C build/$(MEMTEST_ARCH) all)
 endef
 
 define Package/memtest86plus/install
 	$(INSTALL_DIR) $(1)/boot/memtest86+
-	$(INSTALL_DATA) $(PKG_BUILD_DIR)/build/$(MEMTEST_ARCH)/memtest_shared.bin $(1)/boot/memtest86+/memtest.bin
-
-	$(INSTALL_DIR) $(1)/etc/grub.d
-	$(INSTALL_BIN) ./files/memtestplus.bios $(1)/etc/grub.d/60_memtest86
-
-	$(INSTALL_DIR) $(1)/etc/uci-defaults
-	$(INSTALL_BIN) ./files/grubsetup.sh $(1)/etc/uci-defaults/memtest86plus
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/build/$(MEMTEST_ARCH)/mt86plus $(1)/boot/memtest86+/memtest.bin
 endef
 
 define Package/memtest86plus-efi/install
 	$(INSTALL_DIR) $(1)/boot/memtest86+
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/build/$(MEMTEST_ARCH)/mt86plus $(1)/boot/memtest86+/memtest.efi
-
-	$(INSTALL_DIR) $(1)/etc/grub.d
-	$(INSTALL_BIN) ./files/memtestplus.efi $(1)/etc/grub.d/60_memtest86-efi
-
-	$(INSTALL_DIR) $(1)/etc/uci-defaults
-	$(INSTALL_BIN) ./files/grubsetup-efi.sh $(1)/etc/uci-defaults/memtest86plus-efi
-endef
-
-define Package/memtest86plus/postrm
-#!/bin/sh
-[ -n "$${IPKG_INSTROOT}" ] || {
-	sed -i "/^menuentry 'Memory Tester (memtest86+)' {/,/^}/d" /boot/grub/grub.cfg || true
-}
-exit 0
-endef
-
-define Package/memtest86plus-efi/postrm
-#!/bin/sh
-[ -n "$${IPKG_INSTROOT}" ] || {
-	sed -i "/^menuentry 'Memory Tester (memtest86+) for EFI' {/,/^}/d" /boot/grub/grub.cfg || true
-}
-exit 0
 endef
 
 $(eval $(call BuildPackage,memtest86plus))

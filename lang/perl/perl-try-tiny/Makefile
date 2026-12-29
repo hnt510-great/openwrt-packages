@@ -29,7 +29,7 @@ define Package/perl-try-tiny
   CATEGORY:=Languages
   TITLE:=Minimal try/catch with proper preservation of $$$$@
   URL:=https://metacpan.org/pod/Try::Tiny
-  DEPENDS:=perl +perlbase-essential
+  DEPENDS:=perl
 endef
 
 define Build/Configure

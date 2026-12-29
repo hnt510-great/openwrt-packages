@@ -15,13 +15,15 @@ include ../metacpan.mk
 include $(INCLUDE_DIR)/package.mk
 include ../perlmod.mk
 
+NATIVE_DEV_DEPENDS+=perl-dev
+
 define Package/perl-clone
   SUBMENU:=Perl
   SECTION:=lang
   CATEGORY:=Languages
   TITLE:=Recursively copy Perl datatypes
   URL:=https://metacpan.org/pod/Clone
-  DEPENDS:=perl +perlbase-autoloader +perlbase-essential +perlbase-xsloader
+  DEPENDS:=perl
 endef
 
 define Package/perl-clone/description

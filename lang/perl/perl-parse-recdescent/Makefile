@@ -18,12 +18,9 @@ PKG_HASH:=1943336a4cb54f1788a733f0827c0c55db4310d5eae15e542639c9dd85656e37
 PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 PKG_MAINTAINER:=Marcel Denia <naoir@gmx.net>
 
-HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/perl/Parse-RecDescent-$(PKG_VERSION)
-HOST_BUILD_DEPENDS:=perl/host
 PKG_BUILD_DIR:=$(BUILD_DIR)/perl/Parse-RecDescent-$(PKG_VERSION)
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../perlmod.mk
 
 define Package/perl-parse-recdescent
@@ -32,19 +29,7 @@ define Package/perl-parse-recdescent
   CATEGORY:=Languages
   TITLE:=Generate Recursive-Descent Parsers
   URL:=https://metacpan.org/dist/Parse-RecDescent/
-  DEPENDS:=perl +perlbase-essential +perlbase-test +perlbase-text
-endef
-
-define Host/Configure
-        $(call perlmod/host/Configure,,,)
-endef
-
-define Host/Compile
-        $(call perlmod/host/Compile,,)
-endef
-
-define Host/Install
-        $(call perlmod/host/Install,$(1),)
+  DEPENDS:=perl
 endef
 
 define Build/Configure
@@ -59,6 +44,4 @@ define Package/perl-parse-recdescent/install
         $(call perlmod/Install,$(1),Parse auto/Parse)
 endef
 
-
 $(eval $(call BuildPackage,perl-parse-recdescent))
-$(eval $(call HostBuild))

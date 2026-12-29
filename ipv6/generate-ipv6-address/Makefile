@@ -27,7 +27,7 @@ define Package/generate-ipv6-address/description
 endef
 
 define Build/Compile
-	$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_LDFLAGS) $(PKG_BUILD_DIR)/generate-ipv6-address.c -o $(PKG_BUILD_DIR)/generate-ipv6-address
+	$(NATIVE_PKG_RUN) --script '"$$$$CC" $$$$CFLAGS $$$${CPPFLAGS:-} generate-ipv6-address.c -o generate-ipv6-address $$$$LDFLAGS'
 endef
 
 define Package/generate-ipv6-address/install

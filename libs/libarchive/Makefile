@@ -22,6 +22,8 @@ PKG_CPE_ID:=cpe:/a:libarchive:libarchive
 
 NATIVE_DEV_DEPENDS:=zlib-dev liblzma-dev libbz2-dev libexpat-dev e2fsprogs-dev
 
+NATIVE_DEV_DEPENDS/openssl += libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -35,6 +37,8 @@ endef
 
 define Package/libarchive
   $(call Package/libarchive/Default)
+  VARIANT:=openssl
+  DEFAULT_VARIANT:=1
   DEPENDS += +libopenssl
   CONFLICTS:=libarchive-noopenssl
 endef
@@ -56,6 +60,7 @@ endef
 define Package/bsdtar
   $(call Package/bsdtar/Default)
   DEPENDS:= +libarchive
+  VARIANT:=openssl
   CONFLICTS:=bsdtar-noopenssl
 endef
 
@@ -99,16 +104,22 @@ else
 	CMAKE_OPTIONS += -DENABLE_OPENSSL=ON
 endif
 
-ifneq ($(BUILD_VARIANT),noopenssl)
-NATIVE_DEV_DEPENDS += libopenssl-dev
-endif
-
 define Package/libarchive-dev
   SECTION:=devel
   CATEGORY:=Development
   SUBMENU:=Libraries
   TITLE:=Development files for libarchive
-  DEPENDS:=+libarchive
+  VARIANT:=openssl
+  DEPENDS:=+libarchive +zlib-dev +liblzma-dev +libbz2-dev +libexpat-dev +libopenssl-dev
+  CONFLICTS:=libarchive-noopenssl-dev
+endef
+
+define Package/libarchive-noopenssl-dev
+  $(call Package/libarchive-dev)
+  TITLE+= (without OpenSSL)
+  VARIANT:=noopenssl
+  DEPENDS:=+libarchive-noopenssl +zlib-dev +liblzma-dev +libbz2-dev +libexpat-dev
+  CONFLICTS:=libarchive-dev
 endef
 
 define Package/libarchive-dev/install
@@ -128,11 +139,13 @@ define Package/bsdtar/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/bin/bsdtar $(1)/usr/bin
 endef
 
+Package/libarchive-noopenssl-dev/install = $(Package/libarchive-dev/install)
 Package/libarchive-noopenssl/install = $(Package/libarchive/install)
 Package/bsdtar-noopenssl/install = $(Package/bsdtar/install)
 
 $(eval $(call BuildPackage,libarchive))
 $(eval $(call BuildPackage,libarchive-dev))
 $(eval $(call BuildPackage,libarchive-noopenssl))
+$(eval $(call BuildPackage,libarchive-noopenssl-dev))
 $(eval $(call BuildPackage,bsdtar))
 $(eval $(call BuildPackage,bsdtar-noopenssl))

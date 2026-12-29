@@ -15,7 +15,6 @@ PKG_MIRROR_HASH:=7307a431d37432cab07426072f431d43bad216c9398641c6e933a7c2aa61432
 
 PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
 
-PKG_BUILD_DEPENDS:=golang/host
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
 
@@ -76,7 +75,6 @@ define Package/oci-runtime-tests/description
   installable via npm.
 endef
 
-GO_PKG_BUILD_VARS += GO111MODULE=auto
 
 define Build/Prepare
 	$(call Build/Prepare/Default)
@@ -95,14 +93,9 @@ endef
 
 define Build/Compile
 	$(call GoPackage/Build/Compile)
-	$(GO_GENERAL_BUILD_CONFIG_VARS) \
-	$(GO_PKG_BUILD_CONFIG_VARS) \
-	GO_BUILD_PKG="$(GO_PKG)cmd/runtimetest" \
-	$(GO_PKG_VARS) \
-	CGO_ENABLED=0 \
-	$(SHELL) $(GO_INCLUDE_DIR)golang-build.sh build \
-		-v -buildvcs=false -trimpath -tags "netgo osusergo" \
-		-ldflags "$(patsubst %,-X %,$(GO_PKG_LDFLAGS_X))"
+	$(NATIVE_GO_RUN) --env CGO_ENABLED=0 -- go install -mod=$(NATIVE_GO_MOD) \
+		-trimpath -buildvcs=false -tags "netgo osusergo" \
+		-ldflags "$(strip $(GO_PKG_CUSTOM_LDFLAGS))" ./cmd/runtimetest
 	$(call GoPackage/Package/Install/Bin,$(PKG_INSTALL_DIR))
 endef
 

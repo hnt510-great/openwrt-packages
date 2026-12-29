@@ -56,19 +56,24 @@ PLUGINS:= \
 	zip
 
 
+NATIVE_DEV_DEPENDS += libbz2-dev libltdl-dev zlib-dev \
+	PACKAGE_libextractor-plugin-archive:libarchive-noopenssl-dev \
+	PACKAGE_libextractor-plugin-flac:libflac-dev \
+	PACKAGE_libextractor-plugin-gif:giflib-dev \
+	PACKAGE_libextractor-plugin-gstreamer:gst1-plugins-base-dev \
+	PACKAGE_libextractor-plugin-jpeg:libjpeg-turbo-dev \
+	PACKAGE_libextractor-plugin-mime:libmagic-dev \
+	PACKAGE_libextractor-plugin-mpeg:libmpeg2-dev \
+	PACKAGE_libextractor-plugin-ogg:libvorbis-dev \
+	PACKAGE_libextractor-plugin-tiff:libtiff-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
-CONFIGURE_ARGS += \
-	--disable-glibtest \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-gsf \
 	--disable-rpath \
 	--with$(if $(CONFIG_PACKAGE_libextractor-plugin-gstreamer),,out)-gstreamer
-
-CONFIGURE_VARS += \
-	ac_cv_lib_apparmor_aa_change_profile=no
-
-TARGET_CFLAGS += -D__GNU_LIBRARY__
 
 define Package/libextractor
 	SECTION:=libs
@@ -113,18 +118,9 @@ define Package/extract/description
   to stdout.
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.{so*,a,la} $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/* $(1)/usr/lib/pkgconfig/
-endef
-
 define Package/libextractor/install
 	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so.* $(1)/usr/lib/
 endef
 
 define PluginInstall
@@ -146,3 +142,22 @@ $(foreach file,$(PLUGINS),$(eval $(call PluginInstall,$(file))))
 $(eval $(call BuildPackage,libextractor))
 $(foreach file,$(PLUGINS),$(eval $(call BuildPackage,libextractor-plugin-$(subst _,-,$(firstword $(subst :, ,$(file)))))))
 $(eval $(call BuildPackage,extract))
+
+define Package/libextractor-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libextractor
+  DEPENDS:=+libextractor
+endef
+
+define Package/libextractor-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libextractor.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libextractor-dev))

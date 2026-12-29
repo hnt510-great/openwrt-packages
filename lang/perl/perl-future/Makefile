@@ -15,6 +15,7 @@ PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 PKG_LICENSE_FILES:=LICENSE
 
 include $(INCLUDE_DIR)/package.mk
+PERL_BACKEND:=Module::Build
 include ../perlmod.mk
 
 define Package/perl-future
@@ -23,7 +24,7 @@ define Package/perl-future
   CATEGORY:=Languages
   TITLE:=Future represents an operation awaiting completion
   URL:=https://metacpan.org/pod/Future
-  DEPENDS:=perl +perlbase-essential +perlbase-b +perlbase-time +perlbase-list
+  DEPENDS:=perl
 endef
 
 define Package/perl-future/description
@@ -41,7 +42,7 @@ define Build/Compile
 endef
 
 define Package/perl-future/install
-	$(call perlmod/Install,$(1),Future.pm Future)
+	$(call perlmod/Install,$(1),Future.pm Future Test)
 endef
 
 

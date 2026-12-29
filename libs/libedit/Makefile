@@ -26,6 +26,8 @@ PKG_HASH:=432d5e7ea8b0116dd39f2eca7bc11d0eed77faa6b77ea526ace89907c23ea4a0
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libedit
@@ -40,23 +42,29 @@ define Package/libedit/description
 	Generic line editing, history, and tokenization functions similar to GNU Readline.
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR)						$(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h		$(1)/usr/include/
-
-	$(INSTALL_DIR)						$(1)/usr/include/editline
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/editline/*.h	$(1)/usr/include/editline/
-
-	$(INSTALL_DIR)						$(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libedit.{a,so*}	$(1)/usr/lib/
-
-	$(INSTALL_DIR)						$(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libedit.pc	$(1)/usr/lib/pkgconfig
-endef
-
 define Package/libedit/install
 	$(INSTALL_DIR)					$(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libedit.so.*	$(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libedit))
+
+define Package/libedit-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libedit
+  DEPENDS:=+libedit +libncurses-dev
+endef
+
+define Package/libedit-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/editline $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libedit.{a,so} $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libedit.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libedit-dev))

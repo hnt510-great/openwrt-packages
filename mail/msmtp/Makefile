@@ -24,6 +24,8 @@ PKG_CPE_ID:=cpe:/a:marlam:msmtp
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS/ssl:=libgnutls-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -98,7 +100,7 @@ $(call Package/msmtp/Default/description)
  This package contains the msmtp queue scripts.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-rpath \
 	--without-libintl-prefix \
 	--without-libgsasl \
@@ -108,9 +110,9 @@ CONFIGURE_ARGS += \
 	--without-msmtpd
 
 ifeq ($(BUILD_VARIANT),ssl)
-	CONFIGURE_ARGS += --with-tls=gnutls
+	NATIVE_CONFIGURE_ARGS += --with-tls=gnutls
 else
-	CONFIGURE_ARGS += --without-tls
+	NATIVE_CONFIGURE_ARGS += --without-tls
 endif
 
 define Package/msmtp/install

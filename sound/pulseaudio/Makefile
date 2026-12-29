@@ -30,6 +30,8 @@ PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_libpulse-mainloop-glib
 NATIVE_DEV_DEPENDS:=alsa-lib-dev libopenssl-dev libcap-dev dbus-dev systemd-dev util-linux-dev \
 	libsndfile-dev libmpg123-dev libltdl-dev PACKAGE_libpulse-mainloop-glib:glib2-dev
 
+NATIVE_DEV_DEPENDS/avahi:=avahi-dev bluez-dev sbc-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 
@@ -162,7 +164,7 @@ MESON_ARGS += \
 	-Dbluez5=disabled
 endif
 
-TARGET_LDFLAGS += -Wl,--gc-sections
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections
 
 define Build/Prepare
 	$(call Build/Prepare/Default)

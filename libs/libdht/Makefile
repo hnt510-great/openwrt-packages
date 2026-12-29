@@ -14,6 +14,8 @@ PKG_LICENSE_FILES:=LICENCE
 
 PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
 
+NATIVE_DEV_DEPENDS += libcrypt-compat-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 # Upstream ships a plain Makefile that builds only a test binary, so the
@@ -31,23 +33,35 @@ define Package/libdht
   ABI_VERSION:=$(PKG_ABI_VERSION)
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/dht $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/dht.h $(1)/usr/include/dht
-	$(CP) $(PKG_BUILD_DIR)/libdht.so* $(1)/usr/lib/
-endef
-
 define Package/libdht/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_BUILD_DIR)/libdht.so.$(PKG_ABI_VERSION) $(1)/usr/lib/
 endef
 
+NATIVE_EXTRA_CFLAGS += $(FPIC) -Wall
+
 define Build/Compile
-	$(TARGET_CC) $(FPIC) $(TARGET_CFLAGS) $(TARGET_CPPFLAGS) -Wall \
-		-c -o $(PKG_BUILD_DIR)/dht.o $(PKG_BUILD_DIR)/dht.c
-	$(TARGET_CC) $(TARGET_LDFLAGS) -shared -Wl,-soname,libdht.so.$(PKG_ABI_VERSION) \
-		-o $(PKG_BUILD_DIR)/libdht.so.$(PKG_ABI_VERSION) $(PKG_BUILD_DIR)/dht.o -lcrypt
-	ln -sf libdht.so.$(PKG_ABI_VERSION) $(PKG_BUILD_DIR)/libdht.so
+	$(NATIVE_PKG_RUN) --script '\
+		$$$$CC $$$${CPPFLAGS:-} $$$$CFLAGS -c -o dht.o dht.c; \
+		$$$$CC $$$$LDFLAGS -shared -Wl,-soname,libdht.so.$(PKG_ABI_VERSION) \
+			-o libdht.so.$(PKG_ABI_VERSION) dht.o -lcrypt; \
+		ln -sf libdht.so.$(PKG_ABI_VERSION) libdht.so'
 endef
 
 $(eval $(call BuildPackage,libdht))
+
+define Package/libdht-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libdht
+  DEPENDS:=+libdht
+endef
+
+define Package/libdht-dev/install
+	$(INSTALL_DIR) $(1)/usr/include/dht $(1)/usr/lib
+	$(CP) $(PKG_BUILD_DIR)/dht.h $(1)/usr/include/dht
+	$(CP) $(PKG_BUILD_DIR)/libdht.so $(1)/usr/lib/
+endef
+
+$(eval $(call BuildPackage,libdht-dev))

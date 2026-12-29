@@ -22,7 +22,6 @@ PKG_CPE_ID:=cpe:/a:acl_project:acl
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=attr
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -79,8 +78,6 @@ $(call Package/acl/Default/description)
  - getfacl
  - setfacl
 endef
-
-CONFIGURE_ARGS += --enable-static --enable-shared
 
 define Package/acl/install
 	$(INSTALL_DIR) $(1)/usr/bin

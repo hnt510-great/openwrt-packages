@@ -16,9 +16,9 @@ PKG_HASH:=54252968134b5e549ea5b872f1df1168bd7defe1a52fed5a358c194e1943ddc3
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -29,8 +29,7 @@ define Package/python3-jsonpath-ng
   URL:=https://github.com/h2non/jsonpath-ng
   TITLE:=Standard compliant implementation of JSONPath
   DEPENDS:= \
-    +python3-light \
-    +python3-logging
+    +python3
 endef
 
 define Package/python3-jsonpath-ng/description
@@ -45,4 +44,3 @@ endef
 
 $(eval $(call Py3Package,python3-jsonpath-ng))
 $(eval $(call BuildPackage,python3-jsonpath-ng))
-$(eval $(call BuildPackage,python3-jsonpath-ng-src))

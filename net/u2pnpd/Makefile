@@ -23,6 +23,8 @@ PKG_MAINTAINER:=Michael Heimpold <mhei@heimpold.de>
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libupnp-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/u2pnpd

@@ -20,6 +20,8 @@ PKG_CPE_ID:=cpe:/a:network_block_device_project:network_block_device
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=glib2-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 # -liconv due to glib2, to be revisited later
@@ -49,12 +51,12 @@ define Package/nbd-server/description
   This package contains the network block device server.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-gnutls \
 	--without-libnl \
 	--enable-syslog
 
-TARGET_CFLAGS += -DNODAEMON
+NATIVE_EXTRA_CFLAGS += -DNODAEMON
 
 define Package/nbd/install
 	$(INSTALL_DIR) $(1)/usr/sbin

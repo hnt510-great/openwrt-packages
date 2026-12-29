@@ -22,6 +22,8 @@ PKG_CPE_ID:=cpe:/a:knot-dns:knot_dns
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libgnutls-dev lmdb-dev libedit-dev liburcu-dev dbus-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/knot-lib/Default
@@ -148,7 +150,7 @@ endef
 
 export KNOT_VERSION_FORMAT=release
 
-CONFIGURE_ARGS += 			\
+NATIVE_CONFIGURE_ARGS += 			\
 	--enable-recvmmsg=no		\
 	--enable-cap-ng=no            	\
 	--enable-xdp=no                 \
@@ -164,21 +166,28 @@ CONFIGURE_ARGS += 			\
 	--with-configdir=/etc/knot	\
 	--with-conf-mapsize=20
 
-TARGET_CFLAGS += -DNDEBUG
+NATIVE_EXTRA_CFLAGS += -DNDEBUG
 
 define Package/knot/conffiles
 /etc/knot/knot.conf
 endef
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR)
-	$(MAKE) -C $(PKG_BUILD_DIR)/tests check-compile
+	$(call Build/Compile/Default)
+	$(call Build/Compile/Default,-C tests check-compile)
 endef
 
 ifneq ($(CONFIG_arc),y)
-define Build/InstallDev
+define Package/knot-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=knot development files
+  DEPENDS:=+knot-libs +knot-libzscanner +libgnutls-dev
+endef
+
+define Package/knot-dev/install
 	$(INSTALL_DIR)					$(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.{a,so*}	$(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.{a,so}	$(1)/usr/lib/
 
 	$(INSTALL_DIR)						$(1)/usr/include/libknot
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/libknot/*		$(1)/usr/include/libknot/
@@ -271,3 +280,4 @@ $(eval $(call BuildPackage,knot-nsupdate))
 $(eval $(call BuildPackage,knot-zonecheck))
 $(eval $(call BuildPackage,knot-keymgr))
 $(eval $(call BuildPackage,knot-tests))
+$(eval $(call BuildPackage,knot-dev))

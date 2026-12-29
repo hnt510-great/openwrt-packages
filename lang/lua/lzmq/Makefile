@@ -17,6 +17,8 @@ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/zeromq/lzmq/tar.gz/v$(PKG_VERSION)?
 PKG_HASH:=cf70200045b8bcb0e929c338ad421b6a291cf1038053532888dc201af3224d8b
 
+NATIVE_DEV_DEPENDS:=liblua-dev PACKAGE_libzmq-curve:libzmq-curve-dev PACKAGE_libzmq-nc:libzmq-nc-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -38,10 +40,10 @@ CMAKE_OPTIONS += \
 
 define Package/lzmq/install
 	$(INSTALL_DIR) $(1)/usr/lib/lua
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/lzmq.so $(1)/usr/lib/lua/
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/lzmq.so $(1)/usr/lib/lua/
 
 	$(INSTALL_DIR) $(1)/usr/lib/lua/lzmq
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/lzmq/timer.so $(1)/usr/lib/lua/lzmq
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/lzmq/timer.so $(1)/usr/lib/lua/lzmq
 	$(CP) -R $(PKG_BUILD_DIR)/src/lua/lzmq/* $(1)/usr/lib/lua/lzmq
 endef
 

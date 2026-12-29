@@ -54,18 +54,19 @@ endef
 
 TAR_CMD=$(HOST_TAR) -C $(1) $(TAR_OPTIONS) --strip-components=1
 
-TARGET_CPPFLAGS+=-Wno-format -Wno-format-security
+NATIVE_EXTRA_CPPFLAGS+=-Wno-format -Wno-format-security
 
-MAKE_FLAGS += \
-	LD="$(TARGET_CROSS)g++" \
-	LIBDIR="$(PKG_BUILD_DIR)" \
-	PREFIX=$(CONFIGURE_PREFIX) \
+NATIVE_MAKE_FLAGS += \
+	LD="g++" \
+	LIBDIR=/work/src \
+	PREFIX=/usr \
 	UNAME="Linux" \
 	USE_HID="no" \
 	ar_option="q" \
 	instlibdir=/usr/lib \
 	pkgconfigdir=/usr/lib/pkgconfig \
 	sysconfdir=/etc/openzwave
+NATIVE_MAKE_INSTALL_FLAGS += $(NATIVE_MAKE_FLAGS)
 
 define Build/Prepare
 	$(call Build/Prepare/Default)
@@ -74,7 +75,7 @@ endef
 
 define Package/libopenzwave/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopenzwave.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopenzwave.so.* $(1)/usr/lib/
 endef
 
 define Package/openzwave/install
@@ -87,17 +88,24 @@ define Package/openzwave-config/install
 	$(CP) $(PKG_INSTALL_DIR)/etc/openzwave $(1)/etc/
 endef
 
-define Build/InstallDev
+define Package/libopenzwave-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=libopenzwave development files
+  DEPENDS:=+libopenzwave
+endef
+
+define Package/libopenzwave-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/openzwave $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopenzwave.* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopenzwave.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libopenzwave.pc $(1)/usr/lib/pkgconfig/
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/libopenzwave.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/libopenzwave.pc
 endef
 
 $(eval $(call BuildPackage,libopenzwave))
+$(eval $(call BuildPackage,libopenzwave-dev))
 $(eval $(call BuildPackage,openzwave))
 $(eval $(call BuildPackage,openzwave-config))

@@ -14,8 +14,14 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Vladimir Ermakov <vooon341@gmail.com>
 PKG_CPE_ID:=cpe:/a:coredns.io:coredns
 
-PKG_BUILD_DEPENDS:=golang/host
 PKG_BUILD_PARALLEL:=1
+PKG_CONFIG_DEPENDS+=CONFIG_COREDNS_REQUIRE_GO_GET \
+	$(addprefix CONFIG_COREDNS_PLUGIN_, \
+		TLS QUIC GRPC PROXYPROTO KUBERNETES K8S_EXTERNAL \
+		ETCD NOMAD ROUTE53 AZURE CLOUDDNS GEOIP \
+		ON SIIT DYNUPDATE WGSD NETBOX GSLB \
+		MULTICLUSTER FANOUT FINALIZE)
+PKG_FILE_DEPENDS+=$(CURDIR)/plugins.mod $(CURDIR)/plugins.sum
 PKG_BUILD_FLAGS:=no-mips16
 
 GO_PKG:=github.com/coredns/coredns
@@ -24,8 +30,19 @@ GO_PKG_LDFLAGS_X:= \
 	github.com/coredns/coredns/coremain.GitCommit=v$(PKG_VERSION) \
 	github.com/coredns/coredns/coremain.gitTag=v$(PKG_VERSION)
 
+ifeq ($(CONFIG_COREDNS_REQUIRE_GO_GET),y)
+  GO_MODULE_EXTRA_DEPS:=$(CURDIR)/plugins.mod $(CURDIR)/plugins.sum
+endif
+
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/golang/golang-package.mk
+
+ifeq ($(CONFIG_COREDNS_REQUIRE_GO_GET),y)
+define GoPackage/Prepare/Manifests
+	cp "$(CURDIR)/plugins.mod" "$(1)/go.mod"; \
+	cp "$(CURDIR)/plugins.sum" "$(1)/go.sum";
+endef
+endif
 
 define Package/coredns
   SECTION:=net
@@ -57,6 +74,8 @@ endef
 define Build/Prepare
 	$(call Build/Prepare/Default)
 	cp "$(PKG_BUILD_DIR)/plugin.cfg" "$(PKG_BUILD_DIR)/plugin.cfg.orig"
+	cp "$(PKG_BUILD_DIR)/go.mod" "$(PKG_BUILD_DIR)/go.mod.orig"
+	cp "$(PKG_BUILD_DIR)/go.sum" "$(PKG_BUILD_DIR)/go.sum.orig"
 endef
 
 # configure-plugin <enabled> <name> <package> [<anchor> [i|a]]
@@ -73,8 +92,16 @@ define configure-plugin
 		$(SED) '/^$(2):/d' "$(PKG_BUILD_DIR)/plugin.cfg")
 endef
 
+# The additional plugins share one pinned module graph. The standard
+# configuration keeps the original release graph, including on reconfigure.
 define Build/Configure
-	$(call GoPackage/Build/Configure,$(1))
+ifeq ($(CONFIG_COREDNS_REQUIRE_GO_GET),y)
+	cp $(CURDIR)/plugins.mod "$(PKG_BUILD_DIR)/go.mod"
+	cp $(CURDIR)/plugins.sum "$(PKG_BUILD_DIR)/go.sum"
+else
+	cp "$(PKG_BUILD_DIR)/go.mod.orig" "$(PKG_BUILD_DIR)/go.mod"
+	cp "$(PKG_BUILD_DIR)/go.sum.orig" "$(PKG_BUILD_DIR)/go.sum"
+endif
 	cp "$(PKG_BUILD_DIR)/plugin.cfg.orig" "$(PKG_BUILD_DIR)/plugin.cfg"
 
 	# NOTE: allow to disable unneded heavy plugin
@@ -101,29 +128,7 @@ define Build/Configure
 	$(call configure-plugin,$(CONFIG_COREDNS_PLUGIN_GSLB),gslb,github.com/dmachard/coredns-gslb,file)
 	$(call configure-plugin,$(CONFIG_COREDNS_PLUGIN_FANOUT),fanout,github.com/networkservicemesh/fanout,forward)
 
-	cd $(PKG_BUILD_DIR); \
-	$(GO_GENERAL_BUILD_CONFIG_VARS) \
-	$(GO_PKG_BUILD_CONFIG_VARS) \
-	go generate coredns.go
-
-	# NOTE: custom plugins needs go get to pull new dependencies
-ifeq ($(CONFIG_COREDNS_REQUIRE_GO_GET),y)
-	cd $(PKG_BUILD_DIR); \
-	$(GO_GENERAL_BUILD_CONFIG_VARS) \
-	$(GO_PKG_BUILD_CONFIG_VARS) \
-	$(GO_PKG_VARS) \
-	go get ./...
-endif
-ifeq ($(CONFIG_COREDNS_PLUGIN_WGSD),y)
-	# wgsd -> wgctrl -> genetlink -> netlink v1.6.2 is incompatible with
-	# socket v0.5.x (Sendmsg/Recvmsg gained context.Context); pin to v1.7.2
-	cd $(PKG_BUILD_DIR); \
-	$(GO_GENERAL_BUILD_CONFIG_VARS) \
-	$(GO_PKG_BUILD_CONFIG_VARS) \
-	$(GO_PKG_VARS) \
-	go get github.com/mdlayher/netlink@v1.7.2
-endif
-
+	$(NATIVE_GO_RUN) -- go generate -mod=readonly coredns.go
 endef
 
 define Package/coredns/install

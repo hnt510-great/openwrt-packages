@@ -24,6 +24,8 @@ PKG_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
 
+PKG_CONFIG_DEPENDS+=CONFIG_IPV6
+
 define Package/fping
   SECTION:=net
   CATEGORY:=Network
@@ -40,8 +42,8 @@ define Package/fping/description
   ping packet and move on to the next target in a round-robin fashion.
 endef
 
-CONFIGURE_ARGS += \
-	$(if $(CONFIG_IPV6),en,dis)able-ipv6
+NATIVE_CONFIGURE_ARGS += \
+	$(if $(CONFIG_IPV6),--enable,--disable)-ipv6
 
 define Package/fping/install
 	$(INSTALL_DIR) $(1)/usr/bin

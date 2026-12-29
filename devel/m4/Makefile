@@ -23,7 +23,6 @@ PKG_CPE_ID:=cpe:/a:gnu:m4
 
 PKG_INSTALL:=1
 
-TARGET_CFLAGS += -std=gnu17
 
 include $(INCLUDE_DIR)/package.mk
 

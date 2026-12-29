@@ -25,6 +25,9 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev YARA_module_magic:libmagic-dev YARA_module_cuckoo:jansson-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool flex bison
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/yara
@@ -44,24 +47,32 @@ define Package/yara/description
   descriptions of malware families based on textual or binary patterns.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	$(if $(CONFIG_YARA_module_dotnet),--enable,--disable)-dotnet \
 	$(if $(CONFIG_YARA_module_magic),--enable,--disable)-magic \
 	$(if $(CONFIG_YARA_module_cuckoo),--enable,--disable)-cuckoo
 
-TARGET_CFLAGS += -D_LARGEFILE64_SOURCE
+NATIVE_EXTRA_CFLAGS += -D_LARGEFILE64_SOURCE
 
 define Package/yara/config
 	source "$(SOURCE)/Config.in"
 endef
 
-define Build/InstallDev
+define Package/yara-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=yara development files
+  DEPENDS:=+yara
+endef
+
+define Package/yara-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/yara.h $(1)/usr/include
 	$(INSTALL_DIR) $(1)/usr/include/yara
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/yara/* $(1)/usr/include/yara
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libyara.{a,la,so*} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libyara.{a,so} $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/yara.pc $(1)/usr/lib/pkgconfig
 endef
@@ -71,7 +82,8 @@ define Package/yara/install
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/yara $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/yarac $(1)/usr/bin/
 	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libyara.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libyara.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,yara))
+$(eval $(call BuildPackage,yara-dev))

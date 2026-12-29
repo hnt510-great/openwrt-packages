@@ -21,6 +21,8 @@ PKG_LICENSE:=Apache-2.0
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=dtndht-dev ibrdtn-dev libsqlite3-dev libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/ibrdtnd
@@ -38,7 +40,7 @@ define Package/ibrdtnd/description
  The implementation of the bundle protocol of the IBR (TU Braunschweig).
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--with-tls \
 	--with-sqlite \
 	--with-dht \
@@ -46,7 +48,7 @@ CONFIGURE_ARGS += \
 	--without-vmime \
 	--disable-libdaemon
 
-TARGET_CXXFLAGS += -std=c++11
+NATIVE_EXTRA_CXXFLAGS += -std=c++11
 
 define Package/ibrdtnd/install
 	$(INSTALL_DIR) $(1)/usr/sbin/

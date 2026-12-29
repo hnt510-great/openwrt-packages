@@ -41,10 +41,9 @@ define Package/foolsm/conffiles
 /etc/foolsm/foolsm.conf
 endef
 
-MAKE_FLAGS += \
-	PREFIX="$(CONFIGURE_PREFIX)"
+NATIVE_MAKE_FLAGS += PREFIX=/usr
 
-TARGET_LDFLAGS += -Wl,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
 define Package/foolsm/install
 	$(INSTALL_DIR) $(1)/usr/sbin

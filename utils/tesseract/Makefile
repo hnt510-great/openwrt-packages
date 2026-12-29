@@ -21,6 +21,8 @@ PKG_CPE_ID:=cpe:/a:tesseract_project:tesseract
 
 CMAKE_BINARY_SUBDIR:=openwrt-build
 
+NATIVE_DEV_DEPENDS:=libleptonica-dev libarchive-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -33,7 +35,7 @@ define Package/tesseract
   DEPENDS:=+libleptonica +libarchive +libpthread +libstdcpp
 endef
 
-TARGET_CFLAGS:=$(filter-out -O%,$(TARGET_CFLAGS)) -O3
+NATIVE_EXTRA_CFLAGS:=-O3
 
 CMAKE_OPTIONS += \
 	-DAUTO_OPTIMIZE=OFF \
@@ -42,11 +44,19 @@ CMAKE_OPTIONS += \
 	-DHAVE_NEON=$(if $(or $(findstring aarch64,$(CONFIG_ARCH)),$(findstring neon,$(CONFIG_CPU_TYPE))),TRUE,FALSE) \
 	-DDISABLE_CURL=ON
 
-define Build/InstallDev
+define Package/tesseract-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=tesseract development files
+  DEPENDS:=+tesseract +libleptonica-dev
+endef
+
+define Package/tesseract-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/tesseract $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libtesseract.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libtesseract.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/cmake/tesseract
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/tesseract/*.cmake $(1)/usr/lib/cmake/tesseract
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
@@ -61,3 +71,4 @@ define Package/tesseract/install
 endef
 
 $(eval $(call BuildPackage,tesseract))
+$(eval $(call BuildPackage,tesseract-dev))

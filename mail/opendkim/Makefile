@@ -20,15 +20,16 @@ PKG_LICENSE_FILES:=LICENSE LICENSE.Sendmail
 PKG_CPE_ID:=cpe:/a:opendkim:opendkim
 
 PKG_INSTALL:=1
-PKG_BUILD_DEPENDS:=openssl
 PKG_FIXUP:=autoreconf
+
+NATIVE_DEV_DEPENDS:=libopenssl-dev libmilter-sendmail-dev libbsd-dev
 
 include $(INCLUDE_DIR)/package.mk
 
 define Package/opendkim
   SECTION:=mail
   CATEGORY:=Mail
-  DEPENDS:=+libopendkim
+  DEPENDS:=+libopendkim +perl +openssl-util
   TITLE:=Open source milter for providing DKIM service
   URL:=http://opendkim.org/
   USERID:=opendkim:opendkim
@@ -62,21 +63,14 @@ define Package/opendkim-tools/description
   opendkim-genzone, opendkim-testkey and opendkim-testmsg tools.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-db \
 	--without-gcov \
 	--without-gprof \
 	--without-lcov \
 	$(if $(CONFIG_USE_GLIBC),,--without-libbsd) \
-	--with-milter=$(STAGING_DIR)/usr \
+	--with-milter=/usr \
 	--with-pic
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/lib $(1)/usr/sbin
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/opendkim $(1)/usr/sbin/
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/opendkim-{genkey,genzone,testkey,testmsg} $(1)/usr/sbin/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopendkim.so* $(1)/usr/lib/
-endef
 
 define Package/opendkim/conffiles
 /etc/opendkim.conf
@@ -86,15 +80,14 @@ endef
 define Package/opendkim/install
 	$(INSTALL_DIR) $(1)/usr/sbin $(1)/etc/opendkim $(1)/etc/init.d
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/opendkim $(1)/usr/sbin/
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/opendkim-genkey $(1)/usr/sbin/opendkim-genkey.pl
-	$(INSTALL_BIN) ./files/opendkim-genkey $(1)/usr/sbin/
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/opendkim-genkey $(1)/usr/sbin/
 	$(INSTALL_DATA) ./files/opendkim.conf.simple $(1)/etc/opendkim/
 	$(INSTALL_BIN) ./files/opendkim.init $(1)/etc/init.d/opendkim
 endef
 
 define Package/libopendkim/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopendkim.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopendkim.so.* $(1)/usr/lib/
 endef
 
 define Package/opendkim-tools/install
@@ -105,3 +98,19 @@ endef
 $(eval $(call BuildPackage,opendkim))
 $(eval $(call BuildPackage,libopendkim))
 $(eval $(call BuildPackage,opendkim-tools))
+
+define Package/libopendkim-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=libopendkim development files
+  DEPENDS:=+libopendkim
+endef
+
+define Package/libopendkim-dev/install
+	$(INSTALL_DIR) $(1)/usr/include/opendkim $(1)/usr/lib/pkgconfig
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/opendkim/dkim.h $(1)/usr/include/opendkim/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopendkim.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/opendkim.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libopendkim-dev))

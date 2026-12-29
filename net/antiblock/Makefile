@@ -13,8 +13,13 @@ PKG_LICENSE:=AGPL-3.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Karen Khachatryan <karen0734@gmail.com>
 
+NATIVE_DEV_DEPENDS:=libcurl-dev libpcap-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
+
+define Build/Install
+endef
 
 define Package/antiblock
   SECTION:=net
@@ -37,7 +42,7 @@ endef
 
 define Package/antiblock/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/antiblock $(1)/usr/bin/antiblock
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/antiblock $(1)/usr/bin/antiblock
 
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./files/etc/init.d/antiblock $(1)/etc/init.d/antiblock

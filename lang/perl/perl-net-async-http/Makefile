@@ -15,6 +15,7 @@ PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 PKG_LICENSE_FILES:=LICENSE
 
 include $(INCLUDE_DIR)/package.mk
+PERL_BACKEND:=Module::Build
 include ../perlmod.mk
 
 define Package/perl-net-async-http
@@ -23,7 +24,7 @@ define Package/perl-net-async-http
   CATEGORY:=Languages
   TITLE:=HTTP with IO::Async
   URL:=https://metacpan.org/pod/Net::Async::HTTP
-  DEPENDS:=perl +perlbase-list +perlbase-socket +perlbase-time +perl-future +perl-http-message +perl-io-async +perl-metrics-any +perl-struct-dumb +perl-uri
+  DEPENDS:=perl +perl-future +perl-http-message +perl-io-async +perl-metrics-any +perl-struct-dumb +perl-uri
 endef
 
 define Package/perl-net-async-http/description

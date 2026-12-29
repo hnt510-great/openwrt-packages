@@ -23,9 +23,9 @@ PKG_LICENSE_FILES:=COPYING
 PKG_FIXUP:=autoreconf
 PKG_BUILD_PARALLEL:=1
 
-include $(INCLUDE_DIR)/package.mk
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
 
-CONFIGURE_VARS += ac_cv_path_ASCIIDOC="" ac_cv_path_XMLTO=""
+include $(INCLUDE_DIR)/package.mk
 
 define Package/evtest
   SECTION:=utils

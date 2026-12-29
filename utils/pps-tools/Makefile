@@ -30,13 +30,6 @@ define Package/pps-tools/description
   Userland tools for GPS and DCF-77 Clock synchronization. PPS support in Kernel must be enabled.
 endef
 
-TARGET_CFLAGS += -I$(STAGING_DIR)/usr/include
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/sys
-	$(INSTALL_DATA) $(PKG_BUILD_DIR)/timepps.h $(1)/usr/include/sys/
-endef
-
 define Package/pps-tools/install
 	$(INSTALL_DIR) $(1)/usr/sbin
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/ppsctl $(1)/usr/sbin/
@@ -45,3 +38,17 @@ define Package/pps-tools/install
 endef
 
 $(eval $(call BuildPackage,pps-tools))
+
+define Package/pps-tools-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for pps-tools
+endef
+
+define Package/pps-tools-dev/install
+	$(INSTALL_DIR) $(1)/usr/include/sys
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/timepps.h $(1)/usr/include/sys/
+endef
+
+$(eval $(call BuildPackage,pps-tools-dev))

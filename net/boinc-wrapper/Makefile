@@ -21,8 +21,9 @@ PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=0
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS:=libcurl-dev libbz2-dev libopenssl-dev zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/target.mk
 
 define Package/boinc-wrapper
   SECTION:=net
@@ -45,20 +46,18 @@ define Package/boinc-wrapper/description
   (e.g., to report CPU time and fraction done).
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-server --disable-manager --disable-client --enable-libraries \
 	--enable-boinczip \
-	--with-boinc-platform=$(REAL_GNU_TARGET_NAME) \
-	--with-boinc-alt-platform=$(ARCH)-$(BOARD)-$(DEVICE_TYPE)-openwrt-$(TARGET_SUFFIX)
+	--with-boinc-platform=x86_64-pc-linux-gnu \
+	--with-boinc-alt-platform=x86_64-openwrt-linux-gnu
 
-TARGET_CFLAGS += -Wno-format -Wno-format-security
-TARGET_CPPFLAGS += -Wno-format -Wno-format-security
+NATIVE_EXTRA_CFLAGS += -Wno-format -Wno-format-security
+NATIVE_EXTRA_CPPFLAGS += -Wno-format -Wno-format-security
 
 define Build/Compile
 	$(call Build/Compile/Default)
-	$(MAKE_VARS) $(MAKE) \
-		-C $(PKG_BUILD_DIR)/samples/wrapper \
-		$(MAKE_FLAGS)
+	$(call Build/Compile/Default,-C samples/wrapper)
 endef
 
 define Package/boinc-wrapper/install

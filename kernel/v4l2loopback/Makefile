@@ -23,7 +23,7 @@ define KernelPackage/v4l2loopback
   SUBMENU:=Video Support
   TITLE:=v4l2loopback kernel module
   FILES:=$(PKG_BUILD_DIR)/v4l2loopback.ko
-  DEPENDS:=+kmod-video-core 
+  DEPENDS:=+kmod-video-core
   AUTOLOAD:=$(call AutoProbe,v4l2loopback)
 endef
 
@@ -32,17 +32,11 @@ define KernelPackage/v4l2loopback/description
   Normal (v4l2) applications will read these devices as if
   they were ordinary video devices, but the video will not be
   read from e.g. a capture card but instead it is generated
-  by another application. 
+  by another application.
 endef
 
-MAKE_OPTS:= \
-	M="$(PKG_BUILD_DIR)"
-
 define Build/Compile
-	$(KERNEL_MAKE) \
-		$(MAKE_OPTS) \
-		CONFIG_PACKAGE_kmod-v4l2loopback=m \
-		modules
+	+$(KERNEL_MAKE) M="$(PKG_BUILD_DIR)" modules
 endef
 
 $(eval $(call KernelPackage,v4l2loopback))

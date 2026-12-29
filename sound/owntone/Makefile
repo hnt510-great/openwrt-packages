@@ -25,6 +25,14 @@ PKG_LICENSE:=GPL-2.0
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:owntone:owntone_server
 
+NATIVE_DEV_DEPENDS:=libgpg-error-dev libgcrypt-dev libgdbm-dev zlib-dev libexpat-dev libunistring-dev \
+	libevent2-dev libevent2-pthreads-dev libdaemon-dev confuse-dev alsa-lib-dev \
+	libffmpeg-dev libxml2-dev avahi-dev libsqlite3-dev libplist-dev libcurl-dev \
+	libjson-c-dev libprotobuf-c-dev libgnutls-dev libsodium-dev util-linux-dev \
+	PACKAGE_libwebsockets-full:libwebsockets-full-dev \
+	!PACKAGE_libwebsockets-full:libwebsockets-mbedtls-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool gperf bison flex protoc-c
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -51,7 +59,7 @@ define Package/owntone/conffiles
 /etc/owntone.conf
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-chromecast \
 	--disable-install_systemd \
 	--disable-install_conf_file \
@@ -59,7 +67,7 @@ CONFIGURE_ARGS += \
 	--with-alsa \
 	--without-pulseaudio
 
-TARGET_CFLAGS += $(FPIC)
+NATIVE_EXTRA_CFLAGS += -fPIC
 
 define Package/owntone/install
 	$(INSTALL_DIR) $(1)/usr/sbin

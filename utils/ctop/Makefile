@@ -12,7 +12,6 @@ PKG_MAINTAINER:=Javier Marcet <javier@marcet.info>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=golang/host
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
 
@@ -33,15 +32,8 @@ define Package/ctop/description
   Top-like interface for container metrics
 endef
 
-MAKE_PATH:=$(GO_PKG_WORK_DIR_NAME)/build/src/$(GO_PKG)
-MAKE_VARS += \
-	GOPATH=$(GO_PKG_BUILD_DIR) \
-	GOCACHE=$(GO_BUILD_CACHE_DIR) \
-	CC="$(TARGET_CC)" \
-	CXX="$(TARGET_CXX)" \
-	$(GO_PKG_VARS)
-MAKE_FLAGS += \
-	COMMIT=$(PKG_SOURCE_VERSION)
+GO_PKG_BUILD_PKG:=.
+GO_PKG_TAGS:=release
 
 define Package/ctop/install
 	$(INSTALL_DIR) $(1)/usr/sbin/

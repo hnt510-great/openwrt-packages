@@ -44,15 +44,11 @@ define Package/libconfig/description
  for memory-constrained systems like handheld devices.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
 	--disable-static \
 	--disable-examples \
 	--disable-cxx
-
-define Build/InstallDev
-	$(CP) $(PKG_INSTALL_DIR)/* $(1)/
-endef
 
 define Package/libconfig/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -60,3 +56,22 @@ define Package/libconfig/install
 endef
 
 $(eval $(call BuildPackage,libconfig))
+
+define Package/libconfig-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libconfig
+  DEPENDS:=+libconfig
+endef
+
+define Package/libconfig-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libconfig.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libconfig.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libconfig.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libconfig-dev))

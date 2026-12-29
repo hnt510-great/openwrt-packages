@@ -13,8 +13,9 @@ PKG_LICENSE:=BSD-2-Clause
 PKG_LICENSE_FILES:=LICENSE
 
 # Only for an unused fts.h include, which upstream removed after 5.3
-PKG_BUILD_DEPENDS:=USE_MUSL:musl-fts
 PKG_BUILD_PARALLEL:=1
+
+NATIVE_DEV_DEPENDS:=libncurses-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -37,6 +38,6 @@ define Package/nnn/install
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/nnn $(1)/usr/bin
 endef
 
-TARGET_LDFLAGS += $(if $(CONFIG_HAS_ATOMIC64),,-latomic)
+NATIVE_EXTRA_LDFLAGS += $(if $(CONFIG_HAS_ATOMIC64),,-latomic)
 
 $(eval $(call BuildPackage,nnn))

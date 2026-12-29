@@ -17,7 +17,6 @@ PKG_SOURCE_URL:=https://ftp.osuosl.org/pub/midnightcommander/
 PKG_HASH:=cae149d42f844e5185d8c81d7db3913a8fa214c65f852200a9d896b468af164c
 PKG_BUILD_PARALLEL:=1
 PKG_FIXUP:=autoreconf gettext-version
-PKG_BUILD_DEPENDS:=MC_VFS:libtirpc
 
 PKG_CONFIG_DEPENDS := \
 	CONFIG_PACKAGE_MC \
@@ -28,6 +27,10 @@ PKG_CONFIG_DEPENDS := \
 	CONFIG_MC_BACKGROUND \
 	CONFIG_MC_CHARSET \
 	CONFIG_MC_VFS
+
+NATIVE_DEV_DEPENDS:=glib2-dev libncurses-dev util-linux-dev e2fsprogs-dev MC_VFS:libtirpc-dev \
+	MC_VFS:libssh2-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool perl gettext-tools
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -53,44 +56,41 @@ Internal viewer and editor are included as well.
 
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-silent-rules \
 	--disable-tests \
 	--disable-doxygen-doc \
 	--with-screen=ncurses \
 	--without-x \
 
-CONFIGURE_VARS += \
-	ac_cv_search_addwstr=no \
-
 ifeq ($(CONFIG_MC_DIFFVIEWER),)
-CONFIGURE_ARGS += --without-diff-viewer
+NATIVE_CONFIGURE_ARGS += --without-diff-viewer
 endif
 
 ifeq ($(CONFIG_MC_EDITOR),)
-CONFIGURE_ARGS += --without-internal-edit
+NATIVE_CONFIGURE_ARGS += --without-internal-edit
 endif
 
 ifeq ($(CONFIG_MC_SUBSHELL),)
-CONFIGURE_ARGS += --without-subshell
+NATIVE_CONFIGURE_ARGS += --without-subshell
 endif
 
 ifeq ($(CONFIG_MC_LARGEFILE),)
-CONFIGURE_ARGS += --disable-largefile
+NATIVE_CONFIGURE_ARGS += --disable-largefile
 endif
 
 ifeq ($(CONFIG_MC_BACKGROUND),)
-CONFIGURE_ARGS += --disable-background
+NATIVE_CONFIGURE_ARGS += --disable-background
 endif
 
 ifeq ($(CONFIG_MC_CHARSET),)
-CONFIGURE_ARGS += --disable-charset
+NATIVE_CONFIGURE_ARGS += --disable-charset
 endif
 
 ifeq ($(CONFIG_MC_VFS),)
-CONFIGURE_ARGS += --disable-vfs
+NATIVE_CONFIGURE_ARGS += --disable-vfs
 else
-TARGET_CPPFLAGS += -I$(STAGING_DIR)/usr/include/tirpc
+NATIVE_EXTRA_CPPFLAGS += -I/usr/include/tirpc
 endif
 
 define Package/mc/install

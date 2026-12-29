@@ -20,6 +20,8 @@ PYPI_NAME:=openpyxl
 PKG_HASH:=cf0e3cf56142039133628b5acffe8ef0c12bc902d2aadd3e0fe5878dc08d1050
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -38,4 +40,3 @@ endef
 
 $(eval $(call Py3Package,python3-openpyxl))
 $(eval $(call BuildPackage,python3-openpyxl))
-$(eval $(call BuildPackage,python3-openpyxl-src))

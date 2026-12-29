@@ -22,7 +22,7 @@ define Package/perl-http-date
   CATEGORY:=Languages
   TITLE:=Date conversion routines
   URL:=https://metacpan.org/pod/HTTP::Date
-  DEPENDS:=perl +perlbase-essential +perlbase-time
+  DEPENDS:=perl
 endef
 
 define Package/perl-http-date/description

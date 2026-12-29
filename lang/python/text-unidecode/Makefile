@@ -19,6 +19,8 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Josef Schlehofer <pepe.schlehofer@gmail.com>
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -29,7 +31,7 @@ define Package/python3-text-unidecode
   TITLE:=The most basic Text::Unidecode port
   URL:=https://github.com/kmike/text-unidecode/
   DEPENDS:= \
-      +python3-light
+      +python3
 endef
 
 define Package/python3-text-unidecode/description
@@ -38,4 +40,3 @@ endef
 
 $(eval $(call Py3Package,python3-text-unidecode))
 $(eval $(call BuildPackage,python3-text-unidecode))
-$(eval $(call BuildPackage,python3-text-unidecode-src))

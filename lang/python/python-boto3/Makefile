@@ -12,6 +12,8 @@ PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -22,9 +24,7 @@ define Package/python3-boto3
   TITLE:=AWS SDK
   URL:=https://github.com/boto/boto3
   DEPENDS:= \
-	+python3-light \
-	+python3-decimal \
-	+python3-logging \
+	+python3 \
 	+python3-botocore \
 	+python3-jmespath \
 	+python3-s3transfer
@@ -38,4 +38,3 @@ endef
 
 $(eval $(call Py3Package,python3-boto3))
 $(eval $(call BuildPackage,python3-boto3))
-$(eval $(call BuildPackage,python3-boto3-src))

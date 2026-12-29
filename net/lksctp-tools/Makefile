@@ -20,6 +20,7 @@ PKG_LICENSE:=GPL-2.0
 PKG_LICENSE_FILES:=COPYING
 
 PKG_FIXUP:=autoreconf
+NATIVE_DEV_DEPENDS:=linux-uapi-headers
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
@@ -54,14 +55,21 @@ $(call Package/lksctp-tools/Default)
   DEPENDS:=+libsctp
 endef
 
-define Build/InstallDev
+define Package/libsctp-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=SCTP library development files
+  DEPENDS:=+libsctp +linux-uapi-headers
+endef
+
+define Package/libsctp-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/netinet
 	$(INSTALL_DATA) \
 		$(PKG_INSTALL_DIR)/usr/include/netinet/sctp.h \
 		$(1)/usr/include/netinet
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libsctp.{a,so*} \
+		$(PKG_INSTALL_DIR)/usr/lib/libsctp.{a,so} \
 		$(1)/usr/lib/
 endef
 
@@ -83,5 +91,6 @@ define Package/sctp-tools/install
 endef
 
 $(eval $(call BuildPackage,libsctp))
+$(eval $(call BuildPackage,libsctp-dev))
 $(eval $(call BuildPackage,sctp))
 $(eval $(call BuildPackage,sctp-tools))

@@ -61,3 +61,22 @@ define Package/libkcp/install
 endef
 
 $(eval $(call BuildPackage,libkcp))
+
+define Package/libkcp-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libkcp
+  DEPENDS:=+libkcp
+endef
+
+define Package/libkcp-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/ikcp.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libkcp.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/kcp $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,libkcp-dev))

@@ -33,14 +33,6 @@ define Package/psmisc/description
   the proc filesystem like fuser, killall, prtstat, pstree.
 endef
 
-CONFIGURE_ARGS += \
-	--disable-harden-flags
-
-MAKE_FLAGS += \
-	CFLAGS="$(TARGET_CFLAGS)" \
-	CPPFLAGS="$(TARGET_CPPFLAGS)" \
-	LDFLAGS="$(TARGET_LDFLAGS)"
-
 define Package/psmisc/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/{fuser,prtstat,pstree} $(1)/usr/bin

@@ -17,7 +17,6 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Jonas Jelonek <jelonek.jonas@gmail.com>
 PKG_CPE_ID:=cpe:/a:schollz:croc
 
-PKG_BUILD_DEPENDS:=golang/host
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
 

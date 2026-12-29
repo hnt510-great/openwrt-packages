@@ -24,6 +24,8 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_VPNC_GNUTLS \
 	CONFIG_VPNC_OPENSSL \
 
+NATIVE_DEV_DEPENDS:=libgpg-error-dev libgcrypt-dev VPNC_OPENSSL:libopenssl-dev \
+	VPNC_GNUTLS:libgnutls-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -63,14 +65,8 @@ endef
 OPENSSL-y:=OPENSSL_GPL_VIOLATION=yes
 
 define Build/Compile
-	mkdir $(PKG_BUILD_DIR)/bin
-	$(call Build/Compile/Default, \
-		OFLAGS="$(TARGET_CFLAGS)" \
-		OS="Linux" \
-		VERSION="$(PKG_VERSION)" \
-		$(OPENSSL-$(CONFIG_VPNC_OPENSSL)) \
-		vpnc \
-	)
+	$(NATIVE_PKG_RUN) --script 'mkdir -p bin; exec make -j$(NATIVE_PKG_JOBS) OFLAGS="$$$$CFLAGS" OS=Linux \
+		VERSION="$(PKG_VERSION)" $(OPENSSL-$(CONFIG_VPNC_OPENSSL)) vpnc'
 endef
 
 define Package/vpnc/install

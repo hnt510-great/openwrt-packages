@@ -16,6 +16,8 @@ PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS += libusb-1.0-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libjaylink
@@ -31,18 +33,28 @@ libjaylink is a shared library written in C to access SEGGER J-Link and
 compatible devices.
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/libjaylink
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/libjaylink/*.h $(1)/usr/include/libjaylink/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libjaylink.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libjaylink.pc $(1)/usr/lib/pkgconfig/
-endef
-
 define Package/libjaylink/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libjaylink.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libjaylink.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libjaylink))
+
+define Package/libjaylink-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libjaylink
+  DEPENDS:=+libjaylink +libusb-1.0-dev
+endef
+
+define Package/libjaylink-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libjaylink $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libjaylink.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libjaylink.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libjaylink-dev))

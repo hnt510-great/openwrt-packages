@@ -40,7 +40,7 @@ MESON_ARGS += \
 	-Dcpp_eh=none \
 	-Dcpp_rtti=false
 
-TARGET_CXXFLAGS += -ffunction-sections -fdata-sections
+NATIVE_EXTRA_CXXFLAGS += -ffunction-sections -fdata-sections
 
 define Package/bonniexx/install
 	$(INSTALL_DIR) $(1)/usr/bin

@@ -74,30 +74,13 @@ $(call Package/wget/Default/description)
  This package is built without SSL support.
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-rpath \
 	--disable-iri \
 	--disable-ntlm \
 	--with-included-libunistring \
 	--without-libuuid \
 	--without-libpsl
-
-CONFIGURE_VARS += \
-	ac_cv_header_uuid_uuid_h=no
-
-ifeq ($(BUILD_VARIANT),ssl)
-	CONFIGURE_ARGS+= \
-		--with-ssl=openssl \
-		--with-libssl-prefix="$(STAGING_DIR)/usr"
-
-	CONFIGURE_VARS += \
-		ac_cv_libssl=yes
-endif
-
-ifeq ($(BUILD_VARIANT),nossl)
-	CONFIGURE_ARGS+= \
-		--without-ssl
-endif
 
 define Package/wget-ssl/install
 	$(INSTALL_DIR) $(1)/usr/libexec

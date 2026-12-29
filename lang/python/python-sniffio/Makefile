@@ -17,9 +17,10 @@ PKG_HASH:=f4324edc670a0f49750a81b895f35c3adb843cca46f0530f79fc1babb23789dc
 PKG_LICENSE:=Apache-2.0 MIT
 PKG_LICENSE_FILES:=LICENSE.APACHE2 LICENSE.MIT
 PKG_MAINTAINER:=Julien Malik <julien.malik@paraiso.me>
-PKG_BUILD_DEPENDS:=python-setuptools/host python-setuptools-scm/host
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-setuptools-scm
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -29,7 +30,7 @@ define Package/python3-sniffio
   SUBMENU:=Python
   TITLE:=Sniff out which async library your code is running under
   URL:=https://sniffio.readthedocs.io
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-sniffio/description
@@ -38,4 +39,3 @@ endef
 
 $(eval $(call Py3Package,python3-sniffio))
 $(eval $(call BuildPackage,python3-sniffio))
-$(eval $(call BuildPackage,python3-sniffio-src))

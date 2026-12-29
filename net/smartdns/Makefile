@@ -21,10 +21,12 @@ PKG_CPE_ID:=cpe:/a:pymumu:smartdns
 
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 
-MAKE_VARS += VER=$(PKG_VERSION)
-MAKE_PATH:=src
+NATIVE_MAKE_FLAGS += VER=$(PKG_VERSION)
+NATIVE_MAKE_FLAGS += -C src
 
 define Package/smartdns
   SECTION:=net

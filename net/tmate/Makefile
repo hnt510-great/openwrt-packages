@@ -17,9 +17,10 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Tianling Shen <cnsztl@immortalwrt.org>
 
 PKG_FIXUP:=autoreconf
-PKG_BUILD_DEPENDS:=ncurses
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
+
+NATIVE_DEV_DEPENDS:=libevent2-dev libncurses-dev libssh-dev msgpack-c-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -36,12 +37,6 @@ define Package/tmate/description
   Tmate is a fork of tmux. It provides an instant pairing solution.
 endef
 
-CONFIGURE_ARGS+= \
-	--oldincludedir="$(STAGING_DIR)"
-
-CONFIGURE_VARS+= \
-	LIBSSH_CFLAGS="-I$(STAGING_DIR)/usr/include" \
-	LIBSSH_LIBS="-lssh"
 
 define Package/tmate/install
 	$(INSTALL_DIR) $(1)/usr/bin

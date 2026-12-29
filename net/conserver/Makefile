@@ -22,7 +22,12 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev
+NATIVE_DEV_DEPENDS/ipmi:=libipmiconsole-dev
+
 include $(INCLUDE_DIR)/package.mk
+
+PKG_CONFIG_DEPENDS+=CONFIG_IPV6
 
 define Package/conserver
   SECTION:=net
@@ -75,7 +80,7 @@ endef
 
 Package/conserver-ipmi/conffiles=$(Package/conserver/conffiles)
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-stripping \
 	--with-openssl \
 	$(if $(CONFIG_IPV6),--with-ipv6) \
@@ -84,7 +89,7 @@ CONFIGURE_ARGS += \
 	--with-logfile=/var/log/conserver/server.log
 
 ifeq ($(BUILD_VARIANT),ipmi)
-	CONFIGURE_ARGS += --with-freeipmi
+	NATIVE_CONFIGURE_ARGS += --with-freeipmi
 endif
 
 define Build/Prepare

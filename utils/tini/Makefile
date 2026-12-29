@@ -31,7 +31,7 @@ A tiny but valid init process for containers.
 endef
 
 CMAKE_OPTIONS += -DTINI_VERSION_GIT='$(TINI_COMMIT)'
-TARGET_LDFLAGS += $(if $(CONFIG_USE_GLIBC),-lc -lgcc_eh)
+NATIVE_EXTRA_LDFLAGS += $(if $(CONFIG_USE_GLIBC),-lc -lgcc_eh)
 
 define Package/tini/install
 	$(INSTALL_DIR) $(1)/usr/bin

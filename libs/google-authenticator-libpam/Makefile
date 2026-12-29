@@ -21,6 +21,8 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libpam-dev libqrencode-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/google-authenticator-libpam
@@ -33,11 +35,6 @@ endef
 
 define Package/google-authenticator-libpam/description
     Google Authenticator PAM module
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/lib/security
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/security/* $(1)/usr/lib/security/
 endef
 
 define Package/google-authenticator-libpam/install

@@ -13,6 +13,9 @@ PKG_HASH:=e85a660c1a2a1808ff24f7e69981ffcbac66a45c9dcf711b65610b26ea71379a
 PKG_CAT:=zcat
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS:=zlib-dev libgd-dev libncurses-dev libreadline-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/gnuplot
@@ -23,23 +26,14 @@ define Package/gnuplot
   URL:=http://www.gnuplot.info/
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
     --without-cairo \
     --with-qt=no \
     --without-lua \
     --without-latex \
     --without-libcerf
 
-CONFIGURE_VARS += ac_cv_have_x="have_x=no"
-
-# Since Qt is disabled there is no C++ code, so CXX is forced
-# to CC in order to avoid dependency on libstdcpp. This is 
-# horrible, but 'DEPENDS:=+libstdcpp' does not work for some
-# reason. 
-define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		CXX="$(TARGET_CC_NOCACHE)"  
-endef
+NATIVE_CONFIGURE_ARGS += --without-x
 
 define Package/gnuplot/install
 	$(INSTALL_DIR) $(1)/usr/bin

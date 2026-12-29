@@ -10,7 +10,6 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=python-flit-core
 PKG_VERSION:=3.12.0
 PKG_RELEASE:=1
-PKG_BUILD_DEPENDS:=python3
 
 PYPI_NAME:=flit-core
 PYPI_SOURCE_NAME:=flit_core
@@ -30,7 +29,7 @@ define Package/python3-flit-core
   SUBMENU:=Python
   TITLE:=Distribution-building parts of Flit
   URL:=https://github.com/pypa/flit
-DEPENDS:=+python3
+  DEPENDS:=+python3
 endef
 
 NATIVE_TOOL_DEPENDS:=python3
@@ -54,15 +53,6 @@ endef
 define Package/python3-flit-core/description
 This provides a PEP 517 build backend for packages using Flit. The only
 public interface is the API specified by PEP 517, at flit_core.buildapi.
-endef
-
-define Py3Host/Install/Installer
-	$(call HostPython3/Run, \
-		$(HOST_BUILD_DIR), \
-		bootstrap_install.py \
-			--installdir "$(1)/lib/python$(PYTHON3_VERSION)/site-packages" \
-			"$(PYTHON3_HOST_BUILD_DIR)"/openwrt-build/$(PYPI_SOURCE_NAME)-$(PKG_VERSION)-*.whl \
-	)
 endef
 
 $(eval $(call Py3Package,python3-flit-core))

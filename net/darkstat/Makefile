@@ -22,6 +22,8 @@ PKG_HASH:=5c8e66d4c478b6d7e58f4c842823a09125509bf6851017ff70e32b32ce95b01b
 PKG_INSTALL:=1
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS:=libpcap-dev zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/darkstat
@@ -42,24 +44,16 @@ define Package/darkstat/conffiles
 /etc/config/darkstat
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-debug \
 	--with-chroot-dir=/var/empty
 
-CONFIGURE_VARS += \
-	ac_cv_search_setproctitle=no \
-	ac_cv_search_strlcpy=no \
-	ac_cv_search_strlcat=no
-
 define Build/Compile
-	$(HOSTCC) $(HOST_CFLAGS) $(PKG_BUILD_DIR)/static/c-ify.c \
-	   -o $(PKG_BUILD_DIR)/c-ify $(HOST_LDFLAGS)
-	$(HOSTCC) $(HOST_CFLAGS) $(PKG_BUILD_DIR)/static/hex-ify.c \
-	   -o $(PKG_BUILD_DIR)/hex-ify $(HOST_LDFLAGS)
-	( cd $(PKG_BUILD_DIR) && \
-	    ./c-ify style_css <static/style.css >stylecss.h && \
-	    ./c-ify graph_js <static/graph.js >graphjs.h && \
-	    ./hex-ify favicon_png <static/favicon.png >favicon.h )
+	$(NATIVE_PKG_RUN) --script 'gcc $$$$CFLAGS $$$$LDFLAGS -o c-ify static/c-ify.c; \
+		gcc $$$$CFLAGS $$$$LDFLAGS -o hex-ify static/hex-ify.c; \
+		./c-ify style_css <static/style.css >stylecss.h; \
+		./c-ify graph_js <static/graph.js >graphjs.h; \
+		./hex-ify favicon_png <static/favicon.png >favicon.h'
 	$(call Build/Compile/Default)
 endef
 

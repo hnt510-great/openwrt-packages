@@ -19,7 +19,12 @@ PKG_MAINTAINER:=Phil Eichinger <phil@zankapfel.net>
 PKG_LICENSE:=GPL-2.0-or-later GPL-3.0-or-later ISC
 PKG_LICENSE_FILES:=COPYING Copyright
 
+NATIVE_DEV_DEPENDS:=elfutils-dev
+NATIVE_TOOL_DEPENDS:=flex bison
+
 include $(INCLUDE_DIR)/package.mk
+
+NATIVE_EXTRA_CFLAGS += -DNEED_YYWRAP -I/work/src
 
 define Package/at
   SECTION:=utils
@@ -35,19 +40,14 @@ define Package/at/description
 endef
 
 export SENDMAIL=/bin/true
-EXTRA_CFLAGS:=-DNEED_YYWRAP -I$(PKG_BUILD_DIR) \
-	$(TARGET_LDFLAGS)
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--prefix=/usr \
 	--without-selinux \
 	--with-daemon_username=nobody \
 	--with-daemon_groupname=nogroup \
 	--with-jobdir=/var/spool/cron/atjobs \
 	--with-atspool=/var/spool/cron/atspool
-
-CONFIGURE_VARS += \
-	ac_cv_header_security_pam_appl_h=no
 
 define Package/at/install
 	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/sbin $(1)/etc/init.d/

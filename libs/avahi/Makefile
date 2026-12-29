@@ -23,7 +23,7 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
-NATIVE_DEV_DEPENDS:=libdaemon-dev libexpat-dev libgdbm-dev
+NATIVE_DEV_DEPENDS:=libdaemon-dev libexpat-dev libgdbm-dev libcap-dev
 NATIVE_DEV_DEPENDS/dbus:=dbus-dev glib2-dev
 NATIVE_TOOL_DEPENDS:=gettext-tools
 
@@ -90,7 +90,7 @@ define Package/avahi-dbus-daemon
   VARIANT:=dbus
   DEFAULT_VARIANT:=1
   SUBMENU:=IP Addresses and Names
-  DEPENDS:=+libavahi-dbus-support +libexpat +librt +libdaemon
+  DEPENDS:=+libavahi-dbus-support +libexpat +librt +libdaemon +libcap
   TITLE+= (daemon)
   USERID:=avahi=105:avahi=105
   CONFLICTS:=libavahi-nodbus-support
@@ -101,7 +101,7 @@ define Package/avahi-nodbus-daemon
   PROVIDES:=avahi-daemon
   VARIANT:=nodbus
   SUBMENU:=IP Addresses and Names
-  DEPENDS:=+libavahi-nodbus-support +libexpat +librt +libdaemon
+  DEPENDS:=+libavahi-nodbus-support +libexpat +librt +libdaemon +libcap
   TITLE+= (daemon)
   USERID:=avahi=105:avahi=105
 endef
@@ -263,8 +263,6 @@ $(call Package/avahi/Default/description)
  For more information please see the avahi documentation.
 endef
 
-TARGET_CFLAGS += $(FPIC) -DGETTEXT_PACKAGE
-
 NATIVE_CONFIGURE_ARGS += \
 	--localstatedir=/var \
 	--runstatedir=/run \
@@ -318,8 +316,7 @@ NATIVE_CONFIGURE_ARGS += \
 	--disable-glib
 endif
 
-NATIVE_EXTRA_CFLAGS:=-DNDEBUG -DDISABLE_SYSTEMD
-NATIVE_EXTRA_ENV:=ac_cv_header_sys_capability_h=no
+NATIVE_EXTRA_CFLAGS:=$(FPIC) -DNDEBUG -DDISABLE_SYSTEMD
 
 define Package/avahi-dev
   $(call Package/avahi/Default)

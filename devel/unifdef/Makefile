@@ -12,21 +12,17 @@ PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
 PKG_LICENSE:=BSD-2-Clause BSD-3-Clause
 PKG_LICENSE_FILES:=COPYING
 
-PKG_HOST_ONLY:=1
-HOST_BUILD_PARALLEL:=1
+PKG_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 
-HOST_CFLAGS += -std=gnu17
-TARGET_CFLAGS += -std=gnu17
+NATIVE_EXTRA_CFLAGS += -std=gnu17
 
 define Package/unifdef
   SECTION:=devel
   CATEGORY:=Development
   TITLE:=selectively remove C preprocessor conditionals
   URL:=https://dotat.at/prog/unifdef
-  BUILDONLY:=1
 endef
 
 define Package/unifdef/description
@@ -35,19 +31,9 @@ define Package/unifdef/description
  additional text that they delimit, while otherwise leaving the file alone.
 endef
 
-define Host/Install
-	$(INSTALL_DIR) $(1)/bin
-	$(INSTALL_BIN) $(HOST_BUILD_DIR)/unifdef $(1)/bin
-endef
-
-define Host/Uninstall
-	$(RM) $(1)/bin/unifdef
-endef
-
 define Package/unifdef/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/unifdef $(1)/usr/bin/
 endef
 
 $(eval $(call BuildPackage,unifdef))
-$(eval $(call HostBuild))

@@ -23,13 +23,15 @@ PKG_LICENSE_FILES:=COPYING
 include $(INCLUDE_DIR)/package.mk
 include ../perlmod.mk
 
+NATIVE_DEV_DEPENDS+=perl-dev libbz2-dev
+
 define Package/perl-compress-bzip2
   SUBMENU:=Perl
   SECTION:=lang
   CATEGORY:=Languages
   TITLE:=Perl interface to bzip2 compression library
   URL:=https://search.cpan.org/dist/Compress-Bzip2/
-  DEPENDS:=perl +libbz2 +perlbase-autoloader +perlbase-config +perlbase-essential +perlbase-fcntl +perlbase-file +perlbase-getopt +perlbase-test +perlbase-xsloader
+  DEPENDS:=perl +libbz2
 endef
 
 define Build/Configure
@@ -43,6 +45,5 @@ endef
 define Package/perl-compress-bzip2/install
 	$(call perlmod/Install,$(1),Compress auto/Compress)
 endef
-
 
 $(eval $(call BuildPackage,perl-compress-bzip2))

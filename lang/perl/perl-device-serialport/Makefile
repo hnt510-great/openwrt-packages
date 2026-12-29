@@ -23,13 +23,15 @@ PKG_BUILD_DIR:=$(BUILD_DIR)/perl/Device-SerialPort-$(PKG_VERSION)
 include $(INCLUDE_DIR)/package.mk
 include ../perlmod.mk
 
+NATIVE_DEV_DEPENDS+=perl-dev
+
 define Package/perl-device-serialport
   SUBMENU:=Perl
   SECTION:=lang
   CATEGORY:=Languages
   TITLE:=A POSIX-based version of the Win32::SerialPort module
   URL:=https://metacpan.org/dist/Device-SerialPort/
-  DEPENDS:=perl +perlbase-essential +perlbase-io +perlbase-posix +perlbase-test +perlbase-xsloader
+  DEPENDS:=perl
 endef
 
 define Package/perl-device-serialport/description
@@ -41,26 +43,12 @@ define Build/Configure
 	$(call perlmod/Configure,,)
 endef
 
-MOD_CFLAGS_PERL += $(if $(CONFIG_HOST_OS_MACOS),-I$(PKG_BUILD_DIR)/macos_compat,)
-
 define Build/Compile
-
-ifeq ($(CONFIG_HOST_OS_MACOS),y)
-	#Zeroize macos specific system headers found by ./configure
-	mkdir -p $(PKG_BUILD_DIR)/macos_compat
-	mkdir -p $(PKG_BUILD_DIR)/macos_compat/sys
-	mkdir -p $(PKG_BUILD_DIR)/macos_compat/IOKit
-	mkdir -p $(PKG_BUILD_DIR)/macos_compat/IOKit/serial
-	echo '' > $(PKG_BUILD_DIR)/macos_compat/sys/ttycom.h
-	echo '' > $(PKG_BUILD_DIR)/macos_compat/IOKit/serial/ioss.h
-endif
-
 	$(call perlmod/Compile,,)
 endef
 
 define Package/perl-device-serialport/install
         $(call perlmod/Install,$(1),Device auto/Device)
 endef
-
 
 $(eval $(call BuildPackage,perl-device-serialport))

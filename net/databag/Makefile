@@ -12,7 +12,6 @@ PKG_MAINTAINER:=Roland Osborne <roland.osborne@gmail.com>
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=golang/host
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
 
@@ -47,7 +46,7 @@ define Download/static_web
 	HASH:=9a9a4332a4837e356b3815fec3aacf5099d8a11dfcdad83847790d235101fa05
 endef
 
-TARGET_CFLAGS += "-D_LARGEFILE64_SOURCE"
+NATIVE_EXTRA_CFLAGS += -D_LARGEFILE64_SOURCE
 
 define Package/databag/install
 	$(call GoPackage/Package/Install/Bin,$(1))

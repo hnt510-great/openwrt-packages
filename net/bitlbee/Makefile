@@ -23,6 +23,8 @@ PKG_CPE_ID:=cpe:/a:bitlbee:bitlbee
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=glib2-dev libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -46,11 +48,8 @@ define Package/bitlbee/conffiles
 /etc/bitlbee/motd.txt
 endef
 
-CONFIGURE_ARGS = \
-	--target=$(GNU_TARGET_NAME) \
-	--host=$(GNU_TARGET_NAME) \
-	--build=$(GNU_HOST_NAME) \
-	--prefix=$(CONFIGURE_PREFIX) \
+NATIVE_CONFIGURE_ARGS = \
+	--prefix=/usr \
 	--etcdir=/etc/bitlbee \
 	--ssl=openssl \
 	--msn=0

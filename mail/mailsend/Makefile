@@ -20,6 +20,8 @@ PKG_MAINTAINER:=Ted Hess <thess@kitschensync.net>
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=COPYRIGHT
 
+NATIVE_DEV_DEPENDS/ssl:=libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/mailsend/default
@@ -44,7 +46,7 @@ define Package/mailsend
 endef
 
 ifeq ($(BUILD_VARIANT),ssl)
-  CONFIGURE_ARGS+= --with-openssl=$(STAGING_DIR)/usr
+  NATIVE_CONFIGURE_ARGS+= --with-openssl=/usr
 endif
 
 define Package/mailsend/description
@@ -55,24 +57,6 @@ endef
 
 define Package/mailsend-nossl/description
   Mailsend is a simple command line program to send mail via SMTP protocol.
-endef
-
-TARGET_CFLAGS += \
-	-DHAVE_CTYPE_H \
-	-DHAVE_FCNTL_H \
-	-DHAVE_STDLIB_H \
-	-DHAVE_STRING_H \
-	-DHAVE_STRINGS_H \
-	-DHAVE_UNISTD_H \
-	-DSTDC_HEADERS \
-	-DTIME_WITH_SYS_TIME
-
-ifeq ($(BUILD_VARIANT),ssl)
-TARGET_CFLAGS += "-DHAVE_OPENSSL=1"
-endif
-
-define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) DEFS="$(TARGET_CFLAGS)"
 endef
 
 define Package/mailsend/install

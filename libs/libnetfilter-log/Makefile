@@ -21,6 +21,8 @@ PKG_LICENSE:=GPL-2.0-or-later
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += libmnl-dev libnfnetlink-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libnetfilter-log
@@ -39,29 +41,12 @@ define Package/libnetfilter-log/description
  previously known as libnfnetlink_log.
 endef
 
-TARGET_CFLAGS += $(FPIC)
+NATIVE_EXTRA_CFLAGS += $(FPIC)
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-static \
 	--enable-shared \
 	--without-ipulog \
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/libnetfilter_log
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/include/libnetfilter_log/*.h \
-		$(1)/usr/include/libnetfilter_log/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libnetfilter_log.{so*,a,la} \
-		$(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libnetfilter_log.pc \
-		$(1)/usr/lib/pkgconfig/
-endef
 
 define Package/libnetfilter-log/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -71,3 +56,22 @@ define Package/libnetfilter-log/install
 endef
 
 $(eval $(call BuildPackage,libnetfilter-log))
+
+define Package/libnetfilter-log-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libnetfilter-log
+  DEPENDS:=+libnetfilter-log +libmnl-dev +libnfnetlink-dev
+endef
+
+define Package/libnetfilter-log-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libnetfilter_log $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnetfilter_log.{so,a} $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libnetfilter_log.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libnetfilter-log-dev))

@@ -18,9 +18,8 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE.txt
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-
 include ../pypi.mk
-NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-pathspec python3-pluggy python3-trove-classifiers python3-packaging
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-pathspec python3-pluggy python3-trove-classifiers python3-packaging python3-tomlkit
 
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
@@ -36,8 +35,8 @@ define Package/python3-hatchling
       +python3-packaging \
       +python3-pathspec \
       +python3-pluggy \
+      +python3-tomlkit \
       +python3-trove-classifiers
-
 endef
 
 define Package/python3-hatchling/description
@@ -46,4 +45,3 @@ endef
 
 $(eval $(call Py3Package,python3-hatchling))
 $(eval $(call BuildPackage,python3-hatchling))
-$(eval $(call BuildPackage,python3-hatchling-src))

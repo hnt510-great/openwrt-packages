@@ -14,6 +14,8 @@ PKG_LICENSE_FILES:=LICENSE
 
 CMAKE_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libpcre2-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 

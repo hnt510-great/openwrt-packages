@@ -17,9 +17,9 @@ PKG_MAINTAINER:=Quintin Hill <stuff@quintin.me.uk>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=python-poetry-core/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-poetry-core
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -29,9 +29,8 @@ define Package/python3-bleak
   SUBMENU:=Python
   TITLE:=Bluetooth Low Energy platform Agnostic Klient
   URL:=https://github.com/hbldh/bleak
-  DEPENDS:=+python3-light +python3-async-timeout +python3-asyncio \
-	+python3-dbus-fast +python3-ctypes +python3-typing-extensions +python3-logging \
-	+python3-uuid
+  DEPENDS:=+python3 +python3-async-timeout \
+	+python3-dbus-fast +python3-typing-extensions
 endef
 
 define Package/python3-bleak/description
@@ -43,4 +42,3 @@ endef
 
 $(eval $(call Py3Package,python3-bleak))
 $(eval $(call BuildPackage,python3-bleak))
-$(eval $(call BuildPackage,python3-bleak-src))

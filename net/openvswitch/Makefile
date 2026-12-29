@@ -7,7 +7,6 @@
 # See /LICENSE for more information.
 #
 include $(TOPDIR)/rules.mk
-include $(INCLUDE_DIR)/kernel.mk
 include ./openvswitch.mk
 
 # Checklist on version bump
@@ -26,8 +25,6 @@ PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:openvswitch:openvswitch
 
-PKG_BUILD_DIR:=$(ovs_builddir)
-PKG_BUILD_DEPENDS+=python3/host
 PKG_BUILD_FLAGS:=no-mips16 lto
 PKG_BUILD_PARALLEL:=1
 PKG_FIXUP:=autoreconf
@@ -36,8 +33,15 @@ PYTHON3_PKG_BUILD:=0
 
 PKG_MAINTAINER:=Yousong Zhou <yszhou4tech@gmail.com>
 
+NATIVE_TOOL_DEPENDS += python3
+
+NATIVE_DEV_DEPENDS:=libopenssl-dev libunwind-dev OPENVSWITCH_WITH_LIBUNBOUND:libunbound-dev
+
+ifeq ($(NATIVE_USERSPACE_BUILD),1)
+  PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
+endif
+include $(INCLUDE_DIR)/kernel.mk
 include $(INCLUDE_DIR)/package.mk
-include ../../lang/python/python3-host.mk
 include ../../lang/python/python3-package.mk
 
 define Package/openvswitch/config
@@ -109,23 +113,20 @@ ovs_libopenvswitch_hidden:=1
 ovs_libopenvswitch_depends:= \
 	+libatomic +libopenssl +OPENVSWITCH_WITH_LIBUNBOUND:libunbound \
 	+!(arc||arceb):libunwind
-ovs_libopenvswitch_files:=usr/lib/libopenvswitch*.so*
+ovs_libopenvswitch_files:=usr/lib/libopenvswitch*.so.*
 $(eval $(call OvsPackageTemplate,libopenvswitch))
-
 
 ovs_libofproto_title:=Open vSwitch (libofproto.so libsflow.so)
 ovs_libofproto_hidden:=1
-ovs_libofproto_depends:= +libatomic
-ovs_libofproto_files:=usr/lib/libofproto*.so* usr/lib/libsflow*.so*
+ovs_libofproto_depends:= +libatomic +openvswitch-libopenvswitch
+ovs_libofproto_files:=usr/lib/libofproto*.so.* usr/lib/libsflow*.so.*
 $(eval $(call OvsPackageTemplate,libofproto))
-
 
 ovs_libovsdb_title:=Open vSwitch (libovsdb.so)
 ovs_libovsdb_hidden:=1
-ovs_libovsdb_depends:= +libatomic
-ovs_libovsdb_files:=usr/lib/libovsdb*.so*
+ovs_libovsdb_depends:= +libatomic +openvswitch-libopenvswitch
+ovs_libovsdb_files:=usr/lib/libovsdb*.so.*
 $(eval $(call OvsPackageTemplate,libovsdb))
-
 
 ovs_vswitchd_title:=Open vSwitch (ovs-vswitchd)
 ovs_vswitchd_hidden:=1
@@ -134,14 +135,12 @@ ovs_vswitchd_depends:= \
 ovs_vswitchd_files:=usr/sbin/ovs-vswitchd
 $(eval $(call OvsPackageTemplate,vswitchd))
 
-
 ovs_ovsdb_title:=Open vSwitch (ovsdb-server)
 ovs_ovsdb_hidden:=1
 ovs_ovsdb_depends:= \
 	+libatomic +openvswitch-libopenvswitch +openvswitch-libovsdb
 ovs_ovsdb_files:=usr/sbin/ovsdb-server
 $(eval $(call OvsPackageTemplate,ovsdb))
-
 
 ovs_common_title:=Open vSwitch (common files)
 ovs_common_hidden:=1
@@ -171,18 +170,16 @@ define Package/openvswitch-common/conffiles
 endef
 $(eval $(call OvsPackageTemplate,common))
 
-
-# coreutils-sleep is required by ovs-lib for sleeping a fraction of second
+# ovs-lib uses GNU sleep for subsecond delays.
 #
 # uuidgen is required for generating system-id
 ovs_openvswitch_title:=Open vSwitch
 ovs_openvswitch_hidden:=
 ovs_openvswitch_depends:= \
-	+coreutils +coreutils-sleep +kmod-openvswitch +libatomic +openvswitch-common \
+	+coreutils +kmod-openvswitch +libatomic +openvswitch-common \
 	+openvswitch-ovsdb +openvswitch-vswitchd +uuidgen
 ovs_openvswitch_files:= usr/share/openvswitch/vswitch.ovsschema
 $(eval $(call OvsPackageTemplate,openvswitch))
-
 
 ovs_python3_title:=Open vSwitch (Python3 library)
 ovs_python3_hidden:=
@@ -193,25 +190,39 @@ define ovs_python3_install
 endef
 $(eval $(call OvsPackageTemplate,python3))
 
-
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-ndebug \
 	--enable-shared \
 	--disable-libcapng \
-	--disable-silent-rules \
+	--disable-silent-rules
 
-CONFIGURE_VARS += \
-	$(if $(CONFIG_OPENVSWITCH_WITH_LIBUNBOUND),,ac_cv_lib_unbound_ub_ctx_create=no) \
-	ovs_cv_flake8=no \
-	ovs_cv_groff=no \
-	ovs_cv_python3=$(PYTHON3) \
-	ovs_cv_python3_host=$(HOST_PYTHON3_BIN) \
-	SPHINXBUILD=none \
+NATIVE_EXTRA_ENV += PYTHON3=/usr/bin/python3
+NATIVE_EXTRA_CFLAGS += -std=gnu99
 
-TARGET_CFLAGS += -std=gnu99
-MAKE_VARS += PYTHONPATH="$(HOST_PYTHON3PATH)"
+# OVN uses the matching private headers, IDL compiler and libtool metadata.
+# Package the installed .la files so their libdir refers to /usr/lib.
+define Package/openvswitch-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Open vSwitch headers and OVN build tools
+  DEPENDS:=+openvswitch-libopenvswitch +openvswitch-libovsdb +openvswitch-libofproto \
+	+libopenssl-dev +libunwind-dev +OPENVSWITCH_WITH_LIBUNBOUND:libunbound-dev +python3
+endef
 
-override CONFIG_AUTOREMOVE=
+define Package/openvswitch-dev/install
+	$(INSTALL_DIR) $(1)/usr/lib $(1)$(ovs_devdir)
+	$(CP) $(PKG_INSTALL_DIR)/usr/include $(1)/usr/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so $(PKG_INSTALL_DIR)/usr/lib/pkgconfig $(1)/usr/lib/
+	(cd $(PKG_BUILD_DIR) && \
+		find include lib ofproto ovsdb python build-aux vswitchd -type f \
+			\( -name '*.h' -o -name '*.def' -o -name '*.inc' -o -name '*.py' \
+			-o -name '*.ovsschema' -o -name '*.ovsidl' -o -name 'ovsdb-idlc' \) \
+			-exec cp --parents -p -t $(1)$(ovs_devdir) {} +)
+	$(CP) $(PKG_BUILD_DIR)/{config.h,configure.ac} $(1)$(ovs_devdir)/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopenvswitch.la $(1)$(ovs_devdir)/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libovsdb.la $(1)$(ovs_devdir)/ovsdb/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libofproto.la $(1)$(ovs_devdir)/ofproto/
+endef
 
 $(foreach p,$(ovs_kmod_packages),\
   $(eval $(call KernelPackage,$(p)))\
@@ -219,3 +230,4 @@ $(foreach p,$(ovs_kmod_packages),\
 $(foreach p,$(ovs_packages),\
   $(eval $(call BuildPackage,$(p)))\
 )
+$(eval $(call BuildPackage,openvswitch-dev))

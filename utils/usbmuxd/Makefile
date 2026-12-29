@@ -24,6 +24,10 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libusb-1.0-dev libusbmuxd-dev libopenssl-dev libimobiledevice-dev libplist-dev \
+	libimobiledevice-glue-dev systemd-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/usbmuxd
@@ -48,7 +52,7 @@ define Package/usbmuxd/conffiles
 /etc/lockdown/SystemConfiguration.plist
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--with-systemd \
 	PACKAGE_VERSION=$(PKG_VERSION)
 

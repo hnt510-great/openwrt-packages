@@ -38,8 +38,6 @@ define Package/patch/description
   by applying a "patch" file typically created by the diff program.
 endef
 
-CONFIGURE_ARGS+= --disable-xattr
-
 NATIVE_CONFIGURE_ARGS += --disable-xattr
 
 define Package/patch/install

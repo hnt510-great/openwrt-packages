@@ -20,6 +20,10 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENCE
 PKG_CPE_ID:=cpe:/a:matthewwild:luaexpat
 
+NATIVE_DEV_DEPENDS:=libexpat-dev
+NATIVE_DEV_DEPENDS/lua-51:=liblua-dev
+NATIVE_DEV_DEPENDS/lua-54:=liblua5.4-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/luaexpat/default
@@ -52,13 +56,13 @@ Package/luaexpat/description     = $(Package/luaexpat/default/description)
 Package/luaexpat5.4/description = $(Package/luaexpat/default/description)
 
 ifeq ($(BUILD_VARIANT),lua-51)
-  LUA_INCDIR:=$(STAGING_DIR)/usr/include
+  LUA_INCDIR:=/usr/include
   LUA_LIBNAME:=lua
   LUA_INSTALL_DIR:=/usr/lib/lua
 endif
 
 ifeq ($(BUILD_VARIANT),lua-54)
-  LUA_INCDIR:=$(STAGING_DIR)/usr/include/lua5.4
+  LUA_INCDIR:=/usr/include/lua5.4
   LUA_LIBNAME:=lua5.4
   LUA_INSTALL_DIR:=/usr/lib/lua/5.4
 endif
@@ -67,15 +71,10 @@ define Build/Configure
 endef
 
 define Build/Compile
-	$(CP) files/compat-5.1r5 $(PKG_BUILD_DIR)/compat-5.1r5
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-	EXPAT_INC="-I$(STAGING_DIR)/usr/include/" \
-	LUA_INC="-I$(LUA_INCDIR)" \
-	LUA_LIBDIR="$(STAGING_DIR)/usr/lib/" \
-	COMPAT_DIR="$(PKG_BUILD_DIR)/compat-5.1r5" \
-	LDFLAGS="-shared $(TARGET_LDFLAGS) -l$(LUA_LIBNAME)" \
-	CC="$(TARGET_CC) $(TARGET_CFLAGS) $(FPIC) -std=c99" \
-	LD="$(TARGET_CROSS)ld -shared"
+	$(CP) files/compat-5.1r5 $(PKG_BUILD_DIR)/
+	$(NATIVE_PKG_RUN) --script 'make LUA_INC="-I$(LUA_INCDIR)" COMPAT_DIR=/work/src/compat-5.1r5 \
+		EXPAT_INC=-I/usr/include LUA_LIBDIR=/usr/lib CC="gcc $$$${CFLAGS:-} -fPIC -std=c99" \
+		LD=gcc LDFLAGS="-shared $$$${LDFLAGS:-} -l$(LUA_LIBNAME)"'
 endef
 
 define Package/luaexpat/install

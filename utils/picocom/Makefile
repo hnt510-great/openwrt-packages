@@ -35,9 +35,7 @@ define Package/picocom/description
 endef
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) $(TARGET_CONFIGURE_OPTS) \
-		CFLAGS="$(TARGET_CFLAGS)" LDFLAGS="$(TARGET_LDFLAGS)" \
-		picocom
+	$(call Build/Compile/Default,picocom)
 endef
 
 define Package/picocom/install

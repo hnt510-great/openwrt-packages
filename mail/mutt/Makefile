@@ -32,6 +32,9 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_MUTT_GNUTLS \
 	CONFIG_MUTT_OPENSSL
 
+NATIVE_DEV_DEPENDS:=libncurses-dev zlib-dev MUTT_HCACHE:libgdbm-dev MUTT_GNUTLS:libgnutls-dev \
+	MUTT_OPENSSL:libopenssl-dev MUTT_SASL:libsasl2-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/mutt
@@ -48,9 +51,7 @@ define Package/mutt/description
 	operating systems.
 endef
 
-CONFIGURE_ARGS += \
-	--includedir=$(PKG_BUILD_DIR)/. \
-	--oldincludedir=$(PKG_BUILD_DIR)/. \
+NATIVE_CONFIGURE_ARGS += \
 	$(if $(CONFIG_MUTT_POP),--enable-pop) \
 	$(if $(CONFIG_MUTT_IMAP),--enable-imap) \
 	$(if $(CONFIG_MUTT_SMTP),--enable-smtp) \

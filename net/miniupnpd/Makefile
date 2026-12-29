@@ -25,6 +25,7 @@ PKG_BUILD_PARALLEL:=1
 
 NATIVE_DEV_DEPENDS:=libcap-ng-dev libmnl-dev util-linux-dev
 NATIVE_DEV_DEPENDS/nftables:=libnftnl-dev
+NATIVE_DEV_DEPENDS/iptables:=iptables-dev libnetfilter-conntrack-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/version.mk
@@ -87,12 +88,12 @@ NATIVE_CONFIGURE_ARGS = \
 	--regex \
 	--vendorcfg
 
-TARGET_CFLAGS += $(FPIC)
-TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed
+NATIVE_EXTRA_CFLAGS += $(FPIC)
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections,--as-needed
 
 ifeq ($(BUILD_VARIANT),iptables)
 ifeq ($(filter $(ARCH),mips mipsel),)
-	TARGET_CFLAGS += -flto
+	NATIVE_EXTRA_CFLAGS += -flto
 endif
 endif
 

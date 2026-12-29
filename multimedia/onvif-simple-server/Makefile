@@ -17,7 +17,11 @@ PKG_LICENSE:=GPL-3.0-only
 PKG_LICENSE_FILES:=LICENSE
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libmbedtls-dev libjson-c-dev zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
+
+NATIVE_MAKE_FLAGS += HAVE_MBEDTLS=1
 
 define Package/onvif-simple-server
   SECTION:=multimedia
@@ -35,11 +39,6 @@ endef
 define Package/onvif-simple-server/conffiles
 /etc/config/onvif-simple-server
 endef
-
-MAKE_FLAGS += \
-	HAVE_MBEDTLS=1 \
-	CC="$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_CPPFLAGS) $(TARGET_LDFLAGS)" \
-	STRIP=true
 
 define Build/Configure
 endef

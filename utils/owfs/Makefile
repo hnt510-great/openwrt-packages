@@ -33,6 +33,9 @@ PKG_CONFIG_DEPENDS:= \
   CONFIG_LIBOW_DEBUG \
   CONFIG_LIBOW_OWTRAFFIC
 
+NATIVE_DEV_DEPENDS:=libfuse-dev LIBOW_MASTER_USB:libusb-compat-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
 include $(INCLUDE_DIR)/package.mk
 
 #
@@ -181,13 +184,13 @@ define Package/owserver/description
   This package contains the OWFS network server.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-owftpd \
 	--enable-owserver \
 	--enable-owhttpd \
 	--enable-owfs \
-	--with-fuseinclude="$(STAGING_DIR)/usr/include" \
-	--with-fuselib="$(STAGING_DIR)/usr/lib" \
+	--with-fuseinclude="/usr/include" \
+	--with-fuselib="/usr/lib" \
 	--enable-shared \
 	--disable-parport \
 	--disable-ownet \
@@ -203,20 +206,19 @@ CONFIGURE_ARGS += \
 	$(if $(CONFIG_LIBOW_DEBUG),--enable-debug,--disable-debug) \
 	$(if $(CONFIG_LIBOW_OWTRAFFIC),--enable-owtraffic,--disable-owtraffic)
 
-CONFIGURE_VARS += \
-	lt_cv_sys_lib_dlsearch_path_spec="$(STAGING_DIR)/lib $(STAGING_DIR)/usr/lib" \
-	lt_cv_sys_lib_search_path_spec="$(STAGING_DIR)/lib $(STAGING_DIR)/usr/lib" \
-	shrext_cmds=".so" \
+define Package/libow-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=libow development files
+  DEPENDS:=+libow +libow-capi
+endef
 
-MAKE_FLAGS += \
-	CC="$(TARGET_CC)" \
-	HOST_CPU="$(PKGARCH)"
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(STAGING_DIR)/usr/include
-	$(CP)	$(PKG_INSTALL_DIR)/usr/include/ow{capi,fs_config}.h $(STAGING_DIR)/usr/include/
-	$(INSTALL_DIR) $(STAGING_DIR)/usr/lib
-	$(CP)	$(PKG_INSTALL_DIR)/usr/lib/libow{,capi}*.so* $(STAGING_DIR)/usr/lib/
+define Package/libow-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP)	$(PKG_INSTALL_DIR)/usr/include/ow{capi,fs_config}.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP)	$(PKG_INSTALL_DIR)/usr/lib/libow{,capi}.so $(1)/usr/lib/
 endef
 
 define Package/owfs/install
@@ -301,4 +303,5 @@ $(eval $(call BuildPackage,owhttpd))
 $(eval $(call BuildPackage,owftpd))
 
 $(eval $(call BuildPackage,libow))
+$(eval $(call BuildPackage,libow-dev))
 $(eval $(call BuildPackage,libow-capi))

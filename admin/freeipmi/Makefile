@@ -10,9 +10,10 @@ PKG_HASH:=9cc644530ee629ffb94d6fd209e7cb4a8b8ae6677f89d2dc461efed9b2e709f2
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=COPYING
 
-PKG_BUILD_DEPENDS:=!USE_GLIBC:argp-standalone
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
+
+NATIVE_DEV_DEPENDS += libgcrypt-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -80,15 +81,9 @@ define Package/libipmidetect/description
 A library for IPMI node detection.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-doc \
 	--disable-static
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/* $(1)/usr/lib/
-endef
 
 define Package/libfreeipmi/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -127,3 +122,22 @@ $(eval $(call BuildPackage,libfreeipmi))
 $(eval $(call BuildPackage,freeipmi-tools))
 $(eval $(call BuildPackage,libipmiconsole))
 $(eval $(call BuildPackage,libipmidetect))
+
+define Package/libipmiconsole-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libipmiconsole
+  DEPENDS:=+libipmiconsole +libipmidetect +libfreeipmi +libgcrypt-dev
+endef
+
+define Package/libipmiconsole-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib{freeipmi,ipmiconsole,ipmidetect}.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libipmiconsole-dev))

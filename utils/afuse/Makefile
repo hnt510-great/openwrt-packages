@@ -22,6 +22,9 @@ PKG_HASH:=8c7950cdeb24cdff828cdd3807537ee12cab87b18ecef4496b7bdedb2b8bd0e9
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libfuse-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/afuse
@@ -43,7 +46,7 @@ define Package/afuse/description
   normal, otherwise it will fail with an error.
 endef
 
-TARGET_CFLAGS += -I$(STAGING_DIR)/usr/include/fuse/
+NATIVE_EXTRA_CFLAGS += -I/usr/include/fuse
 
 define Package/afuse/install
 	$(INSTALL_DIR) $(1)/usr/bin

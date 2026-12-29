@@ -21,6 +21,8 @@ PKG_CPE_ID:=cpe:/a:muscle:pcsc-lite
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libusb-1.0-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 
@@ -63,8 +65,8 @@ define Package/pcscd/description
   This package contains the PC/SC daemon.
 endef
 
-TARGET_CFLAGS += $(FPIC)
-TARGET_LDFLAGS += -lpthread
+NATIVE_EXTRA_CFLAGS += $(FPIC)
+NATIVE_EXTRA_LDFLAGS += -lpthread
 
 MESON_ARGS += \
 	-Dlibudev=false \
@@ -74,12 +76,20 @@ MESON_ARGS += \
 	-Dipcdir='/var/run/pcscd' \
 	-Dusbdropdir='/usr/lib/pcsc/drivers'
 
-define Build/InstallDev
+define Package/libpcsclite-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=libpcsclite development files
+  DEPENDS:=+libpcsclite
+endef
+
+define Package/libpcsclite-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/PCSC
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/PCSC/* $(1)/usr/include/PCSC/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpcsclite.{a,so*} $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpcsclite_real.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpcsclite.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpcsclite_real.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libpcsclite.pc $(1)/usr/lib/pkgconfig/
 endef
@@ -103,4 +113,5 @@ define Package/pcscd/install
 endef
 
 $(eval $(call BuildPackage,libpcsclite))
+$(eval $(call BuildPackage,libpcsclite-dev))
 $(eval $(call BuildPackage,pcscd))

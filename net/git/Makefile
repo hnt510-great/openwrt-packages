@@ -19,7 +19,6 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:git-scm:git
 
-PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
@@ -27,7 +26,7 @@ ifeq ($(CONFIG_USE_LTO),y)
 	PKG_FORTIFY_SOURCE:=0
 endif
 
-NATIVE_DEV_DEPENDS += zlib-dev libopenssl-dev libcurl-dev libexpat-dev libpcre2-dev
+NATIVE_DEV_DEPENDS += zlib-dev libopenssl-dev libcurl-dev libpcre2-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -66,16 +65,7 @@ endef
 define Package/git-gitweb
 $(call Package/git/Default)
   TITLE:=Git repository web interface
-  DEPENDS+=	+git \
-		+perl-cgi \
-		+perlbase-digest \
-		+perlbase-encode \
-		+perlbase-essential \
-		+perlbase-fcntl \
-		+perlbase-file \
-		+perlbase-filetest \
-		+perlbase-storable \
-		+perlbase-time
+  DEPENDS+=+git +perl +perl-cgi
 endef
 
 define Package/git-gitweb/description
@@ -105,19 +95,11 @@ NATIVE_MAKE_FLAGS += \
 
 NATIVE_MAKE_INSTALL_FLAGS += $(NATIVE_MAKE_FLAGS)
 
-NATIVE_CONFIGURE_ARGS += \
-	--without-iconv \
-
-CONFIGURE_VARS += \
-	ac_cv_fread_reads_directories=yes \
-	ac_cv_snprintf_returns_bogus=yes \
-	ac_cv_sane_mode_bits=no
+NATIVE_CONFIGURE_ARGS += --without-iconv
 
 define Build/Configure
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		configure
-
-	$(call Build/Configure/Default,)
+	$(NATIVE_PKG_RUN) -- /usr/bin/make configure
+	$(call Build/Configure/Default)
 endef
 
 define Build/Compile

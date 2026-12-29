@@ -20,7 +20,11 @@ PKG_INSTALL:=1
 
 PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_tgt_without_aio
 
+NATIVE_DEV_DEPENDS:=!PACKAGE_tgt_without_aio:libaio-dev
+
 include $(INCLUDE_DIR)/package.mk
+
+PKG_CONFIG_DEPENDS+=CONFIG_PACKAGE_tgt_without_sheepdog
 
 define Package/tgt
 	SECTION:=net
@@ -54,7 +58,9 @@ define Package/tgt/config
 		Disable sheepdog bs type to save some space
 endef
 
-MAKE_FLAGS += WITHOUT_AIO=$(CONFIG_PACKAGE_tgt_without_aio) WITHOUT_SHEEPDOG=$(CONFIG_PACKAGE_tgt_without_sheepdog)
+NATIVE_MAKE_FLAGS += WITHOUT_AIO=$(CONFIG_PACKAGE_tgt_without_aio) WITHOUT_SHEEPDOG=$(CONFIG_PACKAGE_tgt_without_sheepdog)
+
+NATIVE_MAKE_INSTALL_FLAGS:=$(NATIVE_MAKE_FLAGS)
 
 define Build/Compile
 	$(call Build/Compile/Default,programs)

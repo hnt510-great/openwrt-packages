@@ -19,6 +19,8 @@ PKG_MAINTAINER:=Eduardo Abinader <eduardoabinader@gmail.com>
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libogg-dev libopus-dev libopusfile-dev libopusenc-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/opus-tools
@@ -34,7 +36,7 @@ define Package/opus-tools/description
  and decode .opus files.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-flac \
 
 define Package/opus-tools/install

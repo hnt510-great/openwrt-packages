@@ -47,7 +47,23 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_PHP8_LIBXML \
 	CONFIG_PHP8_SYSTEMTZDATA
 
-PKG_BUILD_DEPENDS:= PHP8_INTL:icu
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool bison perl
+NATIVE_DEV_DEPENDS:=libpcre2-dev zlib-dev PHP8_LIBXML:libxml2-dev PHP8_INTL:icu-dev \
+	PACKAGE_apache-mod-php8:apache-dev PACKAGE_php8-mod-curl:libcurl-dev \
+	PACKAGE_php8-mod-ftp:libopenssl-dev PACKAGE_php8-mod-gd:libgd-full-dev \
+	PACKAGE_php8-mod-gmp:libgmp-dev PACKAGE_php8-mod-ldap:libopenldap-dev \
+	PACKAGE_php8-mod-ldap:libsasl2-dev PACKAGE_php8-mod-mbstring:oniguruma-dev \
+	PACKAGE_php8-mod-openssl:libopenssl-dev PACKAGE_php8-mod-pdo-pgsql:libpq-dev \
+	PACKAGE_php8-mod-pdo-sqlite:libsqlite3-dev PACKAGE_php8-mod-pgsql:libpq-dev \
+	PACKAGE_php8-mod-sodium:libsodium-dev PACKAGE_php8-mod-sqlite3:libsqlite3-dev \
+	PACKAGE_php8-mod-snmp:libopenssl-dev
+NATIVE_DEV_DEPENDS+=PACKAGE_php8-mod-snmp&&PACKAGE_libnetsnmp-ssl:libnetsnmp-ssl-dev
+NATIVE_DEV_DEPENDS+=PACKAGE_php8-mod-snmp&&PACKAGE_libnetsnmp-nossl:libnetsnmp-nossl-dev
+NATIVE_DEV_DEPENDS+=PACKAGE_php8-mod-zip&&PACKAGE_libzip-gnutls:libzip-gnutls-dev
+NATIVE_DEV_DEPENDS+=PACKAGE_php8-mod-zip&&PACKAGE_libzip-mbedtls:libzip-mbedtls-dev
+NATIVE_DEV_DEPENDS+=PACKAGE_php8-mod-zip&&PACKAGE_libzip-openssl:libzip-openssl-dev
+NATIVE_DEV_DEPENDS+=PACKAGE_php8-mod-zip&&PACKAGE_libzip-nossl:libzip-nossl-dev
+NATIVE_DEV_DEPENDS+=!PHP8_LIBXML&&PACKAGE_php8-mod-xml:libexpat-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -158,10 +174,8 @@ define Package/apache-mod-php8/description
   This package contains the PHP module for the Apache Web Server.
 endef
 
-# not everything groks --disable-nls
-DISABLE_NLS:=
-
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_NLS:=
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-cli \
 	--enable-cgi \
 	--enable-fpm \
@@ -180,328 +194,303 @@ CONFIGURE_ARGS+= \
 	--without-valgrind \
 	--with-external-pcre \
 	--$(if $(CONFIG_PCRE2_JIT_ENABLED),with,without)-pcre-jit \
-	--with-zlib="$(STAGING_DIR)/usr"
-
-ifeq ($(CONFIG_LIBC_USE_GLIBC),y)
-TARGET_LDFLAGS += -ldl
-endif
-ifeq ($(CONFIG_USE_MUSL),y)
-TARGET_CFLAGS += -D_LARGEFILE64_SOURCE
-endif
-TARGET_LDFLAGS += -Wl,--as-needed
-
+	--with-zlib="/usr"
 
 ifeq ($(CONFIG_PHP8_GETTEXT),y)
-  CONFIGURE_ARGS+= --with-gettext=shared,"$(STAGING_DIR)/usr/lib/libintl-full"
+  NATIVE_CONFIGURE_ARGS+= --with-gettext=shared,"/usr"
 else
-  CONFIGURE_ARGS+= --without-gettext
+  NATIVE_CONFIGURE_ARGS+= --without-gettext
 endif
 
 ifeq ($(CONFIG_PHP8_INTL),y)
-  CONFIGURE_ARGS+= --enable-intl=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-intl=shared
 else
-  CONFIGURE_ARGS+= --disable-intl
+  NATIVE_CONFIGURE_ARGS+= --disable-intl
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-bcmath),)
-  CONFIGURE_ARGS+= --enable-bcmath=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-bcmath=shared
 else
-  CONFIGURE_ARGS+= --disable-bcmath
+  NATIVE_CONFIGURE_ARGS+= --disable-bcmath
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-calendar),)
-  CONFIGURE_ARGS+= --enable-calendar=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-calendar=shared
 else
-  CONFIGURE_ARGS+= --disable-calendar
+  NATIVE_CONFIGURE_ARGS+= --disable-calendar
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-ctype),)
-  CONFIGURE_ARGS+= --enable-ctype=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-ctype=shared
 else
-  CONFIGURE_ARGS+= --disable-ctype
+  NATIVE_CONFIGURE_ARGS+= --disable-ctype
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-curl),)
-  CONFIGURE_ARGS+= --with-curl=shared
+  NATIVE_CONFIGURE_ARGS+= --with-curl=shared
 else
-  CONFIGURE_ARGS+= --without-curl
+  NATIVE_CONFIGURE_ARGS+= --without-curl
 endif
 
 ifeq ($(CONFIG_PHP8_DOM),y)
-  CONFIGURE_ARGS+= --enable-dom=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-dom=shared
 else
-  CONFIGURE_ARGS+= --disable-dom
+  NATIVE_CONFIGURE_ARGS+= --disable-dom
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-exif),)
-  CONFIGURE_ARGS+= --enable-exif=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-exif=shared
 else
-  CONFIGURE_ARGS+= --disable-exif
+  NATIVE_CONFIGURE_ARGS+= --disable-exif
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-fileinfo),)
-  CONFIGURE_ARGS+= --enable-fileinfo=shared,"$(STAGING_DIR)/usr"
+  NATIVE_CONFIGURE_ARGS+= --enable-fileinfo=shared,"/usr"
 else
-  CONFIGURE_ARGS+= --disable-fileinfo
+  NATIVE_CONFIGURE_ARGS+= --disable-fileinfo
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-filter),)
-  CONFIGURE_ARGS+= --enable-filter=shared,"$(STAGING_DIR)/usr"
+  NATIVE_CONFIGURE_ARGS+= --enable-filter=shared,"/usr"
 else
-  CONFIGURE_ARGS+= --disable-filter
+  NATIVE_CONFIGURE_ARGS+= --disable-filter
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-ftp),)
-  CONFIGURE_ARGS+= --enable-ftp=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-ftp=shared
 else
-  CONFIGURE_ARGS+= --disable-ftp
+  NATIVE_CONFIGURE_ARGS+= --disable-ftp
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-gd),)
-  CONFIGURE_ARGS+= \
-	--enable-gd=shared,"$(STAGING_DIR)/usr" \
+  NATIVE_CONFIGURE_ARGS+= \
+	--enable-gd=shared,"/usr" \
 	--with-external-gd
 else
-  CONFIGURE_ARGS+= --disable-gd
+  NATIVE_CONFIGURE_ARGS+= --disable-gd
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-gmp),)
-  CONFIGURE_ARGS+= --with-gmp=shared,"$(STAGING_DIR)/usr"
+  NATIVE_CONFIGURE_ARGS+= --with-gmp=shared,"/usr"
 else
-  CONFIGURE_ARGS+= --without-gmp
+  NATIVE_CONFIGURE_ARGS+= --without-gmp
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-iconv),)
-  ifeq ($(CONFIG_BUILD_NLS),y)
-    CONFIGURE_VARS+= iconv_impl_name="gnu_libiconv"
-    CONFIGURE_ARGS+= --with-iconv=shared,"$(ICONV_PREFIX)"
-  else
-    CONFIGURE_VARS+= ac_cv_func_iconv=yes
-    CONFIGURE_ARGS+= --with-iconv=shared
-  endif
+  NATIVE_CONFIGURE_ARGS+= --with-iconv=shared
 else
-  CONFIGURE_ARGS+= --without-iconv
+  NATIVE_CONFIGURE_ARGS+= --without-iconv
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-ldap),)
-  CONFIGURE_ARGS+= \
-	--with-ldap=shared,"$(STAGING_DIR)/usr" \
+  NATIVE_CONFIGURE_ARGS+= \
+	--with-ldap=shared,"/usr" \
 	--with-ldap-sasl
 else
-  CONFIGURE_ARGS+= --without-ldap
+  NATIVE_CONFIGURE_ARGS+= --without-ldap
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-mbstring),)
-  CONFIGURE_ARGS+= \
+  NATIVE_CONFIGURE_ARGS+= \
 	--enable-mbstring=shared \
 	--enable-mbregex
 else
-  CONFIGURE_ARGS+= --disable-mbstring
+  NATIVE_CONFIGURE_ARGS+= --disable-mbstring
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-mysqli),)
-  CONFIGURE_ARGS+= --with-mysqli=shared
+  NATIVE_CONFIGURE_ARGS+= --with-mysqli=shared
 else
-  CONFIGURE_ARGS+= --without-mysqli
+  NATIVE_CONFIGURE_ARGS+= --without-mysqli
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-mysqlnd),)
-  CONFIGURE_ARGS+= --enable-mysqlnd=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-mysqlnd=shared
 else
-  CONFIGURE_ARGS+= --disable-mysqlnd
+  NATIVE_CONFIGURE_ARGS+= --disable-mysqlnd
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-opcache),)
-  CONFIGURE_ARGS+= --enable-opcache=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-opcache=shared
 else
-  CONFIGURE_ARGS+= --disable-opcache
+  NATIVE_CONFIGURE_ARGS+= --disable-opcache
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-openssl)$(CONFIG_PACKAGE_php8-mod-ftp)$(CONFIG_PACKAGE_php8-mod-snmp),)
-  CONFIGURE_ARGS+= --with-openssl=shared
+  NATIVE_CONFIGURE_ARGS+= --with-openssl=shared
 else
-  CONFIGURE_ARGS+= --without-openssl
+  NATIVE_CONFIGURE_ARGS+= --without-openssl
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-pcntl),)
-  CONFIGURE_ARGS+= --enable-pcntl=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-pcntl=shared
 else
-  CONFIGURE_ARGS+= --disable-pcntl
+  NATIVE_CONFIGURE_ARGS+= --disable-pcntl
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-pdo),)
-  CONFIGURE_ARGS+= --enable-pdo=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-pdo=shared
   ifneq ($(CONFIG_PACKAGE_php8-mod-pdo-mysql),)
-    CONFIGURE_ARGS+= --with-pdo-mysql=shared
+    NATIVE_CONFIGURE_ARGS+= --with-pdo-mysql=shared
   else
-    CONFIGURE_ARGS+= --without-pdo-mysql
+    NATIVE_CONFIGURE_ARGS+= --without-pdo-mysql
   endif
   ifneq ($(CONFIG_PACKAGE_php8-mod-pdo-pgsql),)
-    CONFIGURE_ARGS+= --with-pdo-pgsql=shared,"$(STAGING_DIR)/usr"
+    NATIVE_CONFIGURE_ARGS+= --with-pdo-pgsql=shared,"/usr"
   else
-    CONFIGURE_ARGS+= --without-pdo-pgsql
+    NATIVE_CONFIGURE_ARGS+= --without-pdo-pgsql
   endif
   ifneq ($(CONFIG_PACKAGE_php8-mod-pdo-sqlite),)
-    CONFIGURE_ARGS+= --with-pdo-sqlite=shared
+    NATIVE_CONFIGURE_ARGS+= --with-pdo-sqlite=shared
   else
-    CONFIGURE_ARGS+= --without-pdo-sqlite
+    NATIVE_CONFIGURE_ARGS+= --without-pdo-sqlite
   endif
 else
-  CONFIGURE_ARGS+= --disable-pdo
+  NATIVE_CONFIGURE_ARGS+= --disable-pdo
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-pgsql),)
-  CONFIGURE_ARGS+= --with-pgsql=shared,"$(STAGING_DIR)/usr"
+  NATIVE_CONFIGURE_ARGS+= --with-pgsql=shared,"/usr"
 else
-  CONFIGURE_ARGS+= --without-pgsql
+  NATIVE_CONFIGURE_ARGS+= --without-pgsql
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-phar),)
-  CONFIGURE_ARGS+= --enable-phar=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-phar=shared
 else
-  CONFIGURE_ARGS+= --disable-phar
+  NATIVE_CONFIGURE_ARGS+= --disable-phar
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-session),)
-  CONFIGURE_ARGS+= --enable-session=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-session=shared
 else
-  CONFIGURE_ARGS+= --disable-session
+  NATIVE_CONFIGURE_ARGS+= --disable-session
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-shmop),)
-  CONFIGURE_ARGS+= --enable-shmop=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-shmop=shared
 else
-  CONFIGURE_ARGS+= --disable-shmop
+  NATIVE_CONFIGURE_ARGS+= --disable-shmop
 endif
 
 ifeq ($(CONFIG_PHP8_LIBXML),y)
   ifneq ($(CONFIG_PACKAGE_php8-mod-simplexml),)
-    CONFIGURE_ARGS+= --enable-simplexml=shared
+    NATIVE_CONFIGURE_ARGS+= --enable-simplexml=shared
   else
-    CONFIGURE_ARGS+= --disable-simplexml
+    NATIVE_CONFIGURE_ARGS+= --disable-simplexml
   endif
 else
-  CONFIGURE_ARGS+= --disable-simplexml
+  NATIVE_CONFIGURE_ARGS+= --disable-simplexml
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-snmp),)
-  CONFIGURE_ARGS+= --with-snmp=shared,"$(STAGING_DIR)/usr"
-  CONFIGURE_VARS+= \
-    ac_cv_have_decl_usmHMAC192SHA256AuthProtocol=no \
-    ac_cv_have_decl_usmHMAC384SHA512AuthProtocol=no
+  NATIVE_CONFIGURE_ARGS+= --with-snmp=shared,"/usr"
 else
-  CONFIGURE_ARGS+= --without-snmp
+  NATIVE_CONFIGURE_ARGS+= --without-snmp
 endif
 
 ifeq ($(CONFIG_PHP8_LIBXML),y)
   ifneq ($(CONFIG_PACKAGE_php8-mod-soap),)
-    CONFIGURE_ARGS+= --enable-soap=shared
+    NATIVE_CONFIGURE_ARGS+= --enable-soap=shared
   else
-    CONFIGURE_ARGS+= --disable-soap
+    NATIVE_CONFIGURE_ARGS+= --disable-soap
   endif
 else
-  CONFIGURE_ARGS+= --disable-soap
+  NATIVE_CONFIGURE_ARGS+= --disable-soap
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-sockets),)
-  CONFIGURE_ARGS+= --enable-sockets=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-sockets=shared
 else
-  CONFIGURE_ARGS+= --disable-sockets
+  NATIVE_CONFIGURE_ARGS+= --disable-sockets
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-sodium),)
-  CONFIGURE_ARGS+= --with-sodium=shared,"$(STAGING_DIR)/usr"
+  NATIVE_CONFIGURE_ARGS+= --with-sodium=shared,"/usr"
 else
-  CONFIGURE_ARGS+= --without-sodium
+  NATIVE_CONFIGURE_ARGS+= --without-sodium
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-sqlite3),)
-  CONFIGURE_ARGS+= --with-sqlite3=shared
+  NATIVE_CONFIGURE_ARGS+= --with-sqlite3=shared
 else
-  CONFIGURE_ARGS+= --without-sqlite3
+  NATIVE_CONFIGURE_ARGS+= --without-sqlite3
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-sysvmsg),)
-  CONFIGURE_ARGS+= --enable-sysvmsg=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-sysvmsg=shared
 else
-  CONFIGURE_ARGS+= --disable-sysvmsg
+  NATIVE_CONFIGURE_ARGS+= --disable-sysvmsg
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-sysvsem),)
-  CONFIGURE_ARGS+= --enable-sysvsem=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-sysvsem=shared
 else
-  CONFIGURE_ARGS+= --disable-sysvsem
+  NATIVE_CONFIGURE_ARGS+= --disable-sysvsem
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-sysvshm),)
-  CONFIGURE_ARGS+= --enable-sysvshm=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-sysvshm=shared
 else
-  CONFIGURE_ARGS+= --disable-sysvshm
+  NATIVE_CONFIGURE_ARGS+= --disable-sysvshm
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-tokenizer),)
-  CONFIGURE_ARGS+= --enable-tokenizer=shared
+  NATIVE_CONFIGURE_ARGS+= --enable-tokenizer=shared
 else
-  CONFIGURE_ARGS+= --disable-tokenizer
+  NATIVE_CONFIGURE_ARGS+= --disable-tokenizer
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-xml),)
-  CONFIGURE_ARGS+= --enable-xml=shared,"$(STAGING_DIR)/usr"
+  NATIVE_CONFIGURE_ARGS+= --enable-xml=shared,"/usr"
   ifneq ($(CONFIG_PHP8_LIBXML),y)
-    CONFIGURE_ARGS+= --with-expat
+    NATIVE_CONFIGURE_ARGS+= --with-expat
   endif
 else
-  CONFIGURE_ARGS+= --disable-xml
+  NATIVE_CONFIGURE_ARGS+= --disable-xml
 endif
 
 ifeq ($(CONFIG_PHP8_LIBXML),y)
   ifneq ($(CONFIG_PACKAGE_php8-mod-xmlreader),)
-    CONFIGURE_ARGS+= --enable-xmlreader=shared,"$(STAGING_DIR)/usr"
+    NATIVE_CONFIGURE_ARGS+= --enable-xmlreader=shared,"/usr"
   else
-    CONFIGURE_ARGS+= --disable-xmlreader
+    NATIVE_CONFIGURE_ARGS+= --disable-xmlreader
   endif
 else
-  CONFIGURE_ARGS+= --disable-xmlreader
+  NATIVE_CONFIGURE_ARGS+= --disable-xmlreader
 endif
 
 ifeq ($(CONFIG_PHP8_LIBXML),y)
   ifneq ($(CONFIG_PACKAGE_php8-mod-xmlwriter),)
-    CONFIGURE_ARGS+= --enable-xmlwriter=shared,"$(STAGING_DIR)/usr"
+    NATIVE_CONFIGURE_ARGS+= --enable-xmlwriter=shared,"/usr"
   else
-    CONFIGURE_ARGS+= --disable-xmlwriter
+    NATIVE_CONFIGURE_ARGS+= --disable-xmlwriter
   endif
 else
-  CONFIGURE_ARGS+= --disable-xmlwriter
+  NATIVE_CONFIGURE_ARGS+= --disable-xmlwriter
 endif
 
 ifneq ($(CONFIG_PACKAGE_php8-mod-zip),)
-  CONFIGURE_ARGS+= --with-zip=shared,"$(STAGING_DIR)/usr"
+  NATIVE_CONFIGURE_ARGS+= --with-zip=shared,"/usr"
 else
-  CONFIGURE_ARGS+= --without-zip
+  NATIVE_CONFIGURE_ARGS+= --without-zip
 endif
 
 ifeq ($(CONFIG_PHP8_LIBXML),y)
-  CONFIGURE_ARGS+= --with-libxml
+  NATIVE_CONFIGURE_ARGS+= --with-libxml
 else
-  CONFIGURE_ARGS+= --without-libxml
+  NATIVE_CONFIGURE_ARGS+= --without-libxml
 endif
 
 ifneq ($(CONFIG_PHP8_SYSTEMTZDATA),)
-  CONFIGURE_ARGS+= --with-system-tzdata
+  NATIVE_CONFIGURE_ARGS+= --with-system-tzdata
 else
-  CONFIGURE_ARGS+= --without-system-tzdata
+  NATIVE_CONFIGURE_ARGS+= --without-system-tzdata
 endif
 
 ifneq ($(CONFIG_PACKAGE_apache-mod-php8),)
-  CONFIGURE_ARGS+= --with-apxs2=$(STAGING_DIR)/usr/bin/apxs
+  NATIVE_CONFIGURE_ARGS+= --with-apxs2=/usr/bin/apxs
 endif
-
-CONFIGURE_VARS+= \
-	ac_cv_c_bigendian_php=$(if $(CONFIG_BIG_ENDIAN),yes,no) \
-	php_cv_cc_rpath="no" \
-	ac_cv_php_xml2_config_path="$(STAGING_DIR)/host/bin/xml2-config" \
-	ac_cv_u8t_decompose=yes \
-	php_cv_have_pcre2_jit=$(if $(CONFIG_PCRE2_JIT_ENABLED),yes,no)
 
 define Package/php8/conffiles
 /etc/php.ini
@@ -566,36 +555,32 @@ define Package/apache-mod-php8/install
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/libs/libphp.so $(1)/usr/lib/apache2
 endef
 
-define Build/Prepare
-	$(call Build/Prepare/Default)
-	$(if $(QUILT),,( cd $(PKG_BUILD_DIR); touch configure.ac; ./buildconf --force ))
-endef
-
 define Build/Configure
-	$(if $(QUILT),( cd $(PKG_BUILD_DIR); touch configure.ac; ./buildconf --force ))
+	$(NATIVE_PKG_RUN) -- ./buildconf --force
 	$(call Build/Configure/Default)
 endef
 
-define Build/InstallDev
-	rm -rf $(PKG_BUILD_DIR)/staging
-	make -C $(PKG_BUILD_DIR) install INSTALL_ROOT=$(PKG_BUILD_DIR)/staging
-	rm -rf $(PKG_BUILD_DIR)/staging/usr/{share,man,sbin}
-	rm -f $(PKG_BUILD_DIR)/staging/usr/bin/{php,php-cgi,php-cli}
-	mv $(PKG_BUILD_DIR)/staging/usr/bin/phpize $(PKG_BUILD_DIR)/staging/usr/bin/phpize8
-	mv $(PKG_BUILD_DIR)/staging/usr/bin/php-config $(PKG_BUILD_DIR)/staging/usr/bin/php8-config
-	mv $(PKG_BUILD_DIR)/staging/usr/include/php $(PKG_BUILD_DIR)/staging/usr/include/php8
-	mv $(PKG_BUILD_DIR)/staging/usr/lib/php $(PKG_BUILD_DIR)/staging/usr/lib/php8
-
-	$(CP) $(PKG_BUILD_DIR)/staging/usr $(STAGING_DIR)/
-
-	sed -i -e "s#prefix='/usr'#prefix='$(STAGING_DIR)/usr'#" $(STAGING_DIR)/usr/bin/phpize8
-	sed -i -e "s#exec_prefix=\"\`eval echo /usr\`\"#exec_prefix='$(STAGING_DIR)/usr'#" $(STAGING_DIR)/usr/bin/phpize8
-	sed -i -e "s#/include\`/php\"#/include\`/php8\"#" $(STAGING_DIR)/usr/bin/phpize8
-	sed -i -e "s#/lib/php\`/build\"#/lib/php8\`/build\"#" $(STAGING_DIR)/usr/bin/phpize8
-
-	sed -i -e "s#prefix=\"/usr\"#prefix=\"$(STAGING_DIR)/usr\"#" $(STAGING_DIR)/usr/bin/php8-config
-	sed -i -e "s#/include/php\"#/include/php8\"#" $(STAGING_DIR)/usr/bin/php8-config
+# PHP uses INSTALL_ROOT and separate targets for the extension SDK.
+define Build/Install
+	$(call Build/Install/Default,INSTALL_ROOT=/work/destdir install-build install-headers install-programs)
 endef
+
+define Package/php8-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=PHP 8 extension development tools and headers
+  DEPENDS:=+php8 +php8-cli +libpcre2-dev +zlib-dev +PHP8_LIBXML:libxml2-dev
+endef
+
+define Package/php8-dev/install
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/include $(1)/usr/lib/php
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/php $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/php/build $(1)/usr/lib/php/
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/phpize $(1)/usr/bin/phpize8
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/php-config $(1)/usr/bin/php8-config
+endef
+
+$(eval $(call BuildPackage,php8-dev))
 
 define BuildModule
 
@@ -642,7 +627,7 @@ $(eval $(call BuildModule,fileinfo,Fileinfo))
 $(eval $(call BuildModule,filter,Filter))
 $(eval $(call BuildModule,ftp,FTP,+PACKAGE_php8-mod-ftp:libopenssl))
 $(eval $(call BuildModule,gd,GD graphics,+PACKAGE_php8-mod-gd:libgd-full))
-$(eval $(call BuildModule,gettext,Gettext,@PHP8_GETTEXT +PACKAGE_php8-mod-gettext:libintl-full))
+$(eval $(call BuildModule,gettext,Gettext,@PHP8_GETTEXT))
 $(eval $(call BuildModule,gmp,GMP,+PACKAGE_php8-mod-gmp:libgmp))
 $(eval $(call BuildModule,iconv,iConv,$(ICONV_DEPENDS)))
 $(eval $(call BuildModule,intl,Internationalization Functions,@PHP8_INTL +PACKAGE_php8-mod-intl:icu +PHP8_FULLICUDATA:icu-full-data))

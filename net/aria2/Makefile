@@ -40,6 +40,11 @@ PKG_CONFIG_DEPENDS := \
 	CONFIG_ARIA2_COOKIE \
 	CONFIG_ARIA2_WEBSOCKET
 
+NATIVE_DEV_DEPENDS:=zlib-dev ARIA2_OPENSSL:libopenssl-dev ARIA2_GNUTLS:libgnutls-dev \
+	ARIA2_NETTLE:libnettle-dev ARIA2_LIBGCRYPT:libgcrypt-dev ARIA2_GMP:libgmp-dev \
+	ARIA2_LIBXML2:libxml2-dev ARIA2_EXPAT:libexpat-dev ARIA2_SFTP:libssh2-dev \
+	ARIA2_ASYNC_DNS:libcares-dev ARIA2_COOKIE:libsqlite3-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -48,7 +53,7 @@ define Package/aria2-openssl
   CATEGORY:=Network
   SUBMENU:=File Transfer
   TITLE:=lightweight download utility (OpenSSL dependencies)
-  DEPENDS:=+libopenssl +libopenssl-legacy
+  DEPENDS:=+libopenssl
   HIDDEN:=1
 endef
 
@@ -74,7 +79,7 @@ define Package/aria2/description
   utility
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-nls \
 	$(if $(CONFIG_ARIA2_NOSSL),--disable,--enable)-ssl \
 	$(if $(CONFIG_ARIA2_BITTORRENT),--enable,--disable)-bittorrent \

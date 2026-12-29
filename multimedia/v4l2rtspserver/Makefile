@@ -26,6 +26,8 @@ PKG_MAINTAINER:=Roger Dammit <rogerdammit@gmail.com>
 PKG_LICENSE:=Unlicense
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS:=alsa-lib-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -51,20 +53,20 @@ define Download/live555
 	HASH:=$(LIVE555_HASH)
 endef
 
-TARGET_LDFLAGS += -Wl,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
 CMAKE_OPTIONS += \
 	-DSTATICSTDCPP=OFF \
 	-DWITH_SSL=OFF \
 	-DLIVE555CFLAGS="SOCKLEN_T=socklen_t;_LARGEFILE_SOURCE=1;_FILE_OFFSET_BITS=64;LOCALE_NOT_USED;NO_SSTREAM=1;ALLOW_RTSP_SERVER_PORT_REUSE=1;NO_STD_LIB=1;VERSION=\"$(PKG_VERSION)\""
 
+$(eval $(call Download,live555))
+$(STAMP_PREPARED): $(DL_DIR)/$(LIVE555_FILE)
 
 define Build/Prepare
-	# download live555
-	$(eval $(call Download,live555))
+	$(call Build/Prepare/Default)
 	mkdir -p $(PKG_BUILD_DIR)/live
-	$(TAR) -xf $(DL_DIR)/$(LIVE555_FILE) --strip=1 -C $(PKG_BUILD_DIR)/live
-	$(Build/Prepare/Default)
+	$(TAR) -xf $(DL_DIR)/$(LIVE555_FILE) --strip-components=1 -C $(PKG_BUILD_DIR)/live
 endef
 
 define Package/v4l2rtspserver/install

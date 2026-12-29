@@ -15,6 +15,8 @@ PKG_CPE_ID:=cpe:/a:zlib:pigz
 
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/pigz

@@ -25,6 +25,9 @@ CMAKE_BINARY_SUBDIR:=build
 PKG_BUILD_FLAGS:=no-mips16
 PYTHON3_PKG_BUILD:=0
 
+NATIVE_DEV_DEPENDS += libmraa-dev libjpeg-turbo-dev libmodbus-dev libopenzwave-dev python3-dev
+NATIVE_TOOL_DEPENDS += swig python3 python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 include ../../lang/python/python3-package.mk
@@ -53,17 +56,16 @@ UPM_MODULES:= \
 # (require libtinyb) 2jciebu01_ble 2jciebu01_usb
 
 CMAKE_OPTIONS += \
+	-DBUILDSWIGPYTHON=ON \
 	-DBUILDSWIGNODE=OFF \
-	-DWERROR=OFF \
-	-DPYTHON2LIBS_FOUND=FALSE \
-	-DPYTHON2INTERP_FOUND=FALSE \
+	-DWERROR=OFF
 
 define Package/libupm/Default
   SECTION:=libs
   CATEGORY:=Libraries
   SUBMENU:=IoT
   URL:=https://github.com/intel-iot-devkit/upm
-  DEPENDS:=+libmraa +librt
+  DEPENDS:=+libmraa +librt +libstdcpp
 endef
 
 define Package/libupm/Default/description
@@ -90,7 +92,7 @@ endef
 
 define Package/libupm/install/Default
 	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libupm*-$(2).so* $(1)/usr/lib/ ;
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libupm*-$(2).so.* $(1)/usr/lib/ ;
 endef
 
 define Package/libupm/install/Default-python3
@@ -341,7 +343,7 @@ define Package/libupm-$(1)-python3
   $(call Package/libupm/Default)
   $(call UpmPackage/depends,$(1))
   TITLE:=$(1) Python3 library
-  DEPENDS+=+libupm-$(1) +libmraa-python3 +python3-light
+  DEPENDS+=+libupm-$(1) +libmraa-python3 +python3
 endef
 
 define Package/libupm-$(1)-python3/description
@@ -358,7 +360,24 @@ define Package/libupm-$(1)-python3/install
 endef
 endef
 
+define Package/libupm-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for the UPM sensor libraries
+  DEPENDS:=+libmraa-dev +libjpeg-turbo-dev +libmodbus-dev +libopenzwave-dev
+  DEPENDS+= $(foreach module,$(UPM_MODULES),+libupm-$(module))
+endef
+
+define Package/libupm-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/upm $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libupm*.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
+	$(SED) 's/\<jpeg\>/libjpeg/g' $(1)/usr/lib/pkgconfig/upm-vcap.pc
+endef
+
 $(eval $(call BuildPackage,libupm))
+$(eval $(call BuildPackage,libupm-dev))
 $(foreach module, $(UPM_MODULES), \
 	$(eval $(call UpmPackage,$(module))) \
 	$(eval $(call BuildPackage,libupm-$(module))) \

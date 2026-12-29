@@ -19,10 +19,12 @@ PKG_MAINTAINER:=Marcel Denia <naoir@gmx.net>
 PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/perl/Device-USB-$(PKG_VERSION)
-PKG_BUILD_DEPENDS:=perl-inline-c/host
+NATIVE_TOOL_DEPENDS:=perl-inline-c
 
 include $(INCLUDE_DIR)/package.mk
 include ../perlmod.mk
+
+NATIVE_DEV_DEPENDS+=perl-dev libusb-compat-dev
 
 define Package/perl-device-usb
   SUBMENU:=Perl
@@ -30,44 +32,21 @@ define Package/perl-device-usb
   CATEGORY:=Languages
   TITLE:=libusb library wrapper
   URL:=https://search.cpan.org/dist/Device-USB/
-  DEPENDS:=perl +libusb-compat +perl-inline +perl-inline-c +perlbase-essential +perlbase-test
+  DEPENDS:=perl +libusb-compat +perl-inline +perl-inline-c
 endef
 
-# Device::USB will generate a second Makefile.PL to build it's native code
-# using Inline::C under _Inline/. The goal here is to prevent Inline::C from
-# running that one automatically, as we need to supply a bunch of overrides via
-# perlmod/Configure.
-# _INLINE_C_NO_COMPILE_ is an OpenWRT-specific environment variable to Inline::C
-# that does just that.
+# Inline::C uses the signed Perl and libusb headers and can compile directly.
+NATIVE_EXTRA_ENV+=LIBUSB_LIBDIR=/usr/lib LIBUSB_INCDIR=/usr/include
 define Build/Configure
 	$(call perlmod/Configure,,)
-	
-	# Prepare a library directory where we can link against lusb-0.1(as
-	# opposed to -lusb) to avoid confusion at runtime
-	mkdir $(PKG_BUILD_DIR)/syslib
-	$(LN) $(STAGING_DIR)/usr/lib/libusb.so $(PKG_BUILD_DIR)/syslib/libusb-0.1.so
-	
-	# Generate _Inline
-	$(call perlmod/Compile,config,LIBUSB_LIBDIR=$(PKG_BUILD_DIR)/syslib \
-	                              _INLINE_C_NO_COMPILE_=1 \
-	                              _INLINE_C_SYSTEM_TYPEMAP_=$(STAGING_DIR)/usr/lib/perl5/$(PERL_VERSION)/ExtUtils/typemap)
-	$(call perlmod/Compile,dynamic,_INLINE_C_NO_COMPILE_=1)
-	
-	# Configure _Inline
-	$(call perlmod/Configure,,,$(PKG_BUILD_DIR)/_Inline/build/Device/USB)
-	
-	# Prevent re-configuring Inline code
-	sed 's/^dynamic :: D.*$$$$//' -i $(PKG_BUILD_DIR)/Makefile
 endef
 
 define Build/Compile
-	$(call perlmod/Compile,,,$(PKG_BUILD_DIR)/_Inline/build/Device/USB)
 	$(call perlmod/Compile,,)
 endef
 
 define Package/perl-device-usb/install
         $(call perlmod/Install,$(1),Device auto/Device)
 endef
-
 
 $(eval $(call BuildPackage,perl-device-usb))

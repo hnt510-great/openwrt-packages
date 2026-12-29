@@ -19,6 +19,8 @@ PKG_HASH:=d514a3d2cefa76c8d11c1b9ec740d5fae316a9c9764e1e12ddea21e4982fab4b
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(_BASENAME)-$(PKG_VERSION)
 PKG_LICENSE:=MIT
 
+NATIVE_DEV_DEPENDS:=liblua-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/luabitop
@@ -37,11 +39,9 @@ endef
 define Build/Configure
 endef
 
-
-TARGET_CFLAGS += $(FPIC) -DLUA_USE_LINUX -DLUA_NUMBER_DOUBLE
-
 define Build/Compile
-	$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_CPPFLAGS) $(TARGET_CPPFLAGS) -std=gnu99 $(FPIC) -DLUA_USE_LINUX -shared -o $(PKG_BUILD_DIR)/bit.so $(PKG_BUILD_DIR)/bit.c
+	$(NATIVE_PKG_RUN) --script 'gcc $$$${CPPFLAGS:-} $$$${CFLAGS:-} -fPIC -shared \
+		-std=gnu99 -DLUA_USE_LINUX -DLUA_NUMBER_DOUBLE -o bit.so bit.c $$$${LDFLAGS:-}'
 endef
 
 define Package/luabitop/install

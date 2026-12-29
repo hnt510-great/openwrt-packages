@@ -41,7 +41,7 @@ define Package/lrzsz/description
   from a variety of programs running under various operating systems.
 endef
 
-TARGET_CFLAGS += -std=gnu11
+NATIVE_EXTRA_CFLAGS += -std=gnu11
 
 define Package/lrzsz/install
 	$(INSTALL_DIR) $(1)/usr/bin

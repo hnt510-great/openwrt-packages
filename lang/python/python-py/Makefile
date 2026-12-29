@@ -19,9 +19,9 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:pytest:py
 
-PKG_BUILD_DEPENDS:=python-setuptools-scm/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools-scm python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -31,7 +31,7 @@ define Package/python3-py
   CATEGORY:=Languages
   TITLE:=Python development support library
   URL:=https://github.com/pytest-dev/py
-  DEPENDS:=+python3-light +python3-xml +python3-urllib +python3-uuid
+  DEPENDS:=+python3
 endef
 
 define Package/python3-py/description
@@ -40,4 +40,3 @@ endef
 
 $(eval $(call Py3Package,python3-py))
 $(eval $(call BuildPackage,python3-py))
-$(eval $(call BuildPackage,python3-py-src))

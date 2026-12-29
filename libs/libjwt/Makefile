@@ -41,7 +41,28 @@ endef
 
 define Package/libjwt/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libjwt.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libjwt.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libjwt))
+
+define Package/libjwt-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libjwt
+  DEPENDS:=+libjwt +libopenssl-dev +jansson-dev
+endef
+
+define Package/libjwt-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/{jwt.h,jwt_export.h} $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libjwt.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libjwt.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/LibJWT $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,libjwt-dev))

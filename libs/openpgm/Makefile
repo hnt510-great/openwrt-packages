@@ -18,8 +18,8 @@ PKG_HASH:=8d707ef8dda45f4a7bc91016d7f2fed6a418637185d76c7ab30b306499c6d393
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_SOURCE_URL_FILE)
 
 PKG_FIXUP:=autoreconf
-MAKE_PATH:=openpgm/pgm
-PKG_AUTOMAKE_PATHS:=$(MAKE_PATH)
+PKG_INSTALL:=1
+PKG_AUTOMAKE_PATHS:=openpgm/pgm
 
 PKG_MAINTAINER:=Ye Holmes <yeholmes@outlook.com>
 PKG_LICENSE:=LGPL-2.1-or-later
@@ -39,25 +39,36 @@ define Package/openpgm/description
   network protocol.
 endef
 
-CONFIGURE_VARS += ac_cv_file__proc_cpuinfo=yes \
-    ac_cv_file__dev_rtc=no ac_cv_file__dev_hpet=no
-CONFIGURE_ARGS += --enable-static=no --enable-shared=yes
+NATIVE_CONFIGURE_ARGS += --disable-static --enable-shared
+NATIVE_MAKE_FLAGS += -C openpgm/pgm
+NATIVE_MAKE_INSTALL_FLAGS += -C openpgm/pgm
 
 define Build/Configure
-	$(call Build/Configure/Default,,,$(MAKE_PATH))
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/pgm
-	$(CP) $(PKG_BUILD_DIR)/$(MAKE_PATH)/include/pgm/* $(1)/usr/include/pgm/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_BUILD_DIR)/$(MAKE_PATH)/.libs/libpgm*.so* $(1)/usr/lib/
-	$(CP) $(PKG_BUILD_DIR)/$(MAKE_PATH)/openpgm-5.3.pc $(1)/usr/lib/pkgconfig/
+	$(NATIVE_PKG_RUN) --chdir /work/src/openpgm/pgm -- ./configure $(NATIVE_CONFIGURE_ARGS)
 endef
 
 define Package/openpgm/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/$(MAKE_PATH)/.libs/libpgm*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpgm*.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,openpgm))
+
+define Package/openpgm-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for openpgm
+  DEPENDS:=+openpgm
+endef
+
+define Package/openpgm-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/pgm-* $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libpgm.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/openpgm-*.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,openpgm-dev))

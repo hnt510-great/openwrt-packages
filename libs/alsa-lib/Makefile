@@ -59,7 +59,7 @@ define Package/alsa-lib/conffiles
 /etc/asound.conf
 endef
 
-TARGET_CFLAGS += $(FPIC)
+NATIVE_EXTRA_CFLAGS += $(FPIC)
 
 NATIVE_CONFIGURE_ARGS+= \
 		--disable-python \

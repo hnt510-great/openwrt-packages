@@ -21,6 +21,11 @@ PKG_LICENSE_FILES:=LICENSE
 
 CMAKE_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += libev-dev
+NATIVE_DEV_DEPENDS/openssl += libopenssl-dev
+NATIVE_DEV_DEPENDS/wolfssl += libwolfssl-dev
+NATIVE_DEV_DEPENDS/mbedtls += libmbedtls-dev zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -42,7 +47,7 @@ Package/libuhttpd-mbedtls=$(call Package/libuhttpd/Default,mbedtls,+PACKAGE_libu
 Package/libuhttpd-nossl=$(call Package/libuhttpd/Default,nossl)
 
 CMAKE_OPTIONS += -DBUILD_EXAMPLE=OFF
-TARGET_CFLAGS += -Wno-error=deprecated-declarations
+NATIVE_EXTRA_CFLAGS += -Wno-error=deprecated-declarations
 
 ifeq ($(BUILD_VARIANT),openssl)
   CMAKE_OPTIONS += -DUSE_OPENSSL=ON
@@ -56,10 +61,63 @@ endif
 
 define Package/libuhttpd-$(BUILD_VARIANT)/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libuhttpd.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libuhttpd.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libuhttpd-openssl))
 $(eval $(call BuildPackage,libuhttpd-mbedtls))
 $(eval $(call BuildPackage,libuhttpd-wolfssl))
 $(eval $(call BuildPackage,libuhttpd-nossl))
+
+define Package/libuhttpd-openssl-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libuhttpd (openssl)
+  VARIANT:=openssl
+  DEPENDS:=+libuhttpd-openssl +libev-dev +libopenssl-dev
+  CONFLICTS:=libuhttpd-mbedtls-dev libuhttpd-wolfssl-dev libuhttpd-nossl-dev
+endef
+
+define Package/libuhttpd-mbedtls-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libuhttpd (mbedtls)
+  VARIANT:=mbedtls
+  DEPENDS:=+libuhttpd-mbedtls +libev-dev +libmbedtls-dev +zlib-dev
+  CONFLICTS:=libuhttpd-openssl-dev libuhttpd-wolfssl-dev libuhttpd-nossl-dev
+endef
+
+define Package/libuhttpd-wolfssl-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libuhttpd (wolfssl)
+  VARIANT:=wolfssl
+  DEPENDS:=+libuhttpd-wolfssl +libev-dev +libwolfssl-dev
+  CONFLICTS:=libuhttpd-openssl-dev libuhttpd-mbedtls-dev libuhttpd-nossl-dev
+endef
+
+define Package/libuhttpd-nossl-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libuhttpd (nossl)
+  VARIANT:=nossl
+  DEPENDS:=+libuhttpd-nossl +libev-dev
+  CONFLICTS:=libuhttpd-openssl-dev libuhttpd-mbedtls-dev libuhttpd-wolfssl-dev
+endef
+
+define Package/libuhttpd/install-dev
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/uhttpd $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libuhttpd.so $(1)/usr/lib/
+endef
+
+Package/libuhttpd-openssl-dev/install = $(Package/libuhttpd/install-dev)
+Package/libuhttpd-mbedtls-dev/install = $(Package/libuhttpd/install-dev)
+Package/libuhttpd-wolfssl-dev/install = $(Package/libuhttpd/install-dev)
+Package/libuhttpd-nossl-dev/install = $(Package/libuhttpd/install-dev)
+
+$(eval $(call BuildPackage,libuhttpd-openssl-dev))
+$(eval $(call BuildPackage,libuhttpd-mbedtls-dev))
+$(eval $(call BuildPackage,libuhttpd-wolfssl-dev))
+$(eval $(call BuildPackage,libuhttpd-nossl-dev))

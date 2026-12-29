@@ -15,9 +15,9 @@ PKG_LICENSE:=BSD-2-Clause
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:pygments:pygments
 
-PKG_BUILD_DEPENDS:=python-hatchling/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -27,7 +27,7 @@ define Package/python3-pygments
   SUBMENU:=Python
   TITLE:=Pygments syntax highlighter
   URL:=https://pygments.org/
-  DEPENDS:=+python3-light +python3-urllib
+  DEPENDS:=+python3
 endef
 
 define Package/python3-pygments/description
@@ -37,4 +37,3 @@ endef
 
 $(eval $(call Py3Package,python3-pygments))
 $(eval $(call BuildPackage,python3-pygments))
-$(eval $(call BuildPackage,python3-pygments-src))

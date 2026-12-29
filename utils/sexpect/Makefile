@@ -28,8 +28,7 @@ define Package/sexpect/description
 endef
 
 define Build/Compile
-	$(TARGET_CC) $(TARGET_CFLAGS) -D_GNU_SOURCE $(TARGET_LDFLAGS) -Wall \
-	    $(PKG_BUILD_DIR)/*.c -o $(PKG_BUILD_DIR)/$(PKG_NAME)
+	$(NATIVE_PKG_RUN) --script 'gcc $$$${CPPFLAGS-} $$$${CFLAGS-} $$$${LDFLAGS-} -o sexpect -D_GNU_SOURCE -Wall *.c'
 endef
 
 define Package/sexpect/install

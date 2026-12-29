@@ -18,9 +18,10 @@ PKG_LICENSE:=LGPL-2.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Julien Malik <julien.malik@paraiso.me>
 
-PKG_BUILD_DEPENDS:=python-cython/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-cython python3-setuptools python3-setuptools-scm
+NATIVE_DEV_DEPENDS:=python3-dev libfuse3-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -31,10 +32,7 @@ define Package/python3-pyfuse3
   TITLE:=libfuse 3 bindings with async I/O support
   URL:=https://github.com/libfuse/pyfuse3
   DEPENDS:= \
-    +python3-light \
-    +python3-asyncio \
-    +python3-urllib \
-    +python3-logging \
+    +python3 \
     +python3-trio \
     +libfuse3
 endef
@@ -48,4 +46,3 @@ endef
 
 $(eval $(call Py3Package,python3-pyfuse3))
 $(eval $(call BuildPackage,python3-pyfuse3))
-$(eval $(call BuildPackage,python3-pyfuse3-src))

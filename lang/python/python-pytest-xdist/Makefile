@@ -19,9 +19,9 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=python-setuptools-scm/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools-scm python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -32,8 +32,7 @@ define Package/python3-pytest-xdist
   TITLE:=pytest plugin for distributed testing
   URL:=https://github.com/pytest-dev/pytest-xdist
   DEPENDS:= \
-	+python3-light \
-	+python3-uuid \
+	+python3 \
 	+python3-execnet \
 	+python3-pytest
 endef
@@ -46,4 +45,3 @@ endef
 
 $(eval $(call Py3Package,python3-pytest-xdist))
 $(eval $(call BuildPackage,python3-pytest-xdist))
-$(eval $(call BuildPackage,python3-pytest-xdist-src))

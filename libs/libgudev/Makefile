@@ -28,7 +28,7 @@ define Package/libgudev
   CATEGORY:=Libraries
   TITLE:=GObject udev library
   URL:=https://gitlab.gnome.org/GNOME/libgudev
-  DEPENDS:=+glib2 +libudev
+  DEPENDS:=+glib2 +libudev-systemd
 endef
 
 define Package/libgudev/description

@@ -30,7 +30,7 @@ define Package/perl-authen-sasl
   CATEGORY:=Languages
   TITLE:=Generic network authentication protocol framework.
   URL:=https://metacpan.org/dist/Authen-SASL/
-  DEPENDS:=perl +perlbase-digest
+  DEPENDS:=perl
 endef
 
 define Build/Configure

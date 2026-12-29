@@ -15,7 +15,6 @@ ifeq ($(NATIVE_BOOTSTRAP_STAGE),m1-host-tools)
   NATIVE_MAKE_INSTALL_FLAGS:=SUBDIRS=src
 else
   PKG_FIXUP:=autoreconf
-  PKG_BUILD_DEPENDS:=autoconf automake libtool bison perl gettext-full
 endif
 
 PKG_MAINTAINER:=W. Michael Petullo <mike@flyn.org>

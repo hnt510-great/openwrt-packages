@@ -20,6 +20,9 @@ PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:net-snmp:net-snmp
 
 PKG_FIXUP:=autoreconf
+PKG_CONFIG_DEPENDS:=CONFIG_IPV6
+NATIVE_DEV_DEPENDS:=libnl-dev libpci-dev libpcre2-dev
+NATIVE_DEV_DEPENDS/ssl:=libopenssl-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -42,7 +45,7 @@ define Package/libnetsnmp/default
   SECTION:=libs
   CATEGORY:=Libraries
   SUBMENU:=Networking
-  DEPENDS:=+libnl-tiny +libpci +libpcre2
+  DEPENDS:=+libnl-core +libnl-route +libpci +libpcre2
   TITLE:=net-snmp - client library
 endef
 
@@ -242,13 +245,12 @@ SNMP_TRANSPORTS_INCLUDED = Callback UDP Unix
 
 SNMP_TRANSPORTS_EXCLUDED = TCP TCPIPv6
 
-TARGET_CFLAGS += $(FPIC)
-TARGET_CPPFLAGS += -I$(STAGING_DIR)/usr/include/libnl-tiny
+NATIVE_EXTRA_CFLAGS+=-fPIC
+NATIVE_EXTRA_LDFLAGS+=-lm -lc
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-mfd-rewrites \
 	--enable-shared \
-	--with-endianness=$(if $(CONFIG_BIG_ENDIAN),big,little) \
 	--with-logfile=/var/log/snmpd.log \
 	--with-persistent-directory=/usr/lib/snmp/ \
 	--with-default-snmp-version=1 \
@@ -273,40 +275,49 @@ CONFIGURE_ARGS += \
 	--disable-embedded-perl \
 	--without-perl-modules
 
-CONFIGURE_VARS += \
-	ac_cv_header_netlink_netlink_h=yes \
-	netsnmp_cv_func_nl_connect_LIBS=-lnl-tiny \
-
 ifeq ($(CONFIG_IPV6),y)
 SNMP_TRANSPORTS_INCLUDED+= UDPIPv6
 endif
 
 ifeq ($(BUILD_VARIANT),ssl)
-CONFIGURE_ARGS+= --with-openssl="$(STAGING_DIR)/usr"
-CONFIGURE_ARGS+= --enable-blumenthal-aes
+NATIVE_CONFIGURE_ARGS+= --with-openssl=/usr
+NATIVE_CONFIGURE_ARGS+= --enable-blumenthal-aes
 else
-CONFIGURE_ARGS+= --without-openssl
+NATIVE_CONFIGURE_ARGS+= --without-openssl
 endif
 
-define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		INSTALL_PREFIX="$(PKG_INSTALL_DIR)" \
-		LDFLAGS="$(TARGET_LDFLAGS) -lm -lc" \
-		all install
+NATIVE_MAKE_FLAGS:=all
+
+define Build/Install
+	$(NATIVE_PKG_RUN) -- make INSTALL_PREFIX=/work/destdir install
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(2)/bin
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/net-snmp-config $(2)/bin/
-	$(SED) 's,=/usr,=$(STAGING_DIR)/usr,g' $(2)/bin/net-snmp-config
-	$(INSTALL_DIR) $(STAGING_DIR)/usr/bin
-	$(LN) $(STAGING_DIR)/host/bin/net-snmp-config $(STAGING_DIR)/usr/bin/
+define Package/libnetsnmp-nossl-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Net-SNMP development files (without SSL)
+  VARIANT:=nossl
+  DEPENDS:=+libnetsnmp-nossl +libnl-dev +libpci-dev +libpcre2-dev
+  CONFLICTS:=libnetsnmp-ssl-dev
+endef
 
-	$(INSTALL_DIR) $(1)/usr/include
+define Package/libnetsnmp-ssl-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Net-SNMP development files (with SSL)
+  VARIANT:=ssl
+  DEPENDS:=+libnetsnmp-ssl +libnl-dev +libpci-dev +libpcre2-dev +libopenssl-dev
+  CONFLICTS:=libnetsnmp-nossl-dev
+endef
+
+define Package/libnetsnmp-nossl-dev/install
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/net-snmp-config $(1)/usr/bin/
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/net-snmp $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnetsnmp{,agent,helpers,mibs}.{a,so*} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnetsnmp{,agent,helpers,mibs}.{a,so} $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/netsnmp*.pc $(1)/usr/lib/pkgconfig/
 endef
+Package/libnetsnmp-ssl-dev/install = $(Package/libnetsnmp-nossl-dev/install)
 
 define Package/snmpd-nossl/conffiles
 /etc/config/snmpd
@@ -355,11 +366,13 @@ define Package/snmp-mibs/install
 endef
 
 $(eval $(call BuildPackage,libnetsnmp-nossl))
+$(eval $(call BuildPackage,libnetsnmp-nossl-dev))
 $(eval $(call BuildPackage,snmp-utils-nossl))
 $(eval $(call BuildPackage,snmpd-nossl))
 $(eval $(call BuildPackage,snmptrapd-nossl))
 
 $(eval $(call BuildPackage,libnetsnmp-ssl))
+$(eval $(call BuildPackage,libnetsnmp-ssl-dev))
 $(eval $(call BuildPackage,snmp-utils-ssl))
 $(eval $(call BuildPackage,snmpd-ssl))
 $(eval $(call BuildPackage,snmptrapd-ssl))

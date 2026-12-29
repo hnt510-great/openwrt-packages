@@ -17,18 +17,16 @@ FRONTEND_DEST:=$(PKG_NAME)-frontend-$(FRONTEND_VERSION).tar
 FRONTEND_URL:=https://github.com/meshtastic/web/releases/download/v$(FRONTEND_VERSION)/
 FRONTEND_HASH:=a34f4360a0486543a698de20de533557492e763ab459fc27fcea95d0495144ed
 
-PKG_BUILD_DEPENDS:= \
-	python3/host \
-	python-platformio/host \
-	python-pyelftools/host \
-	!USE_GLIBC:argp-standalone
 
 PKG_MAINTAINER:=Austin Lane <vidplace7@gmail.com>, George Sapkin <george@sapk.in>
 PKG_LICENSE:=GPL-3.0-only
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS:=bluez-dev libgpiod-dev libi2c-dev libopenssl-dev liborcania-dev \
+	libulfius-gnutls-dev libusb-1.0-dev libuv-dev libyaml-cpp-dev libyder-dev zlib-dev
+NATIVE_TOOL_DEPENDS:=git python3-platformio python3-pyelftools scons
+
 include $(INCLUDE_DIR)/package.mk
-include $(TOPDIR)/feeds/packages/lang/python/python3-host.mk
 include $(INCLUDE_DIR)/nls.mk
 
 define Package/meshtasticd/Default
@@ -97,32 +95,25 @@ define Download/meshtasticd-web
   HASH:=$(FRONTEND_HASH)
 endef
 
-PLATFORMIO_BUILD_FLAGS := \
-	-fdata-sections \
-	-ffunction-sections \
-	-Os \
-	-Wl,--gc-sections \
-	-lcrypto \
-	-lorcania \
-	-lssl \
-	-lulfius \
-	-lyder \
-	$(if $(CONFIG_USE_GLIBC),,-largp) \
-	$(if $(INTL_FULL),-lintl)
+define MeshDownload
+  MESH_SOURCE_FILES += $(1)
+  define Download/mesh-$(1)
+    FILE:=$(1)
+    URL:=$(2)
+    URL_FILE:=$(3)
+    HASH:=$(4)
+  endef
+  $$(eval $$(call Download,mesh-$(1)))
+endef
+include ./native-sources.mk
 
-BUILD_FLAGS := \
-	TARGET_AR="$(TARGET_AR)" \
-	TARGET_AS="$(TARGET_CC) -c $(TARGET_ASFLAGS)" \
-	TARGET_CC="$(TARGET_CC)" \
-	TARGET_CFLAGS="$(TARGET_CFLAGS)" \
-	TARGET_CXX="$(TARGET_CXX)" \
-	TARGET_CXXFLAGS="$(TARGET_CXXFLAGS)" \
-	TARGET_LD="$(TARGET_LD)" \
-	TARGET_LDFLAGS="$(TARGET_LDFLAGS)" \
-	TARGET_OBJCOPY="$(TARGET_CROSS)objcopy" \
-	TARGET_RANLIB="$(TARGET_RANLIB)" \
-	PLATFORMIO_BUILD_CACHE_DIR="$(PKG_BUILD_DIR)/.pio-build-cache" \
-	PLATFORMIO_CACHE_DIR="$(DL_DIR)/platformio-cache"
+# The upstream native (Portduino) environment uses pkg-config. Keep all
+# PlatformIO state inside the sandbox, independent of the host's ~/.platformio.
+NATIVE_EXTRA_ENV += \
+	PLATFORMIO_CORE_DIR=/work/src/.platformio \
+	PLATFORMIO_LIBDEPS_DIR=/work/src/native-libraries \
+	PLATFORMIO_BUILD_DIR=/work/src/full \
+	PLATFORMIO_BUILD_FLAGS="-fdata-sections -ffunction-sections -Os -Wl,--gc-sections -lcrypto -lorcania -lssl -lulfius -lyder"
 
 define Build/Prepare/meshtasticd-web
 	mkdir -p $(PKG_BUILD_DIR)/web
@@ -133,21 +124,19 @@ endef
 define Build/Prepare
 	$(call Build/Prepare/Default)
 	$(call Build/Prepare/meshtasticd-web)
+	$(INSTALL_DIR) $(PKG_BUILD_DIR)/native-sources
+	$(CP) $(addprefix $(DL_DIR)/,$(MESH_SOURCE_FILES)) $(PKG_BUILD_DIR)/native-sources/
+	$(INSTALL_DATA) ./files/native-platformio.py $(PKG_BUILD_DIR)/
 endef
 
-define Build/Compile/meshtasticd-full
-	mkdir -p $(PKG_BUILD_DIR)/full
-
-	$(BUILD_FLAGS) \
-	PLATFORMIO_BUILD_DIR="$(PKG_BUILD_DIR)/full" \
-	PLATFORMIO_BUILD_FLAGS="$(PLATFORMIO_BUILD_FLAGS)" \
-	$(HOST_PYTHON3_BIN) -m platformio run \
-		--environment buildroot \
-		--project-dir $(PKG_BUILD_DIR)
+define Build/Configure
+	$(NATIVE_PKG_RUN) -- /usr/bin/python3 native-platformio.py
 endef
 
 define Build/Compile
-	$(call Build/Compile/meshtasticd-full)
+	$(NATIVE_PKG_RUN) -- /usr/bin/python3 -m platformio run \
+		--environment native --project-conf /work/src/native-platformio.ini \
+		--project-dir /work/src --jobs $(NATIVE_PKG_JOBS)
 endef
 
 define Package/meshtasticd-full/install
@@ -166,7 +155,7 @@ define Package/meshtasticd-full/install
 	$(INSTALL_BIN) ./files/meshtasticd.init $(1)/etc/init.d/meshtasticd
 
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/full/buildroot/meshtasticd $(1)/usr/bin/meshtasticd
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/full/native/meshtasticd $(1)/usr/bin/meshtasticd
 endef
 
 define Package/meshtasticd-avahi-service/install

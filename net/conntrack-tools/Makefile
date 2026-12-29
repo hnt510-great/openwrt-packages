@@ -22,7 +22,9 @@ PKG_CPE_ID:=cpe:/a:netfilter:conntrack-tools
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=libtirpc
+
+NATIVE_DEV_DEPENDS:=libtirpc-dev libnetfilter-conntrack-dev libnetfilter-cttimeout-dev \
+	libnetfilter-cthelper-dev libnetfilter-queue-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -45,7 +47,7 @@ define Package/conntrack/description
  connection tracking state table.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--with-libtirpc
 
 define Package/conntrack/install

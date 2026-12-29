@@ -23,6 +23,8 @@ PKG_CPE_ID:=cpe:/a:cesnet:libyang
 CMAKE_INSTALL:=1
 CMAKE_BINARY_SUBDIR:=build
 
+NATIVE_DEV_DEPENDS += libpcre2-dev libxxhash-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -49,7 +51,7 @@ endef
 
 define Package/libyang/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libyang.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libyang.so.* $(1)/usr/lib/
 endef
 
 define Package/yanglint/install
@@ -59,3 +61,23 @@ endef
 
 $(eval $(call BuildPackage,libyang))
 $(eval $(call BuildPackage,yanglint))
+
+define Package/libyang-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libyang
+  DEPENDS:=+libyang +libpcre2-dev +libxxhash-dev
+  CONFLICTS:=libyang-legacy-dev
+endef
+
+define Package/libyang-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libyang $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libyang.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libyang.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libyang-dev))

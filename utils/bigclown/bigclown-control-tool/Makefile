@@ -16,6 +16,8 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
 include ../../../lang/python/pypi.mk
+NATIVE_TOOL_DEPENDS += python3 python3-build python3-installer python3-setuptools python3-wheel
+
 include $(INCLUDE_DIR)/package.mk
 include ../../../lang/python/python3-package.mk
 

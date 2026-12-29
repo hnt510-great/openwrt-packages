@@ -17,12 +17,14 @@ PKG_LICENSE_FILES:=LICENSE.txt
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_CPE_ID:=cpe:/a:python:python-gnupg
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
 include ../pypi.mk
+
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools-build74
 
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
+
+PYTHON3_PKG_BUILD_VARS:=PYTHONPATH=/usr/lib/python3-build/setuptools-74.1.3
 
 define Package/python3-gnupg
   SECTION:=lang
@@ -30,7 +32,7 @@ define Package/python3-gnupg
   SUBMENU:=Python
   TITLE:=A wrapper for GnuPG
   URL:=https://github.com/vsajip/python-gnupg
-  DEPENDS:=+python3-light +python3-logging +python3-urllib
+  DEPENDS:=+python3
 endef
 
 define Package/python3-gnupg/description
@@ -44,4 +46,3 @@ endef
 
 $(eval $(call Py3Package,python3-gnupg))
 $(eval $(call BuildPackage,python3-gnupg))
-$(eval $(call BuildPackage,python3-gnupg-src))

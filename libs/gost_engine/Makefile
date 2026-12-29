@@ -14,6 +14,9 @@ PKG_MAINTAINER:=Artur Petrov <github@phpchain.ru>
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS += libopenssl-dev
+NATIVE_TOOL_DEPENDS += openssl-util
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 

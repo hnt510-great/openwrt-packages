@@ -25,6 +25,8 @@ PKG_FIXUP=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev libncurses-dev libreadline-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/ipmitool
@@ -46,7 +48,7 @@ define Package/ipmitool/install
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/ipmievd $(1)/usr/sbin/
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-intf-lan \
 	--enable-intf-lanplus \
 	--enable-intf-serial \

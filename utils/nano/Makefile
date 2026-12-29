@@ -87,20 +87,20 @@ endef
 
 ifeq ($(BUILD_VARIANT),full)
 # full variant with almost all features included
-  CONFIGURE_ARGS += \
+  NATIVE_CONFIGURE_ARGS += \
 	--disable-extra \
 	--disable-libmagic \
 	--enable-utf8
 else ifeq ($(BUILD_VARIANT),tiny)
 # tiny variant
-  CONFIGURE_ARGS += \
+  NATIVE_CONFIGURE_ARGS += \
 	--enable-tiny \
 	--enable-linenumbers \
 	--disable-color \
 	--disable-utf8
 else
 # default plus variant with some features included
-  CONFIGURE_ARGS += \
+  NATIVE_CONFIGURE_ARGS += \
 	--enable-color \
 	--enable-help \
 	--enable-linenumbers \
@@ -119,9 +119,6 @@ else
 	--disable-utf8 \
 	--disable-wordcomp
 endif
-
-CONFIGURE_VARS += \
-	ac_cv_header_regex_h=no \
 
 define Package/nano/conffiles
 /etc/nanorc

@@ -20,11 +20,13 @@ PKG_BUILD_FLAGS:=gc-sections
 
 PKG_MAINTAINER:=Nicholas Smith <nicholas.smith@telcoantennas.com.au>
 
+NATIVE_DEV_DEPENDS += glib2-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
 
-TARGET_CFLAGS += -fno-merge-all-constants -fmerge-constants
+NATIVE_EXTRA_CFLAGS += -fno-merge-all-constants -fmerge-constants
 
 define Package/libqrtr-glib
   SECTION:=libs
@@ -45,23 +47,6 @@ MESON_ARGS += \
 	-Dgtk_doc=false \
 	-Db_lto=true
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/include/libqrtr-glib \
-		$(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libqrtr-glib*.so* \
-		$(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/qrtr-glib.pc \
-		$(1)/usr/lib/pkgconfig
-endef
-
 define Package/libqrtr-glib/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) \
@@ -70,3 +55,22 @@ define Package/libqrtr-glib/install
 endef
 
 $(eval $(call BuildPackage,libqrtr-glib))
+
+define Package/libqrtr-glib-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libqrtr-glib
+  DEPENDS:=+libqrtr-glib +glib2-dev
+endef
+
+define Package/libqrtr-glib-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libqrtr-glib $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libqrtr-glib.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/qrtr-glib.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libqrtr-glib-dev))

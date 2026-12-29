@@ -20,11 +20,11 @@ PKG_LICENSE:=libselinux-1.0
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:selinuxproject:libselinux
 
-PKG_BUILD_DEPENDS:= \
-	swig/host \
-	python-setuptools/host
 PKG_BUILD_PARALLEL:=1
 PYTHON3_PKG_BUILD:=0
+
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer swig python3-setuptools python3-pip
+NATIVE_DEV_DEPENDS:=python3-dev libselinux-dev libsepol-dev libpcre2-dev
 
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
@@ -34,7 +34,7 @@ define Package/python3-selinux
   SECTION:=lang
   CATEGORY:=Languages
   TITLE:=SELinux runtime library bindings
-  DEPENDS:=+python3-light +libselinux +USE_MUSL:musl-fts
+  DEPENDS:=+python3 +libselinux +USE_MUSL:musl-fts
   URL:=https://github.com/selinuxproject
 endef
 
@@ -50,18 +50,10 @@ define Package/python3-selinux/description
 	This package provides the Python bindings for libselinux.
 endef
 
-MAKE_VARS += \
-	$(PYTHON3_VARS) \
-	$(HOST_PYTHON3_PIP_VARS) \
+NATIVE_EXTRA_ENV+=PIP_NO_INDEX=1
+NATIVE_MAKE_FLAGS+=PYTHON=/usr/bin/python3 SHLIBDIR=/usr/lib \
 	PYTHON_SETUP_ARGS="--no-compile --no-build-isolation"
-
-MAKE_FLAGS += \
-	SHLIBDIR=/usr/lib
-
-ifneq ($(CONFIG_USE_MUSL),)
-  MAKE_FLAGS += FTS_LDLIBS=-lfts
-  TARGET_CFLAGS += -D_LARGEFILE64_SOURCE
-endif
+NATIVE_MAKE_INSTALL_FLAGS+=$(NATIVE_MAKE_FLAGS)
 
 define Build/Compile
 	$(call Build/Compile/Default,pywrap)
@@ -73,4 +65,3 @@ endef
 
 $(eval $(call Py3Package,python3-selinux))
 $(eval $(call BuildPackage,python3-selinux))
-$(eval $(call BuildPackage,python3-selinux-src))

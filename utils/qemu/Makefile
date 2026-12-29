@@ -71,7 +71,7 @@ define Package/qemu-ga
   SUBMENU:=Virtualization
   TITLE:=QEMU Guest Agent
   URL:=https://www.qemu.org
-  DEPENDS:= +glib2 +virtio-console-helper +libstdcpp +libudev $(QEMU_DEPS_IN_GUEST)
+  DEPENDS:= +glib2 +virtio-console-helper +libstdcpp +libudev-systemd $(QEMU_DEPS_IN_GUEST)
 endef
 
 define Package/qemu-ga/install
@@ -222,7 +222,7 @@ define qemu-target
 	+QEMU_SECCOMP:libseccomp \
 	+QEMU_ZSTD:libzstd \
 	$(QEMU_BLOCK_AIO_DEPS) \
-	$(if $(filter %-softmmu,$(1)),+libncurses +libfdt +libslirp +libudev +pixman +qemu-firmware-efi )
+	$(if $(filter %-softmmu,$(1)),+libncurses +libfdt +libslirp +libudev-systemd +pixman +qemu-firmware-efi )
   endef
 
   define Package/qemu-$(1)/description

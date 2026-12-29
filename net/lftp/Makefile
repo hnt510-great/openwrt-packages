@@ -24,6 +24,8 @@ PKG_CPE_ID:=cpe:/a:lftp_project:lftp
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libncurses-dev libopenssl-dev libreadline-dev libexpat-dev zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/lftp
@@ -44,16 +46,16 @@ lftp has shell-like command syntax allowing you to launch several commands in pa
 lftp has builtin mirror which can download or update a whole directory tree. There is also reverse mirror (mirror -R) which uploads or updates a directory tree on server.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-libiconv-prefix \
 	--without-libintl-prefix \
 	--without-gnutls \
 	--without-libidn2 \
 	--without-libresolv \
-	--with-expat="$(STAGING_DIR)/usr" \
-	--with-openssl="$(STAGING_DIR)/usr" \
-	--with-readline="$(STAGING_DIR)/usr" \
-	--with-zlib="$(STAGING_DIR)/usr" \
+	--with-expat="/usr" \
+	--with-openssl="/usr" \
+	--with-readline="/usr" \
+	--with-zlib="/usr" \
 	--disable-static
 
 define Package/lftp/install

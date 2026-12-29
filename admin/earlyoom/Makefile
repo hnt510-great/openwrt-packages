@@ -29,8 +29,11 @@ define Package/earlyoom/description
   https://man7.org/linux/man-pages/man5/proc_pid_oom_score.5.html
 endef
 
-MAKE_VARS += \
-	VERSION=v$(PKG_VERSION)
+NATIVE_MAKE_FLAGS+=VERSION=v$(PKG_VERSION)
+
+define Build/Compile
+	$(call Build/Compile/Default,earlyoom)
+endef
 
 define Package/earlyoom/install
 	$(INSTALL_DIR) $(1)/usr/sbin

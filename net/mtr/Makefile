@@ -25,11 +25,16 @@ PKG_BUILD_PARALLEL:=1
 PKG_FIXUP:=autoreconf
 PKG_BUILD_FLAGS:=gc-sections
 
-CONFIGURE_ARGS += \
+NATIVE_DEV_DEPENDS:=libncurses-dev
+NATIVE_DEV_DEPENDS/json:=jansson-dev
+
+include $(INCLUDE_DIR)/package.mk
+
+NATIVE_CONFIGURE_ARGS += \
 	--without-gtk \
 	$(call autoconf_bool,CONFIG_IPV6,ipv6)
 
-include $(INCLUDE_DIR)/package.mk
+PKG_CONFIG_DEPENDS+=CONFIG_IPV6
 
 define Package/mtr/Default
 	SECTION:=net
@@ -55,7 +60,7 @@ define Package/mtr-json
 endef
 
 ifeq ($(BUILD_VARIANT),nojson)
-	CONFIGURE_ARGS += --without-jansson
+	NATIVE_CONFIGURE_ARGS += --without-jansson
 endif
 
 define Package/mtr/description
@@ -69,9 +74,7 @@ define Package/mtr/description
 	running statistics about each machine.
 endef
 
-TARGET_LDFLAGS += -Wl,--as-needed
-
-CONFIGURE_VARS += ac_cv_lib_cap_cap_set_proc=no
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
 define Package/mtr/install/Default
 	$(INSTALL_DIR) $(1)/usr/sbin

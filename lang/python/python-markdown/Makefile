@@ -18,9 +18,9 @@ PKG_MAINTAINER:=Josef Schlehofer <pepe.schlehofer@gmail.com>
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE.md
 
-PKG_BUILD_DEPENDS:=python3/host python-setuptools/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -31,10 +31,7 @@ define Package/python3-markdown
   TITLE:=Implementation of John Gruber's Markdown
   URL:=https://python-markdown.github.io/
   DEPENDS:= \
-	+python3-light \
-	+python3-codecs \
-	+python3-logging \
-	+python3-xml
+	+python3
 endef
 
 define Package/python3-markdown/description
@@ -45,4 +42,3 @@ endef
 
 $(eval $(call Py3Package,python3-markdown))
 $(eval $(call BuildPackage,python3-markdown))
-$(eval $(call BuildPackage,python3-markdown-src))

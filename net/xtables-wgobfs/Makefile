@@ -18,12 +18,18 @@ PKG_HASH:=ba4c410c9dc304360d944249d5314ef4987515de381b1274873f8597928cb67f
 PKG_LICENSE:=GPL-2.0-only
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=iptables
+ifeq ($(NATIVE_USERSPACE_BUILD),1)
+  NATIVE_DEV_DEPENDS:=iptables-dev
+else
+  PKG_BUILD_DEPENDS:=iptables
+endif
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 PKG_MAINTAINER:=Wei Chen <weichen302@gmail.com>
 
 include $(INCLUDE_DIR)/kernel.mk
+PKG_CONFIG_DEPENDS += CONFIG_NATIVE_AMD64_KERNEL
+PKG_EXTMOD_SUBDIRS:=src
 include $(INCLUDE_DIR)/package.mk
 
 define Package/xtables-wgobfs/description
@@ -32,21 +38,20 @@ endef
 
 XTLIB_DIR:=/usr/lib/iptables
 
-# uses GNU configure
+ifeq ($(NATIVE_USERSPACE_BUILD),1)
+NATIVE_CONFIGURE_ARGS += --without-kbuild --with-xtlibdir="$(XTLIB_DIR)"
+else
 CONFIGURE_ARGS+= \
 	--with-kbuild="$(LINUX_DIR)" \
 	--with-xtlibdir="$(XTLIB_DIR)"
 
-MAKE_FLAGS = \
-	ARCH="$(LINUX_KARCH)" \
-	CROSS_COMPILE="$(TARGET_CROSS)" \
-	DESTDIR="$(PKG_INSTALL_DIR)" \
-	DEPMOD="/bin/true"
+MAKE_FLAGS = $(KERNEL_MAKE_FLAGS) DESTDIR="$(PKG_INSTALL_DIR)" DEPMOD="/bin/true"
 
 define Build/Install
 	mkdir -p $(PKG_INSTALL_DIR)/$(XTLIB_DIR)
 	$(call Build/Install/Default)
 endef
+endif
 
 define Package/iptables-mod-wgobfs
 	SECTION:=net
@@ -58,6 +63,9 @@ define Package/iptables-mod-wgobfs
 endef
 
 define Package/iptables-mod-wgobfs/install
+	$(if $(CONFIG_NATIVE_AMD64_KERNEL),\
+		$(INSTALL_DIR) $(1)/usr/lib/modprobe.d; \
+		printf '%s\n' 'alias ipt_WGOBFS xt_WGOBFS' 'alias ip6t_WGOBFS xt_WGOBFS' > $(1)/usr/lib/modprobe.d/xt_WGOBFS.conf)
 	$(INSTALL_DIR) $(1)/$(XTLIB_DIR)
 	$(CP) \
 		$(PKG_INSTALL_DIR)/$(XTLIB_DIR)/libxt_WGOBFS.so \

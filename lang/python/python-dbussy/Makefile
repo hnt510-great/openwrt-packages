@@ -45,4 +45,3 @@ endef
 
 $(eval $(call Py3Package,python3-dbussy))
 $(eval $(call BuildPackage,python3-dbussy))
-$(eval $(call BuildPackage,python3-dbussy-src))

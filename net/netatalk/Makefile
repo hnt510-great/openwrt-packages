@@ -20,6 +20,13 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:netatalk:netatalk
 
+NATIVE_DEV_DEPENDS:=libevent2-dev libdb47-dev libgcrypt-dev iniparser-dev
+NATIVE_DEV_DEPENDS/full:=PACKAGE_NETATALK_ZEROCONF:avahi-dev PACKAGE_NETATALK_ACLS:libacl-dev \
+	PACKAGE_NETATALK_PAM:libpam-dev PACKAGE_NETATALK_LDAP:libopenldap-dev \
+	PACKAGE_NETATALK_ICONV:libiconv-full-dev PACKAGE_NETATALK_KERBEROS:krb5-dev \
+	PACKAGE_NETATALK_LIBWRAP:libwrap-dev PACKAGE_NETATALK_SQLITEBACK:libsqlite3-dev \
+	PACKAGE_NETATALK_BOTHBACK:libsqlite3-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -96,9 +103,8 @@ define Package/netatalk-full/config
 endef
 
 MESON_ARGS += \
-	-Dwith-bdb-path="$(STAGING_DIR)/usr/" \
-	-Dwith-unicode-data-path="$(STAGING_DIR_HOST)/share/gnulib/tests/uniname/" \
-	-Dwith-libgcrypt-path="$(STAGING_DIR)/usr/" \
+	-Dwith-bdb-path="/usr/" \
+	-Dwith-libgcrypt-path="/usr/" \
 	-Dwith-cups=false \
 	-Dwith-quota=false \
 	-Dwith-spotlight=false \
@@ -141,8 +147,8 @@ MESON_ARGS += \
 endif
 
 ifeq ($(BUILD_VARIANT),full)
-NETATALK_ICONV_LDFLAG:=-Wl,-rpath-link=$(STAGING_DIR)/usr/lib/libiconv-full/lib
-TARGET_LDFLAGS += $(if $(CONFIG_PACKAGE_NETATALK_ICONV),$(NETATALK_ICONV_LDFLAG))
+NATIVE_EXTRA_CPPFLAGS += $(if $(CONFIG_PACKAGE_NETATALK_ICONV),-I/usr/include/libiconv-full)
+
 MESON_ARGS += \
 	-Dwith-appletalk=$(if $(CONFIG_PACKAGE_NETATALK_APPLETALK),true,false) \
 	-Dwith-zeroconf=$(if $(CONFIG_PACKAGE_NETATALK_ZEROCONF),true,false) \
@@ -150,7 +156,7 @@ MESON_ARGS += \
 	-Dwith-ldap=$(if $(CONFIG_PACKAGE_NETATALK_LDAP),true,false) \
 	-Dwith-pam=$(if $(CONFIG_PACKAGE_NETATALK_PAM),true,false) \
 	-Dwith-libiconv=$(if $(CONFIG_PACKAGE_NETATALK_ICONV),true,false) \
-	$(if $(CONFIG_PACKAGE_NETATALK_ICONV),-Dwith-libiconv-path=$(STAGING_DIR)/usr/lib/libiconv-full,) \
+	$(if $(CONFIG_PACKAGE_NETATALK_ICONV),-Dwith-libiconv-path=/usr,) \
 	-Dwith-kerberos=$(if $(CONFIG_PACKAGE_NETATALK_KERBEROS),true,false) \
 	-Dwith-krbV-uam=$(if $(CONFIG_PACKAGE_NETATALK_KERBEROS),true,false) \
 	-Dwith-tcp-wrappers=$(if $(CONFIG_PACKAGE_NETATALK_LIBWRAP),true,false) \

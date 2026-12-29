@@ -27,8 +27,8 @@ PKG_BUILD_FLAGS:=lto
 
 include $(INCLUDE_DIR)/package.mk
 
-TARGET_CXXFLAGS +=-fno-rtti
-TARGET_LDFLAGS +=$(FPIC) -Wl,--gc-sections $(if $(CONFIG_USE_GLIBC),-lpthread)
+NATIVE_EXTRA_CXXFLAGS +=-fno-rtti
+NATIVE_EXTRA_LDFLAGS +=$(FPIC) -Wl,--gc-sections $(if $(CONFIG_USE_GLIBC),-lpthread)
 
 define Package/unrar/Default
   TITLE:=UnRAR
@@ -72,12 +72,6 @@ define Build/Install
 	$(call Build/Install/Default,install-lib)
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/unrar
-	$(CP) $(PKG_BUILD_DIR)/*.hpp $(1)/usr/include/unrar/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/lib/libunrar.so $(1)/usr/lib/
-endef
 else
 define Build/Compile
 	$(call Build/Compile/Default,unrar)
@@ -98,5 +92,23 @@ define Package/libunrar/install
 	$(CP) $(PKG_INSTALL_DIR)/lib/libunrar.so $(1)/usr/lib/
 endef
 
+
+define Package/libunrar-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=libunrar development files
+  DEPENDS:=+libunrar
+  VARIANT:=lib
+endef
+
+define Package/libunrar-dev/install
+	$(INSTALL_DIR) $(1)/usr/include/unrar
+	$(CP) $(PKG_BUILD_DIR)/*.hpp $(1)/usr/include/unrar/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/lib/libunrar.a $(1)/usr/lib/
+endef
+
 $(eval $(call BuildPackage,unrar))
 $(eval $(call BuildPackage,libunrar))
+$(eval $(call BuildPackage,libunrar-dev))

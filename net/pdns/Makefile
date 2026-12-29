@@ -21,7 +21,12 @@ PKG_INSTALL:=1
 
 PKG_BUILD_PARALLEL:=1
 
-PKG_BUILD_DEPENDS:=unixodbc/host
+NATIVE_DEV_DEPENDS:=boost-dev libcurl-dev libmbedtls-dev libopenssl-dev p11-kit-dev liblua-dev \
+	libsqlite3-dev PACKAGE_pdns-ixfrdist:libyaml-cpp-dev \
+	PACKAGE_pdns-backend-geoip:libmaxminddb-dev PACKAGE_pdns-backend-geoip:libyaml-cpp-dev \
+	PACKAGE_pdns-backend-mysql:libmariadb-dev PACKAGE_pdns-backend-odbc:libodbc-dev \
+	PACKAGE_pdns-backend-pgsql:libpq-dev PACKAGE_pdns-backend-sqlite3:libsqlite3-dev \
+	PACKAGE_pdns-backend-ldap:libopenldap-dev PACKAGE_pdns-backend-ldap:krb5-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -125,7 +130,6 @@ define Package/pdns/config
 	endmenu
 endef
 
-
 # 1: short name
 # 2: dependencies on other PowerDNS libraries (short name)
 # 3: dependencies on other packages
@@ -133,7 +137,7 @@ endef
 # 5: friendly display name
 define DefinePdnsBackend
   PDNS_DEPENDS+= +pdns-backend-$(1)
-  PKG_CONFIG_DEPENDS+= CONFIG_PACKAGE_pdns-backend$(1)
+  PKG_CONFIG_DEPENDS+= CONFIG_PACKAGE_pdns-backend-$(1)
 
   PDNS_BACKENDS+= $(1)
 
@@ -173,17 +177,17 @@ define Package/pdns/conffiles
 /etc/init.d/pdns
 endef
 
-TARGET_CXX+=-std=c++17
+NATIVE_EXTRA_CXXFLAGS+=-std=c++17
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--sysconfdir=/etc/powerdns \
 	--libdir=/usr/lib/powerdns  \
-	--with-boost=$(STAGING_DIR)/usr/include \
+	--with-boost=/usr \
 	--with-dynmodules="$(foreach backend,$(PDNS_BACKENDS),$(if $(CONFIG_PACKAGE_pdns-backend-$(backend)),$(PDNS_BACKEND_$(backend)_LIB),))" \
 	--with-lua="lua" \
 	--with-modules="bind" \
-	--with-mysql-lib=$(STAGING_DIR)/usr \
-	--with-mysql-includes=$(STAGING_DIR)/usr \
+	--with-mysql-lib=/usr/lib \
+	--with-mysql-includes=/usr/include/mariadb \
 	$(if $(CONFIG_PACKAGE_pdns-tools),--enable-tools,) \
 	--without-libsodium \
 	--enable-experimental-pkcs11 \

@@ -21,7 +21,7 @@ define Package/perl-html-tagset
   CATEGORY:=Languages
   TITLE:=Data tables useful in parsing HTML
   URL:=https://metacpan.org/pod/HTML::Tagset
-  DEPENDS:=perl +perlbase-essential
+  DEPENDS:=perl
 endef
 
 define Package/perl-html-tagset/description

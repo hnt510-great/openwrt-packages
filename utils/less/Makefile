@@ -10,7 +10,6 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=less
 PKG_VERSION:=710
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
-PKG_BUILD_DEPENDS:=ncurses pcre2
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:= @GNU/less \

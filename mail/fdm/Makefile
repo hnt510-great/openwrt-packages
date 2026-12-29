@@ -22,6 +22,8 @@ PKG_FIXUP:=autoreconf
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=tdb-dev zlib-dev libopenssl-dev FDM_WITH_PCRE:libpcre2-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/fdm
@@ -42,7 +44,7 @@ define Package/fdm/description
 endef
 
 ifdef CONFIG_FDM_WITH_PCRE
-	CONFIGURE_ARGS += --enable-pcre2
+	NATIVE_CONFIGURE_ARGS += --enable-pcre2
 endif
 
 define Package/fdm/config

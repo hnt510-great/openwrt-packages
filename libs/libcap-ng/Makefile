@@ -55,7 +55,6 @@ define Package/libcap-ng-bin/description
 endef
 
 NATIVE_CONFIGURE_ARGS += --without-python --without-python3
-NATIVE_EXTRA_ENV:=ac_cv_prog_swig_found=no
 
 define Package/libcap-ng-dev
   $(call Package/libcap-ng/Default)

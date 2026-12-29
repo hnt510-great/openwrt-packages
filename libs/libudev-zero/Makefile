@@ -27,24 +27,38 @@ define Package/libudev-zero
   TITLE:=Drop-in replacement for libudev
   URL:=https://github.com/illiliti/libudev-zero
   PROVIDES:=libudev
-  CONFLICTS:=libudev eudev udev
+  CONFLICTS:=libudev-systemd eudev udev
 endef
 
-MAKE_FLAGS += \
+NATIVE_MAKE_FLAGS += \
 	PREFIX=/usr
 
-define Build/InstallDev
+NATIVE_MAKE_INSTALL_FLAGS += $(NATIVE_MAKE_FLAGS)
+
+define Package/libudev-zero/install
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libudev.so.* $(1)/usr/lib/
+endef
+
+$(eval $(call BuildPackage,libudev-zero))
+
+define Package/libudev-zero-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libudev-zero
+  DEPENDS:=+libudev-zero
+  CONFLICTS:=systemd-dev
+endef
+
+define Package/libudev-zero-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/libudev.h $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libudev.{a,so*} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libudev.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libudev.a $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libudev.pc $(1)/usr/lib/pkgconfig/
 endef
 
-define Package/libudev-zero/install
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libudev.so* $(1)/usr/lib/
-endef
-
-$(eval $(call BuildPackage,libudev-zero))
+$(eval $(call BuildPackage,libudev-zero-dev))

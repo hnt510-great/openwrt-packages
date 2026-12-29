@@ -16,6 +16,10 @@ PKG_LICENSE_FILES:=COPYING
 
 PKG_MAINTAINER:=Damien Mascord <tusker@tusker.org>
 
+NATIVE_DEV_DEPENDS:=libmnl-dev
+
+PKG_CONFIG_DEPENDS += CONFIG_NATIVE_AMD64_KERNEL
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/mdio-tools
@@ -31,6 +35,9 @@ define Package/mdio-tools/description
 endef
 
 define Package/mdio-tools/install
+	$(if $(CONFIG_NATIVE_AMD64_KERNEL),\
+		$(INSTALL_DIR) $(1)/usr/lib/modules-load.d; \
+		printf '%s\n' mdio-netlink > $(1)/usr/lib/modules-load.d/mdio-tools.conf)
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/mdio/mdio $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/mvls/mvls $(1)/usr/bin/

@@ -62,7 +62,7 @@ endef
 
 define Package/libinih-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/{ini,INIReader}.h $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/ini.h $(1)/usr/include
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/inih.pc $(1)/usr/lib/pkgconfig/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libinih.so $(1)/usr/lib/
@@ -75,9 +75,28 @@ endef
 
 define Package/libinireader/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libINIReader.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libINIReader.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libinih))
 $(eval $(call BuildPackage,libinih-dev))
 $(eval $(call BuildPackage,libinireader))
+
+define Package/libinireader-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libinireader
+  DEPENDS:=+libinireader +libinih-dev
+endef
+
+define Package/libinireader-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/INIReader.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libINIReader.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/INIReader.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libinireader-dev))

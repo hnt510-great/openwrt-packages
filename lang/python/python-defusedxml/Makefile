@@ -17,6 +17,8 @@ PYPI_NAME:=defusedxml
 PKG_HASH:=1bb3032db185915b62d7c6209c5a8792be6a32ab2fedacc84e01b52c51aa3e69
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -27,8 +29,7 @@ define Package/python3-defusedxml
   TITLE:=XML bomb protection for Python
   URL:=https://github.com/tiran/defusedxml
   DEPENDS:= \
-	+python3-light \
-	+python3-xml
+	+python3
 endef
 
 define Package/python3-defusedxml/description
@@ -38,4 +39,3 @@ endef
 
 $(eval $(call Py3Package,python3-defusedxml))
 $(eval $(call BuildPackage,python3-defusedxml))
-$(eval $(call BuildPackage,python3-defusedxml-src))

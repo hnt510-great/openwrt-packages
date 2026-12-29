@@ -14,6 +14,8 @@ PKG_HASH:=7d5d0167b2b1ba821647616af46a749d1c653740dd0d2415100fe26e27afdf41
 PKG_LICENSE:=MIT
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -23,7 +25,7 @@ define Package/python3-appdirs
   SUBMENU:=Python
   URL:=https://github.com/ActiveState/appdirs
   TITLE:=Determining platform-specific dirs
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python-appdirs/description
@@ -33,4 +35,3 @@ endef
 
 $(eval $(call Py3Package,python3-appdirs))
 $(eval $(call BuildPackage,python3-appdirs))
-$(eval $(call BuildPackage,python3-appdirs-src))

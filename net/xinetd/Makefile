@@ -24,10 +24,12 @@ PKG_CPE_ID:=cpe:/a:xinetd:xinetd
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libcrypt-compat-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 # The upstream callbacks use pre-C23 function declarations.
-TARGET_CFLAGS += -std=gnu17
+NATIVE_EXTRA_CFLAGS += -std=gnu17
 
 define Package/xinetd
   SECTION:=net
@@ -50,7 +52,7 @@ define Package/xinetd/conffiles
 /etc/xinetd.d
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-libwrap \
 	--with-loadavg \
 	--without-rpc \

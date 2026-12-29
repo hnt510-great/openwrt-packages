@@ -19,9 +19,9 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_CPE_ID:=cpe:/a:graphicsmagick:graphicsmagick
 
 PKG_BUILD_PARALLEL:=1
-DISABLE_NLS:=
-PKG_BUILD_DEPENDS:=zlib freetype libpng libjpeg-turbo tiff
 PKG_BUILD_FLAGS:=lto
+
+NATIVE_DEV_DEPENDS:=libltdl-dev zlib-dev libfreetype-dev libpng-dev libjpeg-turbo-dev libtiff-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -46,7 +46,7 @@ converting, and editing raster image and vector image files. It is a fork
 of ImageMagick.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
 	--disable-static \
 	--enable-dependency-tracking \
@@ -76,7 +76,15 @@ CONFIGURE_ARGS += \
 	--without-zstd \
 	--without-x
 
-define Build/InstallDev
+define Package/graphicsmagick-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=graphicsmagick development files
+  DEPENDS:=+graphicsmagick
+endef
+
+define Package/graphicsmagick-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) \
 		$(PKG_INSTALL_DIR)/usr/include/* \
@@ -84,7 +92,7 @@ define Build/InstallDev
 
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/*.so* \
+		$(PKG_INSTALL_DIR)/usr/lib/*.so \
 		$(1)/usr/lib/
 
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
@@ -96,9 +104,10 @@ endef
 GMlibdir:=usr/lib/GraphicsMagick-$(PKG_VERSION)
 define Package/graphicsmagick/install
 	$(INSTALL_DIR) $(1)/usr/bin $(1)/$(GMlibdir)
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so.* $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/bin/* $(1)/usr/bin/
 	$(CP) $(PKG_INSTALL_DIR)/$(GMlibdir)/* $(1)/$(GMlibdir)/
 endef
 
 $(eval $(call BuildPackage,graphicsmagick))
+$(eval $(call BuildPackage,graphicsmagick-dev))

@@ -22,6 +22,9 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libimobiledevice-dev libimobiledevice-glue-dev libplist-dev libzip-openssl-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/ideviceinstaller
@@ -43,7 +46,7 @@ define Package/ideviceinstaller/description
   - Compatibility: Supports latest device firmware releases
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	PACKAGE_VERSION=$(PKG_VERSION)
 
 define Package/ideviceinstaller/install

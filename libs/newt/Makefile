@@ -26,7 +26,9 @@ PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 PYTHON3_PKG_BUILD:=0
 
-NATIVE_DEV_DEPENDS += libslang2-dev libpopt-dev
+NATIVE_DEV_DEPENDS += libslang2-dev libpopt-dev python3-dev
+
+NATIVE_TOOL_DEPENDS += python3
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -75,7 +77,7 @@ $(call Package/newt/Default)
   CATEGORY:=Languages
   SUBMENU:=Python
   TITLE+= module for Python
-  DEPENDS:=+libnewt +python3-light
+  DEPENDS:=+libnewt +python3
 endef
 
 define Package/python3-newt/description
@@ -84,31 +86,16 @@ $(call Package/newt/Default/description)
   This is the Newt module for Python 3.
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-largefile \
 	--with-python=python$(PYTHON3_VERSION) \
 	--without-tcl \
 	--without-gpm-support \
 	--with-colorsfile=/etc/newt/palette
 
-CONFIGURE_VARS += $(if $(CONFIG_BUILD_NLS),ac_cv_lib_c_gettext=no)
-
-MAKE_VARS+= PYTHON_CONFIG_PATH="$(STAGING_DIR)/host/bin"
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/newt.h $(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnewt.{a,so*} $(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libnewt.pc $(1)/usr/lib/pkgconfig/
-endef
-
 define Package/libnewt/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnewt.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnewt.so.* $(1)/usr/lib/
 endef
 
 define Package/whiptail/install
@@ -124,4 +111,22 @@ $(eval $(call BuildPackage,whiptail))
 
 $(eval $(call Py3Package,python3-newt))
 $(eval $(call BuildPackage,python3-newt))
-$(eval $(call BuildPackage,python3-newt-src))
+
+define Package/libnewt-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libnewt
+  DEPENDS:=+libnewt +libslang2-dev
+endef
+
+define Package/libnewt-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/newt.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnewt.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libnewt.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libnewt-dev))

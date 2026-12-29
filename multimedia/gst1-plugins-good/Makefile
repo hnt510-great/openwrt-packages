@@ -22,9 +22,15 @@ PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:gstreamer:good_plug-ins
 
-NATIVE_DEV_DEPENDS:=PACKAGE_gst1-mod-vpx:libvpx-dev gst1-plugins-base-dev libdrm-dev PACKAGE_gst1-mod-pulse:libpulse-dev \
-	PACKAGE_gst1-mod-flac:libflac-dev PACKAGE_gst1-mod-mpg123:libmpg123-dev \
-	PACKAGE_gst1-mod-adaptivedemux2:libnettle-dev
+NATIVE_DEV_DEPENDS:=PACKAGE_gst1-mod-vpx:libvpx-dev gst1-plugins-base-dev libdrm-dev \
+	PACKAGE_gst1-mod-pulse:libpulse-dev PACKAGE_gst1-mod-flac:libflac-dev \
+	PACKAGE_gst1-mod-mpg123:libmpg123-dev PACKAGE_gst1-mod-adaptivedemux2:libnettle-dev \
+	PACKAGE_gst1-mod-adaptivedemux2:libxml2-dev \
+	PACKAGE_gst1-mod-adaptivedemux2:libsoup3-dev PACKAGE_gst1-mod-jpeg:libjpeg-turbo-dev \
+	PACKAGE_gst1-mod-lame:lame-lib-dev PACKAGE_gst1-mod-mpg123:libid3tag-dev \
+	PACKAGE_gst1-mod-png:libpng-dev PACKAGE_gst1-mod-shout2:libshout-dev \
+	PACKAGE_gst1-mod-soup:libsoup3-dev PACKAGE_gst1-mod-speex:libspeex-dev \
+	PACKAGE_gst1-mod-taglib:taglib-dev PACKAGE_gst1-mod-video4linux2:libv4l-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -96,7 +102,7 @@ define Package/gstreamer1-plugins-good/config
 
 endef
 
-TARGET_CFLAGS += -Wno-error=incompatible-pointer-types
+NATIVE_EXTRA_CFLAGS += -Wno-error=incompatible-pointer-types
 
 GST_COND_SELECT = -D$(1)=$(if $(CONFIG_PACKAGE_gst1-mod-$(1)),en,dis)abled
 

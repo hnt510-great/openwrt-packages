@@ -19,10 +19,14 @@ PKG_MAINTAINER:=Marcus Schref <mschref@tdt.de>
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=sx1302_hal mbedtls
+
+NATIVE_DEV_DEPENDS:=sx1302_hal-dev libmbedtls-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
+
+define Build/Install
+endef
 
 define Package/basicstation
   SECTION:=net
@@ -50,7 +54,7 @@ endef
 
 define Package/basicstation/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/station $(1)/usr/bin
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/station $(1)/usr/bin
 	$(INSTALL_DIR) $(1)/etc/config
 	$(INSTALL_CONF) ./files/etc/config/basicstation $(1)/etc/config/basicstation
 	$(INSTALL_DIR) $(1)/etc/init.d

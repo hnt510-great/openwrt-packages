@@ -32,7 +32,9 @@ MARIADB_CLIENT_PLUGINS := \
 	auth_gssapi_client \
 	remote_io
 
-PKG_BUILD_DEPENDS:=curl USE_MUSL:libucontext
+NATIVE_DEV_DEPENDS += zlib-dev libopenssl-dev \
+	PACKAGE_libmariadb-plugin-auth-gssapi-client:krb5-dev \
+	PACKAGE_libmariadb-plugin-remote-io:libcurl-dev
 
 PKG_CONFIG_DEPENDS := \
 	$(patsubst %,CONFIG_PACKAGE_$(PKG_NAME)-plugin-%,$(subst _,-,$(MARIADB_CLIENT_PLUGINS)))
@@ -43,9 +45,6 @@ plugin-remote_io                := CLIENT_PLUGIN_REMOTE_IO
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/cmake.mk
-
-# Pass CPPFLAGS in the CFLAGS as otherwise the build system will ignore them.
-TARGET_CFLAGS+=$(TARGET_CPPFLAGS)
 
 define Package/$(PKG_NAME)/install/plugin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)$(MARIADB_PLUGIN_DIR)/$(2).so $(1)$(MARIADB_PLUGIN_DIR)
@@ -89,52 +88,16 @@ CMAKE_OPTIONS += \
 	-DDEFAULT_COLLATION=utf8_general_ci \
 	-DINSTALL_INCLUDEDIR=include/mysql \
 	-DINSTALL_LIBDIR=lib \
+	-DINSTALL_BINDIR=bin \
+	-DINSTALL_PCDIR=lib/pkgconfig \
 	-DINSTALL_PLUGINDIR=lib/mariadb/plugin \
 	-DMARIADB_UNIX_ADDR=$(MARIADB_SOCKET) \
 	-DWITH_EXTERNAL_ZLIB=YES \
 	-DWITH_MYSQLCOMPAT=ON \
 	-DWITH_SSL=OPENSSL
 
-# Help MariaDB find the correct libiconv.
-# nls.mk sets it up so that with CONFIG_BUILD_NLS libiconv-full would be used,
-# otherwise libiconv-stub (independent of the selected libc). MariaDB needs a
-# leg up to find/pick the right lib.
-CMAKE_OPTIONS += \
-	-DICONV_INCLUDE_DIR=$(ICONV_PREFIX)/include \
-	-DICONV_LIBRARIES=$(ICONV_PREFIX)/lib/libiconv.$(if $(CONFIG_BUILD_NLS),so,a)
-
 CMAKE_OPTIONS += \
 	$(foreach p,$(MARIADB_CLIENT_PLUGINS),-D$(plugin-$(p))=$(if $(CONFIG_PACKAGE_$(PKG_NAME)-plugin-$(subst _,-,$(p))),DYNAMIC,OFF))
-
-# LIBICONV_PLUG is used in GNU's libiconv for redefinition of exports [e.g.
-# from libiconv_open() to iconv_open()]. But in OpenWrt this variable is not set
-# when building libiconv-full. So when MariaDB sets LIBICONV_PLUG it expects
-# iconv_open() to be available for example, which is not the case - only
-# libiconv_open() is. To address this prevent the variable from being set.
-# libiconv-stub does not use this variable, so there is no harm in always doing
-# this.
-
-define Build/Prepare
-	$(call Build/Prepare/Default)
-	$(SED) '/ADD_DEFINITIONS(-DLIBICONV_PLUG)/d' $(PKG_BUILD_DIR)/CMakeLists.txt
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/include $(1)/usr/lib/mysql $(1)/usr/lib/pkgconfig $(2)/bin
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/mysql $(1)/usr/include
-	cd $(1)/usr/include/mysql; $(LN) mariadb_version.h mysql_version.h
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib{mariadb,mysqlclient}*.so* $(1)/usr/lib
-	cd $(1)/usr/lib/mysql; $(LN) ../lib{mariadb,mysqlclient}*.so* .
-	$(INSTALL_BIN) files/mysql_config $(1)/usr/bin
-	$(LN) $(STAGING_DIR)/usr/bin/mysql_config $(2)/bin
-	$(SED) 's/PORT/$(MARIADB_PORT)/' $(1)/usr/bin/mysql_config
-	$(SED) 's|PLUGIN_DIR|$(MARIADB_PLUGIN_DIR)|' $(1)/usr/bin/mysql_config
-	$(SED) 's|SOCKET|$(MARIADB_SOCKET)|' $(1)/usr/bin/mysql_config
-	cd "$(PKG_BUILD_DIR)/mariadb_config"; \
-		CLIENT_VERSION=`sed -n 's|^#define[[:blank:]]*VERSION[[:blank:]]*"\([0-9.]*\)"|\1|p' mariadb_config.c`; \
-		$(SED) "s/VERSION/$$$${CLIENT_VERSION}/" $(1)/usr/bin/mysql_config
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libmariadb.pc $(1)/usr/lib/pkgconfig
-endef
 
 define Package/$(PKG_NAME)/install
 	$(INSTALL_DIR) $(1)$(MARIADB_CONF_DIR)/conf.d
@@ -172,3 +135,25 @@ $(eval $(call BuildPackage,$(PKG_NAME)))
 
 $(eval $(call BuildPlugin,auth_gssapi_client,+krb5-libs))
 $(eval $(call BuildPlugin,remote_io,+libcurl))
+
+define Package/libmariadb-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libmariadb
+  DEPENDS:=+libmariadb +libopenssl-dev +zlib-dev
+endef
+
+define Package/libmariadb-dev/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(CP) $(PKG_INSTALL_DIR)/usr/bin/mariadb_config $(1)/usr/bin/
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/mysql $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmariadb.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmysqlclient{,_r}.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libmariadb.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libmariadb-dev))

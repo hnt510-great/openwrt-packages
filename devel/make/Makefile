@@ -43,15 +43,11 @@ NATIVE_CONFIGURE_ARGS:= \
 	--host=x86_64-openwrt-linux-gnu \
 	--prefix=/usr \
 	--disable-nls \
-	--without-guile \
-	ac_cv_lib_elf_elf_begin=no
+	--without-guile
 
 define Package/make/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/make $(1)/usr/bin/
 endef
 
-CONFIGURE_VARS += ac_cv_lib_elf_elf_begin=no
-
-# provide gnumake.h at build time for other packages
 $(eval $(call BuildPackage,make))

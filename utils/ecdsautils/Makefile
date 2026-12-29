@@ -22,6 +22,8 @@ PKG_CPE_ID:=cpe:/a:ecdsautils_project:ecdsautils
 
 CMAKE_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libuecc-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 

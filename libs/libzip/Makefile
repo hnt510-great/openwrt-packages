@@ -22,7 +22,8 @@ PKG_CPE_ID:=cpe:/a:libzip:libzip
 CMAKE_INSTALL:=1
 
 NATIVE_DEV_DEPENDS += zlib-dev
-NATIVE_DEV_DEPENDS/gnutls += libgnutls-dev
+NATIVE_DEV_DEPENDS/gnutls += libgnutls-dev libnettle-dev
+NATIVE_DEV_DEPENDS/mbedtls += libmbedtls-dev
 NATIVE_DEV_DEPENDS/openssl += libopenssl-dev
 
 include $(INCLUDE_DIR)/package.mk
@@ -140,3 +141,61 @@ $(eval $(call BuildPackage,libzip-nossl))
 $(eval $(call BuildPackage,zipcmp))
 $(eval $(call BuildPackage,zipmerge))
 $(eval $(call BuildPackage,ziptool))
+
+define Package/libzip-gnutls-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libzip (gnutls)
+  VARIANT:=gnutls
+  DEPENDS:=+libzip-gnutls +zlib-dev +libgnutls-dev +libnettle-dev
+  CONFLICTS:=libzip-mbedtls-dev libzip-openssl-dev libzip-nossl-dev
+endef
+
+define Package/libzip-mbedtls-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libzip (mbedtls)
+  VARIANT:=mbedtls
+  DEPENDS:=+libzip-mbedtls +zlib-dev +libmbedtls-dev
+  CONFLICTS:=libzip-gnutls-dev libzip-openssl-dev libzip-nossl-dev
+endef
+
+define Package/libzip-openssl-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libzip (openssl)
+  VARIANT:=openssl
+  DEPENDS:=+libzip-openssl +zlib-dev +libopenssl-dev
+  CONFLICTS:=libzip-gnutls-dev libzip-mbedtls-dev libzip-nossl-dev
+endef
+
+define Package/libzip-nossl-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libzip (nossl)
+  VARIANT:=nossl
+  DEPENDS:=+libzip-nossl +zlib-dev
+  CONFLICTS:=libzip-gnutls-dev libzip-mbedtls-dev libzip-openssl-dev
+endef
+
+define Package/libzip/install-dev
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/zip.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/zipconf.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libzip.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libzip.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/libzip $(1)/usr/lib/cmake/
+endef
+
+Package/libzip-gnutls-dev/install = $(Package/libzip/install-dev)
+Package/libzip-mbedtls-dev/install = $(Package/libzip/install-dev)
+Package/libzip-openssl-dev/install = $(Package/libzip/install-dev)
+Package/libzip-nossl-dev/install = $(Package/libzip/install-dev)
+
+$(eval $(call BuildPackage,libzip-gnutls-dev))
+$(eval $(call BuildPackage,libzip-mbedtls-dev))
+$(eval $(call BuildPackage,libzip-openssl-dev))
+$(eval $(call BuildPackage,libzip-nossl-dev))

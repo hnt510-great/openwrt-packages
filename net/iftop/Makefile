@@ -13,6 +13,8 @@ PKG_LICENSE:=GPL-2.0
 
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS:=libpcap-dev libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/iftop

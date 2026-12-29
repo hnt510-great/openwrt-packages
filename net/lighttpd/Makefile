@@ -51,13 +51,18 @@ PKG_CONFIG_DEPENDS:= \
   CONFIG_LIGHTTPD_CRYPTOLIB_OPENSSL \
   CONFIG_LIGHTTPD_CRYPTOLIB_WOLFSSL
 
-PKG_BUILD_DEPENDS:= \
-  LIGHTTPD_PCRE2:pcre2 \
-  LIGHTTPD_CRYPTOLIB_NETTLE:nettle \
-  LIGHTTPD_CRYPTOLIB_GNUTLS:gnutls \
-  LIGHTTPD_CRYPTOLIB_MBEDTLS:mbedtls \
-  LIGHTTPD_CRYPTOLIB_OPENSSL:openssl \
-  LIGHTTPD_CRYPTOLIB_WOLFSSL:wolfssl
+NATIVE_DEV_DEPENDS:=LIGHTTPD_PCRE2:libpcre2-dev LIGHTTPD_CRYPTOLIB_NETTLE:libnettle-dev \
+	LIGHTTPD_CRYPTOLIB_GNUTLS:libgnutls-dev LIGHTTPD_CRYPTOLIB_MBEDTLS:libmbedtls-dev \
+	LIGHTTPD_CRYPTOLIB_OPENSSL:libopenssl-dev LIGHTTPD_CRYPTOLIB_WOLFSSL:libwolfssl-dev \
+	PACKAGE_lighttpd-mod-authn_gssapi:krb5-dev PACKAGE_lighttpd-mod-authn_ldap:libopenldap-dev \
+	PACKAGE_lighttpd-mod-authn_pam:libpam-dev PACKAGE_lighttpd-mod-authn_sasl:libsasl2-dev \
+	PACKAGE_lighttpd-mod-deflate:zlib-dev PACKAGE_lighttpd-mod-gnutls:libgnutls-dev \
+	PACKAGE_lighttpd-mod-magnet:liblua-dev PACKAGE_lighttpd-mod-maxminddb:libmaxminddb-dev \
+	PACKAGE_lighttpd-mod-mbedtls:libmbedtls-dev PACKAGE_lighttpd-mod-nss:libnss-dev \
+	PACKAGE_lighttpd-mod-openssl:libopenssl-dev PACKAGE_lighttpd-mod-vhostdb_ldap:libopenldap-dev \
+	PACKAGE_lighttpd-mod-vhostdb_mysql:libmariadb-dev PACKAGE_lighttpd-mod-vhostdb_pgsql:libpq-dev \
+	PACKAGE_lighttpd-mod-webdav:libsqlite3-dev PACKAGE_lighttpd-mod-webdav:libxml2-dev \
+	PACKAGE_lighttpd-mod-wolfssl:libwolfssl-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -71,13 +76,13 @@ cryptolibdep= \
   +LIGHTTPD_CRYPTOLIB_OPENSSL:libopenssl \
   +LIGHTTPD_CRYPTOLIB_WOLFSSL:libwolfssl
 ifdef CONFIG_LIGHTTPD_CRYPTOLIB_MBEDTLS
-  TARGET_CPPFLAGS += -DFORCE_MBEDTLS_CRYPTO
+  NATIVE_EXTRA_CPPFLAGS += -DFORCE_MBEDTLS_CRYPTO
 else ifdef CONFIG_LIGHTTPD_CRYPTOLIB_GNUTLS
-  TARGET_CPPFLAGS += -DFORCE_GNUTLS_CRYPTO
+  NATIVE_EXTRA_CPPFLAGS += -DFORCE_GNUTLS_CRYPTO
 else ifdef CONFIG_LIGHTTPD_CRYPTOLIB_OPENSSL
-  TARGET_CPPFLAGS += -DFORCE_OPENSSL_CRYPTO
+  NATIVE_EXTRA_CPPFLAGS += -DFORCE_OPENSSL_CRYPTO
 else ifdef CONFIG_LIGHTTPD_CRYPTOLIB_WOLFSSL
-  TARGET_CPPFLAGS += -DFORCE_WOLFSSL_CRYPTO
+  NATIVE_EXTRA_CPPFLAGS += -DFORCE_WOLFSSL_CRYPTO
 endif
 
 define Package/lighttpd/Default

@@ -27,11 +27,7 @@ define Package/wipe/description
 endef
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) linux \
-		CC_LINUX="$(TARGET_CC)" \
-		CFLAGS="$(TARGET_CFLAGS)" \
-		LDFLAGS="$(TARGET_LDFLAGS)" \
-		CPPFLAGS="$(TARGET_CPPFLAGS)"
+	$(call Build/Compile/Default,CC_LINUX=gcc linux)
 endef
 
 define Package/wipe/install

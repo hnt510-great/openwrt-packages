@@ -18,9 +18,10 @@ PKG_HASH:=0084daa651a72b1cacd0eaaf162725df69b991f501cffe87e0f67e99224a7267
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=COPYING
 PKG_MAINTAINER:=Andreas Hirschauer <andi@linux.com>
-PKG_BUILD_DEPENDS:=python-hatchling/host python-hatch-vcs/host
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling python3-hatch-vcs
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -36,9 +37,8 @@ define Package/python3-rtslib-fb
   SUBMENU:=Python
   TITLE:=Python API for the Linux LIO target subsystem
   URL:=https://github.com/open-iscsi/rtslib-fb
-  DEPENDS:=+python3-light +python3-pyudev +python3-uuid +python3-ctypes
+  DEPENDS:=+python3 +python3-pyudev
 endef
-
 
 define Package/python3-rtslib-fb/description
  rtslib-fb is a Python object API for configuring the Linux LIO target subsystem.
@@ -54,4 +54,3 @@ endef
 
 $(eval $(call Py3Package,python3-rtslib-fb))
 $(eval $(call BuildPackage,python3-rtslib-fb))
-$(eval $(call BuildPackage,python3-rtslib-fb-src))

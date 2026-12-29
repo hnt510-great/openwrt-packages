@@ -19,6 +19,10 @@ PKG_LICENSE:=GPL-2.0-or-later
 
 PKG_FIXUP:=autoreconf
 
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
+NATIVE_DEV_DEPENDS:=libcrypt-compat-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/ccrypt
@@ -30,9 +34,9 @@ define Package/ccrypt
   DEPENDS:= +USE_GLIBC:libcrypt-compat
 endef
 
-CONFIGURE_ARGS += --disable-emacs
+NATIVE_CONFIGURE_ARGS += --disable-emacs
 
-EXTRA_CFLAGS += -std=c17
+NATIVE_EXTRA_CFLAGS += -std=c17
 
 define Package/ccrypt/install
 	$(INSTALL_DIR) $(1)/usr/bin

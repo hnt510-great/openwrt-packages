@@ -42,18 +42,13 @@ define Package/libdaemon/description
 	simple to get it done right and code duplication is not a goal.
 endef
 
-define Build/Configure
-	$(call Build/Configure/Default, \
-		--enable-shared \
-		--enable-static \
-		--disable-lynx \
-		--disable-examples \
-		, \
-		ac_cv_func_setpgrp_void=yes \
-	)
-endef
+NATIVE_CONFIGURE_ARGS += \
+	--enable-shared \
+	--enable-static \
+	--disable-lynx \
+	--disable-examples
 
-TARGET_CFLAGS += $(FPIC)
+NATIVE_EXTRA_CFLAGS += $(FPIC)
 
 define Package/libdaemon-dev
   $(call Package/libdaemon)

@@ -21,7 +21,9 @@ PKG_CPE_ID:=cpe:/a:prosody:prosody
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=lua5.4/host
+
+NATIVE_TOOL_DEPENDS += lua5.4
+NATIVE_DEV_DEPENDS += liblua5.4-dev libopenssl-dev libidn-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -46,27 +48,17 @@ define Package/prosody/conffiles
 /etc/prosody/prosody.cfg.lua
 endef
 
-TARGET_CFLAGS += $(FPIC) -I$(STAGING_DIR)/usr/include/lua5.4
-TARGET_LDFLAGS += -shared
-
-MAKE_FLAGS += LD="$(TARGET_CC)" TARGET="../util/"
+NATIVE_MAKE_FLAGS+=LD=/usr/bin/gcc TARGET=../util/
+NATIVE_MAKE_INSTALL_FLAGS+=$(NATIVE_MAKE_FLAGS)
 
 define Build/Configure
-	# this is *NOT* GNU autoconf stuff
-	(cd $(PKG_BUILD_DIR); ./configure \
-		--prefix=/usr \
-		--ostype=linux \
-		--lua-version=5.4 \
-		--with-lua="$(STAGING_DIR_HOSTPKG)" \
-		--with-lua-include="$(STAGING_DIR)/usr/include/lua5.4" \
-		--with-lua-lib="$(STAGING_DIR)/usr/lib" \
-		--runwith=lua5.4 \
-		--idn-library=idn \
-		--cflags="$(TARGET_CFLAGS)" \
-		--ldflags="$(TARGET_LDFLAGS)" \
-		--c-compiler="$(CC)" \
-		--datadir="/etc/prosody/data" \
-	)
+	$(NATIVE_PKG_RUN) --script './configure \
+		--prefix=/usr --ostype=linux --lua-version=5.4 \
+		--with-lua=/usr --with-lua-include=/usr/include/lua5.4 \
+		--with-lua-lib=/usr/lib --runwith=lua5.4 --idn-library=idn \
+		--cflags="$$$$CFLAGS -fPIC -I/usr/include/lua5.4" \
+		--ldflags="$$$$LDFLAGS -shared" --c-compiler=/usr/bin/gcc \
+		--datadir=/etc/prosody/data'
 endef
 
 define Package/prosody/install

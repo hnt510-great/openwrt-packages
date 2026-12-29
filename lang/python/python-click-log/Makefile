@@ -15,6 +15,8 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -24,7 +26,7 @@ define Package/python3-click-log
   SUBMENU:=Python
   URL:=https://github.com/click-contrib/click-log
   TITLE:=Logging integration for Click
-  DEPENDS:=+python3-light +python3-logging +python3-click
+  DEPENDS:=+python3 +python3-click
 endef
 
 define Package/python3-click-log/description
@@ -33,4 +35,3 @@ endef
 
 $(eval $(call Py3Package,python3-click-log))
 $(eval $(call BuildPackage,python3-click-log))
-$(eval $(call BuildPackage,python3-click-log-src))

@@ -14,11 +14,12 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Vasily Evseenko <svpcom@p2ptech.org>
 
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=libevent2
+
+NATIVE_DEV_DEPENDS:=libevent2-dev libpcap-dev libsodium-dev
 
 include $(INCLUDE_DIR)/package.mk
 
-MAKE_FLAGS += VERSION=$(PKG_VERSION)-$(PKG_RELEASE) COMMIT=openwrt all_bin
+NATIVE_MAKE_FLAGS += VERSION=$(PKG_VERSION)-$(PKG_RELEASE) COMMIT=openwrt all_bin
 
 define Package/wfb-ng
   SECTION:=net

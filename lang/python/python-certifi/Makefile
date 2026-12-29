@@ -41,4 +41,3 @@ endef
 
 $(eval $(call Py3Package,python3-certifi))
 $(eval $(call BuildPackage,python3-certifi))
-$(eval $(call BuildPackage,python3-certifi-src))

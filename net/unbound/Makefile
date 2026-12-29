@@ -33,6 +33,12 @@ PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_libunbound_dnscrypt \
 	CONFIG_PACKAGE_libunbound_subnet \
 	CONFIG_PACKAGE_libunbound_dnstap
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev libexpat-dev PACKAGE_libunbound_dnscrypt:libsodium-dev \
+	PACKAGE_libunbound_ipset:libmnl-dev PACKAGE_libunbound_libevent:libevent2-dev \
+	PACKAGE_libunbound_nghttp2:libnghttp2-dev PACKAGE_libunbound_pythonmodule:python3-dev \
+	PACKAGE_libunbound_dnstap:libprotobuf-c-dev
+NATIVE_TOOL_DEPENDS:=PACKAGE_libunbound_pythonmodule:swig PACKAGE_libunbound_dnstap:protoc-c
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/unbound/Default
@@ -69,7 +75,7 @@ define Package/libunbound
     +PACKAGE_libunbound_libevent:libevent2 \
     +PACKAGE_libunbound_libpthread:libpthread \
     +PACKAGE_libunbound_nghttp2:libnghttp2 \
-    +PACKAGE_libunbound_pythonmodule:python3-base \
+    +PACKAGE_libunbound_pythonmodule:python3 \
     +PACKAGE_libunbound_dnstap:libprotobuf-c
 endef
 
@@ -158,34 +164,32 @@ define Package/libunbound/config
 	endif
 endef
 
-CONFIGURE_VARS += UNAME=Linux
-
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-dsa \
 	--disable-gost \
 	--enable-allsymbols \
 	--enable-ecdsa \
 	--enable-tfo-client \
 	--enable-tfo-server \
-	--with-libexpat="$(STAGING_DIR)/usr" \
-	--with-ssl="$(STAGING_DIR)/usr" \
+	--with-libexpat=/usr \
+	--with-ssl=/usr \
 	--with-user=unbound \
 	--with-run-dir=/var/lib/unbound \
 	--with-conf-file=/var/lib/unbound/unbound.conf \
 	--with-pidfile=/var/run/unbound.pid \
     $(if $(CONFIG_PACKAGE_libunbound_dnscrypt), \
-        --enable-dnscrypt --with-libsodium="$(STAGING_DIR)/usr",) \
+        --enable-dnscrypt --with-libsodium=/usr,) \
     $(if $(CONFIG_PACKAGE_libunbound_ipset), \
-        --enable-ipset --with-libmnl="$(STAGING_DIR)/usr",) \
+        --enable-ipset --with-libmnl=/usr,) \
     $(if $(CONFIG_PACKAGE_libunbound_libevent), \
-        --enable-event-api --with-libevent="$(STAGING_DIR)/usr",--without-libevent) \
+        --enable-event-api --with-libevent=/usr,--without-libevent) \
     $(if $(CONFIG_PACKAGE_libunbound_nghttp2), \
-        --with-libnghttp2="$(STAGING_DIR)/usr",) \
+        --with-libnghttp2=/usr,) \
     $(if $(CONFIG_PACKAGE_libunbound_libpthread), \
         --with-pthreads,--without-pthreads --without-solaris-threads) \
-    $(if $(CONFIG_PACKAGE_libunbound_python),--with-pythonmodule,) \
+    $(if $(CONFIG_PACKAGE_libunbound_pythonmodule),--with-pythonmodule,) \
     $(if $(CONFIG_PACKAGE_libunbound_subnet),--enable-subnet,) \
-    $(if $(CONFIG_PACKAGE_libunbound_dnstap),--enable-dnstap,) \
+    $(if $(CONFIG_PACKAGE_libunbound_dnstap),--enable-dnstap,)
 
 define Package/unbound-daemon/conffiles
 /etc/config/unbound
@@ -194,14 +198,19 @@ define Package/unbound-daemon/conffiles
 /etc/unbound/unbound_srv.conf
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/libunbound.{so*,a,la} $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/include
+define Package/libunbound-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Unbound resolver development files
+  DEPENDS:=+libunbound +libopenssl-dev +PACKAGE_libunbound_libevent:libevent2-dev
+endef
+
+define Package/libunbound-dev/install
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libunbound.{so,a} $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libunbound.pc $(1)/usr/lib/pkgconfig/
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/unbound.h $(1)/usr/include/
-ifneq ($(CONFIG_PACKAGE_libunbound_libevent),)
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/unbound-event.h $(1)/usr/include/
-endif
+	$(if $(CONFIG_PACKAGE_libunbound_libevent),$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/unbound-event.h $(1)/usr/include/)
 endef
 
 define Package/unbound-daemon/install
@@ -264,6 +273,7 @@ endef
 
 $(eval $(call BuildPackage,unbound-daemon))
 $(eval $(call BuildPackage,libunbound))
+$(eval $(call BuildPackage,libunbound-dev))
 $(eval $(call BuildPackage,unbound-anchor))
 $(eval $(call BuildPackage,unbound-checkconf))
 $(eval $(call BuildPackage,unbound-control))

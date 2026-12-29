@@ -14,23 +14,24 @@ PKG_HASH:=3c37d6a8acf66cac4a95558bf3e29686ef3be505a1638e2ef788a7ece41d1b01
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)-$(BUILD_VARIANT)
 PKG_BUILD_SUBDIR:=tacacs-F$(PKG_VERSION)
 
+NATIVE_DEV_DEPENDS:=libcrypt-compat-dev
+NATIVE_DEV_DEPENDS/with-pam:=libpam-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 PKG_UNPACK:=$(HOST_TAR) -C $(PKG_BUILD_DIR) --strip-components=1 -xzf $(DL_DIR)/$(PKG_SOURCE)
 
-MAKE_PATH:=$(PKG_BUILD_SUBDIR)
-CONFIGURE_PATH:=$(PKG_BUILD_SUBDIR)
+NATIVE_MAKE_FLAGS:=-C $(PKG_BUILD_SUBDIR)
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-shared \
 	--without-libwrap
 
-TARGET_CFLAGS += -std=gnu17
+NATIVE_EXTRA_CFLAGS += -std=gnu17
 
-ifeq ($(BUILD_VARIANT),without-pam)
-CONFIGURE_VARS += \
-	ac_cv_lib_pam_pam_start=no
-endif
+define Build/Configure
+	$(NATIVE_PKG_RUN) --script 'cd $(PKG_BUILD_SUBDIR); exec ./configure $(NATIVE_CONFIGURE_ARGS)'
+endef
 
 define Package/tac_plus/Default
 	SECTION:=net

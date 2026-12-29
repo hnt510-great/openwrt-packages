@@ -16,6 +16,8 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE.txt
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -25,7 +27,7 @@ define Package/python3-intelhex
   SUBMENU:=Python
   TITLE:=Intel HEX files manipulations
   URL:=https://github.com/python-intelhex/intelhex
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-intelhex/description
@@ -35,4 +37,3 @@ endef
 
 $(eval $(call Py3Package,python3-intelhex))
 $(eval $(call BuildPackage,python3-intelhex))
-$(eval $(call BuildPackage,python3-intelhex-src))

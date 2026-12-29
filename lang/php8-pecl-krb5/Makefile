@@ -21,17 +21,18 @@ PKG_MAINTAINER:=W. Michael Petullo <mike@flyn.org>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=php8
 PKG_BUILD_DIR:=$(BUILD_DIR)/pecl-php8/$(PECL_NAME)-$(PKG_VERSION)
 PKG_BUILD_PARALLEL:=1
+
+NATIVE_DEV_DEPENDS:=krb5-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include ../php8/pecl.mk
 
-CONFIGURE_ARGS+= \
-	--with-krb5=shared,"$(STAGING_DIR)/usr" \
-	--with-krb5config=$(STAGING_DIR)/usr/bin/krb5-config
+NATIVE_CONFIGURE_ARGS+= \
+	--with-krb5=shared,"/usr" \
+	--with-krb5config=/usr/bin/krb5-config
 
 $(eval $(call PHP8PECLPackage,krb5,$(PECL_LONGNAME),+krb5-libs,30))
 $(eval $(call BuildPackage,$(PKG_NAME)))

@@ -1,23 +1,9 @@
-export PLATFORM=posix
+NATIVE_TOOL_DEPENDS += scons
 
-SCONS_VARS = \
-	CC="$(TARGET_CC_NOCACHE)" \
-	CXX="$(TARGET_CXX_NOCACHE)" \
-	CFLAGS="$(TARGET_CFLAGS) $(EXTRA_CFLAGS)" \
-	CXXFLAGS="$(TARGET_CXXFLAGS) $(EXTRA_CXXFLAGS)" \
-	CPPFLAGS="$(TARGET_CPPFLAGS) $(EXTRA_CPPFLAGS)" \
-	LDFLAGS="$(TARGET_LDFLAGS) $(EXTRA_LDFLAGS)" \
-	DESTDIR="$(PKG_INSTALL_DIR)"
-
-define Build/Configure/Default
-	(cd $(PKG_BUILD_DIR); \
-		$(SCONS_VARS) \
-		scons \
-			prefix=/usr \
-			$(SCONS_OPTIONS) \
-		install \
-	)
+define Build/Configure
 endef
 
 define Build/Compile
+	$(NATIVE_PKG_RUN) --env DESTDIR=/work/destdir -- /usr/bin/scons \
+		-j$(NATIVE_PKG_JOBS) prefix=/usr $(SCONS_OPTIONS) install
 endef

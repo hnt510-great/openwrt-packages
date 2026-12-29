@@ -42,4 +42,3 @@ endef
 
 $(eval $(call Py3Package,python3-calver))
 $(eval $(call BuildPackage,python3-calver))
-$(eval $(call BuildPackage,python3-calver-src))

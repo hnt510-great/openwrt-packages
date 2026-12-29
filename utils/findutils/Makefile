@@ -62,11 +62,6 @@ define Package/findutils-locate
 	TITLE+= - locate and updatedb utility
 endef
 
-CONFIGURE_ARGS += \
-	--localstatedir=/srv/var \
-	--without-selinux
-CONFIGURE_VARS += ac_cv_path_SORT=sort
-
 NATIVE_CONFIGURE_ARGS += \
 	--localstatedir=/var/lib/locate \
 	--without-selinux \

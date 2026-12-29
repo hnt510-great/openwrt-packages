@@ -24,7 +24,7 @@ define Package/natmap
   URL:=https://github.com/heiher/natmap
 endef
 
-MAKE_FLAGS += REV_ID="$(PKG_VERSION)"
+NATIVE_MAKE_FLAGS += REV_ID="$(PKG_VERSION)"
 
 define Package/natmap/conffiles
 /etc/config/natmap

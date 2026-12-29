@@ -42,13 +42,7 @@ define Build/Configure
 endef
  
 define Build/Compile
-	mkdir -p $(PKG_INSTALL_DIR)
-	$(TARGET_CC) \
-	  $(TARGET_CFLAGS) $(TARGET_CPPFLAGS) \
-	  -include string.h -include unistd.h \
-	  -DPOSIX -DERRNO_H \
-	  -o $(PKG_INSTALL_DIR)/gkermit \
-	  $(PKG_BUILD_DIR)/{gproto,gkermit,gunixio,gcmdline}.c
+	$(NATIVE_PKG_RUN) --script 'gcc $$$${CPPFLAGS-} $$$${CFLAGS-} $$$${LDFLAGS-} -o /work/destdir/gkermit -include string.h -include unistd.h -DPOSIX -DERRNO_H {gproto,gkermit,gunixio,gcmdline}.c'
 endef
 
 define Package/gkermit/install

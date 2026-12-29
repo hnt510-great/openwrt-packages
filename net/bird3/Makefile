@@ -15,8 +15,9 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=README
 PKG_CPE_ID:=cpe:/a:nic:bird
 
-PKG_BUILD_DEPENDS:=ncurses readline
 PKG_BUILD_DIR:=$(BUILD_DIR)/bird-$(PKG_VERSION)
+
+NATIVE_DEV_DEPENDS:=libncurses-dev libreadline-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -93,8 +94,8 @@ define Package/bird3cl/description
   a routing table filtered by a filter, or asking BIRD to reconfigure.
 endef
 
-CONFIGURE_ARGS += --disable-libssh
-TARGET_LDFLAGS += -Wl,--as-needed
+NATIVE_CONFIGURE_ARGS += --disable-libssh
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
 define Package/bird3/conffiles
 /etc/bird.conf

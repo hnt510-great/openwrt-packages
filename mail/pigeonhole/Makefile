@@ -26,6 +26,8 @@ PKG_BUILD_DIR:=$(BUILD_DIR)/dovecot-$(DOVECOT_VERSION)-pigeonhole-$(PKG_VERSION)
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=dovecot-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -43,19 +45,18 @@ define Package/dovecot-pigeonhole/description
   (RFC 5228) language.
 endef
 
-CONFIGURE_ARGS += \
-  --with-dovecot=$(STAGING_DIR)/usr/lib/dovecot/
+NATIVE_CONFIGURE_ARGS += \
+  --with-dovecot=/usr/lib/dovecot/
 
-CONFIGURE_VARS += \
-  LDFLAGS="$(TARGET_LDFLAGS) -L$(STAGING_DIR)/usr/lib/dovecot/ -Wl,-rpath,/usr/lib/dovecot" \
-  CPPFLAGS="$(TARGET_CPPFLAGS) -I$(STAGING_DIR)/usr/include/dovecot/"
+NATIVE_EXTRA_LDFLAGS+=-L/usr/lib/dovecot -Wl,-rpath,/usr/lib/dovecot
+NATIVE_EXTRA_CPPFLAGS+=-I/usr/include/dovecot
 
 define Package/dovecot-pigeonhole/install
 	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/lib/dovecot/ $(1)/usr/libexec/dovecot/
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/* $(1)/usr/bin/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/dovecot/* $(1)/usr/lib/dovecot/
 	$(CP) $(PKG_INSTALL_DIR)/usr/libexec/dovecot/* $(1)/usr/libexec/dovecot/
-	find $(1)/usr/lib/dovecot/ -name "*.a" -o -name "*.la" | $(XARGS) rm
+	find $(1)/usr/lib/dovecot/ -name "*.a" -o -name "*.la" | $(XARGS) rm -f
 endef
 
 $(eval $(call BuildPackage,dovecot-pigeonhole))

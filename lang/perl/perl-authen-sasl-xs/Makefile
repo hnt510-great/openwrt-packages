@@ -24,13 +24,16 @@ PKG_BUILD_DIR:=$(BUILD_DIR)/perl/$(PKG_SOURCE_NAME)-$(PKG_VERSION)
 include $(INCLUDE_DIR)/package.mk
 include ../perlmod.mk
 
+NATIVE_DEV_DEPENDS+=perl-dev libsasl2-dev
+NATIVE_TOOL_DEPENDS+=perl-authen-sasl
+
 define Package/perl-authen-sasl-xs
   SUBMENU:=Perl
   SECTION:=lang
   CATEGORY:=Languages
   TITLE:=Authen::XS hooks into libsasl.
   URL:=https://metacpan.org/dist/Authen-SASL-XS/
-  DEPENDS:=perl +perlbase-dynaloader +perl-authen-sasl +libsasl2
+  DEPENDS:=perl +perl-authen-sasl +libsasl2
 endef
 
 define Package/perl-authen-sasl-xs/description
@@ -50,6 +53,5 @@ endef
 define Package/perl-authen-sasl-xs/install
 	$(call perlmod/Install,$(1),Authen auto/Authen)
 endef
-
 
 $(eval $(call BuildPackage,perl-authen-sasl-xs))

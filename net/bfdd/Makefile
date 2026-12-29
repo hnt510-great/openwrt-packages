@@ -21,6 +21,8 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_SOURCE_VERSION)
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libevent2-dev libjson-c-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/bfdd

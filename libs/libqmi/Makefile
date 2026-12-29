@@ -26,11 +26,13 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_LIBQMI_COLLECTION_BASIC \
 	CONFIG_LIBQMI_COLLECTION_MINIMAL
 
+NATIVE_DEV_DEPENDS += glib2-dev LIBQMI_WITH_MBIM_QMUX:libmbim-dev LIBQMI_WITH_QRTR_GLIB:libqrtr-glib-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
 
-TARGET_CFLAGS += -fno-merge-all-constants -fmerge-constants
+NATIVE_EXTRA_CFLAGS += -fno-merge-all-constants -fmerge-constants
 
 define Package/libqmi/config
   source "$(SOURCE)/Config.in"
@@ -79,23 +81,6 @@ MESON_ARGS += \
 	-Dcollection=$(if $(CONFIG_LIBQMI_COLLECTION_MINIMAL),minimal\
 		    ,$(if $(CONFIG_LIBQMI_COLLECTION_BASIC),basic,full))
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/include/libqmi-glib \
-		$(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libqmi*.so* \
-		$(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/qmi-glib.pc \
-		$(1)/usr/lib/pkgconfig
-endef
-
 define Package/libqmi/install
 	$(INSTALL_DIR) \
 		$(1)/usr/lib \
@@ -117,3 +102,22 @@ endef
 
 $(eval $(call BuildPackage,libqmi))
 $(eval $(call BuildPackage,qmi-utils))
+
+define Package/libqmi-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libqmi
+  DEPENDS:=+libqmi +glib2-dev +LIBQMI_WITH_MBIM_QMUX:libmbim-dev +LIBQMI_WITH_QRTR_GLIB:libqrtr-glib-dev
+endef
+
+define Package/libqmi-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libqmi-glib $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libqmi-glib.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/qmi-glib.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libqmi-dev))

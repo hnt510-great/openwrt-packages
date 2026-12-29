@@ -23,25 +23,29 @@ PKG_CPE_ID:=cpe:/a:ntop:ndpi
 
 PKG_FIXUP:=autoreconf
 PKG_REMOVE_FILES:=autogen.sh
-PKG_BUILD_DEPENDS:=libpcap
+PKG_INSTALL:=1
+PKG_CONFIG_DEPENDS:=CONFIG_LIBNDPI_NDPIREADER CONFIG_LIBNDPI_GCRYPT CONFIG_LIBNDPI_PCRE CONFIG_LIBNDPI_MAXMINDDB
 PKG_BUILD_PARALLEL:=1
+
+NATIVE_DEV_DEPENDS += LIBNDPI_NDPIREADER:libpcap-dev LIBNDPI_GCRYPT:libgcrypt-dev \
+	LIBNDPI_GCRYPT:libgpg-error-dev LIBNDPI_PCRE:libpcre2-dev LIBNDPI_MAXMINDDB:libmaxminddb-dev
 
 include $(INCLUDE_DIR)/package.mk
 
-ifeq ($(LIBNDPI_NDPIREADER),)
-CONFIGURE_ARGS += --with-only-libndpi
+ifeq ($(CONFIG_LIBNDPI_NDPIREADER),)
+NATIVE_CONFIGURE_ARGS += --with-only-libndpi
 endif
 
 ifneq ($(CONFIG_LIBNDPI_GCRYPT),)
-CONFIGURE_ARGS += --with-local-libgcrypt
+NATIVE_CONFIGURE_ARGS += --with-local-libgcrypt
 endif
 
 ifneq ($(CONFIG_LIBNDPI_PCRE),)
-CONFIGURE_ARGS += --with-pcre2
+NATIVE_CONFIGURE_ARGS += --with-pcre2
 endif
 
 ifneq ($(CONFIG_LIBNDPI_MAXMINDDB),)
-CONFIGURE_ARGS += --with-maxminddb
+NATIVE_CONFIGURE_ARGS += --with-maxminddb
 endif
 
 define Package/libndpi
@@ -67,7 +71,7 @@ config LIBNDPI_NDPIREADER
 	  an example application that show some nDPI features.
 
 config LIBNDPI_GCRYPT
-	bool "Use host GCrypt"
+	bool "Use system libgcrypt"
 	depends on PACKAGE_libndpi
 	default n
 	help
@@ -95,29 +99,34 @@ config LIBNDPI_MAXMINDDB
 	  Disabled by default.
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/ndpi
-	$(CP) $(PKG_BUILD_DIR)/src/include/*.h \
-		$(1)/usr/include/ndpi/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/src/lib/libndpi.so* \
-		$(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_BUILD_DIR)/libndpi.pc \
-		$(1)/usr/lib/pkgconfig/
-endef
-
 define Package/libndpi/install
 	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_BUILD_DIR)/src/lib/libndpi.so* \
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libndpi.so.* \
 		$(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/bin/
-ifneq ($(LIBNDPI_NDPIREADER),)
-	$(CP) $(PKG_BUILD_DIR)/example/ndpiReader \
-		$(1)/usr/bin/
+ifneq ($(CONFIG_LIBNDPI_NDPIREADER),)
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/share
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/ndpiReader $(1)/usr/bin/
+	$(CP) $(PKG_INSTALL_DIR)/usr/share/ndpi $(1)/usr/share/
 endif
 endef
 
 $(eval $(call BuildPackage,libndpi))
+
+define Package/libndpi-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libndpi
+  DEPENDS:=+libndpi +LIBNDPI_GCRYPT:libgcrypt-dev +LIBNDPI_PCRE:libpcre2-dev +LIBNDPI_MAXMINDDB:libmaxminddb-dev
+endef
+
+define Package/libndpi-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/ndpi $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libndpi.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libndpi.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libndpi-dev))

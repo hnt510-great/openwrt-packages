@@ -18,9 +18,10 @@ PKG_LICENSE_FILES:=COPYING LICENSE
 
 PKG_MAINTAINER:=Stijn Tintel <stijn@linux-ipv6.be>
 
-PKG_BUILD_DEPENDS:=!USE_GLIBC:argp-standalone
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=gc-sections lto
+
+NATIVE_DEV_DEPENDS:=libncurses-dev librtlsdr-dev libusb-1.0-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -43,15 +44,12 @@ define Package/viewadsb
   TITLE+= (viewadsb)
 endef
 
-MAKE_FLAGS += \
+NATIVE_MAKE_FLAGS += \
 	BLADERF=no \
-	CFLAGS="$(TARGET_CFLAGS)" \
 	RTLSDR=yes \
 	UNAME="Linux"
 
-TARGET_LDFLAGS += \
-	$(if $(CONFIG_USE_GLIBC),,-largp) \
-	-Wl,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
 define Package/readsb/conffiles
 /etc/config/readsb

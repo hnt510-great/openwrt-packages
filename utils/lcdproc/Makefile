@@ -21,6 +21,9 @@ PKG_LICENSE:=GPL-2.0-only
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:lcdproc:lcdproc
 
+NATIVE_DEV_DEPENDS:=libncurses-dev libusb-1.0-dev libusb-compat-dev libftdi1-dev \
+	GPIO_SUPPORT:libugpio-dev serdisplib-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 DISABLE_NLS:=
@@ -113,26 +116,12 @@ This package contains display drivers with external dependencies:
 $(LCDPROC_OTHER_DRIVERS_TEXT)
 endef
 
-CONFIGURE_VARS += \
-	ac_cv_mtab_file="/etc/mtab"
-
-ifneq ($(CONFIG_TARGET_x86_64)$(CONFIG_TARGET_x86),)
-CONFIGURE_VARGS += \
-	ac_cv_port_have_lpt="yes"
-endif
-
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-libX11 \
 	--disable-libhid \
 	--disable-libpng \
 	--disable-freetype \
-	--enable-drivers='all,!g15,!g15driver,!glcdlib,!irman,!lirc,!mdm166a,!mx5000,!svga,!xosd'
-
-MAKE_FLAGS += \
-        CFLAGS="$(TARGET_CFLAGS)" \
-        LDFLAGS="$(TARGET_LDFLAGS)"
-
-TARGET_CFLAGS += -D__GNU_LIBRARY__
+	--enable-drivers=all,!g15,!g15driver,!glcdlib,!irman,!lirc,!mdm166a,!mx5000,!svga,!xosd
 
 define Package/lcdproc-clients/install
 	$(INSTALL_DIR) $(1)/usr/bin

@@ -18,6 +18,8 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -27,7 +29,7 @@ define Package/python3-ble2mqtt
   SUBMENU:=Python
   TITLE:=Bluetooth to MQTT bridge
   URL:=https://github.com/devbis/ble2mqtt/
-  DEPENDS:=+python3-light +python3-aio-mqtt-mod +python3-asyncio +python3-bleak +python3-codecs +python3-logging +python3-uuid
+  DEPENDS:=+python3 +python3-aio-mqtt-mod +python3-bleak
 endef
 
 define Package/python3-ble2mqtt/description
@@ -44,4 +46,3 @@ endef
 
 $(eval $(call Py3Package,python3-ble2mqtt))
 $(eval $(call BuildPackage,python3-ble2mqtt))
-$(eval $(call BuildPackage,python3-ble2mqtt-src))

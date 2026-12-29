@@ -45,7 +45,7 @@ define Package/quectel-timesync/install
 	$(CP) $(PKG_BUILD_DIR)/openwrt/quectel-timesync/files/quectel-timesync.config $(1)/etc/config/quectel-timesync
 
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/openwrt/quectel-timesync/files/quectel-timesync.init $(1)/etc/init.d/quectel-timesync	
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/quectel-timesync $(1)/usr/sbin/quectel-timesync
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/quectel-timesync $(1)/usr/sbin/quectel-timesync
 endef
 
 $(eval $(call BuildPackage,quectel-timesync))

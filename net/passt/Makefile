@@ -33,12 +33,7 @@ define Package/passt/description
   typically used for rootless container networking.
 endef
 
-MAKE_FLAGS += \
-	FORTIFY_FLAG= \
-	VERSION="$(PKG_REALVERSION)"
-
-# passt's seccomp generator expects a GNU-style target-triplet.
-MAKE_FLAGS += TARGET="$(GNU_TARGET_NAME)"
+NATIVE_MAKE_FLAGS += VERSION="$(PKG_REALVERSION)"
 
 define Build/Compile
 	$(call Build/Compile/Default,passt pasta)

@@ -12,6 +12,8 @@ PKG_MAINTAINER:=Jens Wagner <jens@wagner2013.de>
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=COPYING
 
+NATIVE_DEV_DEPENDS:=libmodbus-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -31,7 +33,7 @@ endef
 
 define Package/mbpoll/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/bin/mbpoll $(1)/usr/bin/
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/bin/mbpoll $(1)/usr/bin/
 endef
 
 $(eval $(call BuildPackage,mbpoll))

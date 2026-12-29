@@ -8,20 +8,21 @@ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://www.fefe.de/gatling/
 PKG_HASH:=5f96438ee201d7f1f6c2e0849ff273b196bdc7493f29a719ce8ed08c8be6365b
 
-PKG_BUILD_DEPENDS:=px5g-mbedtls libowfat
 
 PKG_MAINTAINER:=Martin Hübner <martin.hubner@web.de>
 PKG_LICENSE:=GPL-2.0-only
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS:=libowfat-dev zlib-dev libcap-dev libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 # Build with the GNU C dialect used by libowfat's buffer API.
-TARGET_CFLAGS += -std=gnu17
+NATIVE_EXTRA_CFLAGS += -std=gnu17
 
-MAKE_FLAGS += \
-	EXTRA_CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS)" \
-	EXTRA_LDFLAGS="$(TARGET_LDFLAGS)"
+define Build/Compile
+	$(NATIVE_PKG_RUN) --script 'exec make -j$(NATIVE_PKG_JOBS) EXTRA_CFLAGS="$$$$CFLAGS" EXTRA_LDFLAGS="$$$$LDFLAGS"'
+endef
 
 define Package/gatling
   SECTION:=net

@@ -23,7 +23,7 @@ define Package/perl-class-inspector
   CATEGORY:=Languages
   TITLE:=Get information about a class and its structure
   URL:=https://metacpan.org/pod/Class::Inspector
-  DEPENDS:=perl +perlbase-essential +perlbase-file +perlbase-base
+  DEPENDS:=perl
 endef
 
 define Package/perl-class-inspector/description

@@ -19,6 +19,8 @@ PKG_LICENSE_FILES:=LICENSE.APACHE2 LICENSE.MIT
 PKG_MAINTAINER:=Julien Malik <julien.malik@paraiso.me>
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -29,12 +31,9 @@ define Package/python3-trio
   TITLE:=Friendly library for async concurrency and I/O
   URL:=https://github.com/python-trio/trio
   DEPENDS:= \
-    +python3-light \
+    +python3 \
     +python3-attrs \
-    +python3-ctypes \
     +python3-idna \
-    +python3-logging \
-    +python3-openssl \
     +python3-outcome \
     +python3-sniffio \
     +python3-sortedcontainers
@@ -47,4 +46,3 @@ endef
 
 $(eval $(call Py3Package,python3-trio))
 $(eval $(call BuildPackage,python3-trio))
-$(eval $(call BuildPackage,python3-trio-src))

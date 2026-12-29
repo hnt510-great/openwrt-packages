@@ -18,6 +18,11 @@ PKG_LICENSE:=GPL-2.0-only
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:snort:snort
 
+NATIVE_DEV_DEPENDS:=libdaq3-dev libdnet-dev libopenssl-dev libpcap-dev libpcre2-dev \
+	util-linux-dev zlib-dev libhwloc-dev luajit-dev liblzma-dev flex-dev \
+	PACKAGE_gperftools:gperftools-dev PACKAGE_vectorscan:vectorscan-dev
+NATIVE_TOOL_DEPENDS:=flex
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -55,9 +60,9 @@ endef
 CMAKE_OPTIONS += \
 	-DUSE_TIRPC=$(if $(CONFIG_USE_MUSL),ON,OFF) \
 	-DENABLE_STATIC_DAQ:BOOL=NO \
-	-DDAQ_INCLUDE_DIR=$(STAGING_DIR)/usr/include/daq3 \
-	-DDAQ_LIBRARIES_DIR_HINT:PATH=$(STAGING_DIR)/usr/lib/daq3 \
-	-DFLEX_INCLUDES:PATH=$(STAGING_DIR_HOST)/include \
+	-DDAQ_INCLUDE_DIR=/usr/include \
+	-DDAQ_LIBRARIES_DIR_HINT:PATH=/usr/lib \
+	-DFLEX_INCLUDES:PATH=/usr/include \
 	-DENABLE_COREFILES:BOOL=NO \
 	-DENABLE_GDB:BOOL=NO \
 	-DMAKE_DOC:BOOL=NO \
@@ -68,9 +73,8 @@ CMAKE_OPTIONS += \
 	-DHAVE_LZMA=ON \
 	-DENABLE_TCMALLOC=$(if $(CONFIG_PACKAGE_gperftools),ON,OFF) \
 	-DENABLE_TSC_CLOCK=$(if $(filter x86_64 aarch64,$(ARCH)),ON,OFF) \
-	$(if $(CONFIG_PACKAGE_vectorscan),-DHS_INCLUDE_DIRS=$(STAGING_DIR)/usr/include/hs)
+	$(if $(CONFIG_PACKAGE_vectorscan),-DHS_INCLUDE_DIRS=/usr/include/hs)
 
-TARGET_CFLAGS += -I$(STAGING_DIR)/usr/include/daq3
 
 define Package/snort3/conffiles
 /etc/config/snort

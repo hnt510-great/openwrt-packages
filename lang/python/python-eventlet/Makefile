@@ -19,13 +19,9 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:eventlet:eventlet
 
-PKG_BUILD_DEPENDS:= \
-	python3/host \
-	python-setuptools/host \
-	python-hatch-vcs/host \
-	python-hatchling/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-hatch-vcs python3-hatchling
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -36,12 +32,9 @@ define Package/python3-eventlet
   TITLE:=Python concurrent networking library
   URL:=https://eventlet.net/
   DEPENDS:= \
-	+python3-light \
+	+python3 \
 	+python3-dns \
-	+python3-greenlet \
-	+python3-urllib \
-	+python3-logging \
-	+python3-openssl
+	+python3-greenlet
 endef
 
 define Package/python3-eventlet/description
@@ -51,4 +44,3 @@ endef
 
 $(eval $(call Py3Package,python3-eventlet))
 $(eval $(call BuildPackage,python3-eventlet))
-$(eval $(call BuildPackage,python3-eventlet-src))

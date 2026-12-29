@@ -23,6 +23,8 @@ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_MIRROR_HASH:=98ffd9ead07d6208acf7f713dc6574877d4967bdfb47bf70444ec9d44399faaa
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libusb-compat-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/hub-ctrl
@@ -41,9 +43,7 @@ define Package/hub-ctrl/description
 endef
 
 define Build/Compile
-	$(TARGET_CC) $(TARGET_CFLAGS) -I$(STAGING_DIR)/usr/include \
-		-L$(STAGING_DIR)/usr/lib -lusb \
-		-o $(PKG_BUILD_DIR)/hub-ctrl $(PKG_BUILD_DIR)/hub-ctrl.c
+	$(NATIVE_PKG_RUN) --script 'gcc $$$${CPPFLAGS-} $$$${CFLAGS-} $$$${LDFLAGS-} -o hub-ctrl hub-ctrl.c -lusb'
 endef
 
 define Package/hub-ctrl/install

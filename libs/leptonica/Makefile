@@ -22,6 +22,8 @@ PKG_CPE_ID:=cpe:/a:leptonica:leptonica
 
 CMAKE_BINARY_SUBDIR:=openwrt-build
 
+NATIVE_DEV_DEPENDS += giflib-dev libjpeg-turbo-dev libpng-dev libtiff-dev libwebp-dev zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -35,21 +37,9 @@ endef
 
 CMAKE_OPTIONS += \
 	-DBUILD_SHARED_LIBS=ON \
-	-DENABLE_OPENJPEG=OFF \
-	-DWEBPMUX_INCLUDE_DIR=$(STAGING_DIR)/usr/include
+	-DENABLE_OPENJPEG=OFF
 
-TARGET_CFLAGS:=$(filter-out -O%,$(TARGET_CFLAGS)) -O3
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/leptonica/*.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libleptonica.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/cmake/leptonica
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/leptonica/*.cmake $(1)/usr/lib/cmake/leptonica
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/lept.pc $(1)/usr/lib/pkgconfig/lept.pc
-endef
+NATIVE_EXTRA_CFLAGS += -O3
 
 define Package/libleptonica/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -57,3 +47,24 @@ define Package/libleptonica/install
 endef
 
 $(eval $(call BuildPackage,libleptonica))
+
+define Package/libleptonica-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libleptonica
+  DEPENDS:=+libleptonica +giflib-dev +libjpeg-turbo-dev +libpng-dev +libtiff-dev +libwebp-dev +zlib-dev
+endef
+
+define Package/libleptonica-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/leptonica $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libleptonica.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/leptonica $(1)/usr/lib/cmake/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/lept.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libleptonica-dev))

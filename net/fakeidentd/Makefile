@@ -32,10 +32,7 @@ define Package/fakeidentd/description
 endef
 
 define Build/Compile
-	$(SHELL) "$(PKG_BUILD_DIR)/$(MAKE_PATH)/$(PKG_SOURCE)" \
-	CC="$(TARGET_CC)" TRG="$(PKG_BUILD_DIR)/$(MAKE_PATH)/$(PKG_NAME)" \
-	$(TARGET_CFLAGS) $(EXTRA_CFLAGS) $(TARGET_CPPFLAGS) $(EXTRA_CPPFLAGS) \
-	$(TARGET_LDFLAGS) $(EXTRA_LDFLAGS) -DUSE_UNIX_OS
+	$(NATIVE_PKG_RUN) --script 'exec bash $(PKG_SOURCE) CC=gcc TRG=$(PKG_NAME) $$$$CFLAGS $$$$LDFLAGS -DUSE_UNIX_OS'
 endef
 
 define Package/fakeidentd/install

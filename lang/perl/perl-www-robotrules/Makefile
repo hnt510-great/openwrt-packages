@@ -22,7 +22,7 @@ define Package/perl-www-robotrules
   CATEGORY:=Languages
   TITLE:=database of robots.txt-derived permissions
   URL:=https://metacpan.org/pod/WWW::RobotRules
-  DEPENDS:=perl +perlbase-anydbm-file +perlbase-essential +perlbase-fcntl +perl-uri
+  DEPENDS:=perl +perl-uri
 endef
 
 define Package/perl-www-robotrules/description

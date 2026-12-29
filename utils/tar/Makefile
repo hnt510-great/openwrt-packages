@@ -10,7 +10,6 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=tar
 PKG_VERSION:=1.35
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
-PKG_BUILD_DEPENDS:=acl attr
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@GNU/tar
@@ -33,29 +32,25 @@ PKG_CONFIG_DEPENDS:= \
 
 include $(INCLUDE_DIR)/package.mk
 
+# The bootstrap root needs a complete archiver before profile selection.
+ifneq ($(filter m1 m1-host-tools,$(NATIVE_BOOTSTRAP_STAGE)),)
+  TAR_RUNTIME_DEPENDS:=+libacl +libattr
+  NATIVE_DEV_DEPENDS:=libacl-dev libattr-dev
+  tar_enabled = 1
+else
+  TAR_RUNTIME_DEPENDS:=+PACKAGE_TAR_POSIX_ACL:libacl +PACKAGE_TAR_XATTR:libattr
+  NATIVE_DEV_DEPENDS:=PACKAGE_TAR_POSIX_ACL:libacl-dev PACKAGE_TAR_XATTR:libattr-dev
+  tar_enabled = $(CONFIG_PACKAGE_TAR_$(1))
+endif
+
 define Package/tar
   SECTION:=utils
   CATEGORY:=Utilities
-DEPENDS:=+libacl +libattr
-ALTERNATIVES:=300:/usr/bin/tar:/usr/libexec/tar-gnu
+  DEPENDS:=$(TAR_RUNTIME_DEPENDS)
+  ALTERNATIVES:=300:/usr/bin/tar:/usr/libexec/tar-gnu
   TITLE:=GNU tar
   URL:=https://www.gnu.org/software/tar/
 endef
-
-NATIVE_DEV_DEPENDS:=libacl-dev libattr-dev
-NATIVE_CONFIGURE_ARGS += \
-	--with-posix-acls \
-	--with-xattrs \
-	--with-bzip2=bzip2 \
-	--with-gzip=gzip \
-	--with-xz=xz \
-	--with-zstd=zstd \
-	--without-compress \
-	--without-lzip \
-	--without-lzma \
-	--without-lzop \
-	--without-selinux \
-	--disable-rpath
 
 define Package/tar/config
 	config PACKAGE_TAR_POSIX_ACL
@@ -90,23 +85,19 @@ define Package/tar/description
 	single archive in tar format.
 endef
 
-CONFIGURE_ARGS += \
-	$(if $(CONFIG_PACKAGE_TAR_POSIX_ACL),--with,--without)-posix-acls \
-	$(if $(CONFIG_PACKAGE_TAR_XATTR),--with,--without)-xattrs \
-	$(if $(CONFIG_PACKAGE_TAR_BZIP2),--with-bzip2=bzip2,--without-bzip2) \
-	$(if $(CONFIG_PACKAGE_TAR_GZIP),--with-gzip=gzip,--without-gzip) \
-	$(if $(CONFIG_PACKAGE_TAR_XZ),--with-xz=xz,--without-xz) \
-	$(if $(CONFIG_PACKAGE_TAR_ZSTD),--with-zstd=zstd,--without-zstd) \
+NATIVE_CONFIGURE_ARGS += \
+	$(if $(call tar_enabled,POSIX_ACL),--with,--without)-posix-acls \
+	$(if $(call tar_enabled,XATTR),--with,--without)-xattrs \
+	$(if $(call tar_enabled,BZIP2),--with-bzip2=bzip2,--without-bzip2) \
+	$(if $(call tar_enabled,GZIP),--with-gzip=gzip,--without-gzip) \
+	$(if $(call tar_enabled,XZ),--with-xz=xz,--without-xz) \
+	$(if $(call tar_enabled,ZSTD),--with-zstd=zstd,--without-zstd) \
 	--without-compress \
 	--without-lzip \
 	--without-lzma \
 	--without-lzop \
 	--without-selinux \
 	--disable-rpath
-
-MAKE_FLAGS += \
-	CFLAGS="$(TARGET_CFLAGS)" \
-	LDFLAGS="$(TARGET_LDFLAGS)"
 
 define Package/tar/install
 	$(INSTALL_DIR) $(1)/usr/libexec

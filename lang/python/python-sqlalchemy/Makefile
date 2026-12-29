@@ -19,13 +19,10 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:sqlalchemy:sqlalchemy
 
-PKG_BUILD_DEPENDS:= \
-	python3/host \
-	python-setuptools/host \
-	python-wheel/host \
-	python-cython/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-wheel python3-cython
+NATIVE_DEV_DEPENDS:=python3-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -35,7 +32,7 @@ define Package/python3-sqlalchemy
   SUBMENU:=Python
   TITLE:=Database Abstraction Library
   URL:=https://www.sqlalchemy.org
-  DEPENDS:=+python3 +python3-typing-extensions
+  DEPENDS:=+python3 +python3-greenlet +python3-typing-extensions
 endef
 
 define Package/python3-sqlalchemy/description
@@ -48,4 +45,3 @@ endef
 
 $(eval $(call Py3Package,python3-sqlalchemy))
 $(eval $(call BuildPackage,python3-sqlalchemy))
-$(eval $(call BuildPackage,python3-sqlalchemy-src))

@@ -26,7 +26,7 @@ PKG_INSTALL:=1
 include $(INCLUDE_DIR)/package.mk
 
 # sys/capability.h is not part of *libc*
-PKG_BUILD_DEPENDS:=libcap
+NATIVE_DEV_DEPENDS:=libcap-dev
 
 define Package/mDNSResponder/Default
   SECTION:=net
@@ -82,50 +82,34 @@ $(call Package/mDNSResponder/Default/description)
  This meta package contains only dependencies on other packages.
 endef
 
-# I have no idea why -lc is required, but without it, C library symbols are
-# not found:
-MAKE_FLAGS += \
-	LD="$(TARGET_CC)"  \
-	CFLAGS_DEBUG="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS) -DMDNS_VERSIONSTR_NODTS=1" \
-	LINKOPTS=-lc \
-	LDCONFIG= \
-	ETCBASE="$(PKG_INSTALL_DIR)/etc" \
-	INSTBASE="$(PKG_INSTALL_DIR)/usr" \
-	NSSINSTPATH="$(PKG_INSTALL_DIR)/lib" \
-	MANPATH="$(PKG_INSTALL_DIR)/usr/man" \
-	STARTUPSCRIPTDIR="$(PKG_INSTALL_DIR)/etc/init.d" \
-	RUNLEVELSCRIPTSDIR="$(PKG_INSTALL_DIR)/etc/rc.d" \
-	tls=no \
-	os=linux-uclibc
-MAKE_PATH = mDNSPosix
+NATIVE_MAKE_FLAGS:= \
+	-C mDNSPosix -j1 LD=gcc LINKOPTS=-lc LDCONFIG= \
+	ETCBASE=/work/destdir/etc INSTBASE=/work/destdir/usr \
+	NSSINSTPATH=/work/destdir/usr/lib MANPATH=/work/destdir/usr/man \
+	STARTUPSCRIPTDIR=/work/destdir/etc/init.d RUNLEVELSCRIPTSDIR=/work/destdir/etc/rc.d \
+	tls=no os=linux
+NATIVE_EXTRA_CFLAGS+=-DMDNS_VERSIONSTR_NODTS=1
 
 define Build/Compile
-	$(call Build/Compile/Default)
-	# XXX: mDNSResponder's "make install" does not seem to create:
-	mkdir -p $(PKG_INSTALL_DIR)/lib/
-	mkdir -p $(PKG_INSTALL_DIR)/usr/bin/
-	mkdir -p $(PKG_INSTALL_DIR)/usr/sbin/
-	mkdir -p $(PKG_INSTALL_DIR)/usr/lib/
-	mkdir -p $(PKG_INSTALL_DIR)/usr/man/man5/
-	mkdir -p $(PKG_INSTALL_DIR)/usr/man/man8/
-	mkdir -p $(PKG_INSTALL_DIR)/usr/include/
-	mkdir -p $(PKG_INSTALL_DIR)/etc/
-	mkdir -p $(PKG_INSTALL_DIR)/etc/init.d/
-	mkdir -p $(PKG_INSTALL_DIR)/etc/rc.d/
-	mkdir -p $(PKG_INSTALL_DIR)/etc/rc.d/rc2.d/
-	mkdir -p $(PKG_INSTALL_DIR)/etc/rc.d/rc3.d/
-	mkdir -p $(PKG_INSTALL_DIR)/etc/rc.d/rc4.d/
-	mkdir -p $(PKG_INSTALL_DIR)/etc/rc.d/rc5.d/
-	mkdir -p $(PKG_INSTALL_DIR)/etc/rc.d/rc0.d/
-	mkdir -p $(PKG_INSTALL_DIR)/etc/rc.d/rc6.d/
+	$(NATIVE_PKG_RUN) --script 'exec make $(NATIVE_MAKE_FLAGS) CFLAGS_DEBUG="$$$$CFLAGS"'
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/dns_sd.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdns_sd.so.1 $(1)/usr/lib/
-	$(LN) -s libdns_sd.so.1 $(1)/usr/lib/libdns_sd.so
+define Build/Install
+	$(NATIVE_PKG_RUN) --script 'mkdir -p /work/destdir/{usr/{bin,sbin,lib,include,man/man{5,8}},etc/{init.d,rc.d/rc{0..6}.d}}; \
+		exec make $(NATIVE_MAKE_FLAGS) CFLAGS_DEBUG="$$$$CFLAGS" install'
+endef
+
+define Package/mdnsd-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Bonjour DNS-SD development files
+  DEPENDS:=+mdnsd
+endef
+
+define Package/mdnsd-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/dns_sd.h $(1)/usr/include/
+	$(LN) libdns_sd.so.1 $(1)/usr/lib/libdns_sd.so
 endef
 
 define Package/mdns-utils/install
@@ -153,7 +137,6 @@ define Package/mdnsd/install
 	$(INSTALL_BIN) ./files/mdnsd.init $(1)/etc/init.d/mdnsd
 	$(INSTALL_DIR) $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libdns_sd.so.1 $(1)/usr/lib/
-	$(LN) -s libdns_sd.so.1 $(1)/usr/lib/libdns_sd.so
 endef
 
 define Package/mdnsresponder/install
@@ -162,4 +145,5 @@ endef
 
 $(eval $(call BuildPackage,mdns-utils))
 $(eval $(call BuildPackage,mdnsd))
+$(eval $(call BuildPackage,mdnsd-dev))
 $(eval $(call BuildPackage,mdnsresponder))

@@ -29,9 +29,9 @@ define Package/netperf
   MAINTAINER:=Toke Høiland-Jørgensen <toke@toke.dk>
 endef
 
-TARGET_CFLAGS+=-std=gnu89
+NATIVE_EXTRA_CFLAGS+=-std=gnu89
 
-CONFIGURE_ARGS += --enable-demo
+NATIVE_CONFIGURE_ARGS += --enable-demo
 
 define Package/netperf/install
 	$(INSTALL_DIR) $(1)/etc/init.d

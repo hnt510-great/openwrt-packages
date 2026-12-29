@@ -37,7 +37,8 @@ define Package/UDPspeeder/description
   A Tunnel which Improves your Network Quality on a High-latency Lossy Link by using Forward Error Correction,for All Traffics(TCP/UDP/ICMP)
 endef
 
-MAKE_FLAGS += cross_cxx gitversion="$(PKG_VERSION)"
+# Upstream names the configurable compiler target and its output “cross”.
+NATIVE_MAKE_FLAGS += CXX=g++ cross_cxx gitversion="$(PKG_VERSION)"
 
 define Package/UDPspeeder/install
 	$(INSTALL_DIR) $(1)/usr/bin

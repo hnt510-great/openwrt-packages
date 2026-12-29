@@ -15,6 +15,8 @@ PKG_LICENSE:=AGPL-3.0-only LGPL-2.0-only
 
 CMAKE_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libcurl-dev LPAC_WITH_PCSC:libpcsclite-dev LPAC_WITH_MBIM:libmbim-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -45,7 +47,7 @@ define Package/lpac/conffiles
 /etc/config/lpac
 endef
 
-TARGET_CFLAGS += $(FPIC)
+NATIVE_EXTRA_CFLAGS += $(FPIC)
 
 # libqmi 1.35.4 or newer is required for QMI over QRTR
 CMAKE_OPTIONS += \

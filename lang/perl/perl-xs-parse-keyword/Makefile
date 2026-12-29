@@ -15,7 +15,11 @@ PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 PKG_LICENSE_FILES:=LICENSE
 
 include $(INCLUDE_DIR)/package.mk
+PERL_BACKEND:=Module::Build
 include ../perlmod.mk
+
+NATIVE_DEV_DEPENDS+=perl-dev
+NATIVE_TOOL_DEPENDS+=perl-extutils-cchecker
 
 define Package/perl-xs-parse-keyword
   SUBMENU:=Perl
@@ -23,7 +27,7 @@ define Package/perl-xs-parse-keyword
   CATEGORY:=Languages
   TITLE:=XS functions to assist in parsing keyword syntax
   URL:=https://metacpan.org/pod/XS::Parse::Keyword
-  DEPENDS:=perl +perlbase-essential +perlbase-xsloader
+  DEPENDS:=perl +perl-file-sharedir
 endef
 
 define Package/perl-xs-parse-keyword/description
@@ -44,10 +48,16 @@ define Package/perl-xs-parse-keyword/install
 	$(call perlmod/Install,$(1),XS auto/XS)
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/share/perl/include
-	$(CP) $(PKG_BUILD_DIR)/share-infix/include/XSParseInfix.h $(1)/usr/share/perl/include/
-	$(CP) $(PKG_BUILD_DIR)/share-keyword/include/XSParseKeyword.h $(1)/usr/share/perl/include/
+define Package/perl-xs-parse-keyword-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development headers for perl-xs-parse-keyword
+  DEPENDS:=+perl-xs-parse-keyword +perl-dev +perl-file-sharedir
+endef
+
+define Package/perl-xs-parse-keyword-dev/install
+	$(call perlmod/Install/NoStrip,$(1),auto/share/module/XS-Parse-Keyword auto/share/module/XS-Parse-Infix)
 endef
 
 $(eval $(call BuildPackage,perl-xs-parse-keyword))
+$(eval $(call BuildPackage,perl-xs-parse-keyword-dev))

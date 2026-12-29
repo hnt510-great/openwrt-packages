@@ -24,18 +24,19 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libopenssl-dev zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 
-define Package/libtorrent
-  SECTION:=libs
-  CATEGORY:=Libraries
+define Package/libtorrent-dev
+  SECTION:=devel
+  CATEGORY:=Development
   TITLE:=Rakshasa's BitTorrent library
   URL:=https://rakshasa.github.io/rtorrent/
-  DEPENDS:=+libopenssl +libstdcpp +zlib
-  BUILDONLY:=1
+  DEPENDS:=+libopenssl-dev +zlib-dev
 endef
 
-define Package/libtorrent/description
+define Package/libtorrent-dev/description
  LibTorrent is a BitTorrent library written in C++ for *nix, with a focus on
  high performance and good code. The library differentiates itself from other
  implementations by transferring directly from file pages to the network stack.
@@ -43,20 +44,16 @@ define Package/libtorrent/description
  official client.
 endef
 
-CONFIGURE_ARGS += \
-	--enable-shared \
+NATIVE_CONFIGURE_ARGS += \
+	--disable-shared \
 	--enable-static \
 	--disable-aligned \
 	--disable-debug \
 	--disable-instrumentation \
 	--with-epoll \
-	--with-zlib=$(STAGING_DIR)/usr \
 	--without-kqueue
 
-CONFIGURE_VARS += \
-	ax_cv_cxx_compile_cxx17=yes
-
-define Build/InstallDev
+define Package/libtorrent-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/torrent $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -65,4 +62,4 @@ define Build/InstallDev
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libtorrent.pc $(1)/usr/lib/pkgconfig/
 endef
 
-$(eval $(call BuildPackage,libtorrent))
+$(eval $(call BuildPackage,libtorrent-dev))

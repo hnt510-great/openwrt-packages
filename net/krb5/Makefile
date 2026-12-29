@@ -27,8 +27,6 @@ PKG_BUILD_FLAGS:=no-mips16
 
 include $(INCLUDE_DIR)/package.mk
 
-MAKE_PATH:=src
-
 define Package/krb5/Default
 	SECTION:=net
 	CATEGORY:=Network
@@ -144,7 +142,6 @@ define Package/krb5-dev/install
 	# Use the original target script; staging's copy contains cross paths.
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/krb5-config $(1)/usr/bin
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so $(1)/usr/lib//
-	$(SED) 's,$(STAGING_DIR),,g;s,-[IL]$(TOOLCHAIN_DIR)/usr/lib,,g;s,-[IL]$(TOOLCHAIN_DIR)/lib,,g' $(1)/usr/lib/pkgconfig/*.pc $(1)/usr/bin/krb5-config
 	! grep -r -F '$(TOPDIR)/' $(1)/usr/lib/pkgconfig $(1)/usr/bin/krb5-config
 endef
 

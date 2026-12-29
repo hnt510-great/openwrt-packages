@@ -23,6 +23,9 @@ PKG_CPE_ID:=cpe:/a:tildeslash:monit
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=zlib-dev
+NATIVE_DEV_DEPENDS/ssl:=libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/monit/Default
@@ -61,27 +64,25 @@ $(call Package/monit/Default/description)
 	This package is built without SSL support.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--with-piddir="/var/run" \
 	--without-pam \
-	ac_cv_ipv6=$(if $(CONFIG_IPV6),yes,no) \
-	libmonit_cv_setjmp_available=yes \
-	libmonit_cv_vsnprintf_c99_conformant=yes
+	$(if $(CONFIG_IPV6),,--without-ipv6)
 
 ifeq ($(BUILD_VARIANT),ssl)
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--with-ssl \
-		--with-ssl-dir="$(STAGING_DIR)/usr"
+		--with-ssl-dir="/usr"
 endif
 
 ifeq ($(BUILD_VARIANT),nossl)
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--without-ssl
 endif
 
-define Build/Prepare
-	$(Build/Prepare/Default)
-	(cd $(PKG_BUILD_DIR) && ./bootstrap)
+define Build/Configure
+	$(NATIVE_PKG_RUN) -- ./bootstrap
+	$(call Build/Configure/Default)
 endef
 
 define Package/monit/conffiles

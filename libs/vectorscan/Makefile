@@ -19,15 +19,12 @@ PKG_LICENSE:=BSD-3-Clause BSD-2-Clause BSL-1.0
 PKG_LICENSE_FILES:=LICENSE
 CMAKE_INSTALL:=1
 PKG_BUILD_FLAGS:=no-lto
-PKG_BUILD_DEPENDS:=ragel/host python3/host boost/host
+NATIVE_DEV_DEPENDS += boost-dev libsqlite3-dev
+
+NATIVE_TOOL_DEPENDS += python3 ragel
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
-
-# With at least version 5.4.12, Neon/ASIMD is required for Arm support
-ifeq ($(CONFIG_CPU_NEON),)
-  PKG_BUILD_FLAGS := skip
-endif
 
 CMAKE_OPTIONS += \
 	-DCMAKE_INSTALL_PREFIX=/usr \
@@ -46,7 +43,7 @@ define Package/vectorscan
   CATEGORY:=Libraries
   TITLE:=Vectorscan Runtime
   URL:=https://github.com/VectorCamp/vectorscan
-  DEPENDS:= +libstdcpp +libsqlite3 @(x86_64||aarch64)
+  DEPENDS:= +libstdcpp +libsqlite3 @(x86_64||(aarch64&&CPU_NEON))
   ABI_VERSION:=5
 endef
 
@@ -56,18 +53,28 @@ define Package/vectorscan/description
   regex matcher with support for large pattern sets.
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/hs
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/hs/* $(1)/usr/include/hs/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libhs* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) $(PKG_BUILD_DIR)/libhs.pc $(1)/usr/lib/pkgconfig/libhs.pc
-endef
-
 define Package/vectorscan/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libhs.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libhs*.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,vectorscan))
+
+define Package/vectorscan-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for vectorscan
+  DEPENDS:=+vectorscan
+endef
+
+define Package/vectorscan-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/hs $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libhs*.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libhs.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,vectorscan-dev))

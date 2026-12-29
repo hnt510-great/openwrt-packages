@@ -46,31 +46,39 @@ define Package/gnu-efi-programs/description
   Various EFI programs from GNU's EFI library
 endef
 
-TARGET_CFLAGS += -Wno-error=incompatible-pointer-types
-
-define Build/Install
-	$(MAKE_VARS) \
-	$(MAKE) -C $(PKG_BUILD_DIR)/$(MAKE_PATH) \
-		$(MAKE_INSTALL_FLAGS) \
-		INSTALLROOT=$(PKG_INSTALL_DIR) \
-		install
-endef
+# EFI programs are freestanding. GNU-EFI invokes ld directly and supplies
+# its own ELF linker script and flags, not the userspace compiler driver.
+PKG_INSTALL:=1
+NATIVE_EXTRA_ENV += LDFLAGS=
+NATIVE_EXTRA_CFLAGS += -Wno-error=incompatible-pointer-types
+NATIVE_MAKE_FLAGS += PREFIX=/usr
+NATIVE_MAKE_INSTALL_FLAGS += PREFIX=/usr
 
 define Package/gnu-efi/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/local/lib/{crt0-efi-*.o,elf_*.lds,libefi.a,libgnuefi.a} $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/{crt0-efi-*.o,elf_*.lds,libefi.a,libgnuefi.a} $(1)/usr/lib/
 endef
 
-define gnu-efi-programs/install
+define Package/gnu-efi-programs/install
 	$(INSTALL_DIR) $(1)/usr/share/gnuefi/apps
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/local/lib/gnuefi/apps/*.efi $(1)/usr/share/gnuefi/apps/
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/lib $(1)/usr/include/efi
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/local/lib/{crt0-efi-*.o,elf_*.lds,libefi.a,libgnuefi.a} $(1)/usr/lib/
-	cp -aR $(PKG_INSTALL_DIR)/usr/local/include/efi/** $(1)/usr/include/efi/
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/lib/gnuefi/apps/*.efi $(1)/usr/share/gnuefi/apps/
 endef
 
 $(eval $(call BuildPackage,gnu-efi))
 $(eval $(call BuildPackage,gnu-efi-programs))
+
+define Package/gnu-efi-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for gnu-efi
+  DEPENDS:=+gnu-efi
+  DEPENDS+=@TARGET_x86_64
+endef
+
+define Package/gnu-efi-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/efi $(1)/usr/include/
+endef
+
+$(eval $(call BuildPackage,gnu-efi-dev))

@@ -73,15 +73,36 @@ $(eval $(call BuildPackage,libical-glib))
 define Package/libical-glib-dev
   $(call Package/libical-glib)
   TITLE+= development files
-  DEPENDS:=+libical-glib +glib2-dev
+  DEPENDS:=+libical-glib +libical-dev +glib2-dev
 endef
 
 define Package/libical-glib-dev/install
 	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig $(1)/usr/share/gir-1.0
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/. $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libical{,-glib,ss,vcal}.so $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libical*.pc $(1)/usr/lib/pkgconfig/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libical-glib $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libical-glib.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libical-glib.pc $(1)/usr/lib/pkgconfig/
 	$(CP) $(PKG_INSTALL_DIR)/usr/share/gir-1.0/*.gir $(1)/usr/share/gir-1.0/
 endef
 
 $(eval $(call BuildPackage,libical-glib-dev))
+
+define Package/libical-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libical
+  DEPENDS:=+libical
+endef
+
+define Package/libical-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libical $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libical{,ss,vcal}.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libical.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/LibIcal $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,libical-dev))

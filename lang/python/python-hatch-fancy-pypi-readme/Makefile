@@ -19,14 +19,11 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE.txt
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_HOST_ONLY:=1
-HOST_BUILD_DEPENDS:=python3/host python-build/host python-installer/host python-hatchling/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-hatch-fancy-pypi-readme
   SECTION:=lang
@@ -34,8 +31,7 @@ define Package/python3-hatch-fancy-pypi-readme
   SUBMENU:=Python
   TITLE:=Fancy PyPI READMEs with Hatch
   URL:=https://github.com/hynek/hatch-fancy-pypi-readme
-  DEPENDS:=+python3-light +python3-hatchling
-  BUILDONLY:=1
+  DEPENDS:=+python3 +python3-hatchling
 endef
 
 define Package/python3-hatch-fancy-pypi-readme/description
@@ -53,5 +49,3 @@ endef
 
 $(eval $(call Py3Package,python3-hatch-fancy-pypi-readme))
 $(eval $(call BuildPackage,python3-hatch-fancy-pypi-readme))
-$(eval $(call BuildPackage,python3-hatch-fancy-pypi-readme-src))
-$(eval $(call HostBuild))

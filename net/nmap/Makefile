@@ -216,4 +216,3 @@ $(eval $(call BuildPackage,nping-ssl))
 
 $(eval $(call Py3Package,ndiff))
 $(eval $(call BuildPackage,ndiff))
-$(eval $(call BuildPackage,ndiff-src))

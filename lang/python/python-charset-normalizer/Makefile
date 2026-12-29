@@ -44,4 +44,3 @@ endef
 
 $(eval $(call Py3Package,python3-charset-normalizer))
 $(eval $(call BuildPackage,python3-charset-normalizer))
-$(eval $(call BuildPackage,python3-charset-normalizer-src))

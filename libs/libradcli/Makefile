@@ -19,6 +19,7 @@ PKG_BUILD_DIR:=$(BUILD_DIR)/radcli-$(PKG_VERSION)
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libnettle-dev RADCLI_TLS:libgnutls-dev
 PKG_CONFIG_DEPENDS := CONFIG_RADCLI_TLS
 
 include $(INCLUDE_DIR)/package.mk
@@ -43,14 +44,21 @@ define Package/libradcli/config
         source "$(SOURCE)/Config.in"
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-legacy-compat
 
 ifneq ($(CONFIG_RADCLI_TLS),y)
-CONFIGURE_ARGS += --without-tls
+NATIVE_CONFIGURE_ARGS += --without-tls
 endif
 
-define Build/InstallDev
+define Package/libradcli-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=RADIUS client development files
+  DEPENDS:=+libradcli +libnettle-dev +RADCLI_TLS:libgnutls-dev
+endef
+
+define Package/libradcli-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/radcli
 	$(CP) \
 		$(PKG_INSTALL_DIR)/usr/include/radcli/radcli.h \
@@ -59,9 +67,10 @@ define Build/InstallDev
 	$(CP) \
 		$(PKG_INSTALL_DIR)/usr/include/freeradius-client.h \
 		$(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/radcli.pc $(1)/usr/lib/pkgconfig/
 	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libradcli.so* \
+		$(PKG_INSTALL_DIR)/usr/lib/libradcli.so \
 		$(PKG_INSTALL_DIR)/usr/lib/libfreeradius-client.so \
 		$(1)/usr/lib/
 endef
@@ -80,3 +89,4 @@ define Package/libradcli/install
 endef
 
 $(eval $(call BuildPackage,libradcli))
+$(eval $(call BuildPackage,libradcli-dev))

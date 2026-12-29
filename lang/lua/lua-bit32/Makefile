@@ -9,7 +9,6 @@ PKG_NAME:=lua-bit32
 PKG_VERSION:=5.3.0
 PKG_RELEASE:=1
 
-
 PKG_SRC_NAME:=lua-compat-5.2
 PKG_SRC_VERSION:=0.3
 PKG_SOURCE_URL=https://codeload.github.com/keplerproject/$(PKG_SRC_NAME)/tar.gz/v$(PKG_SRC_VERSION)?
@@ -21,7 +20,7 @@ PKG_MAINTAINER:=Maxim Storchak <m.storchak@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=luarocks/host
+NATIVE_DEV_DEPENDS:=liblua-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -38,17 +37,9 @@ define Package/lua-bit32/description
   backported to Lua 5.1
 endef
 
-TARGET_CFLAGS += \
-	-I$(STAGING_DIR)/usr/include
-
 define Build/Compile
-  cd $(PKG_BUILD_DIR) && \
-  luarocks make --pack-binary-rock bit32-scm-1.rockspec \
-    LUA_LIBDIR=$(STAGING_DIR)/usr/lib/lua \
-    LUA_PKGNAME=lua5.1 \
-	CFLAGS="$(TARGET_CFLAGS) $(FPIC)" \
-	LDFLAGS="$(TARGET_LDFLAGS)" \
-    CC="$(TARGET_CC)" LD="$(TARGET_CC)"
+	$(NATIVE_PKG_RUN) --script 'gcc $$$${CPPFLAGS:-} $$$${CFLAGS:-} -fPIC -shared \
+		-Ic-api -o bit32.so lbitlib.c $$$${LDFLAGS:-}'
 endef
 
 define Package/$(PKG_NAME)/install

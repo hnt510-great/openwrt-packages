@@ -27,8 +27,7 @@ define Package/cpusage/description
 endef
 
 define Build/Compile
-  $(TARGET_CC) $(TARGET_CFLAGS) \
-		-o $(PKG_BUILD_DIR)/cpusage $(PKG_BUILD_DIR)/cpusage.c
+	$(NATIVE_PKG_RUN) --script 'gcc $$$${CPPFLAGS-} $$$${CFLAGS-} $$$${LDFLAGS-} -o cpusage cpusage.c'
 endef
 
 define Package/cpusage/install

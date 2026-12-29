@@ -17,9 +17,11 @@ PKG_MAINTAINER:=Qingfang Deng <dqfext@gmail.com>
 PKG_LICENSE:=LGPL-2.1-only
 PKG_LICENSE_FILES:=COPYING
 
+NATIVE_DEV_DEPENDS:=libnl-dev libdaemon-dev jansson-dev
+
 include $(INCLUDE_DIR)/package.mk
 
-CONFIGURE_ARGS+=\
+NATIVE_CONFIGURE_ARGS+=\
 	--disable-static \
 	--disable-dbus \
 	--disable-zmq
@@ -98,10 +100,18 @@ define Package/teamnl/description
   by a teamd instance.
 endef
 
-define Build/InstallDev
+define Package/libteam-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=libteam development files
+  DEPENDS:=+libteam +libteamdctl +libnl-dev
+endef
+
+define Package/libteam-dev/install
 	$(INSTALL_DIR) $(1)/usr
 	$(CP) $(PKG_INSTALL_DIR)/usr/include $(1)/usr
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib $(1)/usr
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/{libteam.so,libteamdctl.so,pkgconfig} $(1)/usr/lib/
 endef
 
 define Package/libteam/install
@@ -134,3 +144,4 @@ $(eval $(call BuildPackage,libteamdctl))
 $(eval $(call BuildPackage,teamd))
 $(eval $(call BuildPackage,teamdctl))
 $(eval $(call BuildPackage,teamnl))
+$(eval $(call BuildPackage,libteam-dev))

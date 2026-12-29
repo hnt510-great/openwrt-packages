@@ -19,7 +19,9 @@ PKG_LICENSE_FILES:=LICENSE
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=protobuf-compat/host
+
+NATIVE_DEV_DEPENDS:=protobuf-compat-dev libpcap-dev libopenssl-dev
+NATIVE_TOOL_DEPENDS:=protoc-compat
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -44,14 +46,14 @@ that has a newer bundled certificate.
 endef
 
 # with-protobuf doesn't seem to work without setting the flags explicitly
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-manager
 
-CONFIGURE_VARS += \
-	PKG_CONFIG_PATH="$(STAGING_DIR)/usr/protobuf-compat/lib/pkgconfig:$(PKG_CONFIG_PATH)" \
-	PROTOBUFCPPFLAGS="-I$(STAGING_DIR)/usr/protobuf-compat/include" \
-	PROTOBUFLDFLAGS="-L$(STAGING_DIR)/usr/protobuf-compat/lib" \
-	PROTOC="$(STAGING_DIR_HOSTPKG)/bin/protoc-compat"
+NATIVE_EXTRA_ENV += \
+	PKG_CONFIG_PATH=/usr/protobuf-compat/lib/pkgconfig \
+	PROTOBUFCPPFLAGS=-I/usr/protobuf-compat/include \
+	PROTOBUFLDFLAGS=-L/usr/protobuf-compat/lib \
+	PROTOC=/usr/protobuf-compat/bin/protoc
 
 define Package/spoofer/install
 	$(INSTALL_DIR) $(1)/usr/bin

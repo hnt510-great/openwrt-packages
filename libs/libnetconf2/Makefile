@@ -21,6 +21,8 @@ PKG_LICENSE_FILES:=LICENSE
 
 CMAKE_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += libyang-dev libcurl-dev libssh-dev libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -44,10 +46,32 @@ endef
 
 define Package/libnetconf2/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnetconf2.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnetconf2.so.* $(1)/usr/lib/
 
 	$(INSTALL_DIR) $(1)/etc/netconf2/modules
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/yang/modules/libnetconf2/*.yang 		$(1)/etc/netconf2/modules/
 endef
 
 $(eval $(call BuildPackage,libnetconf2))
+
+define Package/libnetconf2-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libnetconf2
+  DEPENDS:=+libnetconf2 +libyang-dev +libcurl-dev +libssh-dev +libopenssl-dev
+endef
+
+define Package/libnetconf2-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/nc_client.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/nc_server.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/nc_version.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libnetconf2 $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnetconf2.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libnetconf2.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libnetconf2-dev))

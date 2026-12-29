@@ -25,10 +25,12 @@ PKG_INSTALL:=1
 # The Rust code is a static library inside pdns_recursor.
 RUST_PREFER_DYNAMIC:=0
 
+NATIVE_DEV_DEPENDS:=boost-dev liblua-dev libopenssl-dev libfstrm-dev libcurl-dev
+NATIVE_TOOL_DEPENDS:=cargo rust rust-std
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/rust-values.mk
 
-PKG_BUILD_DEPENDS+=$(RUST_PKG_BUILD_DEPENDS)
 PKG_CONFIG_DEPENDS+=$(RUST_PKG_CONFIG_DEPENDS)
 
 define Package/pdns-recursor
@@ -53,9 +55,9 @@ define Package/pdns-recursor/conffiles
 endef
 
 # not everything groks --disable-nls
-DISABLE_NLS:=
+NATIVE_CONFIGURE_NLS:=
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--sysconfdir=/etc/powerdns \
 	--with-lua=lua \
 	--without-libcap \
@@ -65,11 +67,7 @@ CONFIGURE_ARGS += \
 	--enable-reproducible \
 	--disable-silent-rules
 
-CONFIGURE_VARS += CARGO=$(CARGO)
-
-MAKE_VARS += $(CARGO_PKG_CONFIG_VARS)
-MAKE_VARS += RUSTC_TARGET_ARCH=$(RUSTC_TARGET_ARCH)
-MAKE_VARS += RUST_TARGET=--target=$(RUSTC_TARGET_ARCH)
+NATIVE_EXTRA_ENV_ARGS+=$(RUST_NATIVE_ENV)
 
 define Package/pdns-recursor/install
 	$(INSTALL_DIR) $(1)/etc/powerdns

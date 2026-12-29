@@ -25,11 +25,10 @@ PKG_LICENSE_FILES:=COPYING
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
-PKG_BUILD_DEPENDS:=PACKAGE_collectd-mod-write-prometheus:protobuf-c/host
 
 PKG_CONFIG_DEPENDS:= \
-	PACKAGE_COLLECTD_ENCRYPTED_NETWORK \
-	PACKAGE_COLLECTD_DEBUG_OUTPUT_ENABLE
+	CONFIG_PACKAGE_COLLECTD_ENCRYPTED_NETWORK \
+	CONFIG_PACKAGE_COLLECTD_DEBUG_OUTPUT_ENABLE
 
 COLLECTD_PLUGINS_DISABLED:= \
 	amqp \
@@ -216,11 +215,33 @@ COLLECTD_PLUGINS_SELECTED:= \
 	write_http \
 	write_prometheus
 
-PKG_CONFIG_DEPENDS:= \
+PKG_CONFIG_DEPENDS+= \
 	$(patsubst %,CONFIG_PACKAGE_collectd-mod-%,$(subst _,-,$(COLLECTD_PLUGINS_SELECTED))) \
 
+NATIVE_DEV_DEPENDS:=zlib-dev libltdl-dev linux-uapi-headers \
+	PACKAGE_COLLECTD_ENCRYPTED_NETWORK:libgcrypt-dev \
+	PACKAGE_collectd-mod-apache:libcurl-dev PACKAGE_collectd-mod-ascent:libcurl-dev \
+	PACKAGE_collectd-mod-ascent:libxml2-dev PACKAGE_collectd-mod-bind:libcurl-dev \
+	PACKAGE_collectd-mod-bind:libxml2-dev PACKAGE_collectd-mod-connectivity:libmnl-dev \
+	PACKAGE_collectd-mod-curl:libcurl-dev PACKAGE_collectd-mod-disk:systemd-dev \
+	PACKAGE_collectd-mod-dns:libpcap-dev PACKAGE_collectd-mod-iptables:iptables-dev \
+	PACKAGE_collectd-mod-iwinfo:libiwinfo-dev PACKAGE_collectd-mod-lua:liblua-dev \
+	PACKAGE_collectd-mod-mysql:libmariadb-dev PACKAGE_collectd-mod-modbus:libmodbus-dev \
+	PACKAGE_collectd-mod-mqtt:libmosquitto-ssl-dev \
+	PACKAGE_collectd-mod-netlink:libmnl-dev PACKAGE_collectd-mod-nginx:libcurl-dev \
+	PACKAGE_collectd-mod-nut:libupsclient-dev PACKAGE_collectd-mod-ping:liboping-dev \
+	PACKAGE_collectd-mod-postgresql:libpq-dev PACKAGE_collectd-mod-processes:libmnl-dev \
+	PACKAGE_collectd-mod-routeros:librouteros-dev \
+	PACKAGE_collectd-mod-rrdtool:librrd1-dev PACKAGE_collectd-mod-sensors:libsensors-dev \
+	PACKAGE_collectd-mod-smart:libatasmart-dev PACKAGE_collectd-mod-smart:systemd-dev \
+	PACKAGE_collectd-mod-snmp:libnetsnmp-nossl-dev \
+	PACKAGE_collectd-mod-write-homeassistant:libmosquitto-ssl-dev \
+	PACKAGE_collectd-mod-write-http:libcurl-dev \
+	PACKAGE_collectd-mod-write-prometheus:libprotobuf-c-dev \
+	PACKAGE_collectd-mod-write-prometheus:libmicrohttpd-no-ssl-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool perl PACKAGE_collectd-mod-write-prometheus:protoc-c
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/kernel.mk
 # collectd-mod-mysql needs iconv
 include $(INCLUDE_DIR)/nls.mk
 
@@ -263,31 +284,29 @@ define Package/collectd/config
 endef
 
 # common configure args
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-werror \
 	--enable-daemon \
 	--with-nan-emulation \
 	--with-libyajl=no \
 	--without-perl-bindings
 
-CONFIGURE_VARS+= \
-	CFLAGS="$$$$CFLAGS $(FPIC)" \
-	LDFLAGS="$$$$LDFLAGS -lm -lz" \
-	KERNEL_DIR="$(LINUX_DIR)"
+NATIVE_EXTRA_CFLAGS += -fPIC
+NATIVE_EXTRA_LDFLAGS += -lm -lz
 
 ifneq ($(CONFIG_PACKAGE_COLLECTD_ENCRYPTED_NETWORK),)
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--with-libgcrypt
 else
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--without-libgcrypt
 endif
 
 ifeq ($(CONFIG_PACKAGE_COLLECTD_DEBUG_OUTPUT_ENABLE),y)
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-debug
 else
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-debug
 endif
 
@@ -296,56 +315,44 @@ CONFIGURE_PLUGIN= \
 		$(if $(CONFIG_PACKAGE_collectd-mod-$(subst _,-,$(m))),--enable-$(m),--disable-$(m)) \
 	)
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	$(call CONFIGURE_PLUGIN,$(COLLECTD_PLUGINS_SELECTED)) \
 	$(call CONFIGURE_PLUGIN,$(COLLECTD_PLUGINS_DISABLED)) \
 
 # exception: mod-ascent needs libxml2
-ifneq ($(CONFIG_PACKAGE_collectd-mod-ascent),)
-  CONFIGURE_VARS+= \
-	CPPFLAGS="$$$$CPPFLAGS -I$(STAGING_DIR)/usr/include/libxml2"
-endif
-
-ifneq ($(CONFIG_BIG_ENDIAN),)
-  CONFIGURE_ARGS+= --with-fp-layout=endianflip
-else
-  CONFIGURE_ARGS+= --with-fp-layout=nothing
+ifneq ($(CONFIG_PACKAGE_collectd-mod-ascent)$(CONFIG_PACKAGE_collectd-mod-bind),)
+  NATIVE_EXTRA_CPPFLAGS += -I/usr/include/libxml2
 endif
 
 ifneq ($(CONFIG_PACKAGE_collectd-mod-postgresql),)
-  CONFIGURE_ARGS+= --with-libpq="$(STAGING_DIR)/usr/"
+  NATIVE_CONFIGURE_ARGS+= --with-libpq="/usr/"
 endif
 
 ifneq ($(CONFIG_PACKAGE_collectd-mod-mysql),)
-  CONFIGURE_ARGS+= --with-libmysql="$(STAGING_DIR)/usr/"
+  NATIVE_CONFIGURE_ARGS+= --with-libmysql=/usr/bin/mariadb_config
 endif
 
 # exception: mod-netlink needs libnetlink from iproute
-ifneq ($(CONFIG_PACKAGE_collectd-mod-netlink),)
-  CONFIGURE_ARGS+= --with-libnetlink="$(STAGING_DIR)/usr"
-endif
-
-# exception: mod-modbus needs libmodbus
 ifneq ($(CONFIG_PACKAGE_collectd-mod-modbus),)
-  CONFIGURE_ARGS+= --with-libmodbus="$(STAGING_DIR)/usr"
+  NATIVE_CONFIGURE_ARGS+= --with-libmodbus="/usr"
 endif
 
 # exception: mod-rrdtool needs rrdtool-1.0.x
 ifneq ($(CONFIG_PACKAGE_collectd-mod-rrdtool),)
-  CONFIGURE_ARGS+= --with-librrd="$(STAGING_DIR)/usr/lib/rrdtool-1.0"
+  NATIVE_CONFIGURE_ARGS+= --with-librrd="/usr/lib/rrdtool-1.0"
 endif
 
 # exception: mod-smart needs libatasmart and libudev
 ifneq ($(CONFIG_PACKAGE_collectd-mod-smart),)
-  CONFIGURE_ARGS+= \
-	--with-libatasmart="$(STAGING_DIR)/usr" \
-	--with-libudev="$(STAGING_DIR)/usr"
+  NATIVE_CONFIGURE_ARGS+= \
+	--with-libatasmart="/usr" \
+	--with-libudev="/usr"
 endif
 
 # exception: mod-disk needs libudev
 ifneq ($(CONFIG_PACKAGE_collectd-mod-disk),)
-  CONFIGURE_ARGS+= \
-	--with-libudev="$(STAGING_DIR)/usr"
+  NATIVE_CONFIGURE_ARGS+= \
+	--with-libudev="/usr"
 endif
 
 define Package/collectd/conffiles
@@ -469,7 +476,7 @@ $(eval $(call BuildPlugin,curl,cURL input,curl,+PACKAGE_collectd-mod-curl:libcur
 #$(eval $(call BuildPlugin,dbi,relational database input,dbi,+PACKAGE_collectd-mod-dbi:libdbi))
 $(eval $(call BuildPlugin,df,disk space input,df,))
 $(eval $(call BuildPlugin,dhcpleases,show dhcpleases,dhcpleases,))
-$(eval $(call BuildPlugin,disk,disk usage/timing input,disk,+PACKAGE_collectd-mod-disk:libudev))
+$(eval $(call BuildPlugin,disk,disk usage/timing input,disk,+PACKAGE_collectd-mod-disk:libudev-systemd))
 $(eval $(call BuildPlugin,dns,DNS traffic input,dns,+PACKAGE_collectd-mod-dns:libpcap))
 $(eval $(call BuildPlugin,email,email output,email,))
 $(eval $(call BuildPlugin,entropy,Entropy amount input,entropy,))
@@ -509,7 +516,7 @@ $(eval $(call BuildPlugin,protocols,network protocols input,protocols,))
 $(eval $(call BuildPlugin,routeros,MikroTik RouterOS input,routeros,+PACKAGE_collectd-mod-routeros:librouteros))
 $(eval $(call BuildPlugin,rrdtool,RRDtool output,rrdtool,+PACKAGE_collectd-mod-rrdtool:librrd1))
 $(eval $(call BuildPlugin,sensors,lm_sensors input,sensors,+PACKAGE_collectd-mod-sensors:lm-sensors))
-$(eval $(call BuildPlugin,smart,smart input,smart,+PACKAGE_collectd-mod-smart:libatasmart))
+$(eval $(call BuildPlugin,smart,smart input,smart,+PACKAGE_collectd-mod-smart:libatasmart +PACKAGE_collectd-mod-smart:libudev-systemd))
 $(eval $(call BuildPlugin,snmp,SNMP input,snmp,+PACKAGE_collectd-mod-snmp:libnetsnmp))
 $(eval $(call BuildPlugin,snmp6,snmp6 input,snmp6,))
 $(eval $(call BuildPlugin,statsd,statsd input,statsd,))

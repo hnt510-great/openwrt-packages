@@ -29,7 +29,7 @@ define Package/perl-io-html
   CATEGORY:=Languages
   TITLE:=Open an HTML file with automatic charset detection
   URL:=https://metacpan.org/dist/IO-HTML/
-  DEPENDS:=perl +perlbase-encode +perlbase-essential
+  DEPENDS:=perl
 endef
 
 define Build/Configure

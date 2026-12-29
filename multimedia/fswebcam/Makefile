@@ -21,6 +21,8 @@ PKG_MAINTAINER:=Nicolas Thill <nico@openwrt.org>
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libgd-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/fswebcam
@@ -37,9 +39,6 @@ define Package/fswebcam/description
   Library which also handles compressing the image to PNG or JPEG. The resulting image
   is saved to a file or sent to stdio where it can be piped to something like ncftpput or scp.
 endef
-
-EXTRA_CFLAGS+= $(TARGET_CPPFLAGS)
-EXTRA_LDFLAGS+= $(TARGET_LDFLAGS)
 
 define Package/fswebcam/install
 	$(INSTALL_DIR) $(1)/usr/bin

@@ -21,6 +21,8 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_CONFIG_DEPENDS:=CONFIG_PYTHON3_PYMYSQL_SHA_PASSWORD_SUPPORT
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 include $(INCLUDE_DIR)/rust-values.mk
@@ -60,5 +62,4 @@ endef
 
 $(eval $(call Py3Package,python3-pymysql))
 $(eval $(call BuildPackage,python3-pymysql))
-$(eval $(call BuildPackage,python3-pymysql-src))
 $(eval $(call BuildPackage,python3-pymysql-sha-pwd))

@@ -33,9 +33,6 @@ define Package/beep/description
   This program plays beeps through the PC speaker
 endef
 
-MAKE_FLAGS += \
-	CFLAGS="$(TARGET_CFLAGS)"
-
 define Package/beep/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/beep $(1)/usr/bin

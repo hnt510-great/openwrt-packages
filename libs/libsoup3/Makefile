@@ -25,8 +25,9 @@ NATIVE_DEV_DEPENDS:=glib2-dev libsqlite3-dev libpsl-dev libidn2-dev libnghttp2-d
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
-PKG_CONFIG_DEPENDS+=CONFIG_PACKAGE_gtk4 CONFIG_PACKAGE_gnome-calculator
-NATIVE_DEV_DEPENDS+=PACKAGE_gtk4:glib2-gir-dev
+PKG_CONFIG_DEPENDS+=CONFIG_PACKAGE_gtk4 CONFIG_PACKAGE_gnome-calculator CONFIG_PACKAGE_lcdgrilo
+LIBSOUP3_GIR = $(or $(CONFIG_PACKAGE_gtk4),$(CONFIG_PACKAGE_gnome-calculator),$(CONFIG_PACKAGE_lcdgrilo))
+NATIVE_DEV_DEPENDS+=PACKAGE_gtk4:glib2-gir-dev PACKAGE_gnome-calculator:glib2-gir-dev PACKAGE_lcdgrilo:glib2-gir-dev
 NATIVE_TOOL_DEPENDS+=PACKAGE_gnome-calculator:vala
 
 define Package/libsoup3
@@ -53,7 +54,7 @@ MESON_ARGS += \
 	-Dbrotli=disabled \
 	-Dzstd=$(if $(CONFIG_LIBSOUP3_ZSTD),enabled,disabled) \
 	-Dtls_check=false \
-	-Dintrospection=$(if $(CONFIG_PACKAGE_gtk4),enabled,disabled) \
+	-Dintrospection=$(if $(LIBSOUP3_GIR),enabled,disabled) \
 	-Dvapi=$(if $(CONFIG_PACKAGE_gnome-calculator),enabled,disabled) \
 	-Dtests=false \
 	-Dinstalled_tests=false \
@@ -76,7 +77,7 @@ define Package/libsoup3-dev/install
 	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,libsoup-3.0) $(1)/usr/include/
 	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libsoup-3.0.so) $(1)/usr/lib/
 	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,libsoup-3.0.pc) $(1)/usr/lib/pkgconfig/
-ifneq ($(CONFIG_PACKAGE_gtk4),)
+ifneq ($(LIBSOUP3_GIR),)
 	$(INSTALL_DIR) $(1)/usr/share/gir-1.0
 	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/gir-1.0/Soup-3.0.gir $(1)/usr/share/gir-1.0/
 endif
@@ -91,7 +92,7 @@ define Package/libsoup3/install
 	$(CP) \
 		$(PKG_INSTALL_DIR)/usr/lib/libsoup-3.0.so.* \
 		$(1)/usr/lib/
-ifneq ($(CONFIG_PACKAGE_gtk4),)
+ifneq ($(LIBSOUP3_GIR),)
 	$(INSTALL_DIR) $(1)/usr/lib/girepository-1.0
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/girepository-1.0/. $(1)/usr/lib/girepository-1.0/
 endif

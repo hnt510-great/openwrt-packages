@@ -22,7 +22,9 @@ PKG_LICENSE_FILES:=COPYING
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=vala/host
+
+NATIVE_DEV_DEPENDS:=grilo-dev gstreamer1-dev glib2-dev libgee-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool vala
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk

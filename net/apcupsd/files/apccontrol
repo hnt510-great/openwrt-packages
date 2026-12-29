@@ -23,7 +23,7 @@ APCUPSD=/usr/sbin/apcupsd
 SHUTDOWN=/sbin/halt
 SCRIPTSHELL=/bin/sh
 SCRIPTDIR=/etc/apcupsd
-WALL=true
+WALL=/usr/bin/wall
 
 #
 # Concatenate all output from this script to the events file

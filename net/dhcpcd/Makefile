@@ -46,7 +46,7 @@ define Package/dhcpcd/description
     * ARP ping profiles
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS:= \
 	--prefix=/ \
 	--sbindir=/sbin \
 	--libexecdir=/lib/dhcpcd \

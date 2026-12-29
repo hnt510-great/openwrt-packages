@@ -17,7 +17,12 @@ PKG_MAINTAINER:=OSkari Rauta <oskari.rauta@gmail.com>
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=efivar-dev libpopt-dev
+
 include $(INCLUDE_DIR)/package.mk
+
+NATIVE_MAKE_FLAGS += EFIDIR=/boot/EFI EXTRAINCDIR=-I/usr/include/efivar
+NATIVE_MAKE_INSTALL_FLAGS += $(NATIVE_MAKE_FLAGS)
 
 define Package/efibootmgr
   SECTION:=utils
@@ -40,12 +45,6 @@ define Package/efibootmgr/description
   Note: efibootmgr requires either the efivarfs or the legacy
   efivars kernel module to be loaded prior to use.
 endef
-
-MAKE_VARS += \
-	EFIDIR="/boot/EFI" \
-	PCDIR="$(STAGING_DIR)/usr/lib/pkgconfig" \
-	EXTRAINCDIR="-I$(STAGING_DIR)/usr/include -I$(STAGING_DIR)/usr/include/efivar" \
-	EXTRALIBDIR="-L$(STAGING_DIR)/usr/lib"
 
 define Package/efibootmgr/install
 	$(INSTALL_DIR) $(1)/usr/sbin

@@ -21,6 +21,8 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/pv
@@ -39,7 +41,7 @@ define Package/pv/description
  estimate of how long it will be until completion.
 endef
 
-CONFIGURE_ARGS += --with-ncurses
+NATIVE_CONFIGURE_ARGS += --with-ncurses
 
 define Package/pv/install
 	$(INSTALL_DIR) $(1)/usr/bin

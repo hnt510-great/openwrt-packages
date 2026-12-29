@@ -35,11 +35,8 @@ PKG_CONFIG_DEPENDS := \
 	CONFIG_BIND_LIBJSON \
 	CONFIG_BIND_LIBXML2
 
-PKG_BUILD_DEPENDS += \
-	BIND_JEMALLOC:libjemalloc \
-	BIND_LIBJSON:libjson-c \
-	BIND_LIBXML2:libxml2
-
+NATIVE_DEV_DEPENDS/with-gssapi += krb5-dev e2fsprogs-dev
+NATIVE_DEV_DEPENDS += BIND_JEMALLOC:libjemalloc-dev
 NATIVE_DEV_DEPENDS += libopenssl-dev liburcu-dev libuv-dev zlib-dev libcap-dev BIND_ENABLE_DOH:libnghttp2-dev BIND_LIBXML2:libxml2-dev BIND_LIBJSON:libjson-c-dev
 
 include $(INCLUDE_DIR)/package.mk
@@ -287,18 +284,16 @@ define Package/bind-tools-gssapi/config
 	source "$(SOURCE)/Config.in"
 endef
 
-TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed \
-	-Wl,-rpath-link,$(PKG_BUILD_DIR)/lib/ns/.libs
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections,--as-needed \
+	-Wl,-rpath-link,/work/src/lib/ns/.libs
 
 NATIVE_CONFIGURE_ARGS += \
 	--disable-geoip \
-	--with-openssl=/usr \
 	--without-lmdb \
 	--without-readline \
 	--sysconfdir=/etc/bind
 
 ifdef CONFIG_BIND_LIBJSON
-	NATIVE_EXTRA_CFLAGS += -DHAVE_JSON_C -UHAVE_JSON
 	NATIVE_CONFIGURE_ARGS += \
 		--with-json-c=yes
 else

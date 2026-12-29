@@ -18,9 +18,9 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_BUILD_DEPENDS:=python-hatchling/host python-hatch-requirements-txt/host python-hatch-vcs/host
-
 include ../../lang/python/pypi.mk
+NATIVE_TOOL_DEPENDS += python3-hatchling python3-hatch-requirements-txt python3-hatch-vcs python3 python3-build python3-installer
+
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/python/python3-package.mk
 
@@ -29,7 +29,7 @@ define Package/mpremote
   CATEGORY:=Utilities
   TITLE:=Interacting remotely with MicroPython devices
   URL:=https://github.com/micropython/micropython
-  DEPENDS:=+python3-light +python3-urllib +python3-pyserial +python3-platformdirs
+  DEPENDS:=+python3 +python3-pyserial +python3-platformdirs
 endef
 
 define Package/mpremote/description
@@ -40,4 +40,3 @@ endef
 
 $(eval $(call Py3Package,mpremote))
 $(eval $(call BuildPackage,mpremote))
-$(eval $(call BuildPackage,mpremote-src))

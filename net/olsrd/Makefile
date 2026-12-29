@@ -19,9 +19,11 @@ PKG_BUILD_PARALLEL:=0
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=license.txt
 
+NATIVE_DEV_DEPENDS:=libubus-dev libubox-dev libgps-dev
+
 include $(INCLUDE_DIR)/package.mk
 
-TARGET_CFLAGS += $(FPIC)
+NATIVE_EXTRA_CFLAGS += -fPIC
 
 define Package/olsrd/template
   SECTION:=net
@@ -175,12 +177,11 @@ define Package/olsrd-mod-sgwdynspeed/conffiles
 /etc/olsrd.d/olsrd.sgw.speed.conf
 endef
 
-MAKE_FLAGS+= \
+NATIVE_MAKE_FLAGS += \
 	NO_DEBUG_MESSAGES=1 \
 	VERS="$(PKG_VERSION)" \
 	OS="linux" \
-	DESTDIR="$(PKG_INSTALL_DIR)" \
-	STRIP="true" \
+	DESTDIR=/work/destdir \
 	INSTALL_LIB="true" \
 	SUBDIRS="arprefresh bmf dot_draw dyn_gw dyn_gw_plain httpinfo filtergw jsoninfo netjson mdns nameservice p2pd pgraph pud quagga secure sgwdynspeed txtinfo watchdog"
 

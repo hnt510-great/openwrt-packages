@@ -29,7 +29,7 @@ define Package/perl-sub-uplevel
   CATEGORY:=Languages
   TITLE:=Apparently run a function in a higher stack frame
   URL:=https://search.cpan.org/dist/Sub-Uplevel/
-  DEPENDS:=perl +perlbase-essential
+  DEPENDS:=perl
 endef
 
 define Build/Configure

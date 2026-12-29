@@ -27,6 +27,8 @@ PKG_MAINTAINER:=Nicolas Thill <nico@openwrt.org>
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=bluez-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/bluelog/Default
@@ -70,10 +72,10 @@ define Download/oui.txt
   HASH:=$(OUI_HASH)
 endef
 
-TARGET_CFLAGS += -DOPENWRT
+NATIVE_EXTRA_CFLAGS += -DOPENWRT
 
-MAKE_FLAGS += \
-	 LIBS="$(TARGET_LDFLAGS) -lbluetooth -lm"
+NATIVE_MAKE_FLAGS += \
+	 LIBS="-lbluetooth -lm"
 
 define Build/Prepare
 	$(eval $(call Download,oui.txt))

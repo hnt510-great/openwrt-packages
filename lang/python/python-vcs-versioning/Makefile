@@ -47,4 +47,3 @@ endef
 
 $(eval $(call Py3Package,python3-vcs-versioning))
 $(eval $(call BuildPackage,python3-vcs-versioning))
-$(eval $(call BuildPackage,python3-vcs-versioning-src))

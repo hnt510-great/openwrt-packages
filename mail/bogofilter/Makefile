@@ -31,6 +31,8 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libsqlite3-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/bogofilter
@@ -46,11 +48,14 @@ define Package/bogofilter/description
 	Bogofilter is a fast Bayesian spam filter
 endef
 
-CONFIGURE_PATH:=bogofilter
-MAKE_PATH:=bogofilter
-PKG_AUTOMAKE_PATHS:=$(MAKE_PATH)
+NATIVE_MAKE_FLAGS+=-C $(MAKE_PATH)
+NATIVE_MAKE_INSTALL_FLAGS+=-C $(MAKE_PATH)
 
-CONFIGURE_ARGS += \
+define Build/Configure
+	$(NATIVE_PKG_RUN) --chdir /work/src/$(MAKE_PATH) -- ./configure $(NATIVE_CONFIGURE_ARGS)
+endef
+
+NATIVE_CONFIGURE_ARGS += \
 	--with-database=sqlite3 \
 	--with-included-gsl \
 	--disable-documentation

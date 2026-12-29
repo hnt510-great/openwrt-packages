@@ -23,6 +23,8 @@ PKG_CPE_ID:=cpe:/a:gnu:libmicrohttpd
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS/ssl += libgnutls-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libmicrohttpd/default
@@ -52,7 +54,7 @@ define Package/libmicrohttpd/description
   to run an HTTP server as part of another application.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-curl \
 	--disable-rpath \
 	--disable-doc \
@@ -61,35 +63,60 @@ CONFIGURE_ARGS += \
 	--with-pic
 
 ifeq ($(BUILD_VARIANT),ssl)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-https \
 	--with-gnutls \
 	--enable-md5=tlslib \
 	--enable-sha256=tlslib
 else
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-https \
 	--without-gnutls
 endif
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/microhttpd.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmicrohttpd.{so*,a,la} $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libmicrohttpd.pc $(1)/usr/lib/pkgconfig/
-endef
-
 define Package/libmicrohttpd-no-ssl/install
 	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmicrohttpd.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmicrohttpd.so.* $(1)/usr/lib/
 endef
 
 define Package/libmicrohttpd-ssl/install
 	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmicrohttpd.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmicrohttpd.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libmicrohttpd-no-ssl))
 $(eval $(call BuildPackage,libmicrohttpd-ssl))
+
+define Package/libmicrohttpd-no-ssl-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libmicrohttpd (no-ssl)
+  VARIANT:=nossl
+  DEFAULT_VARIANT:=1
+  DEPENDS:=+libmicrohttpd-no-ssl
+  CONFLICTS:=libmicrohttpd-ssl-dev
+endef
+
+define Package/libmicrohttpd-ssl-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Development files for libmicrohttpd (ssl)
+  VARIANT:=ssl
+  DEPENDS:=+libmicrohttpd-ssl +libgnutls-dev
+  CONFLICTS:=libmicrohttpd-no-ssl-dev
+endef
+
+define Package/libmicrohttpd/install-dev
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/microhttpd.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmicrohttpd.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libmicrohttpd.pc $(1)/usr/lib/pkgconfig/
+endef
+
+Package/libmicrohttpd-no-ssl-dev/install = $(Package/libmicrohttpd/install-dev)
+Package/libmicrohttpd-ssl-dev/install = $(Package/libmicrohttpd/install-dev)
+
+$(eval $(call BuildPackage,libmicrohttpd-no-ssl-dev))
+$(eval $(call BuildPackage,libmicrohttpd-ssl-dev))

@@ -8,19 +8,28 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=pcapplusplus
-PKG_VERSION:=21.11
+PKG_VERSION:=24.09
 PKG_RELEASE:=1
 
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-source-linux.tar.gz
-PKG_HASH:=a936aa5b11dcb6d2ad764749d339fc683021bbf8badc1e493e17e61e50a1cbb1
-PKG_SOURCE_URL:=https://github.com/seladb/PcapPlusPlus/releases/download/v$(PKG_VERSION)/
-
-PKG_BUILD_DIR:=$(BUILD_DIR)/pcapplusplus-$(PKG_VERSION)-source-linux
+PKG_SOURCE:=PcapPlusPlus-$(PKG_VERSION).tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/seladb/PcapPlusPlus/tar.gz/refs/tags/v$(PKG_VERSION)?
+PKG_HASH:=b14998ecf5718c2bfb6f709060e53f7ef67639b98bf2222a3cd23d820d70acdc
+PKG_BUILD_DIR:=$(BUILD_DIR)/PcapPlusPlus-$(PKG_VERSION)
 
 PKG_LICENSE:=Unlicense
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS += libpcap-dev
+
 include $(INCLUDE_DIR)/package.mk
+include $(INCLUDE_DIR)/cmake.mk
+
+CMAKE_OPTIONS += \
+	-DBUILD_SHARED_LIBS=ON \
+	-DPCAPPP_BUILD_REPRODUCIBLE=ON \
+	-DPCAPPP_BUILD_EXAMPLES=OFF \
+	-DPCAPPP_BUILD_TESTS=OFF \
+	-DPCAPPP_INSTALL=ON
 
 define Package/pcapplusplus
   SECTION:=net
@@ -30,28 +39,28 @@ define Package/pcapplusplus
   DEPENDS:=+libpcap +libstdcpp
 endef
 
-define Build/Compile
-	cd $(PKG_BUILD_DIR)/PcapPlusPlus; ./configure-linux.sh --install-dir /usr
-	make -C $(PKG_BUILD_DIR)/PcapPlusPlus CXXFLAGS="$(TARGET_CXXFLAGS) -fPIC" CFLAGS="$(TARGET_CFLAGS) -fPIC" CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" AR=$(TARGET_AR) libs
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_BUILD_DIR)/PcapPlusPlus/Dist/header/*.h $(1)/usr/include
-	$(INSTALL_DIR) $(1)/usr/lib
-	# Convert static libraries to shared ones
-	$(TARGET_CXX) $(TARGET_CXXFLAGS) -shared -o $(1)/usr/lib/libCommon++.so -Wl,--whole-archive $(PKG_BUILD_DIR)/PcapPlusPlus/Dist/libCommon++.a -Wl,--no-whole-archive
-	$(TARGET_CXX) $(TARGET_CXXFLAGS) -shared -o $(1)/usr/lib/libPacket++.so -Wl,--whole-archive $(PKG_BUILD_DIR)/PcapPlusPlus/Dist/libPacket++.a -Wl,--no-whole-archive
-	$(TARGET_CXX) $(TARGET_CXXFLAGS) -shared -o $(1)/usr/lib/libPcap++.so -Wl,--whole-archive $(PKG_BUILD_DIR)/PcapPlusPlus/Dist/libPcap++.a -Wl,--no-whole-archive
-	$(CP) $(PKG_BUILD_DIR)/PcapPlusPlus/Dist/lib*.a $(1)/usr/lib
-endef
-
 define Package/pcapplusplus/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	# Convert static libraries to shared ones
-	$(TARGET_CXX) $(TARGET_CXXFLAGS) -shared -o $(1)/usr/lib/libCommon++.so -Wl,--whole-archive $(PKG_BUILD_DIR)/PcapPlusPlus/Dist/libCommon++.a -Wl,--no-whole-archive
-	$(TARGET_CXX) $(TARGET_CXXFLAGS) -shared -o $(1)/usr/lib/libPacket++.so -Wl,--whole-archive $(PKG_BUILD_DIR)/PcapPlusPlus/Dist/libPacket++.a -Wl,--no-whole-archive
-	$(TARGET_CXX) $(TARGET_CXXFLAGS) -shared -o $(1)/usr/lib/libPcap++.so -Wl,--whole-archive $(PKG_BUILD_DIR)/PcapPlusPlus/Dist/libPcap++.a -Wl,--no-whole-archive
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib{Common,Packet,Pcap}++.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,pcapplusplus))
+
+define Package/pcapplusplus-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for pcapplusplus
+  DEPENDS:=+pcapplusplus +libpcap-dev
+endef
+
+define Package/pcapplusplus-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/pcapplusplus $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib{Common,Packet,Pcap}++.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/pcapplusplus $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,pcapplusplus-dev))

@@ -20,6 +20,8 @@ PKG_LICENSE_FILES:=LICENSE.md
 PKG_CPE_ID:=cpe:/a:django-rest-framework:django_rest_framework
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -38,4 +40,3 @@ endef
 
 $(eval $(call Py3Package,python3-django-restframework))
 $(eval $(call BuildPackage,python3-django-restframework))
-$(eval $(call BuildPackage,python3-django-restframework-src))

@@ -22,7 +22,7 @@ define Package/perl-www-mechanize
   CATEGORY:=Languages
   TITLE:=Handy web browsing in a Perl object
   URL:=https://metacpan.org/pod/WWW::Mechanize
-  DEPENDS:=perl +perlbase-base +perlbase-essential +perlbase-file +perlbase-findbin +perlbase-getopt +perlbase-pod +perlbase-test +perl-cgi +perl-html-form +perl-html-parser +perl-html-tree +perl-http-daemon +perl-http-message +perl-http-server-simple +perl-test-warn +perl-uri +perl-www
+  DEPENDS:=perl +perl-cgi +perl-html-form +perl-html-parser +perl-html-tree +perl-http-daemon +perl-http-message +perl-http-server-simple +perl-test-warn +perl-uri +perl-www
 endef
 
 define Package/perl-www-mechanize/description

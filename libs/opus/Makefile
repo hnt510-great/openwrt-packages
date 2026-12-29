@@ -38,23 +38,23 @@ define Package/libopus/description
  is also intended for storage and streaming applications.
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-doc \
 	--disable-extra-programs
 
 ifeq ($(CONFIG_SOFT_FLOAT),y)
-	CONFIGURE_ARGS+= \
+	NATIVE_CONFIGURE_ARGS+= \
 		--enable-fixed-point
 endif
 
 ifneq ($(findstring neon,$(CONFIG_CPU_TYPE))$(findstring aarch64,$(CONFIG_ARCH)),)
-	CONFIGURE_ARGS+= \
+	NATIVE_CONFIGURE_ARGS+= \
 		--enable-fixed-point
 endif
 
 CPU_ASM_BLACKLIST:=xscale arm926ej-s
 ifneq ($(findstring $(call qstrip,$(CONFIG_CPU_TYPE)),$(CPU_ASM_BLACKLIST)),)
-	CONFIGURE_ARGS+= --disable-asm
+	NATIVE_CONFIGURE_ARGS+= --disable-asm
 endif
 
 define Package/libopus/install

@@ -19,6 +19,8 @@ PKG_LICENSE_FILES:=LICENSE.APACHE2 LICENSE.MIT
 PKG_MAINTAINER:=Julien Malik <julien.malik@paraiso.me>
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -28,7 +30,7 @@ define Package/python3-async-generator
   SUBMENU:=Python
   TITLE:=Async generators and context managers for Python 3.5+
   URL:=https://github.com/python-trio/async_generator
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-async-generator/description
@@ -39,4 +41,3 @@ endef
 
 $(eval $(call Py3Package,python3-async-generator))
 $(eval $(call BuildPackage,python3-async-generator))
-$(eval $(call BuildPackage,python3-async-generator-src))

@@ -23,6 +23,8 @@ PKG_LICENSE_FILES:=COPYING
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libid3tag-dev libmad-dev alsa-lib-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -41,7 +43,7 @@ define Package/madplay/description
 	full support for ID3 tags.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
 	--disable-static \
 	--disable-debugging \
@@ -50,12 +52,7 @@ CONFIGURE_ARGS += \
 	--without-esd \
 	--with-alsa
 
-CONFIGURE_VARS += \
-	lt_prog_compiler_pic="$(FPIC)"
-
-TARGET_CFLAGS += -D__GNU_LIBRARY__ -std=gnu17
-
-MAKE_FLAGS += CFLAGS="$(TARGET_CFLAGS)"
+NATIVE_EXTRA_CFLAGS += -std=gnu17
 
 define Package/madplay/install
 	$(INSTALL_DIR) $(1)/usr/bin

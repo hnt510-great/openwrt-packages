@@ -22,7 +22,14 @@ PKG_CPE_ID:=cpe:/a:i2c-tools_project:i2c-tools
 
 PKG_BUILD_PARALLEL:=1
 PYTHON3_PKG_BUILD:=0
-PKG_BUILD_DEPENDS:=python-setuptools/host
+
+NATIVE_TOOL_DEPENDS += PACKAGE_python3-smbus:python3-setuptools \
+	PACKAGE_python3-smbus:python3 \
+	PACKAGE_python3-smbus:python3-build \
+	PACKAGE_python3-smbus:python3-installer \
+	PACKAGE_python3-smbus:python3-wheel
+NATIVE_DEV_DEPENDS += PACKAGE_python3-smbus:python3-dev
+PKG_CONFIG_DEPENDS += CONFIG_PACKAGE_python3-smbus
 
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/python/python3-package.mk
@@ -53,7 +60,7 @@ define Package/python3-smbus
   SECTION:=lang
   CATEGORY:=Languages
   TITLE:=Python bindings for the SMBUS
-  DEPENDS:=+libi2c +python3-light
+  DEPENDS:=+libi2c +python3
 endef
 
 define Package/libi2c/description
@@ -74,28 +81,17 @@ PYTHON3_PKG_WHEEL_NAME:=smbus
 PYTHON3_PKG_WHEEL_VERSION:=1.1
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		LINUX="$(LINUX_DIR)" \
-		CC="$(TARGET_CC)" \
-		STAGING_DIR="$(STAGING_DIR)" \
-		LDFLAGS="$(TARGET_LDFLAGS)" \
-		CFLAGS="$(TARGET_CFLAGS)"
-	$(call Py3Build/Compile)
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/include/i2c $(1)/usr/include/
-	$(CP) $(PKG_BUILD_DIR)/lib/libi2c.{a,so*} $(1)/usr/lib/
+	$(call Build/Compile/Default)
+	$(if $(CONFIG_PACKAGE_python3-smbus),$(call Py3Build/Compile))
 endef
 
 define Build/Install
-	$(call Py3Build/Install)
+	$(if $(CONFIG_PACKAGE_python3-smbus),$(call Py3Build/Install))
 endef
 
 define Package/libi2c/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/lib/libi2c.so* $(1)/usr/lib/
+	$(CP) $(PKG_BUILD_DIR)/lib/libi2c.so.* $(1)/usr/lib/
 endef
 
 define Package/i2c-tools/install
@@ -111,3 +107,19 @@ $(eval $(call BuildPackage,libi2c))
 $(eval $(call BuildPackage,i2c-tools))
 $(eval $(call Py3Package,python3-smbus))
 $(eval $(call BuildPackage,python3-smbus))
+
+define Package/libi2c-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libi2c
+  DEPENDS:=+libi2c
+endef
+
+define Package/libi2c-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
+	$(CP) $(PKG_BUILD_DIR)/include/i2c $(1)/usr/include/
+	$(CP) $(PKG_BUILD_DIR)/lib/libi2c.so $(1)/usr/lib/
+endef
+
+$(eval $(call BuildPackage,libi2c-dev))

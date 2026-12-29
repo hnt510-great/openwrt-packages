@@ -63,7 +63,7 @@ define Package/v4l-utils
   SECTION:=utils
   CATEGORY:=Utilities
   TITLE+= utilities
-  DEPENDS:=+libudev +libv4l +libstdcpp
+  DEPENDS:=+libudev-systemd +libv4l +libstdcpp
   LICENSE:=GPL-2.0-or-later
   LICENSE_FILES:=COPYING
 endef

@@ -14,9 +14,11 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:google:protobuf
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
+NATIVE_DEV_DEPENDS:=python3-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -26,7 +28,7 @@ define Package/python3-protobuf
   SUBMENU:=Python
   TITLE:=Protobuf support for Python
   URL:=https://github.com/protocolbuffers/protobuf
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-protobuf/description
@@ -35,4 +37,3 @@ endef
 
 $(eval $(call Py3Package,python3-protobuf))
 $(eval $(call BuildPackage,python3-protobuf))
-$(eval $(call BuildPackage,python3-protobuf-src))

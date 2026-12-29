@@ -35,10 +35,7 @@ define Package/mt-st/description
 endef
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		LDFLAGS="$(TARGET_LDFLAGS)" \
-		CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS)" \
-		CC="$(TARGET_CC)"
+	$(call Build/Compile/Default)
 endef
 
 define Package/mt-st/install

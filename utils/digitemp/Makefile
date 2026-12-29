@@ -22,6 +22,8 @@ PKG_MAINTAINER:=Jasper Scholte <NightNL@outlook.com>
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 
+NATIVE_DEV_DEPENDS:=libusb-compat-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/digitemp/Default
@@ -59,25 +61,16 @@ $(call Package/digitemp/Default/description)
 endef
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		$(TARGET_CONFIGURE_OPTS) \
-		CFLAGS="$(TARGET_CFLAGS) -DLINUX $(TARGET_CPPFLAGS) \
-			-I./src -I./userial" \
-		LIBS="$(TARGET_LDFLAGS)" \
-		DESTDIR="$(PKG_INSTALL_DIR)" \
-		ds9097 ds9097u
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		$(TARGET_CONFIGURE_OPTS) \
-		CFLAGS="$(TARGET_CFLAGS) -DLINUX $(TARGET_CPPFLAGS) \
-			-I./src -I./userial -DOWUSB" \
-		LIBS="$(TARGET_LDFLAGS) -lusb -lm -DOWUSB" \
-		DESTDIR="$(PKG_INSTALL_DIR)" \
-		clean ds2490
+	$(NATIVE_PKG_RUN) --script 'set -e; \
+		make CFLAGS="$$$${CPPFLAGS-} $$$${CFLAGS-} -DLINUX -I./src -I./userial" ds9097 ds9097u; \
+		cp digitemp_DS9097 digitemp_DS9097U /work/destdir/; \
+		make clean; \
+		make CFLAGS="$$$${CPPFLAGS-} $$$${CFLAGS-} -DLINUX -I./src -I./userial -DOWUSB" LIBS="-lusb -lm" ds2490'
 endef
 
 define Package/digitemp/install
 	$(INSTALL_DIR) $(1)/usr/bin/
-	$(CP) $(PKG_BUILD_DIR)/digitemp_{DS9097,DS9097U} $(1)/usr/bin/
+	$(CP) $(PKG_INSTALL_DIR)/digitemp_{DS9097,DS9097U} $(1)/usr/bin/
 endef
 
 define Package/digitemp-usb/install

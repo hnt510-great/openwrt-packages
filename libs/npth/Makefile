@@ -23,30 +23,13 @@ define Package/libnpth
   CATEGORY:=Libraries
   TITLE:=The New GNU Portable Threads Library
   URL:=https://gnupg.org/software/npth/index.html
-  DEPENDS:=+libgpg-error
 endef
 
 define Package/libnpth/description
 nPth is a library to provide the GNU Pth API and thus a non-preemptive threads implementation. 
 endef
 
-CONFIGURE_ARGS = \
-		--target=$(REAL_GNU_TARGET_NAME) \
-		--host=$(REAL_GNU_TARGET_NAME) \
-		--build=$(GNU_HOST_NAME) \
-		--disable-dependency-tracking \
-		--program-prefix="" \
-		--program-suffix="" \
-		--prefix=$(CONFIGURE_PREFIX) \
-		--exec-prefix=$(CONFIGURE_PREFIX) \
-		--bindir=$(CONFIGURE_PREFIX)/bin \
-		--sbindir=$(CONFIGURE_PREFIX)/sbin \
-		--libexecdir=$(CONFIGURE_PREFIX)/lib \
-		--sysconfdir=/etc \
-		--datadir=$(CONFIGURE_PREFIX)/share \
-		--localstatedir=/var \
-		--mandir=$(CONFIGURE_PREFIX)/man \
-		--infodir=$(CONFIGURE_PREFIX)/info
+NATIVE_CONFIGURE_ARGS += --disable-dependency-tracking
 
 define Package/libnpth-dev
   SECTION:=devel

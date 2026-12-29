@@ -18,6 +18,12 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_LUA_ECO_WOLFSSL \
 	CONFIG_LUA_ECO_MBEDTLS
 
+NATIVE_DEV_DEPENDS:=liblua5.4-dev LUA_ECO_CRASH_BACKTRACE:libunwind-dev \
+	PACKAGE_lua-eco-ubus:libubus-dev PACKAGE_lua-eco-ubus:libubox-dev \
+	PACKAGE_lua-eco-ssh:libssh2-dev PACKAGE_lua-eco-uci:libuci-dev \
+	LUA_ECO_OPENSSL:libopenssl-dev LUA_ECO_WOLFSSL:libwolfssl-dev \
+	LUA_ECO_MBEDTLS:libmbedtls-dev LUA_ECO_MBEDTLS:zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -119,9 +125,9 @@ LUA_INSTALL_DIR:=/usr/lib/lua/5.4
 define Package/lua-eco/install
 	$(INSTALL_DIR) $(1)/usr/bin $(1)$(LUA_INSTALL_DIR)/eco/internal \
 		$(1)$(LUA_INSTALL_DIR)/eco/encoding
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/eco $(1)/usr/bin
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/eco $(1)/usr/bin
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/hex.lua $(1)$(LUA_INSTALL_DIR)/eco/encoding
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/{time,sys,file,sync}.so $(1)$(LUA_INSTALL_DIR)/eco/internal
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/{time,sys,file,sync}.so $(1)$(LUA_INSTALL_DIR)/eco/internal
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/{time,sys,file,sync,channel}.lua $(1)$(LUA_INSTALL_DIR)/eco
 endef
 
@@ -132,27 +138,27 @@ endef
 
 define Package/lua-eco-log/install
 	$(INSTALL_DIR) $(1)$(LUA_INSTALL_DIR)/eco
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/log.so $(1)$(LUA_INSTALL_DIR)/eco
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/log.so $(1)$(LUA_INSTALL_DIR)/eco
 endef
 
 define Package/lua-eco-base64/install
 	$(INSTALL_DIR) $(1)$(LUA_INSTALL_DIR)/eco/encoding
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/base64.so $(1)$(LUA_INSTALL_DIR)/eco/encoding
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/base64.so $(1)$(LUA_INSTALL_DIR)/eco/encoding
 endef
 
 define Package/lua-eco-sha1/install
 	$(INSTALL_DIR) $(1)$(LUA_INSTALL_DIR)/eco/hash
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/hash/sha1.so $(1)$(LUA_INSTALL_DIR)/eco/hash
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/hash/sha1.so $(1)$(LUA_INSTALL_DIR)/eco/hash
 endef
 
 define Package/lua-eco-sha256/install
 	$(INSTALL_DIR) $(1)$(LUA_INSTALL_DIR)/eco/hash
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/hash/sha256.so $(1)$(LUA_INSTALL_DIR)/eco/hash
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/hash/sha256.so $(1)$(LUA_INSTALL_DIR)/eco/hash
 endef
 
 define Package/lua-eco-md5/install
 	$(INSTALL_DIR) $(1)$(LUA_INSTALL_DIR)/eco/hash
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/hash/md5.so $(1)$(LUA_INSTALL_DIR)/eco/hash
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/hash/md5.so $(1)$(LUA_INSTALL_DIR)/eco/hash
 endef
 
 define Package/lua-eco-hmac/install
@@ -163,25 +169,25 @@ endef
 define Package/lua-eco-socket/install
 	$(INSTALL_DIR) $(1)$(LUA_INSTALL_DIR)/eco/internal
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/socket.lua $(1)$(LUA_INSTALL_DIR)/eco
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/socket.so $(1)$(LUA_INSTALL_DIR)/eco/internal
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/socket.so $(1)$(LUA_INSTALL_DIR)/eco/internal
 endef
 
 define Package/lua-eco-dns/install
 	$(INSTALL_DIR) $(1)$(LUA_INSTALL_DIR)/eco/internal
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/dns.lua $(1)$(LUA_INSTALL_DIR)/eco
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/dns.so $(1)$(LUA_INSTALL_DIR)/eco/internal
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/dns.so $(1)$(LUA_INSTALL_DIR)/eco/internal
 endef
 
 define Package/lua-eco-ssl/install
 	$(INSTALL_DIR) $(1)$(LUA_INSTALL_DIR)/eco/internal
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/ssl.lua $(1)$(LUA_INSTALL_DIR)/eco
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/ssl.so $(1)$(LUA_INSTALL_DIR)/eco/internal
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/ssl.so $(1)$(LUA_INSTALL_DIR)/eco/internal
 endef
 
 define Package/lua-eco-ubus/install
 	$(INSTALL_DIR) $(1)$(LUA_INSTALL_DIR)/eco/internal
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/ubus.lua $(1)$(LUA_INSTALL_DIR)/eco
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/ubus.so $(1)$(LUA_INSTALL_DIR)/eco/internal
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/ubus.so $(1)$(LUA_INSTALL_DIR)/eco/internal
 endef
 
 define Package/lua-eco-http/install
@@ -201,14 +207,14 @@ endef
 
 define Package/lua-eco-termios/install
 	$(INSTALL_DIR) $(1)$(LUA_INSTALL_DIR)/eco
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/termios.so $(1)$(LUA_INSTALL_DIR)/eco
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/termios.so $(1)$(LUA_INSTALL_DIR)/eco
 endef
 
 define Package/lua-eco-netlink/install
 	$(INSTALL_DIR) $(1)$(LUA_INSTALL_DIR)/eco/internal
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/nl/{nl,genl}.lua $(1)$(LUA_INSTALL_DIR)/eco
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/nl/{nl,genl}.so $(1)$(LUA_INSTALL_DIR)/eco/internal
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/nl/rtnl.so $(1)$(LUA_INSTALL_DIR)/eco
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/nl/{nl,genl}.so $(1)$(LUA_INSTALL_DIR)/eco/internal
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/nl/rtnl.so $(1)$(LUA_INSTALL_DIR)/eco
 endef
 
 define Package/lua-eco-ip/install
@@ -219,13 +225,13 @@ endef
 define Package/lua-eco-nl80211/install
 	$(INSTALL_DIR) $(1)$(LUA_INSTALL_DIR)/eco/internal
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/nl/nl80211.lua $(1)$(LUA_INSTALL_DIR)/eco
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/nl/nl80211.so $(1)$(LUA_INSTALL_DIR)/eco/internal
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/nl/nl80211.so $(1)$(LUA_INSTALL_DIR)/eco/internal
 endef
 
 define Package/lua-eco-ssh/install
 	$(INSTALL_DIR) $(1)$(LUA_INSTALL_DIR)/eco/internal
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/ssh.lua $(1)$(LUA_INSTALL_DIR)/eco
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/ssh.so $(1)$(LUA_INSTALL_DIR)/eco/internal
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/ssh.so $(1)$(LUA_INSTALL_DIR)/eco/internal
 endef
 
 define Package/lua-eco-packet/install
@@ -235,12 +241,12 @@ endef
 
 define Package/lua-eco-uci/install
 	$(INSTALL_DIR) $(1)$(LUA_INSTALL_DIR)/eco
-	$(INSTALL_DATA) $(PKG_BUILD_DIR)/uci.so $(1)$(LUA_INSTALL_DIR)/eco
+	$(INSTALL_DATA) $(CMAKE_BINARY_DIR)/uci.so $(1)$(LUA_INSTALL_DIR)/eco
 endef
 
 define Package/lua-eco-shared/install
 	$(INSTALL_DIR) $(1)$(LUA_INSTALL_DIR)/eco
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/shared.so $(1)$(LUA_INSTALL_DIR)/eco
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/shared.so $(1)$(LUA_INSTALL_DIR)/eco
 endef
 
 define Package/lua-eco-net/install

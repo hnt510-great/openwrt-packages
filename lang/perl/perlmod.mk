@@ -11,138 +11,54 @@ ifneq ($(PKG_NAME),perl)
   PKG_VERSION:=$(PKG_VERSION).$(PERL_VERSION2)
 endif
 
-PERL_VERSION:=$(PERL_VERSION2)
-
-# Build environment
-HOST_PERL_PREFIX:=$(STAGING_DIR_HOSTPKG)/usr
-ifneq ($(CONFIG_USE_GLIBC),)
-	EXTRA_LIBS:=bsd
-	EXTRA_LIBDIRS:=$(STAGING_DIR)/lib
-endif
-PERL_CMD:=$(STAGING_DIR_HOSTPKG)/usr/bin/perl$(PERL_VERSION3)
-
-MOD_CFLAGS_PERL:=-D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 $(TARGET_CFLAGS) $(TARGET_CPPFLAGS)
-ifdef CONFIG_PERL_THREADS
-	MOD_CFLAGS_PERL+= -D_REENTRANT -D_GNU_SOURCE
-endif
-ifdef CONFIG_USE_MUSL
-	MOD_CFLAGS_PERL+= -D_LARGEFILE64_SOURCE
-endif
-
-# Module install prefix
-PERL_SITELIB:=/usr/lib/perl5/$(PERL_VERSION)
+# The installed interpreter uses the full version for both CORE and @INC.
+PERL_SITELIB:=/usr/lib/perl5/$(PERL_VERSION3)
 PERL_TESTSDIR:=/usr/share/perl/perl-tests
-PERLBASE_TESTSDIR:=/usr/share/perl/perlbase-tests
-PERLMOD_TESTSDIR:=/usr/share/perl/perlmod-tests
 
-FLOCK:=$(STAGING_DIR_HOST)/bin/flock
+ifneq ($(PKG_NAME),perl)
+  NATIVE_TOOL_DEPENDS += perl
+  PKG_CONFIG_DEPENDS += CONFIG_PERL_NOCOMMENT CONFIG_PERL_TESTS
+  PKG_FILE_DEPENDS += $(PERL_INCLUDE_DIR)perlmod.mk $(PERL_INCLUDE_DIR)perlver.mk
+endif
 
-# Static host Perl extensions can contain non-PIC objects; disable compiler-default PIE for this executable.
-define perlmod/host/relink
-	rm -f $(1)/Makefile.aperl
-	($(FLOCK) -w 900 9 || { echo perlmod/host/relink: failed to acquire lock; exit 1; }; \
-	    $(MAKE) -C $(1) perl MAP_LINKCMD="$(HOSTCC) -no-pie $(HOST_LDFLAGS)" && \
-	    $(INSTALL_BIN) $(1)/perl $(PERL_CMD).new && \
-	    mv -f $(PERL_CMD).new $(PERL_CMD) && \
-	    $(INSTALL_BIN) $(1)/perl $(STAGING_DIR_HOSTPKG)/usr/bin/perl.new && \
-	    mv -f $(STAGING_DIR_HOSTPKG)/usr/bin/perl.new $(STAGING_DIR_HOSTPKG)/usr/bin/perl \
-	) 9> $(TMP_DIR)/.perlmod-perl.flock
-endef
-
-define perlmod/host/Configure
-	(cd $(HOST_BUILD_DIR); \
-	$(FLOCK) -s -w 300 9 || { echo perlmod/host/Configure: failed to acquire lock; exit 1; }; \
-	PERL_MM_USE_DEFAULT=1 \
-	$(2) \
-	$(PERL_CMD) Makefile.PL \
-		$(1) \
-	) 9> $(TMP_DIR)/.perlmod-perl.flock;
-endef
-
-define perlmod/host/Compile
-	($(FLOCK) -s -w 300 9 || { echo perlmod/host/Compile: failed to acquire lock; exit 1; }; \
-	$(2) \
-	$(MAKE) -C $(HOST_BUILD_DIR) \
-		$(1) \
-		install \
-	) 9> $(TMP_DIR)/.perlmod-perl.flock
-endef
-
-define perlmod/host/Install
-	($(FLOCK) -s -w 300 9 || { echo perlmod/host/Install: failed to acquire lock; exit 1; }; \
-	$(2) \
-	$(MAKE) -C $(HOST_BUILD_DIR) \
-		$(1) \
-		install \
-	) 9> $(TMP_DIR)/.perlmod-perl.flock
-	$(call perlmod/host/relink,$(HOST_BUILD_DIR))
-endef
+ifeq ($(PERL_BACKEND),Module::Build)
+  # Module::Build uses its own lib/ for the initial installation.
+  ifneq ($(PKG_NAME),perl-module-build)
+    NATIVE_TOOL_DEPENDS += perl-module-build
+  endif
 
 define perlmod/Configure
-	(cd $(if $(3),$(3),$(PKG_BUILD_DIR)); \
-	 $(FLOCK) -s -w 300 9 || { echo perlmod/Configure: failed to acquire lock; exit 1; }; \
-	 (echo -e 'use Config;\n\n$$$${tied %Config::Config}{cpprun}="$(GNU_TARGET_NAME)-cpp -E";\n' ; cat Makefile.PL) | \
-	 PERL_MM_USE_DEFAULT=1 \
-	 $(2) \
-	 $(PERL_CMD) -I. -- - \
-		$(1) \
-		AR=ar \
-		CC=$(GNU_TARGET_NAME)-gcc \
-		CCFLAGS="$(MOD_CFLAGS_PERL)" \
-		CCCDLFLAGS=-fPIC \
-		CCDLFLAGS=-Wl,-E \
-		DLEXT=so \
-		DLSRC=dl_dlopen.xs \
-		EXE_EXT=" " \
-		FULL_AR=$(GNU_TARGET_NAME)-ar \
-		LD=$(GNU_TARGET_NAME)-gcc \
-		LDDLFLAGS="-shared -rdynamic $(TARGET_LDFLAGS)"  \
-		LDFLAGS="$(EXTRA_LIBDIRS:%=-L%) $(EXTRA_LIBS:%=-l%) " \
-		LIBC=" " \
-		LIB_EXT=.a \
-		OBJ_EXT=.o \
-		OSNAME=linux \
-		OSVERS=2.4.30 \
-		RANLIB=: \
-		SITELIBEXP=" " \
-		SITEARCHEXP=" " \
-		SO=so  \
-		VENDORARCHEXP=" " \
-		VENDORLIBEXP=" " \
-		SITEPREFIX=/usr \
-		INSTALLPRIVLIB=$(PERL_SITELIB) \
-		INSTALLSITELIB=$(PERL_SITELIB) \
-		INSTALLVENDORLIB=" " \
-		INSTALLARCHLIB=$(PERL_SITELIB) \
-		INSTALLSITEARCH=$(PERL_SITELIB) \
-		INSTALLVENDORARCH=" " \
-		INSTALLBIN=/usr/bin \
-		INSTALLSITEBIN=/usr/bin \
-		INSTALLVENDORBIN=" " \
-		INSTALLSCRIPT=/usr/bin \
-		INSTALLSITESCRIPT=/usr/bin \
-		INSTALLVENDORSCRIPT=" " \
-		INSTALLMAN1DIR=/usr/man/man1 \
-		INSTALLSITEMAN1DIR=/usr/man/man1 \
-		INSTALLVENDORMAN1DIR=" " \
-		INSTALLMAN3DIR=/usr/man/man3 \
-		INSTALLSITEMAN3DIR=/usr/man/man3 \
-		INSTALLVENDORMAN3DIR=" " \
-		LINKTYPE=dynamic \
-		DESTDIR=$(PKG_INSTALL_DIR) \
-	) 9> $(TMP_DIR)/.perlmod-perl.flock
-	sed -i -e 's!^PERL_INC = .*!PERL_INC = $(STAGING_DIR)/usr/lib/perl5/$(PERL_VERSION)/CORE/!' $(if $(3),$(3),$(PKG_BUILD_DIR))/Makefile
+	$(NATIVE_PKG_RUN) -- /usr/bin/perl Build.PL --installdirs vendor \
+		--install_path lib=$(PERL_SITELIB) --install_path arch=$(PERL_SITELIB) \
+		--install_path script=/usr/bin --install_path bin=/usr/bin
 endef
 
 define perlmod/Compile
-	($(FLOCK) -s -w 300 9 || { echo perlmod/Compile: failed to acquire lock; exit 1; }; \
-	PERL5LIB=$(PERL_LIB) \
-	$(2) \
-	$(MAKE) -C $(if $(3),$(3),$(PKG_BUILD_DIR)) \
-		$(1) \
-		install \
-	) 9> $(TMP_DIR)/.perlmod-perl.flock
+	$(NATIVE_PKG_RUN) -- /usr/bin/perl ./Build
+	$(NATIVE_PKG_RUN) -- /usr/bin/perl ./Build install --destdir /work/destdir
 endef
+
+else
+# Recursive MakeMaker invocations must use the same installation paths.
+perlmod_dir = $(if $(strip $(1)),$(patsubst $(PKG_BUILD_DIR)%,/work/src%,$(1)),/work/src)
+
+define perlmod/Configure
+	$(NATIVE_PKG_RUN) --chdir "$(call perlmod_dir,$(3))" \
+		--env PERL_MM_USE_DEFAULT=1 $(if $(strip $(2)),--env-list '$(2)') -- \
+		/usr/bin/perl -I. Makefile.PL $(1) \
+			INSTALLDIRS=vendor INSTALLVENDORLIB=$(PERL_SITELIB) \
+			INSTALLVENDORARCH=$(PERL_SITELIB) INSTALLVENDORBIN=/usr/bin \
+			INSTALLVENDORSCRIPT=/usr/bin INSTALLVENDORMAN1DIR=none \
+			INSTALLVENDORMAN3DIR=none DESTDIR=/work/destdir
+endef
+
+define perlmod/Compile
+	$(NATIVE_PKG_RUN) --chdir "$(call perlmod_dir,$(3))" \
+		$(if $(strip $(2)),--env-list '$(2)') -- \
+		/usr/bin/make DESTDIR=/work/destdir $(if $(strip $(1)),$(1),install)
+endef
+
+endif
 
 define perlmod/Install/NoStrip
 	$(INSTALL_DIR) $(strip $(1))$(PERL_SITELIB)
@@ -184,10 +100,6 @@ define perlmod/_InstallTests
 		$(strip $(3)) $(strip $(1)))
 
 	chmod -R u+w $(strip $(1))
-endef
-
-define perlmod/InstallBaseTests
-	$(if $(CONFIG_PERL_TESTS),$(call perlmod/_InstallTests,$(1)$(PERL_TESTSDIR),,$(2)))
 endef
 
 define perlmod/InstallTests

@@ -21,8 +21,11 @@ PKG_HASH:=076318c771c908386c4408dda0769171542da701785302903641ce23fd33a295
 PKG_MAINTAINER:=Christian Pointner <equinox@spreadspace.org>
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=LICENSE
-include $(INCLUDE_DIR)/package.mk
+NATIVE_DEV_DEPENDS/gcrypt:=libgcrypt-dev libgpg-error-dev
+NATIVE_DEV_DEPENDS/nettle:=libnettle-dev
+NATIVE_DEV_DEPENDS/sslcrypt:=libopenssl-dev
 
+include $(INCLUDE_DIR)/package.mk
 
 define Package/uanytun/template
   SECTION:=net
@@ -32,7 +35,6 @@ define Package/uanytun/template
   TITLE:=micro anycast tunneling daemon
   URL:=https://anytun.org/
 endef
-
 
 define Package/uanytun
   $(call Package/uanytun/template)
@@ -59,7 +61,6 @@ uAnytun is a tiny implementation of SATP the secure anycast tunneling protocol.
   implementation intended to act as a client on small platforms.
 endef
 
-
 define Package/uanytun-nettle
   $(call Package/uanytun/template)
   TITLE+= (nettle)
@@ -70,7 +71,6 @@ endef
 
 Package/uanytun-nettle/conffiles=$(Package/uanytun/conffiles)
 Package/uanytun-nettle/description=$(Package/uanytun/description)
-
 
 define Package/uanytun-sslcrypt
   $(call Package/uanytun/template)
@@ -83,7 +83,6 @@ endef
 Package/uanytun-sslcrypt/conffiles=$(Package/uanytun/conffiles)
 Package/uanytun-sslcrypt/description=$(Package/uanytun/description)
 
-
 define Package/uanytun-nocrypt
   $(call Package/uanytun/template)
   TITLE+= (no crypt)
@@ -94,55 +93,19 @@ endef
 Package/uanytun-nocrypt/conffiles=$(Package/uanytun/conffiles)
 Package/uanytun-nocrypt/description=$(Package/uanytun/description)
 
+UANYTUN_CRYPTO_gcrypt:=--use-gcrypt
+UANYTUN_CRYPTO_nettle:=--use-nettle
+UANYTUN_CRYPTO_sslcrypt:=--use-ssl-crypto
+UANYTUN_CRYPTO_nocrypt:=--no-crypto
 
+NATIVE_CONFIGURE_ARGS:=--prefix=/usr --sysconfdir=/etc --no-manpage \
+	--no-examples $(UANYTUN_CRYPTO_$(BUILD_VARIANT))
+NATIVE_MAKE_FLAGS += -C src
 
 define Build/Configure
-	(cd $(PKG_BUILD_DIR)/src; \
-    touch include.mk; \
-    ln -s linux/tun.c .; \
-    echo '#ifndef UANYTUN_version_h_INCLUDED' > version.h; \
-    echo '#define UANYTUN_version_h_INCLUDED' >> version.h; \
-    echo '' >> version.h; \
-    echo '#define VERSION_STRING "uanytun version '`cat $(PKG_BUILD_DIR)/version`'"' >> version.h; \
-    echo '' >> version.h; \
-    echo '#endif' >> version.h \
-  )
+	$(NATIVE_PKG_RUN) --script 'cd src && \
+		CFLAGS="$$$$CFLAGS " LDFLAGS="$$$$LDFLAGS -ldl " ./configure $(NATIVE_CONFIGURE_ARGS)'
 endef
-
-VARIANT_CFLAGS:=
-VARIANT_LDFLAGS:=-ldl
-VARIANT_MAKE_OPTS:=
-
-ifeq ($(BUILD_VARIANT),gcrypt)
-VARIANT_CFLAGS+=-DUSE_GCRYPT -DCRYPTO_LIB_NAME=\\\"libgcrypt\\\"
-VARIANT_LDFLAGS+=-lgpg-error -lgcrypt
-endif
-
-ifeq ($(BUILD_VARIANT),nettle)
-VARIANT_CFLAGS+=-DUSE_NETTLE -DCRYPTO_LIB_NAME=\\\"Nettle\\\"
-VARIANT_LDFLAGS+=-lnettle
-endif
-
-ifeq ($(BUILD_VARIANT),sslcrypt)
-VARIANT_CFLAGS+=-DUSE_SSL_CRYPTO -DCRYPTO_LIB_NAME=\\\"OpenSSL\\\"
-VARIANT_LDFLAGS+=-lcrypto
-endif
-
-ifeq ($(BUILD_VARIANT),nocrypt)
-VARIANT_CFLAGS+=-DNO_CRYPT -DCRYPTO_LIB_NAME=\\\"none\\\"
-VARIANT_MAKE_OPTS+=NO_CRYPT_OBJ=1
-endif
-
-define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR)/src \
-    $(TARGET_CONFIGURE_OPTS) \
-    $(VARIANT_MAKE_OPTS) \
-    TARGET=Linux \
-    CFLAGS="$(TARGET_CFLAGS) $(VARIANT_CFLAGS) $(TARGET_CPPFLAGS)" \
-    LDFLAGS="$(TARGET_LDFLAGS) $(VARIANT_LDFLAGS)"
-	$(STRIP) $(PKG_BUILD_DIR)/src/uanytun
-endef
-
 
 define Package/uanytun/install-generic
 	$(INSTALL_DIR) $(1)/etc/config
@@ -168,7 +131,6 @@ endef
 define Package/uanytun-nocrypt/install
   $(call Package/uanytun/install-generic,$(1),uanytun-nocrypt.config)
 endef
-
 
 $(eval $(call BuildPackage,uanytun))
 $(eval $(call BuildPackage,uanytun-nettle))

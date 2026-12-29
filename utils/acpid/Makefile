@@ -38,7 +38,7 @@ define Package/acpid/description
   The ACPI Daemon (acpid) With Netlink Support
 endef
 
-TARGET_LDFLAGS += -Wl,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
 define Package/acpid/install
 	$(INSTALL_DIR) $(1)/usr/sbin

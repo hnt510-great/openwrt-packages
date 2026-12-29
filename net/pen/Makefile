@@ -22,6 +22,8 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/pen
@@ -40,10 +42,10 @@ define Package/pen/description
 	This gives high availability and scalable performance.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 		--with-poll \
-		--with-ssl="$(STAGING_DIR)/usr" \
-		--without-geoip \
+		--with-ssl="/usr" \
+		--without-geoip
 
 define Package/pen/install
 	$(INSTALL_DIR) $(1)/usr/bin

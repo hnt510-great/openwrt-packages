@@ -19,6 +19,9 @@ PKG_LICENSE:=GPL-2.0
 PKG_LICENSE_FILES:=COPYING
 PKG_MAINATINER:=Tomasz Maciej Nowak <tomek_n@o2.pl>
 
+NATIVE_DEV_DEPENDS:=libsysfs-dev
+NATIVE_TOOL_DEPENDS:=flex bison
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/pcmciautils
@@ -30,12 +33,8 @@ define Package/pcmciautils
 endef
 
 define Build/Compile
-	$(call Build/Compile/Default, \
-		LD="$(TARGET_CC)" UDEV=false \
-		CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS) \
-		-DPCMCIAUTILS_VERSION=\\\"$(PKG_VERSION)\\\"" \
-		prefix=/usr all \
-	)
+	$(NATIVE_PKG_RUN) --script 'make LD=gcc UDEV=false prefix=/usr \
+		CFLAGS="$$$${CPPFLAGS-} $$$${CFLAGS-} -DPCMCIAUTILS_VERSION=\\\"$(PKG_VERSION)\\\"" all'
 endef
 
 define Package/pcmciautils/install

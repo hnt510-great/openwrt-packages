@@ -22,6 +22,8 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
 PKG_CHECK_FORMAT_SECURITY:=0
 
+NATIVE_DEV_DEPENDS:=libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/iptraf-ng
@@ -48,12 +50,10 @@ if [ -z "$${IPKG_INSTROOT}" ]; then
 fi
 endef
 
-MAKE_FLAGS += \
-	CFLAGS="$(TARGET_CFLAGS) -std=gnu99" \
-	CPPFLAGS="$(TARGET_CPPFLAGS) -D_GNU_SOURCE" \
-	NCURSES_CFLAGS="$(TARGET_CFLAGS)" \
-	NCURSES_LDFLAGS="$(TARGET_LDFLAGS) -lncurses -lpanel" \
-	iptraf-ng
+define Build/Compile
+	$(NATIVE_PKG_RUN) --script 'exec make -j$(NATIVE_PKG_JOBS) CFLAGS="$$$$CFLAGS -std=gnu99" CPPFLAGS="-D_GNU_SOURCE" \
+		NCURSES_LDFLAGS="$$$$LDFLAGS -lncurses -lpanel" iptraf-ng'
+endef
 
 define Package/iptraf-ng/install
 	$(INSTALL_DIR) $(1)/usr/bin

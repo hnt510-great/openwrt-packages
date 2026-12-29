@@ -19,6 +19,9 @@ PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+NATIVE_DEV_DEPENDS:=python3-dev libuci-dev libubox-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -28,7 +31,7 @@ define Package/python3-uci
   SUBMENU:=Python
   TITLE:=Python UCI bindings
   URL:=https://gitlab.nic.cz/turris/pyuci/
-  DEPENDS:=+python3-light +libuci
+  DEPENDS:=+python3 +libuci
 endef
 
 define Package/python3-uci/description
@@ -37,4 +40,3 @@ endef
 
 $(eval $(call Py3Package,python3-uci))
 $(eval $(call BuildPackage,python3-uci))
-$(eval $(call BuildPackage,python3-uci-src))

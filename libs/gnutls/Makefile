@@ -37,7 +37,9 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_GNUTLS_TPM \
 	CONFIG_PACKAGE_libgnutls-dane
 
-NATIVE_DEV_DEPENDS:=libnettle-dev libgmp-dev libtasn1-dev GNUTLS_PKCS11:p11-kit-dev
+NATIVE_DEV_DEPENDS:=libnettle-dev libgmp-dev libtasn1-dev GNUTLS_PKCS11:p11-kit-dev \
+	GNUTLS_TPM:libtspi-dev GNUTLS_TPM:tpm2-tss-dev GNUTLS_CRYPTODEV:cryptodev-headers \
+	PACKAGE_libgnutls-dane:libunbound-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -97,13 +99,15 @@ endef
 define Package/libgnutls
 $(call Package/gnutls/Default)
   TITLE+= (library)
-  DEPENDS+= +libnettle +libgmp +libtasn1 +GNUTLS_PKCS11:p11-kit +GNUTLS_CRYPTODEV:kmod-cryptodev
+  DEPENDS+= +libnettle +libgmp +libtasn1 +GNUTLS_PKCS11:p11-kit +GNUTLS_CRYPTODEV:kmod-cryptodev \
+	+GNUTLS_CRYPTODEV&&NATIVE_AMD64_KERNEL:cryptodev-config \
+	+GNUTLS_TPM:libtspi +GNUTLS_TPM:tpm2-tss
 endef
 
 define Package/libgnutls-dane
 $(call Package/gnutls/Default)
   TITLE+= (libgnutls-dane library)
-  DEPENDS:= +libgnutls +PACKAGE_libgnutls-dane:libunbound
+  DEPENDS:= +libgnutls +libunbound
 endef
 
 define Package/libgnutls/description
@@ -119,7 +123,6 @@ define Build/Prepare
 	$(call Build/Prepare/Default)
 	# The bundled macro handles the disabled-doc options without running gtkdocize.
 	$(SED) 's/GTK_DOC_CHECK/GNUTLS_GTK_DOC_CHECK/g' $(PKG_BUILD_DIR)/configure.ac $(PKG_BUILD_DIR)/m4/gtk-doc.m4
-	$(SED) '/gl_LIBUNISTRING_OPTIONAL/d' $(PKG_BUILD_DIR)/configure.ac
 endef
 
 NATIVE_CONFIGURE_ARGS+= \
@@ -138,7 +141,6 @@ NATIVE_CONFIGURE_ARGS+= \
 	--without-idn \
 	--with-default-trust-store-dir=/etc/ssl/certs/ \
 	--with-included-unistring \
-	--with-included-libunistring \
 	--with-pic \
 	--with-system-priority-file="" \
 	--without-brotli \
@@ -177,7 +179,9 @@ ifneq ($(CONFIG_GNUTLS_OCSP),y)
 NATIVE_CONFIGURE_ARGS += --disable-ocsp
 endif
 
-ifneq ($(CONFIG_GNUTLS_TPM),y)
+ifeq ($(CONFIG_GNUTLS_TPM),y)
+NATIVE_CONFIGURE_ARGS += --with-tpm --with-tpm2=link
+else
 NATIVE_CONFIGURE_ARGS += --without-tpm --without-tpm2
 endif
 
@@ -185,7 +189,9 @@ ifeq ($(CONFIG_GNUTLS_CRYPTODEV),y)
 NATIVE_CONFIGURE_ARGS += --enable-cryptodev
 endif
 
-ifeq ($(CONFIG_PACKAGE_libgnutls-dane),)
+ifneq ($(CONFIG_PACKAGE_libgnutls-dane),)
+NATIVE_CONFIGURE_ARGS += --enable-libdane
+else
 NATIVE_CONFIGURE_ARGS += --disable-libdane
 endif
 
@@ -254,16 +260,36 @@ define Package/libgnutls-dev
   CATEGORY:=Development
   SUBMENU:=Libraries
   TITLE:=Development files for libgnutls
-  DEPENDS:=+libgnutls +libnettle-dev +libtasn1-dev
+  DEPENDS:=+libgnutls +libnettle-dev +libtasn1-dev +GNUTLS_PKCS11:p11-kit-dev
 endef
 
 define Package/libgnutls-dev/install
 	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
-	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,gnutls) $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/gnutls $(1)/usr/include/
+	$(RM) $(1)/usr/include/gnutls/dane.h
 	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libgnutls.so) $(1)/usr/lib/
-	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,*.pc) $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/gnutls.pc $(1)/usr/lib/pkgconfig/
 endef
 
 $(eval $(call BuildPackage,libgnutls))
 $(eval $(call BuildPackage,libgnutls-dev))
 $(eval $(call BuildPackage,libgnutls-dane))
+
+define Package/libgnutls-dane-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libgnutls-dane
+  DEPENDS:=+libgnutls-dane +libgnutls-dev +libunbound-dev
+endef
+
+define Package/libgnutls-dane-dev/install
+	$(INSTALL_DIR) $(1)/usr/include/gnutls
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/gnutls/dane.h $(1)/usr/include/gnutls/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgnutls-dane.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/gnutls-dane.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libgnutls-dane-dev))

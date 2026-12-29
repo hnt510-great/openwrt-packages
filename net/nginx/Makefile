@@ -21,7 +21,6 @@ PKG_LICENSE:=BSD-2-Clause
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:f5:nginx_open_source
 
-PKG_FIXUP:=autoreconf
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 PKG_BUILD_FLAGS:=gc-sections lto
@@ -46,6 +45,7 @@ PKG_MOD_ALL := \
 	stream
 PKG_MOD_PATCHED := $(shell find patches -mindepth 1 -maxdepth 1 -type d -name 'nginx-mod-*' | sed -E 's,^patches/nginx-mod-,,')
 
+PKG_PREPARED_DEPENDS += $(foreach m,$(PKG_MOD_EXTRA),CONFIG_PACKAGE_nginx-mod-$(m))
 PKG_CONFIG_DEPENDS := \
 	CONFIG_NGINX_DAV \
 	CONFIG_NGINX_FLV \
@@ -87,7 +87,8 @@ PKG_CONFIG_DEPENDS := \
 	CONFIG_NGINX_STREAM_REAL_IP \
 	CONFIG_OPENSSL_ENGINE \
 	CONFIG_OPENSSL_WITH_NPN \
-	$(foreach m,$(PKG_MOD_EXTRA),CONFIG_PACKAGE_$(m))
+	CONFIG_NGINX_HTTP_SUB \
+	$(foreach m,$(PKG_MOD_ALL),CONFIG_PACKAGE_nginx-mod-$(m))
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -428,7 +429,17 @@ define BuildModule
   $$(eval $$(call BuildPackage,nginx-mod-$(1)))
 endef
 
-NATIVE_DEV_DEPENDS:=libopenssl-dev zlib-dev NGINX_PCRE:libpcre2-dev
+NATIVE_DEV_DEPENDS:=libopenssl-dev zlib-dev libcrypt-compat-dev \
+	PACKAGE_nginx-mod-lua:luajit2-dev PACKAGE_nginx-mod-dav-ext:libxml2-dev \
+	PACKAGE_nginx-mod-ubus:libubus-dev PACKAGE_nginx-mod-ubus:libubox-dev \
+	PACKAGE_nginx-mod-ubus:libjson-c-dev PACKAGE_nginx-mod-geoip2:libmaxminddb-dev \
+	PACKAGE_nginx-mod-njs:libxml2-dev PACKAGE_nginx-mod-njs:libxslt-dev \
+	PACKAGE_nginx-mod-njs:libpcre2-dev
+NATIVE_DEV_DEPENDS/ssl:=NGINX_PCRE:libpcre2-dev NGINX_DAV:libxml2-dev
+NATIVE_DEV_DEPENDS/full:=libpcre2-dev libxml2-dev
+ifneq ($(CONFIG_PACKAGE_nginx-mod-lua),)
+  NATIVE_EXTRA_ENV += LUAJIT_LIB=/usr/lib LUAJIT_INC=/usr/include/luajit-2.1
+endif
 NATIVE_EXTRA_CFLAGS += -DNGX_LUA_NO_BY_LUA_BLOCK
 
 NGINX_CONFIGURE_ARGS := \
@@ -516,9 +527,9 @@ $(eval $(call BuildModule,ts,,ngx_http_ts, \
 	Add support for MPEG-TS Live Module module.))
 $(eval $(call BuildModule,brotli,,ngx_http_brotli_filter ngx_http_brotli_static, \
 	Add support for brotli compression module.))
-$(eval $(call BuildModule,naxsi,,ngx_http_naxsi, \
+$(eval $(call BuildModule,naxsi,+@NGINX_PCRE +libpcre2,ngx_http_naxsi, \
 	Enable NAXSI module.))
 $(eval $(call BuildModule,geoip2,+@NGINX_STREAM_CORE_MODULE +nginx-mod-stream +libmaxminddb,ngx_http_geoip2 ngx_stream_geoip2, \
 	Enable MaxMind GeoIP2 module.))
-$(eval $(call BuildModule,njs,+zlib +libxml2 +libxslt +libpcre2,ngx_http_js, \
+$(eval $(call BuildModule,njs,+@NGINX_PCRE +zlib +libxml2 +libxslt +libexslt +libpcre2,ngx_http_js, \
 	Enable NJS module.))

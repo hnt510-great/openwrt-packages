@@ -18,6 +18,8 @@ PKG_HASH:=fade97e4d474152f6797f10bdcbedc3f9a9be28176056cf987bc5f3e864d1371
 PKG_MAINTAINER:=Daniel F. Dickinson <dfdpublic@wildtechgarden.ca>
 
 include ../../lang/python/pypi.mk
+NATIVE_TOOL_DEPENDS += python3 python3-build python3-installer python3-setuptools python3-wheel
+
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/python/python3-package.mk
 
@@ -60,4 +62,3 @@ endef
 
 $(eval $(call Py3Package,radicale3))
 $(eval $(call BuildPackage,radicale3))
-$(eval $(call BuildPackage,radicale3-src))

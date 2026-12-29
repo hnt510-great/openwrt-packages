@@ -7,7 +7,6 @@ ifneq ($(filter m1 m2-base,$(NATIVE_BOOTSTRAP_STAGE)),)
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),$(ZSTD_LIB_RELEASE))
 else
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),3)
-PKG_BUILD_DEPENDS:=xz liblz4
 endif
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
@@ -20,8 +19,6 @@ PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:facebook:zstandard
 
 include $(INCLUDE_DIR)/package.mk
-
-MESON_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)/build/meson/openwrt-build
 
 define Package/zstd/Default
   SUBMENU:=Compression
@@ -78,23 +75,13 @@ define Package/zstd/description
   This package provides the zstd binaries.
 endef
 
-ifeq ($(CONFIG_ZSTD_OPTIMIZE_O3),y)
-TARGET_CFLAGS:= $(filter-out -O%,$(TARGET_CFLAGS)) -O3
-endif
-
-MESON_ARGS += \
-	-Dlegacy_level=7 \
-	-Ddebug_level=0 \
-	-Dzlib=disabled \
-	-Dlzma=disabled \
-	-Dlz4=disabled \
-	-Db_lto=true
-
-NATIVE_FLAGS_PROFILE:=opt-o3
 ifneq ($(filter m1 m2-base,$(NATIVE_BOOTSTRAP_STAGE)),)
+NATIVE_FLAGS_PROFILE:=opt-o3
 include $(CURDIR)/bootstrap.mk
 NATIVE_INPUT_FILES += $(CURDIR)/bootstrap.mk
 else
+PKG_CONFIG_DEPENDS += CONFIG_ZSTD_OPTIMIZE_O3
+NATIVE_FLAGS_PROFILE:=$(if $(CONFIG_ZSTD_OPTIMIZE_O3),opt-o3,default)
 NATIVE_DEV_DEPENDS:=libzstd-dev zlib-dev liblzma-dev liblz4-dev
 
 define Build/Configure
@@ -103,7 +90,7 @@ endef
 
 define Build/Compile
 	$(call Build/Compile/Default,-C programs PREFIX=/usr LIB_BINDIR=/usr/lib \
-		ZSTD_LEGACY_SUPPORT=7 HAVE_ZLIB=1 HAVE_LZMA=1 HAVE_LZ4=1 zstd-dll)
+		ZSTD_LEGACY_SUPPORT=7 zstd-dll)
 endef
 
 define Build/Install

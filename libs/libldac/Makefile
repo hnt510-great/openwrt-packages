@@ -42,15 +42,6 @@ define Package/libldac/description
   there is no open-source LDAC decoder.
 endef
 
-# upstream's .pc files contain absolute libdir/includedir paths, which the
-# pkg-config wrapper does not remap
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)
-	$(CP) $(PKG_INSTALL_DIR)/* $(1)/
-	$(SED) 's,^libdir=.*,libdir=$$$${exec_prefix}/lib,; s,^includedir=.*,includedir=$$$${prefix}/include/ldac,' \
-		$(1)/usr/lib/pkgconfig/ldacBT-enc.pc $(1)/usr/lib/pkgconfig/ldacBT-abr.pc
-endef
-
 define Package/libldac/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libldacBT_enc.so.* $(1)/usr/lib/
@@ -58,3 +49,25 @@ define Package/libldac/install
 endef
 
 $(eval $(call BuildPackage,libldac))
+
+define Package/libldac-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libldac
+  DEPENDS:=+libldac
+  DEPENDS+=@!BIG_ENDIAN
+endef
+
+define Package/libldac-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/ldac $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libldacBT_abr.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libldacBT_enc.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/ldacBT-abr.pc $(1)/usr/lib/pkgconfig/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/ldacBT-enc.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libldac-dev))

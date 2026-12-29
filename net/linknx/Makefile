@@ -19,8 +19,10 @@ PKG_MAINTAINER:=Othmar Truniger <github@truniger.ch>
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=USE_MUSL:argp-standalone
 PKG_FIXUP:=autoreconf
+
+NATIVE_DEV_DEPENDS:=pthsem-dev liblua-dev libcurl-dev libesmtp-dev
+NATIVE_TOOL_DEPENDS:=lua
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -33,9 +35,8 @@ define Package/linknx
   DEPENDS:=+pthsem +lua +luac +libcurl +libesmtp +libstdcpp $(ICONV_DEPENDS)
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--verbose \
-	--without-pth-test \
 	--without-log4cpp \
 	--with-lua \
 	--with-libcurl \

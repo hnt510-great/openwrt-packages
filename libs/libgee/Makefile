@@ -20,7 +20,8 @@ PKG_CPE_ID:=cpe:/a:gnome:libgee
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=vala/host
+NATIVE_DEV_DEPENDS += glib2-dev
+NATIVE_TOOL_DEPENDS += vala
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -37,7 +38,7 @@ define Package/libgee/description
   Libgee is an utility library providing GObject-based interfaces and classes
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-benchmark \
 	--disable-coverage \
 	--disable-doc \
@@ -45,30 +46,32 @@ CONFIGURE_ARGS += \
 	--disable-introspection \
 	--disable-vala-fatal-warnings
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/include/gee-0.8/ \
-		$(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/*.so* \
-		$(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
-	$(INSTALL_DATA) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc \
-		$(1)/usr/lib/pkgconfig/
-	$(INSTALL_DIR) $(STAGING_DIR_HOSTPKG)/share/vala-`$(STAGING_DIR_HOSTPKG)/bin/valac --api-version`/vapi/
-	$(INSTALL_DATA) \
-                $(PKG_INSTALL_DIR)/usr/share/vala/vapi/* \
-                $(STAGING_DIR_HOSTPKG)/share/vala-`$(STAGING_DIR_HOSTPKG)/bin/valac --api-version`/vapi
-endef
-
 define Package/libgee/install
 	$(INSTALL_DIR) $(1)/usr/lib/
 	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/*.so* \
+		$(PKG_INSTALL_DIR)/usr/lib/*.so.* \
 		$(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libgee))
+
+define Package/libgee-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libgee
+  DEPENDS:=+libgee +glib2-dev
+endef
+
+define Package/libgee-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/gee-0.8 $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgee-0.8.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/gee-0.8.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/share/vala
+	$(CP) $(PKG_INSTALL_DIR)/usr/share/vala/vapi $(1)/usr/share/vala/
+endef
+
+$(eval $(call BuildPackage,libgee-dev))

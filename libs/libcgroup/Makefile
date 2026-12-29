@@ -42,19 +42,11 @@ NATIVE_CONFIGURE_ARGS += \
 	--disable-daemon \
 	--disable-pam
 
-TARGET_LDFLAGS += $(if $(CONFIG_USE_MUSL),-lfts)
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/libcgroup.h $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/libcgroup $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcgroup.so* $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libcgroup.pc $(1)/usr/lib/pkgconfig/
-endef
+NATIVE_EXTRA_LDFLAGS += $(if $(CONFIG_USE_MUSL),-lfts)
 
 define Package/libcgroup/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcgroup.so* $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcgroup.so.* $(1)/usr/lib
 endef
 
 define Package/cgroup-tools/install
@@ -65,3 +57,23 @@ endef
 
 $(eval $(call BuildPackage,libcgroup))
 $(eval $(call BuildPackage,cgroup-tools))
+
+define Package/libcgroup-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libcgroup
+  DEPENDS:=+libcgroup
+endef
+
+define Package/libcgroup-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libcgroup.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libcgroup $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcgroup.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libcgroup.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libcgroup-dev))

@@ -19,21 +19,16 @@ PKG_LICENSE:=LGPL-2.1-or-later GPL-2.0-or-later
 PKG_LICENSE_FILES:=LICENSES/LGPL-2.1-or-later.txt LICENSES/GPL-2.0-or-later.txt
 PKG_CPE_ID:=cpe:/a:libcamera:libcamera
 
-PKG_BUILD_DEPENDS:=python3/host python-jinja2/host python-ply/host python-yaml/host
 PKG_BUILD_FLAGS:=no-mips16
 
-MESON_USE_STAGING_PYTHON:=1
+NATIVE_TOOL_DEPENDS += python3 python3-jinja2 python3-ply python3-yaml
+
+NATIVE_DEV_DEPENDS:=systemd-dev libyaml-dev \
+	PACKAGE_libcamera-gst:glib2-dev PACKAGE_libcamera-gst:gst1-plugins-base-dev \
+	PACKAGE_libcamera-cam:libevent2-pthreads-dev PACKAGE_libcamera-cam:libtiff-dev
 
 include $(INCLUDE_DIR)/package.mk
-include ../../lang/python/python3-host.mk
 include $(INCLUDE_DIR)/meson.mk
-
-MESON_VARS += PYTHONPATH="$(HOST_PYTHON3PATH)"
-
-# libcamera reads the ELF section headers of IPA modules, sstrip removes them
-ifeq ($(CONFIG_NO_STRIP),)
-STRIP:=$(TARGET_CROSS)strip --strip-unneeded
-endif
 
 define Package/libcamera/Default
   SECTION:=multimedia
@@ -44,7 +39,7 @@ endef
 define Package/libcamera
   $(call Package/libcamera/Default)
   TITLE:=Camera stack library
-  DEPENDS:=+libstdcpp +libatomic +libudev-zero +libyaml
+  DEPENDS:=+libstdcpp +libatomic +libudev-systemd +libyaml
 endef
 
 define Package/libcamera/description
@@ -116,18 +111,18 @@ endef
 
 MESON_ARGS += \
 	-Dandroid=disabled \
-	-Dcam=enabled \
+	-Dcam=$(if $(CONFIG_PACKAGE_libcamera-cam),enabled,disabled) \
 	-Dcam-output-kms=disabled \
 	-Dcam-output-sdl2=disabled \
 	-Dcam-jpeg=disabled \
 	-Ddocumentation=disabled \
-	-Dgstreamer=enabled \
+	-Dgstreamer=$(if $(CONFIG_PACKAGE_libcamera-gst),enabled,disabled) \
 	-Dipa-signing=disabled \
 	-Dipas=ipu3,mali-c55,rkisp1,rkisp2,rpi/vc4,softisp \
 	-Dlc-compliance=disabled \
 	-Dlibdw=disabled \
 	-Dlibunwind=disabled \
-	-Dapps-output-dng=enabled \
+	-Dapps-output-dng=$(if $(CONFIG_PACKAGE_libcamera-cam),enabled,disabled) \
 	-Dpipelines=imx8-isi,ipu3,mali-c55,rkisp1,rkisp2,rpi/vc4,simple,uvcvideo \
 	-Dpycamera=disabled \
 	-Dqcam=disabled \
@@ -139,11 +134,19 @@ MESON_ARGS += \
 	-Dv4l2=enabled \
 	-Dwerror=false
 
-define Build/InstallDev
+define Package/libcamera-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=libcamera development files
+  DEPENDS:=+libcamera
+endef
+
+define Package/libcamera-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/libcamera $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcamera*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcamera*.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libcamera*.pc $(1)/usr/lib/pkgconfig/
 endef
@@ -175,6 +178,7 @@ define Package/libcamera-cam/install
 endef
 
 $(eval $(call BuildPackage,libcamera))
+$(eval $(call BuildPackage,libcamera-dev))
 $(eval $(call BuildPackage,libcamera-gst))
 $(eval $(call BuildPackage,libcamera-v4l2))
 $(eval $(call BuildPackage,libcamera-cam))

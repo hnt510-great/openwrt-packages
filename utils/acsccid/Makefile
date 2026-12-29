@@ -19,9 +19,10 @@ PKG_MAINTAINER:=Vincent JARDIN <vjardin@free.fr>
 PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 
-PKG_FIXUP:=libtool
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
+
+NATIVE_DEV_DEPENDS:=libusb-1.0-dev libpcsclite-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -40,11 +41,11 @@ define Package/acsccid/description
   Card Devices).
 endef
 
-TARGET_CFLAGS += $(FPIC)
+NATIVE_EXTRA_CFLAGS += $(FPIC)
 
-TARGET_LDFLAGS += "-lpthread"
+NATIVE_EXTRA_LDFLAGS += "-lpthread"
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-embedded \
 	--enable-usbdropdir=/usr/lib/pcsc/drivers
 

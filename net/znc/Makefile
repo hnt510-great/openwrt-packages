@@ -170,7 +170,7 @@ endef
 define Prepare/znc-playback
 	$(eval $(Download/znc-playback))
 	xzcat $(DL_DIR)/$(FILE) | tar -C $(PKG_BUILD_DIR) $(TAR_OPTIONS)
-	$(LN) $(PKG_BUILD_DIR)/znc-mod-playback/playback.cpp $(PKG_BUILD_DIR)/modules/playback.cpp
+	$(LN) ../znc-mod-playback/playback.cpp $(PKG_BUILD_DIR)/modules/playback.cpp
 endef
 
 define push
@@ -206,7 +206,7 @@ endef
 define Prepare/znc-push
 	$(eval $(Download/znc-push))
 	xzcat $(DL_DIR)/$(FILE) | tar -C $(PKG_BUILD_DIR) $(TAR_OPTIONS)
-	$(LN) $(PKG_BUILD_DIR)/znc-mod-push/push.cpp $(PKG_BUILD_DIR)/modules/push.cpp
+	$(LN) ../znc-mod-push/push.cpp $(PKG_BUILD_DIR)/modules/push.cpp
 endef
 
 , := ,
@@ -343,6 +343,10 @@ $(eval $(call webskin,forest))
 $(eval $(call webskin,ice))
 
 PKG_CONFIG_DEPENDS += $(patsubst %,CONFIG_PACKAGE_%,$(ZNC_MODULES))
+
+NATIVE_DEV_DEPENDS:=libopenssl-dev ZNC_ICU:icu-dev zlib-dev
+
+PKG_PREPARED_DEPENDS+=CONFIG_PACKAGE_znc-mod-playback CONFIG_PACKAGE_znc-mod-push
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk

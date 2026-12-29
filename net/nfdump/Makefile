@@ -24,6 +24,9 @@ PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=lto
 
+NATIVE_DEV_DEPENDS:=flex-dev libbsd-dev libbz2-dev libzstd-dev liblz4-dev
+NATIVE_TOOL_DEPENDS:=flex
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/nfdump
@@ -42,7 +45,6 @@ define Package/nfdump/conffiles
 /etc/config/nfcapd
 endef
 
-TARGET_LDFLAGS += $(if $(CONFIG_USE_MUSL),-lfts)
 
 define Package/nfdump/install
 	$(INSTALL_DIR) $(1)/usr/lib

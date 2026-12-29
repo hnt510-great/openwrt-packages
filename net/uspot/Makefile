@@ -13,7 +13,7 @@ PKG_SOURCE_VERSION:=df273ded551843d86b974081b4c34e6bf60a77a7
 PKG_MIRROR_HASH:=e1c9063cdd04055e897324dd18632148d2078f89b603a99595cffdaae6d434f2
 
 CMAKE_SOURCE_SUBDIR:=src
-PKG_BUILD_DEPENDS:=bpf-headers
+PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_uspot
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -74,16 +74,23 @@ define Package/uspotfilter/description
   It is compatible with firewall4.
 endef
 
+NATIVE_DEV_DEPENDS:=libucode-dev libubox-dev libubus-dev libuci-dev libradcli-dev
+NATIVE_DEV_DEPENDS+=$(addprefix PACKAGE_uspot:,$(BPF_DEV_DEPENDS))
+NATIVE_TOOL_DEPENDS:=$(addprefix PACKAGE_uspot:,$(BPF_TOOL_DEPENDS))
+
 define Build/Compile
-	$(call CompileBPF,$(PKG_BUILD_DIR)/src/uspot-bpf.c)
+	$(if $(CONFIG_PACKAGE_uspot),$(call CompileBPF,src/uspot-bpf.c))
 	$(call Build/Compile/Default,)
+endef
+
+define Build/Install
 endef
 
 define Package/uspot/install
 	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/share $(1)/usr/lib/ucode $(1)/etc/init.d $(1)/etc/config $(1)/lib/bpf
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/radius-client $(1)/usr/bin/radius-client
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/uspot-das $(1)/usr/bin/uspot-das
-	$(INSTALL_DATA) $(PKG_BUILD_DIR)/libuam.so $(1)/usr/lib/ucode/uam.so
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/radius-client $(1)/usr/bin/radius-client
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/uspot-das $(1)/usr/bin/uspot-das
+	$(INSTALL_DATA) $(CMAKE_BINARY_DIR)/libuam.so $(1)/usr/lib/ucode/uam.so
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/src/uspot-bpf.o $(1)/lib/bpf/uspot.o
 	$(INSTALL_CONF) $(PKG_BUILD_DIR)/files/etc/config/uspot $(1)/etc/config/uspot
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/files/etc/init.d/uspot $(1)/etc/init.d/uspot

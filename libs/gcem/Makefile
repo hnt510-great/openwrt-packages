@@ -27,11 +27,10 @@ CMAKE_OPTIONS += \
 	-DCMAKE_POLICY_VERSION_MINIMUM=3.5
 
 define Package/gcem
-  SECTION:=libs
-  CATEGORY:=Libraries
+  SECTION:=devel
+  CATEGORY:=Development
   TITLE:=GCE-Math header-only constexpr math library
   URL:=https://github.com/kthohr/gcem
-  BUILDONLY:=1
 endef
 
 define Package/gcem/description
@@ -40,16 +39,12 @@ library enabling compile-time computation of mathematical functions.
 Header-only; consumed at build time only.
 endef
 
-define Build/InstallDev
+define Package/gcem/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/gcem.hpp $(1)/usr/include/
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/gcem_incl $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib/cmake/gcem
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/gcem/* $(1)/usr/lib/cmake/gcem/
-endef
-
-define Package/gcem/install
-	:
 endef
 
 $(eval $(call BuildPackage,gcem))

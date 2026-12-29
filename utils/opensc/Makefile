@@ -19,10 +19,9 @@ PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
 PKG_SOURCE_URL:=https://github.com/OpenSC/OpenSC/releases/download/$(PKG_VERSION)/
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 
-PKG_BUILD_DEPENDS:=pcsc-lite
-PKG_FIXUP:=libtool
-
 PKG_INSTALL:=1
+
+NATIVE_DEV_DEPENDS:=libpcsclite-dev libopenssl-dev zlib-dev libncurses-dev libreadline-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -99,7 +98,7 @@ define Package/libopensc-profile-$(subst _,-,$(firstword $(subst :, ,$(1))))
 endef
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-man \
 	--disable-notify \
 	--disable-strict
@@ -160,19 +159,7 @@ PROFILES:= \
 $(foreach file,$(TOOLS),$(eval $(call ToolGen,$(file))))
 $(foreach file,$(PROFILES),$(eval $(call ProfileGen,$(file))))
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopensc.{la,so}* $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsmm-local.{la,so}* $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/opensc-pkcs11.so $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkcs11-spy.so $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkcs11
-	$(LN) ../pkcs11-spy.so $(1)/usr/lib/pkcs11/
-	$(LN) ../opensc-pkcs11.so $(1)/usr/lib/pkcs11/
-	$(INSTALL_DIR) $(1)/usr/share/opensc
-	$(CP) $(PKG_INSTALL_DIR)/usr/share/opensc/* $(1)/usr/share/opensc/
-endef
-
+# The unversioned PKCS#11 plugins and profiles are runtime files.
 define Package/libopensc/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopensc.so* $(1)/usr/lib/

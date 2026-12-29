@@ -14,11 +14,9 @@ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/FRRouting/frr/tar.gz/$(PKG_NAME)-$(PKG_VERSION)?
 PKG_HASH:=6aaf9d89deb94eeda6acceaa6fe48d8cd365d0908231e58f628538ff49696fc4
 
-
 PKG_MAINTAINER:=Lucian Cristian <lucian.cristian@gmail.com>
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_NAME)-$(PKG_VERSION)
-HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/$(PKG_NAME)-$(PKG_NAME)-$(PKG_VERSION)
 
 PKG_LICENSE:=GPL-2.0-only LGPL-2.1-only
 PKG_CPE_ID:=cpe:/a:frrouting:frrouting
@@ -59,11 +57,14 @@ PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 PKG_BUILD_FLAGS:=lto
 
-PKG_BUILD_DEPENDS:=frr/host protobuf-c/host
-HOST_BUILD_DEPENDS:=python3/host
+NATIVE_DEV_DEPENDS:=libyang-legacy-dev libcap-dev libncurses-dev libjson-c-dev libreadline-dev \
+	libprotobuf-c-dev python3-dev elfutils-dev zlib-dev FRR_OPENSSL:libopenssl-dev \
+	FRR_SNMP:libnetsnmp-nossl-dev
+NATIVE_TOOL_DEPENDS:=python3 protoc-c
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
+
+PKG_CONFIG_DEPENDS+=CONFIG_IPV6
 
 define Package/frr/config
   source "$(SOURCE)/Config.in"
@@ -111,7 +112,7 @@ endef
 define Package/frr-pythontools
   $(call Package/frr/Default)
   TITLE:=Python reload tool
-  DEPENDS+=+python3-base +python3-light +python3-logging
+  DEPENDS+=+python3
 endef
 
 ##Migrate from quagga
@@ -160,36 +161,11 @@ define Package/frr/conffiles
 /etc/frr/vtysh.conf
 endef
 
-# frr needs the v3 ABI; its configure looks libyang up three ways
-# (PKG_CHECK_MODULES, pkg-config --modversion, AC_CHECK_LIB), so all of
-# LDFLAGS, LIBYANG_* and PKG_CONFIG_PATH point at the legacy prefix.
-TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed -latomic \
-	-L$(STAGING_DIR)/usr/lib/libyang-legacy/lib
+# libyang-legacy-dev provides the v3 ABI in the sandbox's normal prefix.
+# Native configure builds clippy using the same Python and ELF headers.
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections,--as-needed -latomic
 
-CONFIGURE_VARS += \
-	LIBYANG_CFLAGS="-I$(STAGING_DIR)/usr/lib/libyang-legacy/include" \
-	LIBYANG_LIBS="-L$(STAGING_DIR)/usr/lib/libyang-legacy/lib -lyang" \
-	PKG_CONFIG_PATH="$(STAGING_DIR)/usr/lib/libyang-legacy/lib/pkgconfig:$$$$PKG_CONFIG_PATH"
-
-define Host/Configure
-	$(Host/Configure/Default)
-	$(SED) 's/$$$$(MAKE) $$$$(AM_MAKEFLAGS) install-am/# $$$$(MAKE) $$$$(AM_MAKEFLAGS) install-am/' $(HOST_BUILD_DIR)/Makefile.in
-endef
-
-HOST_CPPFLAGS += -I$(STAGING_DIR_HOST)/include/libelf
-HOST_CONFIGURE_ARGS+= \
-	--enable-clippy-only
-
-HOST_MAKE_FLAGS = \
-        LIBS+='-lz'
-
-define Host/Install
-	$(INSTALL_DIR) $(STAGING_DIR_HOSTPKG)/bin
-	$(INSTALL_BIN) $(HOST_BUILD_DIR)/lib/clippy $(STAGING_DIR_HOSTPKG)/bin/
-endef
-
-CONFIGURE_ARGS+= \
-	--with-clippy=$(STAGING_DIR_HOSTPKG)/bin/clippy \
+NATIVE_CONFIGURE_ARGS += \
 	--prefix=/usr \
 	--enable-vtysh \
 	--enable-zebra \
@@ -206,7 +182,6 @@ CONFIGURE_ARGS+= \
 	$(if $(CONFIG_FRR_SNMP),--enable-snmp,) \
 	$(foreach m,$(PKG_DAEMON_AVAILABLE), \
 	$(call autoconf_bool,CONFIG_PACKAGE_frr-$(m),$(m)) )
-
 
 define Package/frr/install
 	$(INSTALL_DIR) $(1)/usr/sbin $(1)/etc/init.d
@@ -243,7 +218,6 @@ define Package/frr-pythontools/install
 	$(INSTALL_CONF) $(PKG_BUILD_DIR)/tools/etc/frr/support_bundle_commands.conf $(1)/etc/frr/
 endef
 
-$(eval $(call HostBuild))
 $(eval $(call BuildPackage,frr))
 $(eval $(call BuildPackage,frr-pythontools))
 $(eval $(call BuildPackage,frr-watchfrr))

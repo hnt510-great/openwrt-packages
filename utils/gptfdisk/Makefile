@@ -22,6 +22,8 @@ PKG_LICENSE_FILES:=COPYING
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=gc-sections lto
 
+NATIVE_DEV_DEPENDS:=util-linux-dev libncurses-dev libpopt-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/gptfdisk/Default
@@ -73,9 +75,9 @@ define Package/fixparts/description
   Master Boot Record (MBR) partition tables
 endef
 
-TARGET_CXXFLAGS += -std=c++11 -fno-rtti
-TARGET_LDFLAGS += -Wl,--as-needed
-MAKE_FLAGS += TARGET=linux
+NATIVE_EXTRA_CXXFLAGS += -std=c++11 -fno-rtti
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
+NATIVE_MAKE_FLAGS += TARGET=linux
 
 define Package/gdisk/install
 	$(INSTALL_DIR) $(1)/usr/bin

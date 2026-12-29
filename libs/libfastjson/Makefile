@@ -36,19 +36,30 @@ define Package/libfastjson/description
   libfastjson - A fast JSON library for C
 endef
 
-TARGET_CFLAGS += $(FPIC)
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/* $(1)/usr/lib/
-endef
+NATIVE_EXTRA_CFLAGS += $(FPIC)
 
 define Package/libfastjson/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfastjson.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfastjson.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libfastjson))
+
+define Package/libfastjson-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libfastjson
+  DEPENDS:=+libfastjson
+endef
+
+define Package/libfastjson-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libfastjson $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfastjson.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libfastjson.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libfastjson-dev))

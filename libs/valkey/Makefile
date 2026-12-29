@@ -24,6 +24,8 @@ PKG_FORTIFY_SOURCE:=0
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += OPENWRT_SYSTEMD:systemd-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/valkey/Default
@@ -36,7 +38,7 @@ endef
 define Package/valkey-server
 $(call Package/valkey/Default)
   TITLE:=Valkey in-memory key-value data store (server)
-  DEPENDS:=+libatomic
+  DEPENDS:=+libatomic +OPENWRT_SYSTEMD:libsystemd
 endef
 
 define Package/valkey-server/description
@@ -48,7 +50,7 @@ endef
 define Package/valkey-cli
 $(call  Package/valkey/Default)
   TITLE:=Valkey in-memory key-value data store (CLI client)
-  DEPENDS:=+libatomic
+  DEPENDS:=+libatomic +OPENWRT_SYSTEMD:libsystemd
 endef
 
 define Package/valkey-cli/description
@@ -68,13 +70,10 @@ define Package/valkey-utils/description
   valkey-check-rdb).
 endef
 
-MAKE_FLAGS+= \
-	MALLOC="libc" \
-	USE_JEMALLOC="no" \
-	PREFIX="$(PKG_INSTALL_DIR)/usr" \
-	ARCH=""
-
-TARGET_LDFLAGS += -latomic
+# The upstream install target uses INSTALL_BIN directly, without DESTDIR.
+NATIVE_MAKE_FLAGS += MALLOC=libc PREFIX=/usr USE_SYSTEMD=$(if $(CONFIG_OPENWRT_SYSTEMD),yes,no)
+NATIVE_MAKE_INSTALL_FLAGS += $(NATIVE_MAKE_FLAGS) INSTALL_BIN=/work/destdir/usr/bin
+NATIVE_EXTRA_LDFLAGS += -latomic
 
 define Package/valkey-server/conffiles
 /etc/valkey/valkey.conf
@@ -83,7 +82,7 @@ endef
 
 define Package/valkey-server/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/valkey-server $(1)/usr/bin/
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/valkey-server $(1)/usr/bin/
 	$(INSTALL_DIR) $(1)/etc/valkey
 	$(INSTALL_CONF) $(PKG_BUILD_DIR)/valkey.conf $(1)/etc/valkey/
 	$(INSTALL_DIR) $(1)/etc/init.d
@@ -94,14 +93,14 @@ endef
 
 define Package/valkey-cli/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/valkey-cli $(1)/usr/bin/
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/valkey-cli $(1)/usr/bin/
 endef
 
 define Package/valkey-utils/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/valkey-benchmark $(1)/usr/bin/
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/valkey-check-aof $(1)/usr/bin/
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/valkey-check-rdb $(1)/usr/bin/
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/valkey-benchmark $(1)/usr/bin/
+	$(CP) $(PKG_INSTALL_DIR)/usr/bin/valkey-check-aof $(1)/usr/bin/
+	$(CP) $(PKG_INSTALL_DIR)/usr/bin/valkey-check-rdb $(1)/usr/bin/
 endef
 
 $(eval $(call BuildPackage,valkey-server))

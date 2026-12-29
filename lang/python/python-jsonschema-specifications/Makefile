@@ -19,9 +19,9 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=COPYING
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_BUILD_DEPENDS:=python-hatchling/host python-hatch-vcs/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling python3-hatch-vcs
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -31,7 +31,7 @@ define Package/python3-jsonschema-specifications
   SUBMENU:=Python
   TITLE:=JSON Schema meta-schemas and vocabularies
   URL:=https://github.com/python-jsonschema/jsonschema-specifications
-  DEPENDS:=+python3-light +python3-referencing
+  DEPENDS:=+python3 +python3-referencing
 endef
 
 define Package/python3-jsonschema-specifications/description
@@ -42,4 +42,3 @@ endef
 
 $(eval $(call Py3Package,python3-jsonschema-specifications))
 $(eval $(call BuildPackage,python3-jsonschema-specifications))
-$(eval $(call BuildPackage,python3-jsonschema-specifications-src))

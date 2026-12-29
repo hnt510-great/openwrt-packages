@@ -51,7 +51,7 @@ include $(GO_INCLUDE_DIR)/golang-values.mk
 #   e.g. GO_PKG_SOURCE_ONLY:=1
 #
 #
-# GO_PKG_BUILD_PKG - list of build targets, default GO_PKG/...
+# GO_PKG_BUILD_PKG - list of build targets, default ./...
 #
 #   Build targets for compiling this Go package, i.e. arguments passed
 #   to 'go install'.
@@ -123,15 +123,11 @@ include $(GO_INCLUDE_DIR)/golang-values.mk
 # https://salsa.debian.org/go-team/packages/dh-golang
 
 
-GO_PKG_BUILD_PKG?=$(strip $(GO_PKG))/...
+GO_PKG_BUILD_PKG?=./...
 GO_PKG_INSTALL_BIN_PATH?=/usr/bin
 
-GO_PKG_WORK_DIR_NAME:=.go_work
-GO_PKG_BUILD_DIR=$(PKG_BUILD_DIR)/$(GO_PKG_WORK_DIR_NAME)/build
-GO_PKG_BUILD_BIN_DIR=$(GO_PKG_BUILD_DIR)/bin$(if $(GO_HOST_TARGET_DIFFERENT),/$(subst /,_,$(GO_OS_ARCH)))
-
+GO_PKG_BUILD_BIN_DIR:=$(PKG_BUILD_DIR)/.go-bin
 GO_PKG_BUILD_DEPENDS_PATH:=/usr/share/gocode
-GO_PKG_BUILD_DEPENDS_SRC=$(STAGING_DIR)$(GO_PKG_BUILD_DEPENDS_PATH)/src
 
 ifdef CONFIG_PKG_ASLR_PIE_ALL
   ifeq ($(strip $(PKG_ASLR_PIE)),1)
@@ -161,72 +157,11 @@ ifdef CONFIG_GOLANG_SPECTRE
   endif
 endif
 
-# sstrip causes corrupted section header size
-ifneq ($(CONFIG_USE_SSTRIP),)
-  ifneq ($(CONFIG_DEBUG),)
-    GO_PKG_STRIP_ARGS:=--strip-unneeded --remove-section=.comment --remove-section=.note
-  else
-    GO_PKG_STRIP_ARGS:=--strip-all
-  endif
-  STRIP:=$(TARGET_CROSS)strip $(GO_PKG_STRIP_ARGS)
-endif
-
 define GoPackage/GoSubMenu
   SUBMENU:=Go
   SECTION:=lang
   CATEGORY:=Languages
 endef
-
-# Some packages like docker use go directly and don't process vars like GO, so
-# just add selected version to path and insert it into several used vars.
-GO_BIN_PATH:= \
-	PATH=$(STAGING_DIR_HOSTPKG)/lib/go-$(GO_HOST_VERSION)/bin:$(PATH)
-
-GO_PKG_BUILD_CONFIG_VARS= \
-	$(GO_BIN_PATH) \
-	GO_PKG="$(strip $(GO_PKG))" \
-	GO_INSTALL_EXTRA="$(strip $(GO_PKG_INSTALL_EXTRA))" \
-	GO_INSTALL_ALL="$(strip $(GO_PKG_INSTALL_ALL))" \
-	GO_SOURCE_ONLY="$(strip $(GO_PKG_SOURCE_ONLY))" \
-	GO_BUILD_PKG="$(strip $(GO_PKG_BUILD_PKG))" \
-	GO_EXCLUDES="$(strip $(GO_PKG_EXCLUDES))" \
-	GO_GO_GENERATE="$(strip $(GO_PKG_GO_GENERATE))" \
-	GO_INSTALL_BIN_PATH="$(strip $(GO_PKG_INSTALL_BIN_PATH))" \
-	BUILD_DIR="$(PKG_BUILD_DIR)" \
-	GO_BUILD_DIR="$(GO_PKG_BUILD_DIR)" \
-	GO_BUILD_BIN_DIR="$(GO_PKG_BUILD_BIN_DIR)" \
-	GO_BUILD_DEPENDS_PATH="$(GO_PKG_BUILD_DEPENDS_PATH)" \
-	GO_BUILD_DEPENDS_SRC="$(GO_PKG_BUILD_DEPENDS_SRC)"
-
-GO_PKG_TARGET_VARS= \
-	GOOS="$(GO_OS)" \
-	GOARCH="$(GO_ARCH)" \
-	GO386="$(GO_386)" \
-	GOAMD64="$(GO_AMD64)" \
-	GOARM="$(GO_ARM)" \
-	GOARM64="$(GO_ARM64)" \
-	GOMIPS="$(GO_MIPS)" \
-	GOMIPS64="$(GO_MIPS64)" \
-	GOPPC64="$(GO_PPC64)" \
-	CGO_ENABLED=1 \
-	CC="$(TARGET_CC)" \
-	CXX="$(TARGET_CXX)" \
-	CGO_CFLAGS="$(filter-out $(GO_CFLAGS_TO_REMOVE),$(TARGET_CFLAGS))" \
-	CGO_CPPFLAGS="$(TARGET_CPPFLAGS)" \
-	CGO_CXXFLAGS="$(filter-out $(GO_CFLAGS_TO_REMOVE),$(TARGET_CXXFLAGS))" \
-	CGO_LDFLAGS="$(TARGET_LDFLAGS)"
-
-GO_PKG_BUILD_VARS= \
-	GOPATH="$(GO_PKG_BUILD_DIR)" \
-	GOCACHE="$(GO_BUILD_CACHE_DIR)" \
-	GOMODCACHE="$(GO_MOD_CACHE_DIR)" \
-	GOENV=off \
-	GOTOOLCHAIN=local
-
-GO_PKG_VARS= \
-	$(GO_BIN_PATH) \
-	$(GO_PKG_TARGET_VARS) \
-	$(GO_PKG_BUILD_VARS)
 
 GO_PKG_DEFAULT_GCFLAGS= \
 	$(if $(GO_PKG_ENABLE_SPECTRE),-spectre all)
@@ -234,121 +169,108 @@ GO_PKG_DEFAULT_GCFLAGS= \
 GO_PKG_DEFAULT_ASMFLAGS= \
 	$(if $(GO_PKG_ENABLE_SPECTRE),-spectre all)
 
-GO_PKG_DEFAULT_LDFLAGS= \
-	-linkmode external \
-	-extldflags '$(patsubst -z%,-Wl$(comma)-z$(comma)%,$(TARGET_LDFLAGS))'
-
 GO_PKG_CUSTOM_LDFLAGS= \
 	$(GO_PKG_LDFLAGS) \
 	$(patsubst %,-X %,$(GO_PKG_LDFLAGS_X))
 
-GO_PKG_INSTALL_ARGS= \
-	-v \
-	-buildvcs=false \
-	-trimpath \
-	-ldflags "all=$(GO_PKG_DEFAULT_LDFLAGS)" \
-	$(if $(strip $(GO_PKG_DEFAULT_GCFLAGS)),-gcflags "all=$(GO_PKG_DEFAULT_GCFLAGS)") \
-	$(if $(strip $(GO_PKG_DEFAULT_ASMFLAGS)),-asmflags "all=$(GO_PKG_DEFAULT_ASMFLAGS)") \
-	$(if $(GO_PKG_ENABLE_PIE),-buildmode pie) \
-	$(if $(filter $(GO_ARCH),366),-installsuffix "$(GO_386)") \
-	$(if $(filter $(GO_ARCH),arm),-installsuffix "v$(GO_ARM)") \
-	$(if $(filter $(GO_ARCH),arm64),-installsuffix "$(GO_ARM64)") \
-	$(if $(filter $(GO_ARCH),mips mipsle),-installsuffix "$(GO_MIPS)") \
-	$(if $(filter $(GO_ARCH),mips64 mips64le),-installsuffix "$(GO_MIPS64)") \
-	$(if $(strip $(GO_PKG_GCFLAGS)),-gcflags "$(GO_PKG_GCFLAGS) $(GO_PKG_DEFAULT_GCFLAGS)") \
-	$(if $(strip $(GO_PKG_CUSTOM_LDFLAGS)),-ldflags "$(GO_PKG_CUSTOM_LDFLAGS) $(GO_PKG_DEFAULT_LDFLAGS)") \
-	$(if $(strip $(GO_PKG_TAGS)),-tags "$(GO_PKG_TAGS)")
-
-define GoPackage/Build/Configure
-	$(GO_GENERAL_BUILD_CONFIG_VARS) \
-	$(GO_PKG_BUILD_CONFIG_VARS) \
-	$(SHELL) $(GO_INCLUDE_DIR)golang-build.sh configure
-endef
-
-# 1: additional arguments for go command line (optional)
-define GoPackage/Build/Compile
-	$(GO_GENERAL_BUILD_CONFIG_VARS) \
-	$(GO_PKG_BUILD_CONFIG_VARS) \
-	$(GO_PKG_VARS) \
-	$(SHELL) $(GO_INCLUDE_DIR)golang-build.sh build $(GO_PKG_INSTALL_ARGS) $(1)
-endef
-
-define GoPackage/Build/InstallDev
-	$(call GoPackage/Package/Install/Src,$(1))
-endef
-
-define GoPackage/Package/Install/Bin
-	$(GO_GENERAL_BUILD_CONFIG_VARS) \
-	$(GO_PKG_BUILD_CONFIG_VARS) \
-	$(SHELL) $(GO_INCLUDE_DIR)golang-build.sh install_bin "$(1)"
-endef
-
+# Keep the same language files, test data and recipe extras for source APKs.
 define GoPackage/Package/Install/Src
-	$(GO_GENERAL_BUILD_CONFIG_VARS) \
-	$(GO_PKG_BUILD_CONFIG_VARS) \
-	$(SHELL) $(GO_INCLUDE_DIR)golang-build.sh install_src "$(1)"
+	$(INSTALL_DIR) "$(1)$(GO_PKG_BUILD_DEPENDS_PATH)/src/$(GO_PKG)"
+	cd "$(PKG_BUILD_DIR)" && \
+		find . -path "*/.*" -prune -o -type f -print | \
+		grep -E '$(if $(filter 1,$(GO_PKG_INSTALL_ALL)),.*,\.([ch]|cc|cpp|go|hh|hpp|proto|s)$$$$|/testdata/|/go\.(mod|sum|work)$$$$$(foreach re,$(GO_PKG_INSTALL_EXTRA),|$(re)))' | \
+		$(TAR) -cf - -T - | $(TAR) -C "$(1)$(GO_PKG_BUILD_DEPENDS_PATH)/src/$(GO_PKG)" -xf -
 endef
 
 define GoPackage/Package/Install
-	$(if $(filter $(GO_PKG_SOURCE_ONLY),1),, \
-		$(call GoPackage/Package/Install/Bin,$(1)) \
-	)
+	$(if $(filter 1,$(GO_PKG_SOURCE_ONLY)),,$(call GoPackage/Package/Install/Bin,$(1)))
 	$(call GoPackage/Package/Install/Src,$(1))
 endef
 
+NATIVE_GO_VERSION:=$(GO_DEFAULT_VERSION)
+NATIVE_GO:=/usr/lib/go-$(NATIVE_GO_VERSION)/bin/go
+# Build/Compile is expanded once before the archive is unpacked.
+NATIVE_GO_MOD = $$(if $$(wildcard $(PKG_BUILD_DIR)/$(GO_MODULE_SUBDIR)/vendor/modules.txt),vendor,readonly)
 
-ifeq ($(NATIVE_BUILD),1)
-  NATIVE_GO_VERSION:=1.27
-  NATIVE_GO:=/usr/lib/go-$(NATIVE_GO_VERSION)/bin/go
-  GO_PKG_BUILD_BIN_DIR := $(PKG_BUILD_DIR)/.go-bin
+# download can run before any signed APK is available. Use the official Go
+# distribution matching the compiler recipe only to fetch locked modules.
+# Compilation always uses the signed compiler from NATIVE_TOOL_DEPENDS.
+GO_MODULE_DIRS?=$(if $(strip $(GO_PKG)),$(or $(GO_MODULE_SUBDIR),.))
+GO_DOWNLOAD_FILE:=go1.27.5.linux-amd64.tar.gz
+GO_DOWNLOAD_HASH:=174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
+GO_DOWNLOAD_SCRIPT:=$(GO_INCLUDE_DIR)/download-modules.sh
 
-# Prepare the checked module cache on the host using the signed Go tool.
-# Compiles and generators use that cache read-only in the networkless root.
-define GoPackage/Download/Modules
-	cd "$(PKG_BUILD_DIR)/$(1)" && \
-		GOTOOLCHAIN=local GOENV=off GOFLAGS= GOWORK=off \
-		GOMODCACHE="$(GO_MOD_CACHE_DIR)" \
-		"$(NATIVE_OVERLAY_DIR)/upper$(NATIVE_GO)" mod download all
+define Download/go-module-tool
+  FILE:=$(GO_DOWNLOAD_FILE)
+  URL:=https://go.dev/dl/ https://golang.google.cn/dl/
+  HASH:=$(GO_DOWNLOAD_HASH)
 endef
 
-define GoPackage/Build/Configure
-	$(call GoPackage/Download/Modules)
+# Keep sibling modules for upstream local replacements. No source programs
+# are executed, and the original release tree remains untouched.
+define GoPackage/Prepare/Manifests
+	$(HOST_TAR) -tf "$(DL_DIR)/$(PKG_SOURCE)" | \
+		grep -E '/(go[.](mod|sum)|vendor/modules[.]txt)$$' > "$(1).files"; \
+	$(HOST_TAR) -xf "$(DL_DIR)/$(PKG_SOURCE)" -C "$(1)" --strip-components=1 \
+		--verbatim-files-from --no-recursion -T "$(1).files";
 endef
+
+ifneq ($(strip $(GO_MODULE_DIRS)),)
+  PKG_FILE_DEPENDS+=$(GO_DOWNLOAD_SCRIPT) $(GO_MODULE_EXTRA_DEPS)
+  ifndef DUMP
+    $(eval $(call Download,go-module-tool))
+    .PHONY: go-module-sources
+    download: go-module-sources
+    $(STAMP_PREPARED): | go-module-sources
+    go-module-sources: $(DL_DIR)/$(PKG_SOURCE) $(DL_DIR)/$(GO_DOWNLOAD_FILE) $(GO_MODULE_EXTRA_DEPS)
+	set -eu; \
+	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
+	mkdir -p "$$tmp/src" "$(GO_MOD_CACHE_DIR)"; \
+	$(call GoPackage/Prepare/Manifests,$$tmp/src) \
+	$(SHELL) "$(GO_DOWNLOAD_SCRIPT)" "$$tmp" "$(DL_DIR)/$(GO_DOWNLOAD_FILE)" \
+		"$(GO_DOWNLOAD_HASH)" "$(GO_MOD_CACHE_DIR)" $(GO_MODULE_DIRS)
+  endif
+endif
 
 NATIVE_GO_RUN = $(NATIVE_PKG_RUN) --extra-ro-bind "$(GO_MOD_CACHE_DIR):/work/go-mod" \
 	--env GOTOOLCHAIN=local --env GOENV=off --env GOWORK=off \
-	--env GOPROXY=off --env GOSUMDB=off --env GOMODCACHE=/work/go-mod \
+	--env GOPROXY=off --env GOMODCACHE=/work/go-mod \
 	--env GOCACHE=/work/build/.go-cache --env GOMAXPROCS=$(NATIVE_PKG_JOBS) \
-	--env GOAMD64=v1 --env CGO_ENABLED=1
+	--env GOAMD64=v1 --env CGO_ENABLED=1 --env GOBIN=/work/src/.go-bin \
+	--env PATH=/usr/lib/go-$(NATIVE_GO_VERSION)/bin:/usr/bin:/bin
+
+GO_PKG_INSTALL_ARGS = -trimpath -buildvcs=false \
+	$(if $(GO_PKG_ENABLE_PIE),-buildmode=pie) \
+	$(if $(strip $(GO_PKG_DEFAULT_GCFLAGS)),-gcflags "all=$(GO_PKG_DEFAULT_GCFLAGS)") \
+	$(if $(strip $(GO_PKG_DEFAULT_ASMFLAGS)),-asmflags "all=$(GO_PKG_DEFAULT_ASMFLAGS)") \
+	$(if $(strip $(GO_PKG_GCFLAGS)),-gcflags "$(GO_PKG_GCFLAGS) $(GO_PKG_DEFAULT_GCFLAGS)") \
+	$(if $(strip $(GO_PKG_CUSTOM_LDFLAGS)),-ldflags "$(strip $(GO_PKG_CUSTOM_LDFLAGS))")
 
 define GoPackage/Build/Compile
-	$(NATIVE_GO_RUN) --env GOBIN=/work/src/.go-bin -- /usr/bin/bash -ec '\
-		export CGO_CFLAGS="$$$${CFLAGS-}" CGO_CPPFLAGS="$$$${CPPFLAGS-}" CGO_LDFLAGS="$$$${LDFLAGS-}"; \
-		exec "$$$$@"' go-native "$(NATIVE_GO)" install -mod=readonly -trimpath -buildvcs=false \
-		$(if $(GO_PKG_TAGS),-tags "$(GO_PKG_TAGS)") \
-		$(if $(strip $(GO_PKG_CUSTOM_LDFLAGS)),-ldflags "$(strip $(GO_PKG_CUSTOM_LDFLAGS))") \
-		$(1) $(GO_PKG_BUILD_PKG)
+	$(NATIVE_GO_RUN) --env 'GO_EXCLUDES=$(GO_PKG_EXCLUDES)' -- /usr/bin/bash -ec '\
+		export CGO_CFLAGS="$$$${CFLAGS:-}" CGO_CPPFLAGS="$$$${CPPFLAGS:-}" CGO_LDFLAGS="$$$${LDFLAGS:-}"; \
+		opts=(-mod=$(NATIVE_GO_MOD) $(if $(GO_PKG_TAGS),-tags "$(GO_PKG_TAGS)")); \
+		targets="$$$$(go list "$$$${opts[@]}" $(GO_PKG_BUILD_PKG))"; \
+		for pattern in $$$$GO_EXCLUDES; do targets="$$$$(printf "%s\n" "$$$$targets" | grep -v -- "$$$$pattern")"; done; \
+		[ -n "$$$$targets" ]; \
+		$(if $(filter 1,$(GO_PKG_GO_GENERATE)),go generate "$$$${opts[@]}" $$$$targets;) \
+		$(if $(filter 1,$(GO_PKG_SOURCE_ONLY)),exit 0;,) \
+		exec go install "$$$${opts[@]}" "$$$$@" $$$$targets' go-native $(GO_PKG_INSTALL_ARGS) $(1)
 endef
 
 define GoPackage/Package/Install/Bin
 	$(INSTALL_DIR) "$(1)$(GO_PKG_INSTALL_BIN_PATH)"
 	$(INSTALL_BIN) "$(GO_PKG_BUILD_BIN_DIR)"/* "$(1)$(GO_PKG_INSTALL_BIN_PATH)/"
 endef
-endif
 
 ifneq ($(strip $(GO_PKG)),)
   ifeq ($(GO_TARGET_SPECTRE_SUPPORTED),1)
     PKG_CONFIG_DEPENDS+=CONFIG_GOLANG_SPECTRE
   endif
 
-  Build/Configure=$(call GoPackage/Build/Configure)
+  Build/Configure=
   Build/Compile=$(call GoPackage/Build/Compile)
-  ifeq ($(NATIVE_BUILD),1)
-    NATIVE_TOOL_DEPENDS += golang$(NATIVE_GO_VERSION)
-  else
-    Hooks/Compile/Post+=Go/CacheCleanup
-  endif
-  Build/InstallDev=$(call GoPackage/Build/InstallDev,$(1))
+  NATIVE_TOOL_DEPENDS += golang$(NATIVE_GO_VERSION)
 endif
 
 define GoPackage

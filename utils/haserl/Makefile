@@ -24,6 +24,8 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_HASERL_shell_luac \
 	CONFIG_HASERL_shell_lua \
 
+NATIVE_DEV_DEPENDS:=HASERL_with_lua:liblua-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/haserl
@@ -40,14 +42,14 @@ define Package/haserl/config
 endef
 
 ifeq ($(CONFIG_HASERL_with_lua),y)
-	CONFIGURE_ARGS+=--with-lua
-	TARGET_LDFLAGS += -ldl
+	NATIVE_CONFIGURE_ARGS+=--with-lua
+	NATIVE_EXTRA_LDFLAGS += -ldl
 endif
 ifneq ($(CONFIG_HASERL_shell_lua),y)
-	CONFIGURE_ARGS+=--disable-luashell
+	NATIVE_CONFIGURE_ARGS+=--disable-luashell
 endif
 ifneq ($(CONFIG_HASERL_shell_luac),y)
-	CONFIGURE_ARGS+=--disable-luacshell
+	NATIVE_CONFIGURE_ARGS+=--disable-luacshell
 endif
 
 define Package/haserl/install

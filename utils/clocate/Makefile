@@ -19,6 +19,8 @@ PKG_MIRROR_HASH:=040785210a824c123e77e794da59e565d0d6520f5dc5c9f66a8d2b297aae126
 PKG_MAINTAINER:=David Bauer <mail@david-bauer.net>
 PKG_LICENSE:=GPL-2.0-only
 
+NATIVE_DEV_DEPENDS:=libcurl-dev libnl-tiny-dev libjson-c-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/clocate
@@ -38,6 +40,6 @@ define Package/clocate/install
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/clocate $(1)/sbin/clocate
 endef
 
-MAKE_FLAGS += LIBNL_TINY=1
+NATIVE_MAKE_FLAGS += LIBNL_TINY=1
 
 $(eval $(call BuildPackage,clocate))

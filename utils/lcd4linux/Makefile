@@ -24,7 +24,7 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
-PKG_CONFIG_DEPENDS:= \
+PKG_CONFIG_DEPENDS= \
 	$(patsubst %,CONFIG_LCD4LINUX_CUSTOM_DRIVER_%,$(LCD4LINUX_DRIVERS)) \
 	$(patsubst %,CONFIG_LCD4LINUX_CUSTOM_PLUGIN_%,$(LCD4LINUX_PLUGINS)) \
 
@@ -119,8 +119,9 @@ LCD4LINUX_PLUGINS:= \
 	uptime \
 	w1retap \
 	$(if $(CONFIG_BROKEN),wireless) \
-	xmms \
-#	python
+	xmms
+
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -149,10 +150,7 @@ $(call Package/lcd4linux/Default)
 	+LCD4LINUX_CUSTOM_NEEDS_libmysqlclient:libmysqlclient \
 	+LCD4LINUX_CUSTOM_NEEDS_libncurses:libncurses \
 	+LCD4LINUX_CUSTOM_NEEDS_libsqlite3:libsqlite3 \
-	+LCD4LINUX_CUSTOM_NEEDS_libusb:libusb-compat \
-#	+LCD4LINUX_CUSTOM_NEEDS_libftdi:libftdi \
-#	+LCD4LINUX_CUSTOM_NEEDS_libX11:libX11 \
-#	+LCD4LINUX_CUSTOM_NEEDS_python:python
+	+LCD4LINUX_CUSTOM_NEEDS_libusb:libusb-compat
   MENU:=1
   PROVIDES:=lcd4linux
   VARIANT=custom
@@ -175,15 +173,13 @@ $(call Package/lcd4linux/Default)
   DEPENDS:= @DEVEL \
 	+libdbus \
 	+libgd \
+	+libjpeg \
 	$(if $(ICONV_FULL),+libiconv-full) \
 	+libmpdclient \
 	+libmysqlclient \
 	+libncurses \
 	+libsqlite3 \
-	+libusb-compat \
-#	+libftdi \
-#	+libX11 \
-#	+python
+	+libusb-compat
   PROVIDES:=lcd4linux
   VARIANT=full
 endef
@@ -196,14 +192,19 @@ $(call Package/lcd4linux/Default/description)
 endef
 
 
-CONFIGURE_VARS+= \
-	ANSICXX_TRUE=yes \
-	am__fastdepCXX_TRUE=yes
+NATIVE_DEV_DEPENDS/full:=dbus-dev libgd-dev libjpeg-turbo-dev libmpdclient-dev libmariadb-dev \
+	libncurses-dev libsqlite3-dev libusb-compat-dev
+NATIVE_DEV_DEPENDS/custom:=LCD4LINUX_CUSTOM_NEEDS_libdbus:dbus-dev \
+	LCD4LINUX_CUSTOM_NEEDS_libgd:libgd-dev LCD4LINUX_CUSTOM_NEEDS_libjpeg:libjpeg-turbo-dev \
+	LCD4LINUX_CUSTOM_NEEDS_libmpdclient:libmpdclient-dev \
+	LCD4LINUX_CUSTOM_NEEDS_libmysqlclient:libmariadb-dev \
+	LCD4LINUX_CUSTOM_NEEDS_libncurses:libncurses-dev \
+	LCD4LINUX_CUSTOM_NEEDS_libsqlite3:libsqlite3-dev LCD4LINUX_CUSTOM_NEEDS_libusb:libusb-compat-dev
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-rpath
 
-TARGET_CFLAGS += -std=gnu89
+NATIVE_EXTRA_CFLAGS += -std=gnu89
 
 ifeq ($(BUILD_VARIANT),custom)
 
@@ -221,32 +222,11 @@ ifeq ($(BUILD_VARIANT),custom)
     LCD4LINUX_CUSTOM_PLUGINS:=sample
   endif
 
-  CONFIGURE_ARGS+= \
+  NATIVE_CONFIGURE_ARGS+= \
 	--with-drivers="$(LCD4LINUX_CUSTOM_DRIVERS)" \
 	--with-plugins="$(LCD4LINUX_CUSTOM_PLUGINS)" \
-
-  ifneq ($(CONFIG_LCD4LINUX_CUSTOM_NEEDS_libiconv),)
-    CONFIGURE_ARGS+= --with-libiconv-prefix="$(ICONV_PREFIX)"
-  else
-    CONFIGURE_ARGS+= --without-libiconv-prefix
-  endif
-
-  ifneq ($(CONFIG_LCD4LINUX_CUSTOM_NEEDS_libmysqlclient),)
-    EXTRA_LDFLAGS+= -L$(STAGING_DIR)/usr/lib/mysql
-  endif
-
-#  ifneq ($(CONFIG_LCD4LINUX_CUSTOM_NEEDS_python),)
-#    CONFIGURE_ARGS+= --with-python
-#  else
-    CONFIGURE_ARGS+= --without-python
-#  endif
-
-#  ifneq ($(CONFIG_LCD4LINUX_CUSTOM_NEEDS_libX11),)
-#    CONFIGURE_ARGS+= --with-x
-#  else
-    CONFIGURE_ARGS+= --without-x
-#  endif
-
+	--without-python \
+	--without-x
 endif
 
 ifeq ($(BUILD_VARIANT),full)
@@ -259,14 +239,12 @@ ifeq ($(BUILD_VARIANT),full)
     $(c) \
   ))
 
-  CONFIGURE_ARGS+= \
+  NATIVE_CONFIGURE_ARGS+= \
 	--with-drivers="$(LCD4LINUX_FULL_DRIVERS)" \
 	--with-plugins="$(LCD4LINUX_FULL_PLUGINS)" \
-	--with-libiconv-prefix="$(ICONV_PREFIX)" \
 	--without-python \
 	--without-x
 
-  EXTRA_LDFLAGS+= -L$(STAGING_DIR)/usr/lib/mysql
 
 endif
 

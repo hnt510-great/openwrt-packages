@@ -60,9 +60,9 @@ define Package/coap-server/description
   Constrained Application Protocol (RFC 7252) server and resource directory server
 endef
 
-TARGET_CFLAGS += $(FPIC)
+NATIVE_EXTRA_CFLAGS += $(FPIC)
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-examples \
 	--disable-documentation \
 	--disable-doxygen \
@@ -70,17 +70,9 @@ CONFIGURE_ARGS += \
 	--disable-gcov \
 	--disable-tests
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/* $(1)/usr/lib/
-endef
-
 define Package/libcoap/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcoap-$(ABI_VERSION)*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcoap-$(ABI_VERSION)*.so.* $(1)/usr/lib/
 endef
 
 define Package/coap-client/install
@@ -97,3 +89,24 @@ endef
 $(eval $(call BuildPackage,libcoap))
 $(eval $(call BuildPackage,coap-client))
 $(eval $(call BuildPackage,coap-server))
+
+define Package/libcoap-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libcoap
+  DEPENDS:=+libcoap
+endef
+
+define Package/libcoap-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/coap3 $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcoap-3-notls.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcoap-3.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libcoap-3-notls.pc $(1)/usr/lib/pkgconfig/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libcoap-3.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libcoap-dev))

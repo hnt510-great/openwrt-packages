@@ -21,8 +21,10 @@ PKG_LICENSE_FILES:=COPYING
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=USE_MUSL:argp-standalone
 PKG_FIXUP:=autoreconf
+
+NATIVE_DEV_DEPENDS:=libpcap-dev libevent2-dev libmariadb-dev
+NATIVE_EXTRA_ENV+=MYSQL_CONFIG=/usr/bin/mariadb_config
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -91,7 +93,7 @@ define Package/addrwatch/conffiles
 /etc/config/addrwatch
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-mysql
 
 define Package/addrwatch/install

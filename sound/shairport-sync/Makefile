@@ -23,6 +23,16 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=alsa-lib-dev libconfig-dev libdaemon-dev libpopt-dev \
+	PACKAGE_libmosquitto-nossl:libmosquitto-nossl-dev \
+	!PACKAGE_libmosquitto-nossl:libmosquitto-ssl-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
+NATIVE_DEV_DEPENDS/openssl:=libopenssl-dev avahi-dev libsoxr-dev libplist-dev libsodium-dev libgcrypt-dev \
+	libffmpeg-dev util-linux-dev
+NATIVE_DEV_DEPENDS/mbedtls:=libmbedtls-dev avahi-dev libsoxr-dev
+NATIVE_DEV_DEPENDS/mini:=libmbedtls-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/shairport-sync/default
@@ -88,7 +98,7 @@ define Package/shairport-sync-mbedtls/description
   some security issues in the original decoder.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--with-alsa \
 	--with-libdaemon \
 	--with-pipe \
@@ -96,20 +106,20 @@ CONFIGURE_ARGS += \
 	--with-metadata
 
 ifeq ($(BUILD_VARIANT),openssl)
-  CONFIGURE_ARGS+= --with-ssl=openssl --with-airplay-2
+  NATIVE_CONFIGURE_ARGS+= --with-ssl=openssl --with-airplay-2
 endif
 
 ifeq ($(BUILD_VARIANT),mbedtls)
-  CONFIGURE_ARGS+= --with-ssl=mbedtls
+  NATIVE_CONFIGURE_ARGS+= --with-ssl=mbedtls
 endif
 
 ifeq ($(BUILD_VARIANT),mini)
-  CONFIGURE_ARGS+= --with-ssl=mbedtls --with-tinysvcmdns
+  NATIVE_CONFIGURE_ARGS+= --with-ssl=mbedtls --with-tinysvcmdns
 else
-  CONFIGURE_ARGS+= --with-avahi --with-soxr
+  NATIVE_CONFIGURE_ARGS+= --with-avahi --with-soxr
 endif
 
-TARGET_LDFLAGS += -Wl,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
 define Package/shairport-sync/default/conffiles
 /etc/config/shairport-sync

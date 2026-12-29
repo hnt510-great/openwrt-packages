@@ -20,7 +20,6 @@ PKG_MAINTAINER:=Dirk Chang <dirk@kooiot.com>
 PKG_LICENSE:=MIT
 
 PKG_BUILD_PARALLEL:=1
-PKG_INSTALL:=1
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -37,14 +36,7 @@ define Package/lua-copas/description
   Copas is a dispatcher based on coroutines that can be used by TCP/IP servers.
 endef
 
-define Build/Configure
-endef
-
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		T="$(BUILD_VARIANT)" \
-		PREFIX="$(PKG_INSTALL_DIR)/usr" \
-		install
 endef
 
 define Package/lua-copas/install

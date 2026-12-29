@@ -19,6 +19,8 @@ PKG_LICENSE_FILES:=COPYING
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/zile
@@ -36,14 +38,8 @@ define Package/zile/description
 	to Emacs; every Emacs user should feel at home with Zile.
 endef
 
-CONFIGURE_VARS += \
-	gl_cv_func_getopt_gnu=yes \
-	gl_cv_warn__Wmudflap=no \
-	gl_cv_warn__fmudflap=no
-
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--with-ncursesw \
-
 
 define Package/zile/install
 	$(INSTALL_DIR) $(1)/usr/bin

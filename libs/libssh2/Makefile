@@ -21,7 +21,7 @@ PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:libssh2:libssh2
 
 CMAKE_INSTALL:=1
-NATIVE_DEV_DEPENDS:=zlib-dev !LIBSSH2_MBEDTLS:libopenssl-dev
+NATIVE_DEV_DEPENDS:=zlib-dev LIBSSH2_MBEDTLS:libmbedtls-dev !LIBSSH2_MBEDTLS:libopenssl-dev
 
 PKG_CONFIG_DEPENDS:= \
 	CONFIG_LIBSSH2_MBEDTLS \
@@ -76,13 +76,14 @@ define Package/libssh2-dev
   SECTION:=devel
   CATEGORY:=Development
   TITLE:=Libssh2 development files
-  DEPENDS:=+libssh2
+  DEPENDS:=+libssh2 +zlib-dev +LIBSSH2_MBEDTLS:libmbedtls-dev +!LIBSSH2_MBEDTLS:libopenssl-dev
 endef
 
 define Package/libssh2-dev/install
-	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig $(1)/usr/lib/cmake
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/libssh2*.h $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libssh2.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libssh2.{a,so} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/libssh2 $(1)/usr/lib/cmake/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libssh2.pc $(1)/usr/lib/pkgconfig/
 endef
 

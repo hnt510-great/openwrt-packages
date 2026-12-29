@@ -25,7 +25,7 @@ define Package/uradvd/description
 	 Advertise an IPv6 prefix/route via SLAAC.
 endef
 
-MAKE_FLAGS += VERSION=$(PKG_SOURCE_DATE)
+NATIVE_MAKE_FLAGS += VERSION=$(PKG_SOURCE_DATE)
 
 define Package/uradvd/install
 	$(INSTALL_DIR) $(1)/etc/config/

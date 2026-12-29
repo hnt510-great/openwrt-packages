@@ -15,9 +15,9 @@ PKG_LICENSE:=Unlicense
 PKG_LICENSE_FILES:=LICENSE THIRD_PARTY_LICENSES.txt
 PKG_CPE_ID:=cpe:/a:yt-dlp_project:yt-dlp
 
-PKG_BUILD_DEPENDS:=python-hatchling/host
-
 include ../../lang/python/pypi.mk
+NATIVE_TOOL_DEPENDS += python3-hatchling python3 python3-build python3-installer
+
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/python/python3-package.mk
 
@@ -29,15 +29,7 @@ define Package/yt-dlp
   PROVIDES:=youtube-dl
   DEPENDS:= \
     +ca-certificates \
-    +python3-asyncio \
-    +python3-codecs \
-    +python3-ctypes \
-    +python3-logging \
-    +python3-openssl \
-    +python3-sqlite3 \
-    +python3-urllib \
-    +python3-uuid \
-    +python3-xml \
+    +python3 \
     +quickjs
 endef
 
@@ -62,4 +54,3 @@ endef
 
 $(eval $(call Py3Package,yt-dlp))
 $(eval $(call BuildPackage,yt-dlp))
-$(eval $(call BuildPackage,yt-dlp-src))

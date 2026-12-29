@@ -17,6 +17,9 @@ PKG_MAINTAINER:=Richard Yu <yurichard3839@gmail.com>
 PKG_CPE_ID:=cpe:/a:pycryptodome:pycryptodomex
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+NATIVE_DEV_DEPENDS:=python3-dev libgmp-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -29,7 +32,7 @@ define Package/python3-cryptodomex
   SUBMENU:=Python
   TITLE:=Self-contained cryptographic library
   URL:=https://www.pycryptodome.org/
-  DEPENDS:=+libgmp +python3-light +python3-cffi
+  DEPENDS:=+libgmp +python3 +python3-cffi
 endef
 
 define Package/python3-cryptodomex/description
@@ -39,4 +42,3 @@ endef
 
 $(eval $(call Py3Package,python3-cryptodomex))
 $(eval $(call BuildPackage,python3-cryptodomex))
-$(eval $(call BuildPackage,python3-cryptodomex-src))

@@ -21,31 +21,21 @@ PKG_MAINTAINER:=Luca Barbato <lu_zero@luminem.org>
 PKG_LICENSE:=Apache-2.0 MIT
 PKG_LICENSE_FILES:=license-apache license-mit
 
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-setuptools/host \
-	python-build/host \
-	python-installer/host \
-	python-wheel/host \
-	python-setuptools-rust/host
-HOST_BUILD_PARALLEL:=1
-PKG_HOST_ONLY:=1
-
 include ../pypi.mk
-include $(INCLUDE_DIR)/host-build.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-wheel python3-setuptools-rust
+NATIVE_DEV_DEPENDS:=python3-dev
+
 include $(INCLUDE_DIR)/package.mk
+include $(INCLUDE_DIR)/rust-package.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
-include $(INCLUDE_DIR)/rust-values.mk
 
 define Package/python3-maturin
   SECTION:=lang
   CATEGORY:=Languages
   SUBMENU:=Python
   TITLE:=Build and publish crates as python packages
-  DEPENDS:=$(RUST_ARCH_DEPENDS)
+  DEPENDS:=+python3 $(RUST_PKG_DEPENDS)
   URL:=https://maturin.rs
-  BUILDONLY:=1
 endef
 
 define Package/python3-maturin/description
@@ -53,7 +43,5 @@ define Package/python3-maturin/description
   bindings as well as rust binaries as python packages.
 endef
 
-$(eval $(call HostBuild))
 $(eval $(call Py3Package,python3-maturin))
 $(eval $(call BuildPackage,python3-maturin))
-$(eval $(call BuildPackage,python3-maturin-src))

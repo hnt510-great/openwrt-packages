@@ -19,7 +19,9 @@ PKG_LICENSE_FILES:=LICENSE.MIT
 PKG_CPE_ID:=cpe:/a:json-for-modern-cpp_project:json-for-modern-cpp
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/meson.mk
+include $(INCLUDE_DIR)/cmake.mk
+
+CMAKE_OPTIONS += -DJSON_BuildTests=OFF -DJSON_Install=ON
 
 define Package/nlohmannjson-dev
   SECTION:=libs
@@ -33,13 +35,10 @@ define Package/nlohmannjson-dev/description
 endef
 
 define Package/nlohmannjson-dev/install
-	$(INSTALL_DIR) $(1)/usr/include/nlohmann
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/nlohmann/json.hpp $(1)/usr/include/nlohmann
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/nlohmann/json_fwd.hpp $(1)/usr/include/nlohmann
-	$(INSTALL_DIR) $(1)/usr/lib/cmake/nlohmann_json
-	$(INSTALL_DATA) ./files/*.cmake $(1)/usr/lib/cmake/nlohmann_json/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/nlohmann_json.pc $(1)/usr/lib/pkgconfig
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/share/cmake $(1)/usr/share/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/nlohmann $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/share/cmake/nlohmann_json $(1)/usr/share/cmake/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/share/pkgconfig/nlohmann_json.pc $(1)/usr/share/pkgconfig/
 endef
 
 $(eval $(call BuildPackage,nlohmannjson-dev))

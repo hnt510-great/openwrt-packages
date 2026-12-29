@@ -20,10 +20,13 @@ PKG_MAINTAINER:=John Crispin <blogic@openwrt.org>, Hirokazu MORIKAWA <morikw2@gm
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=COPYING
 
-PKG_BUILD_DEPENDS:=python-setuptools/host swig/host
 CMAKE_INSTALL:=1
 PKG_BUILD_FLAGS:=no-mips16
 PYTHON3_PKG_BUILD:=0
+
+NATIVE_TOOL_DEPENDS += python3-setuptools swig python3
+
+NATIVE_DEV_DEPENDS += libjson-c-dev python3-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -31,6 +34,7 @@ include ../../lang/python/python3-package.mk
 
 CMAKE_OPTIONS += \
 	-DENABLEEXAMPLES=0 \
+	-DBUILDSWIGPYTHON=ON \
 	-DBUILDSWIGNODE=OFF \
 	-DBUILDTESTS=OFF \
 	-DFIRMATA=ON
@@ -66,7 +70,7 @@ endef
 define Package/libmraa-python3
   $(call Package/libmraa/Default)
   TITLE:=Eclipse MRAA lowlevel IO Python3 library
-  DEPENDS:=+libmraa +python3-light
+  DEPENDS:=+libmraa +python3
 endef
 
 define Package/libmraa-python3/description
@@ -77,7 +81,7 @@ endef
 
 define Package/libmraa/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmraa.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmraa.so.* $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/mraa-* $(1)/usr/bin/
 endef
@@ -90,3 +94,24 @@ endef
 
 $(eval $(call BuildPackage,libmraa))
 $(eval $(call BuildPackage,libmraa-python3))
+
+define Package/libmraa-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libmraa
+  DEPENDS:=+libmraa +libjson-c-dev
+endef
+
+define Package/libmraa-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/mraa.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/mraa.hpp $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/mraa $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmraa.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/mraa.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libmraa-dev))

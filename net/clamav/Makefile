@@ -21,9 +21,11 @@ PKG_LICENSE:=GPL-2.0-only
 PKG_LICENSE_FILES:=COPYING*
 PKG_CPE_ID:=cpe:/a:clamav:clamav
 
-PKG_BUILD_DEPENDS:=ncurses
 NATIVE_TOOL_DEPENDS:=rust cargo rust-std
 PKG_BUILD_FLAGS:=gc-sections lto
+
+NATIVE_DEV_DEPENDS:=libncurses-dev check-dev zlib-dev libbz2-dev libxml2-dev libcurl-dev \
+	libjson-c-dev libmilter-sendmail-dev libopenssl-dev libltdl-dev libpcre2-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/rust-values.mk
@@ -61,13 +63,8 @@ define Package/freshclam/description
 endef
 
 CMAKE_OPTIONS += \
-	-DHAVE_ATTRIB_PACKED=ON \
-	-DHAVE_ATTRIB_ALIGNED=ON \
-	-Dtest_run_result=ON \
-	-Dtest_run_result__TRYRUN_OUTPUT=ON \
 	-DCLAMAV_USER=nobody \
 	-DCLAMAV_GROUP=nogroup \
-	-DMMAP_FOR_CROSSCOMPILING=ON \
 	-DENABLE_CLAMONACC=ON \
 	-DENABLE_MAN_PAGES=OFF \
 	-DENABLE_TESTS=OFF \
@@ -79,14 +76,8 @@ CMAKE_OPTIONS += \
 	-Drustc_EXECUTABLE=$(RUSTC) \
 	-DHAVE_SYSTEM_LFS_FTS=O$(if $(CONFIG_USE_GLIBC),N,FF)
 
-# fat LTO of the Rust code aborts LLVM on i586 (debug builds use no LTO):
-# "Do not know how to split this operator's operand!"
-ifeq ($(ARCH)$(CONFIG_DEBUG),i386)
-  CARGO_PKG_CONFIG_VARS += CARGO_PROFILE_RELEASE_LTO=thin
-endif
-
-TARGET_CXXFLAGS += -fno-rtti
-TARGET_LDFLAGS += -Wl,--as-needed
+NATIVE_EXTRA_CXXFLAGS += -fno-rtti
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
 define Package/clamav/conffiles
 /etc/config/clamav

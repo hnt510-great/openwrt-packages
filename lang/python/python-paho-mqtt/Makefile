@@ -16,9 +16,9 @@ PYPI_NAME:=paho-mqtt
 PYPI_SOURCE_NAME:=paho_mqtt
 PKG_HASH:=bcf706f03f1f49e0fc3ae166dc7b67ee35463496f8bdfd7c9c36181f6ba635c9
 
-PKG_BUILD_DEPENDS:=python-hatchling/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -28,7 +28,7 @@ define Package/python3-paho-mqtt
   SUBMENU:=Python
   TITLE:=MQTT version 5.0/3.1.1 client class
   URL:=https://eclipse.dev/paho/
-  DEPENDS:=+python3-light +python3-uuid +python3-logging +python3-urllib
+  DEPENDS:=+python3
 endef
 
 define Package/python3-paho-mqtt/description
@@ -37,4 +37,3 @@ endef
 
 $(eval $(call Py3Package,python3-paho-mqtt))
 $(eval $(call BuildPackage,python3-paho-mqtt))
-$(eval $(call BuildPackage,python3-paho-mqtt-src))

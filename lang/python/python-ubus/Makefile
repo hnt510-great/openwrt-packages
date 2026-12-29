@@ -18,12 +18,10 @@ PKG_MAINTAINER:=Erik Larsson <who+openwrt@cnackers.org>
 PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
-# setup.py asks for pytest-runner, which only runs the tests
-PYTHON3_PKG_BUILD_ARGS:=--skip-dependency-check
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-pytest-runner
+NATIVE_DEV_DEPENDS:=python3-dev libubus-dev libubox-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -33,7 +31,7 @@ define Package/python3-ubus
   CATEGORY:=Languages
   TITLE:=libubus bindings
   URL:=https://gitlab.nic.cz/turris/python-ubus/
-  DEPENDS:=+libubus +libblobmsg-json +python3-light
+  DEPENDS:=+libubus +libblobmsg-json +python3
 endef
 
 define Package/python3-ubus/description
@@ -42,4 +40,3 @@ endef
 
 $(eval $(call Py3Package,python3-ubus))
 $(eval $(call BuildPackage,python3-ubus))
-$(eval $(call BuildPackage,python3-ubus-src))

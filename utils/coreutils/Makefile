@@ -10,7 +10,6 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=coreutils
 PKG_VERSION:=9.12
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
-PKG_BUILD_DEPENDS:=acl libcap gmp
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@GNU/coreutils
@@ -111,31 +110,6 @@ define GenPlugin
   Full version of standard GNU $(2) utility.
  endef
 endef
-
-CONFIGURE_VARS += \
-	gl_cv_func_mbrtowc_incomplete_state=yes \
-	gl_cv_func_mbrtowc_retval=yes \
-	gl_cv_func_wcrtomb_retval=yes \
-	ac_cv_header_selinux_context_h=no \
-	ac_cv_header_selinux_flash_h=no \
-	ac_cv_header_selinux_selinux_h=no \
-	ac_cv_search_setfilecon=no
-
-CONFIGURE_ARGS += \
-	--disable-xattr \
-	--enable-threads=posix \
-	--enable-acl \
-	--disable-assert \
-	--disable-rpath \
-	--disable-libsmack \
-	--enable-install-program=kill,uptime \
-	--enable-libcap \
-	--without-linux-crypto \
-	--without-openssl \
-	--$(if $(CONFIG_USE_MUSL),with,without)-included-regex \
-	--without-selinux
-
-TARGET_CFLAGS += -std=gnu17
 
 NATIVE_DEV_DEPENDS:=libacl-dev libcap-dev libgmp-dev
 NATIVE_EXTRA_CFLAGS := -std=gnu17

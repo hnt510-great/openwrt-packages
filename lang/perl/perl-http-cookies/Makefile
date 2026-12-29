@@ -22,7 +22,7 @@ define Package/perl-http-cookies
   CATEGORY:=Languages
   TITLE:=HTTP cookie jars
   URL:=https://metacpan.org/pod/HTTP::Cookies
-  DEPENDS:=perl +perlbase-essential +perlbase-time +perl-http-date +perl-http-message
+  DEPENDS:=perl +perl-http-date +perl-http-message
 endef
 
 define Package/perl-http-cookies/description

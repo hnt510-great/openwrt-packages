@@ -50,13 +50,6 @@ define Build/Compile
 		gcc $$$${CPPFLAGS-} $$$${CFLAGS-} -o owipcalc main.c -L. -lowipcalc $$$${LDFLAGS-}'
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/
-	$(CP) $(PKG_BUILD_DIR)/owipcalc.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/libowipcalc.so $(1)/usr/lib/libowipcalc.so
-endef
-
 define Package/owipcalc/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/owipcalc $(1)/usr/bin/owipcalc
@@ -69,3 +62,18 @@ endef
 
 $(eval $(call BuildPackage,libowipcalc))
 $(eval $(call BuildPackage,owipcalc))
+
+define Package/libowipcalc-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libowipcalc
+  DEPENDS:=+libowipcalc
+endef
+
+define Package/libowipcalc-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_BUILD_DIR)/owipcalc.h $(1)/usr/include/
+endef
+
+$(eval $(call BuildPackage,libowipcalc-dev))

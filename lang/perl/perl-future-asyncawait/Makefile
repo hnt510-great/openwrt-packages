@@ -15,7 +15,11 @@ PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 PKG_LICENSE_FILES:=LICENSE
 
 include $(INCLUDE_DIR)/package.mk
+PERL_BACKEND:=Module::Build
 include ../perlmod.mk
+
+NATIVE_DEV_DEPENDS+=perl-dev perl-xs-parse-keyword-dev perl-xs-parse-sublike-dev
+NATIVE_TOOL_DEPENDS+=perl-future
 
 define Package/perl-future-asyncawait
   SUBMENU:=Perl
@@ -23,7 +27,7 @@ define Package/perl-future-asyncawait
   CATEGORY:=Languages
   TITLE:=Deferred subroutine syntax for futures in Perl
   URL:=https://metacpan.org/pod/Future::AsyncAwait
-  DEPENDS:=perl +perl-future +perl-xs-parse-keyword +perl-xs-parse-sublike +perlbase-xsloader +perlbase-scalar
+  DEPENDS:=perl +perl-file-sharedir +perl-future +perl-xs-parse-keyword +perl-xs-parse-sublike
 endef
 
 define Package/perl-future-asyncawait/description
@@ -41,8 +45,7 @@ define Build/Compile
 endef
 
 define Package/perl-future-asyncawait/install
-	$(call perlmod/Install,$(1),Future auto/Future)
+	$(call perlmod/Install,$(1),Future Test auto/Future auto/share/module/Future-AsyncAwait)
 endef
-
 
 $(eval $(call BuildPackage,perl-future-asyncawait))

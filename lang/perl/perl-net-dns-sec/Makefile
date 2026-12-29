@@ -17,13 +17,16 @@ PKG_LICENSE_FILES:=LICENSE
 include $(INCLUDE_DIR)/package.mk
 include ../perlmod.mk
 
+NATIVE_DEV_DEPENDS+=perl-dev libopenssl-dev
+NATIVE_TOOL_DEPENDS+=perl-net-dns
+
 define Package/perl-net-dns-sec
   SUBMENU:=Perl
   SECTION:=lang
   CATEGORY:=Languages
   TITLE:=DNSSEC extensions to Net::DNS
   URL:=https://metacpan.org/pod/Net::DNS::SEC
-  DEPENDS:=perl +perlbase-essential +perlbase-dynaloader +perlbase-file +perlbase-io +perlbase-mime +perl-net-dns +libopenssl
+  DEPENDS:=perl +perl-net-dns +libopenssl
 endef
 
 define Package/perl-net-dns-sec/description

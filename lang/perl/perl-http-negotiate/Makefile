@@ -29,7 +29,7 @@ define Package/perl-http-negotiate
   CATEGORY:=Languages
   TITLE:=Choose a variant to serve
   URL:=https://metacpan.org/dist/HTTP-Negotiate/
-  DEPENDS:=perl +perl-http-message +perlbase-essential
+  DEPENDS:=perl +perl-http-message
 endef
 
 define Build/Configure

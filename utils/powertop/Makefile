@@ -23,7 +23,9 @@ PKG_LICENSE_FILES:=COPYING
 PKG_FIXUP:=autoreconf gettext-version
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=gettext-full/host
+
+NATIVE_DEV_DEPENDS:=libpci-dev libncurses-dev libnl-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool gettext-tools
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -41,7 +43,7 @@ define Package/powertop/description
  and power management.
 endef
 
-TARGET_LDFLAGS += \
+NATIVE_EXTRA_LDFLAGS += \
 	$(if $(INTL_FULL),-lintl)
 
 define Package/powertop/install

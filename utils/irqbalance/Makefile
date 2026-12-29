@@ -23,8 +23,6 @@ include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
 
-PKG_BUILD_DEPENDS += glib2
-
 define Package/irqbalance
   SECTION:=utils
   CATEGORY:=Utilities

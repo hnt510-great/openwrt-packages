@@ -14,6 +14,8 @@ PKG_LICENSE_FILES:=LICENSE
 
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libkeyutils-dev krb5-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/kafs-client
@@ -30,12 +32,17 @@ kAFS utilities
 endef
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR)/src \
-		$(TARGET_CONFIGURE_OPTS) \
-		CFLAGS="$(TARGET_CFLAGS)"
+	$(NATIVE_PKG_RUN) --script 'exec make -j$(NATIVE_PKG_JOBS) -C src CFLAGS="$$$$CFLAGS"'
 endef
 
-define Build/InstallDev
+define Package/kafs-client-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=kafs-client development files
+  DEPENDS:=+kafs-client
+endef
+
+define Package/kafs-client-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/kafs
 	$(CP) $(PKG_BUILD_DIR)/src/include/kafs/*.h $(1)/usr/include/kafs/
 endef
@@ -71,3 +78,4 @@ define Package/kafs-client/install
 endef
 
 $(eval $(call BuildPackage,kafs-client))
+$(eval $(call BuildPackage,kafs-client-dev))

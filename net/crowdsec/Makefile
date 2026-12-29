@@ -17,7 +17,6 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Gerald Kerma <gandalf@gk2.net>
 
-PKG_BUILD_DEPENDS:=golang/host
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
 
@@ -50,7 +49,7 @@ endef
 
 define Package/crowdsec
 $(call Package/crowdsec/Default)
-  DEPENDS:=$(GO_ARCH_DEPENDS)
+  DEPENDS:=$(GO_ARCH_DEPENDS) +crowdsec-config
 endef
 
 define Package/golang-crowdsec-dev
@@ -95,32 +94,32 @@ define Package/crowdsec/install
 	$(INSTALL_DIR) $(1)/etc/crowdsec/hub
 
 	$(INSTALL_DATA) \
-		$(GO_PKG_BUILD_DIR)/src/$(GO_PKG)/config/config.yaml \
+		$(PKG_BUILD_DIR)/config/config.yaml \
 		$(1)/etc/crowdsec
 	$(INSTALL_DATA) \
-		$(GO_PKG_BUILD_DIR)/src/$(GO_PKG)/config/dev.yaml \
+		$(PKG_BUILD_DIR)/config/dev.yaml \
 		$(1)/etc/crowdsec
 	$(INSTALL_DATA) \
-		$(GO_PKG_BUILD_DIR)/src/$(GO_PKG)/config/user.yaml \
+		$(PKG_BUILD_DIR)/config/user.yaml \
 		$(1)/etc/crowdsec
 	$(INSTALL_DATA) \
-		$(GO_PKG_BUILD_DIR)/src/$(GO_PKG)/config/acquis.yaml \
+		$(PKG_BUILD_DIR)/config/acquis.yaml \
 		$(1)/etc/crowdsec
 	$(INSTALL_DATA) \
-		$(GO_PKG_BUILD_DIR)/src/$(GO_PKG)/config/profiles.yaml \
+		$(PKG_BUILD_DIR)/config/profiles.yaml \
 		$(1)/etc/crowdsec
 	$(INSTALL_DATA) \
-		$(GO_PKG_BUILD_DIR)/src/$(GO_PKG)/config/simulation.yaml \
+		$(PKG_BUILD_DIR)/config/simulation.yaml \
 		$(1)/etc/crowdsec
 	$(INSTALL_DATA) \
-		$(GO_PKG_BUILD_DIR)/src/$(GO_PKG)/config/local_api_credentials.yaml \
+		$(PKG_BUILD_DIR)/config/local_api_credentials.yaml \
 		$(1)/etc/crowdsec
 	$(INSTALL_DATA) \
-		$(GO_PKG_BUILD_DIR)/src/$(GO_PKG)/config/online_api_credentials.yaml \
+		$(PKG_BUILD_DIR)/config/online_api_credentials.yaml \
 		$(1)/etc/crowdsec
 
 	$(CP) \
-		$(GO_PKG_BUILD_DIR)/src/$(GO_PKG)/config/patterns/* \
+		$(PKG_BUILD_DIR)/config/patterns/* \
 		$(1)/etc/crowdsec/patterns
 
 	$(INSTALL_DIR) $(1)/srv/crowdsec/data/
@@ -129,11 +128,6 @@ define Package/crowdsec/install
 	$(INSTALL_BIN) \
 		./files/crowdsec.initd \
 		$(1)/etc/init.d/crowdsec
-
-	$(INSTALL_DIR) $(1)/etc/config
-	$(INSTALL_CONF) \
-		./files/crowdsec.config \
-		$(1)/etc/config/crowdsec
 
 	$(LN) /usr/bin/crowdsec-cli $(1)/usr/bin/cscli
 
@@ -145,7 +139,6 @@ endef
 
 define Package/crowdsec/conffiles
 /etc/crowdsec/
-/etc/config/crowdsec
 endef
 
 $(eval $(call GoBinPackage,crowdsec))

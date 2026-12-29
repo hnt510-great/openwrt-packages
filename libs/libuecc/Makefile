@@ -29,7 +29,7 @@ define Package/libuecc
   URL:=https://github.com/neocturne/libuecc/
 endef
 
-TARGET_CFLAGS += -ffunction-sections -fdata-sections
+NATIVE_EXTRA_CFLAGS += -ffunction-sections -fdata-sections
 
 CMAKE_OPTIONS += \
 	-DCMAKE_BUILD_TYPE:String="MINSIZEREL"
@@ -37,16 +37,26 @@ CMAKE_OPTIONS += \
 
 define Package/libuecc/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libuecc.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libuecc.so.* $(1)/usr/lib/
 endef
 
-define Build/InstallDev
+$(eval $(call BuildPackage,libuecc))
+
+define Package/libuecc-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libuecc
+  DEPENDS:=+libuecc
+endef
+
+define Package/libuecc-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/libuecc-$(PKG_VERSION) $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libuecc.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libuecc.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libuecc.pc $(1)/usr/lib/pkgconfig/
 endef
 
-$(eval $(call BuildPackage,libuecc))
+$(eval $(call BuildPackage,libuecc-dev))

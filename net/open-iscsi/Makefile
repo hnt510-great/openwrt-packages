@@ -17,9 +17,12 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:open-iscsi_project:open-iscsi
 
-PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_FLAGS:=lto
+
+NATIVE_DEV_DEPENDS:=libopenssl-dev open-isns-dev util-linux-dev libkmod-dev
+
+PKG_CONFIG_DEPENDS += CONFIG_NATIVE_AMD64_KERNEL
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -67,6 +70,9 @@ define Package/open-iscsi/install
 	$(INSTALL_BIN) ./files/open-iscsi $(1)/etc/init.d/
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/iscsi{adm,d,-iname,uio} $(1)/usr/sbin/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopeniscsiusr.so* $(1)/usr/lib/
+	$(if $(CONFIG_NATIVE_AMD64_KERNEL), \
+		$(INSTALL_DIR) $(1)/usr/lib/modules-load.d; \
+		echo 'iscsi_tcp' > $(1)/usr/lib/modules-load.d/open-iscsi.conf)
 endef
 
 $(eval $(call BuildPackage,open-iscsi))

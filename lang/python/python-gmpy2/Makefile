@@ -18,13 +18,14 @@ PKG_LICENSE:=LGPL-3.0-or-later
 PKG_LICENSE_FILES:=COPYING.LESSER
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_BUILD_DEPENDS:= \
-	python-setuptools/host \
-	python-setuptools-scm/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools-build79 python3-setuptools-scm
+NATIVE_DEV_DEPENDS:=python3-dev libgmp-dev libmpc-dev libmpfr-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
+
+PYTHON3_PKG_BUILD_VARS:=PYTHONPATH=/usr/lib/python3-build/setuptools-79.0.1
 
 define Package/python3-gmpy2
   SECTION:=lang
@@ -32,7 +33,7 @@ define Package/python3-gmpy2
   SUBMENU:=Python
   TITLE:=GMP/MPIR, MPFR, and MPC interface
   URL:=https://github.com/aleaxit/gmpy
-  DEPENDS:=+libgmp +libmpc +libmpfr +python3-light +python3-urllib
+  DEPENDS:=+libgmp +libmpc +libmpfr +python3
 endef
 
 define Package/python3-gmpy2/description
@@ -47,4 +48,3 @@ endef
 
 $(eval $(call Py3Package,python3-gmpy2))
 $(eval $(call BuildPackage,python3-gmpy2))
-$(eval $(call BuildPackage,python3-gmpy2-src))

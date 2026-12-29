@@ -15,6 +15,9 @@ PKG_MIRROR_HASH:=e26860e32a3cd8773f5b6262c0be19dbdcd3eba07b1339ed93d9699dcbffaf4
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
+define Build/Install
+endef
+
 define Package/esp2net
 	SECTION:=net
 	CATEGORY:=Network
@@ -34,7 +37,7 @@ endef
 
 define Package/esp2net/install
 	$(INSTALL_DIR) $(1)/usr/sbin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/esp2net $(1)/usr/sbin/
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/esp2net $(1)/usr/sbin/
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./files/esp2net.init $(1)/etc/init.d/esp2net
 	$(INSTALL_DIR) $(1)/etc/config

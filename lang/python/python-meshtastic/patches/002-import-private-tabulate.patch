@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: hnt510 <hnt510@gmail.com>
+Date: Wed, 30 Dec 2026 02:04:06 +0800
+Subject: [PATCH] meshtastic: import the packaged tabulate 0.9 dependency
+
+Meshtastic 2.7.11 requires tabulate 0.9.x while other applications use
+0.10. Import the private dependency for both Python API and CLI use.
+
+Upstream-Status: Inappropriate [OpenWrt private module layout]
+
+--- a/meshtastic/__init__.py
++++ b/meshtastic/__init__.py
+@@ -84,3 +84,3 @@
+ from google.protobuf.json_format import MessageToJson
+ from pubsub import pub # type: ignore[import-untyped]
+-from tabulate import tabulate
++from meshtastic._vendor.tabulate import tabulate
+--- a/meshtastic/mesh_interface.py
++++ b/meshtastic/mesh_interface.py
+@@ -26,2 +26,2 @@
+ from pubsub import pub  # type: ignore[import-untyped]
+-from tabulate import tabulate
++from meshtastic._vendor.tabulate import tabulate

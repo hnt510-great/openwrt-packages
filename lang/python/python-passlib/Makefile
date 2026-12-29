@@ -16,10 +16,10 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
-
-PKG_BUILD_DEPENDS:=python-hatchling/host
 
 define Package/python3-passlib
   SUBMENU:=Python
@@ -44,4 +44,3 @@ endef
 
 $(eval $(call Py3Package,python3-passlib))
 $(eval $(call BuildPackage,python3-passlib))
-$(eval $(call BuildPackage,python3-passlib-src))

@@ -20,9 +20,9 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:python-engineio_project:python-engineio
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -33,11 +33,7 @@ define Package/python3-engineio
   TITLE:=Engine.IO server and client
   URL:=https://github.com/miguelgrinberg/python-engineio
   DEPENDS:= \
-	+python3-light \
-	+python3-asyncio \
-	+python3-logging \
-	+python3-openssl \
-	+python3-urllib \
+	+python3 \
 	+python3-simple-websocket
 endef
 
@@ -47,4 +43,3 @@ endef
 
 $(eval $(call Py3Package,python3-engineio))
 $(eval $(call BuildPackage,python3-engineio))
-$(eval $(call BuildPackage,python3-engineio-src))

@@ -22,6 +22,14 @@ PKG_BUILD_PARALLEL:=1
 # For MIPS there is some inline assembly, and this won't compile without '-mno-mips16'
 PKG_BUILD_FLAGS:=no-mips16
 
+NATIVE_DEV_DEPENDS:=STRESS_NG_LIB_ACL:libacl-dev STRESS_NG_LIB_AIO:libaio-dev \
+	STRESS_NG_LIB_APPARMOR:libapparmor-dev STRESS_NG_LIB_BSD:libbsd-dev \
+	STRESS_NG_LIB_CRYPT:libcrypt-compat-dev STRESS_NG_LIB_GMP:libgmp-dev \
+	STRESS_NG_LIB_JPEG:libjpeg-turbo-dev STRESS_NG_LIB_KMOD:libkmod-dev \
+	STRESS_NG_LIB_LZMA:liblzma-dev STRESS_NG_LIB_MD:libmd-dev \
+	STRESS_NG_LIB_MPFR:libmpfr-dev STRESS_NG_LIB_SCTP:libsctp-dev \
+	STRESS_NG_LIB_XXHASH:libxxhash-dev STRESS_NG_LIB_Z:zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/stress-ng
@@ -30,7 +38,7 @@ define Package/stress-ng
   TITLE:=stress-ng is a stress test utility
   URL:=https://github.com/ColinIanKing/stress-ng
   DEPENDS:=+libatomic \
-	   +USE_GLIBC:libcrypt-compat \
+	   +STRESS_NG_LIB_CRYPT:libcrypt-compat \
 	   +STRESS_NG_LIB_ACL:libacl \
 	   +STRESS_NG_LIB_AIO:libaio \
 	   +STRESS_NG_LIB_APPARMOR:libapparmor \
@@ -59,12 +67,12 @@ endef
 
 STRESS_NG_LIBS:=ACL AIO APPARMOR BSD CRYPT GMP JPEG KMOD LZMA MD MPFR SCTP XXHASH Z
 
-MAKE_FLAGS += \
+NATIVE_MAKE_FLAGS += \
 	KERNEL=Linux \
 	LIB_ATOMIC=-latomic
 
-# No OpenWrt package provides these, so never probe for them
-MAKE_FLAGS += \
+# The recipe has no build or runtime options for these libraries.
+NATIVE_MAKE_FLAGS += \
 	LIB_EGL= \
 	LIB_GBM= \
 	LIB_GLES2= \
@@ -74,11 +82,13 @@ MAKE_FLAGS += \
 # libnl is in the feed, but the netlink stressors do not warrant pulling it
 # in; disable the 0.21.04 probes so the build neither links libnl nor gains
 # an undeclared runtime dependency.
-MAKE_FLAGS += \
+NATIVE_MAKE_FLAGS += \
 	LIB_NL= \
 	LIB_GENL=
 
-MAKE_FLAGS += $(foreach l,$(STRESS_NG_LIBS),$(if $(CONFIG_STRESS_NG_LIB_$(l)),,LIB_$(l)=))
+NATIVE_MAKE_FLAGS += $(foreach l,$(STRESS_NG_LIBS),$(if $(CONFIG_STRESS_NG_LIB_$(l)),,LIB_$(l)=))
+
+NATIVE_MAKE_INSTALL_FLAGS += $(NATIVE_MAKE_FLAGS)
 
 define Package/stress-ng/install
 	$(INSTALL_DIR) $(1)/usr/bin

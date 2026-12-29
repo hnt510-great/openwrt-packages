@@ -23,7 +23,10 @@ PKG_BUILD_PARALLEL:=1
 PKG_FIXUP:=libtool
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
+include $(INCLUDE_DIR)/openssl-module.mk
 
 define Package/libp11
   SECTION:=libs
@@ -39,24 +42,31 @@ define Package/libp11/description
   to make using PKCS#11 implementations easier.
 endef
 
-CONFIGURE_ARGS += --with-enginesdir=/usr/lib/engines
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libp11.{a,so} $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libp11.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libp11.pc $(1)/usr/lib/pkgconfig/libp11.pc
-endef
-
 define Package/libp11/install
 	$(INSTALL_DIR) $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libp11.so.* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/engines
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/engines/*.so* $(1)/usr/lib/engines
-	$(LN) pkcs11.so $(1)/usr/lib/engines/libpkcs11.so
+	$(INSTALL_DIR) $(1)/usr/lib/$(ENGINES_DIR) $(1)/usr/lib/$(MODULES_DIR)
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/$(ENGINES_DIR)/{pkcs11,libpkcs11}.so $(1)/usr/lib/$(ENGINES_DIR)/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/$(MODULES_DIR)/{pkcs11prov,libpkcs11}.so $(1)/usr/lib/$(MODULES_DIR)/
 endef
 
 $(eval $(call BuildPackage,libp11))
+
+define Package/libp11-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libp11
+  DEPENDS:=+libp11 +libopenssl-dev
+endef
+
+define Package/libp11-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libp11.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libp11.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libp11-dev))

@@ -10,7 +10,6 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=bash
 PKG_VERSION:=5.3
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
-PKG_BUILD_DEPENDS:=ncurses readline
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=@GNU/bash
@@ -47,43 +46,6 @@ define Package/bash/conffiles
 /etc/profile.d/sys_bashrc.sh
 endef
 
-# Bash detects and enables certain features by runtest simple piece of code
-# which is not viable when doing cross compilation and default to no in many
-# cases.  Grep for 'cross.compil' in aclocal.m4 and config-bot.h for details
-#
-# bash_cv_dev_fd: The test is done on build system but OpenWrt currently does
-# not have /dev/fd, it provides /proc/self/fd/ instead
-#
-# bash_cv_getcwd_malloc: The replacement by bash does not work well with
-# overlayfs.  See "bash getcwd errors when running under OverlayFS"
-# http://permalink.gmane.org/gmane.linux.embedded.yocto.general/25204
-#
-# bash_cv_job_control_missing: Job control is needed for bash to be used as the
-# default shell
-#
-# bash_cv_sys_named_pipes: Required for process substitution
-CONFIGURE_VARS += \
-	CFLAGS_FOR_BUILD="-std=gnu17" \
-	ac_cv_rl_prefix="$(STAGING_DIR)/usr" \
-	ac_cv_rl_version="8.0" \
-	bash_cv_dev_fd=whacky \
-	bash_cv_func_sigsetjmp=present \
-	bash_cv_getcwd_malloc=yes \
-	bash_cv_job_control_missing=present \
-	bash_cv_printf_a_format=yes \
-	bash_cv_sys_named_pipes=present
-
-CONFIGURE_ARGS += \
-	--bindir=/bin \
-	--disable-rpath \
-	--enable-direxpand-default \
-	--enable-job-control \
-	--enable-readline \
-	--with-curses \
-	--without-bash-malloc
-
-TARGET_CFLAGS += -std=gnu17
-
 define Package/bash/postinst
 #!/bin/sh
 grep -q bash "$${IPKG_INSTROOT}/etc/shells" || {
@@ -94,7 +56,6 @@ endef
 
 NATIVE_DEV_DEPENDS:=libncurses-dev libreadline-dev
 NATIVE_EXTRA_CFLAGS := -std=gnu17
-NATIVE_MAKE_FLAGS += AUTOCONF=true
 NATIVE_CONFIGURE_ARGS += \
 	--bindir=/usr/bin \
 	--disable-rpath \
@@ -103,11 +64,6 @@ NATIVE_CONFIGURE_ARGS += \
 	--enable-readline \
 	--with-curses \
 	--without-bash-malloc
-
-define Build/Configure
-	touch $(PKG_BUILD_DIR)/configure
-	$(call Build/Configure/Default,)
-endef
 
 define Package/bash/install
 	$(INSTALL_DIR) $(1)/usr/bin

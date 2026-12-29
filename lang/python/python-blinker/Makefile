@@ -15,9 +15,9 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE.txt
 
-PKG_BUILD_DEPENDS:=python-flit-core/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-flit-core
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -27,7 +27,7 @@ define Package/python3-blinker
   SUBMENU:=Python
   TITLE:=Fast, simple object-to-object and broadcast signaling
   URL:=https://blinker.readthedocs.io/
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-blinker/description
@@ -37,4 +37,3 @@ endef
 
 $(eval $(call Py3Package,python3-blinker))
 $(eval $(call BuildPackage,python3-blinker))
-$(eval $(call BuildPackage,python3-blinker-src))

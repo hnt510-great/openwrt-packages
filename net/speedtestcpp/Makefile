@@ -12,6 +12,8 @@ PKG_MAINTAINER:=Oskari Rauta <oskari.rauta@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS:=libcurl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libspeedtestcpp
@@ -41,14 +43,14 @@ define Package/speedtestcpp/description
   lesser depends.
 endef
 
-TARGET_CXXFLAGS += --std=c++23 -fPIC
+NATIVE_EXTRA_CXXFLAGS += --std=c++23 -fPIC
 
 define Build/Configure
 endef
 
 define Package/libspeedtestcpp/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/libspeedtestcpp.so* $(1)/usr/lib/
+	$(CP) $(PKG_BUILD_DIR)/libspeedtestcpp.so.* $(1)/usr/lib/
 endef
 
 define Package/speedtestcpp/install
@@ -56,11 +58,19 @@ define Package/speedtestcpp/install
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/speedtest $(1)/usr/bin/
 endef
 
-define Build/InstallDev
+define Package/libspeedtestcpp-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=libspeedtestcpp development files
+  DEPENDS:=+libspeedtestcpp
+endef
+
+define Package/libspeedtestcpp-dev/install
 	$(INSTALL_DIR) $(1)/usr/lib $(1)/usr/include/speedtest
-	$(CP) $(PKG_BUILD_DIR)/libspeedtestcpp.{so*,a} $(1)/usr/lib/
+	$(CP) $(PKG_BUILD_DIR)/libspeedtestcpp.{so,a} $(1)/usr/lib/
 	$(CP) $(PKG_BUILD_DIR)/include/speedtest/*.hpp $(1)/usr/include/speedtest/
 endef
 
 $(eval $(call BuildPackage,libspeedtestcpp))
 $(eval $(call BuildPackage,speedtestcpp))
+$(eval $(call BuildPackage,libspeedtestcpp-dev))

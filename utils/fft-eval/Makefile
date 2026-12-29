@@ -25,9 +25,8 @@ define Package/$(PKG_NAME)/description
 	Evaluates FFT samples from different wifi boards drivers
 endef
 
-TARGET_CFLAGS  += -Wall -W -std=gnu99 -fno-strict-aliasing -MD -MP
-TARGET_CPPFLAGS += -D_DEFAULT_SOURCE
-
+NATIVE_EXTRA_CFLAGS  += -Wall -W -std=gnu99 -fno-strict-aliasing -MD -MP
+NATIVE_EXTRA_CPPFLAGS += -D_DEFAULT_SOURCE
 
 define Build/Compile
 	$(call Build/Compile/Default,CONFIG_fft_eval_sdl=n)

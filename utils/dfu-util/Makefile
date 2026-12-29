@@ -19,6 +19,8 @@ PKG_HASH:=b4b53ba21a82ef7e3d4c47df2952adf5fa494f499b6b0b57c58c5d04ae8ff19e
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 
+NATIVE_DEV_DEPENDS:=libusb-1.0-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/dfu-util

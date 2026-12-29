@@ -32,7 +32,7 @@ define Package/wg-installer-server
   $(call Package/wg-installer/Default)
   TITLE+= (server)
   MENU:=1
-  DEPENDS+=+rpcd +uhttpd +uhttpd-mod-ubus +coreutils-dirname +wg-installer-common
+  DEPENDS+=+rpcd +uhttpd +uhttpd-mod-ubus +coreutils +wg-installer-common
 endef
 
 define Package/wg-installer-server/install

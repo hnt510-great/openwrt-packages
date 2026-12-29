@@ -31,31 +31,20 @@ define Package/libwrap
   MAINTAINER:=Peter Wagner <tripolar@gmx.at>
 endef
 
-TARGET_CFLAGS += $(FPIC) -Wall -std=gnu17
+NATIVE_EXTRA_CFLAGS += $(FPIC) -Wall -std=gnu17
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR) \
-		$(TARGET_CONFIGURE_OPTS) \
-		OPT_CFLAGS="$(TARGET_CFLAGS)" \
-		$(TARGET_EXTRA_LIBS) \
+	$(NATIVE_PKG_RUN) --script 'exec make OPT_CFLAGS="$$$$CFLAGS" \
 		NETGROUP= \
 		VSYSLOG= \
 		BUGS= \
-		EXTRA_CFLAGS="-DSYS_ERRLIST_DEFINED -DHAVE_STRERROR -DHAVE_WEAKSYMS -D_REENTRANT -DINET6=1 \
-			-Dss_family=__ss_family -Dss_len=__ss_len" \
+		AUX_OBJ=weak_symbols.o \
+		EXTRA_CFLAGS="-DHAVE_STRERROR -DHAVE_WEAKSYMS -D_REENTRANT -DINET6=1" \
 		FACILITY=LOG_DAEMON \
 		SEVERITY=LOG_INFO \
 		REAL_DAEMON_DIR=/usr/sbin \
 		STYLE="-DPROCESS_OPTIONS" \
-		tidy all
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_BUILD_DIR)/tcpd.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/libwrap.a $(1)/usr/lib/
-	$(CP) $(PKG_BUILD_DIR)/shared/libwrap.so* $(1)/usr/lib/
+		all'
 endef
 
 define Package/libwrap/install
@@ -64,3 +53,21 @@ define Package/libwrap/install
 endef
 
 $(eval $(call BuildPackage,libwrap))
+
+define Package/libwrap-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libwrap
+  DEPENDS:=+libwrap
+endef
+
+define Package/libwrap-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_BUILD_DIR)/tcpd.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_BUILD_DIR)/libwrap.a $(1)/usr/lib/
+	$(CP) $(PKG_BUILD_DIR)/shared/libwrap.so $(1)/usr/lib/
+endef
+
+$(eval $(call BuildPackage,libwrap-dev))

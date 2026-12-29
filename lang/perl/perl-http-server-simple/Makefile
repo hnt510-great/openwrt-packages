@@ -28,7 +28,7 @@ define Package/perl-http-server-simple
   CATEGORY:=Languages
   TITLE:=Lightweight HTTP server
   URL:=https://search.cpan.org/dist/HTTP-Server-Simple/
-  DEPENDS:=perl +perl-cgi +perlbase-base +perlbase-essential +perlbase-filehandle +perlbase-socket +perlbase-test
+  DEPENDS:=perl +perl-cgi
 endef
 
 define Build/Configure

@@ -21,7 +21,6 @@ PKG_LICENSE_FILES:=COPYING
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=readline ncurses
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -37,11 +36,6 @@ define Package/libgdbm/description
   GNU dbm is a set of database routines that use extendible hashing and
   works similar to the standard UNIX dbm routines.
 endef
-
-CONFIGURE_ARGS += \
-	--enable-libgdbm-compat \
-	--enable-shared \
-	--without-readline
 
 define Package/gdbm
   SECTION:=utils

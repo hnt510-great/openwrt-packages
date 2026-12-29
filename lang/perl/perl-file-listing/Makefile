@@ -29,7 +29,7 @@ define Package/perl-file-listing
   CATEGORY:=Languages
   TITLE:=Parse directory listing
   URL:=https://metacpan.org/dist/File-Listing/
-  DEPENDS:=perl +perl-http-date +perlbase-essential
+  DEPENDS:=perl +perl-http-date
 endef
 
 define Build/Configure

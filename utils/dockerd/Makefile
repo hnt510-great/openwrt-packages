@@ -16,17 +16,15 @@ PKG_GIT_SHORT_COMMIT:=8ec5ab3 # SHA1 used within the docker executables
 
 PKG_MAINTAINER:=Gerard Ryan <G.M0N3Y.2503@gmail.com>
 
-PKG_BUILD_DEPENDS:=golang/host
 PKG_BUILD_PARALLEL:=1
+PKG_CONFIG_DEPENDS:=CONFIG_SELINUX CONFIG_KERNEL_SECCOMP CONFIG_DOCKER_CHECK_CONFIG
+# Build/Prepare checks the upstream Dockerfile against these recipe versions.
+PKG_FILE_DEPENDS:=$(foreach dep,containerd runc tini docker,$(CURDIR)/../$(dep)/Makefile)
 
 GO_PKG:=github.com/docker/docker
 
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/golang/golang-package.mk
-
-EMPTY:=
-SPACE:=$(EMPTY) $(EMPTY)
-ARCH_DEPENDS:=@($(subst $(SPACE),||,$(strip $(filter-out mips mips64 mipsel mips64el,$(subst ||,$(SPACE),$(patsubst @(%),%,$(GO_ARCH_DEPENDS)))))))
 
 define Package/dockerd/config
   source "$(SOURCE)/Config.in"
@@ -37,7 +35,7 @@ define Package/dockerd
   CATEGORY:=Utilities
   TITLE:=Docker Community Edition Daemon
   URL:=https://www.docker.com/
-  DEPENDS:=$(ARCH_DEPENDS) \
+  DEPENDS:=$(GO_ARCH_DEPENDS) \
     +ca-certificates \
     +containerd \
     +iptables \
@@ -65,7 +63,6 @@ endef
 
 TAR_OPTIONS:=--strip-components 1 $(TAR_OPTIONS)
 TAR_CMD=$(HOST_TAR) -C $(1) $(TAR_OPTIONS)
-TARGET_LDFLAGS += $(if $(CONFIG_USE_GLIBC),-lc -lgcc_eh)
 
 # $(1) = OpenWrt dependent PKG_NAME
 define EnsureVendoredVersion
@@ -94,7 +91,7 @@ define Build/Prepare
 	fi
 
 	# Verify PKG_GIT_SHORT_COMMIT
-	EXPECTED_PKG_GIT_SHORT_COMMIT=$$$$( $(CURDIR)/git-short-commit.sh '$(PKG_GIT_URL)' '$(PKG_GIT_REF)' '$(TMP_DIR)/git-short-commit/$(PKG_NAME)-$(PKG_VERSION)' ); \
+	EXPECTED_PKG_GIT_SHORT_COMMIT=$$$$(gzip -dc "$(DL_DIR)/$(PKG_SOURCE)" | git get-tar-commit-id | cut -c1-7); \
 	if [ "$$$${EXPECTED_PKG_GIT_SHORT_COMMIT}" != "$(strip $(PKG_GIT_SHORT_COMMIT))" ]; then \
 		echo "ERROR: Expected 'PKG_GIT_SHORT_COMMIT:=$$$${EXPECTED_PKG_GIT_SHORT_COMMIT}', found 'PKG_GIT_SHORT_COMMIT:=$(strip $(PKG_GIT_SHORT_COMMIT))'"; \
 		exit 1; \
@@ -102,26 +99,23 @@ define Build/Prepare
 endef
 
 BUILDTAGS:=
-ifeq ($(KERNEL_SECCOMP),y)
+ifeq ($(CONFIG_KERNEL_SECCOMP),y)
 BUILDTAGS += seccomp
 endif
 ifeq ($(CONFIG_SELINUX),y)
 BUILDTAGS += selinux
 endif
 
+NATIVE_DEV_DEPENDS+=KERNEL_SECCOMP:libseccomp-dev btrfs-progs-dev
 define Build/Compile
-	cd $(PKG_BUILD_DIR); \
-	$(GO_PKG_VARS) \
-	DOCKER_GITCOMMIT=$(PKG_GIT_SHORT_COMMIT) \
-	DOCKER_BUILDTAGS='$(BUILDTAGS)' \
-	VERSION=$(PKG_VERSION) \
-	./hack/make.sh binary
+	$(NATIVE_GO_RUN) --env DOCKER_GITCOMMIT=$(PKG_GIT_SHORT_COMMIT) --env VERSION=$(PKG_VERSION) \
+		--env 'DOCKER_BUILDTAGS=$(BUILDTAGS)' -- ./hack/make.sh dynbinary
 endef
 
 define Package/dockerd/install
 	$(INSTALL_DIR) $(1)/usr/bin/
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/bundles/binary-daemon/dockerd $(1)/usr/bin/
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/bundles/binary-daemon/docker-proxy $(1)/usr/bin/
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/bundles/dynbinary-daemon/dockerd $(1)/usr/bin/
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/bundles/dynbinary-daemon/docker-proxy $(1)/usr/bin/
 
 	$(INSTALL_DIR) $(1)/opt/docker/
 

@@ -24,6 +24,8 @@ PKG_CPE_ID:=cpe:/a:xiph:libao
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += alsa-lib-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libao
@@ -39,7 +41,7 @@ define Package/libao/description
 	output audio using a simple API on a wide variety of platforms.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
 	--enable-static \
 	--disable-esd \
@@ -47,16 +49,7 @@ CONFIGURE_ARGS += \
 	--disable-nas \
 	--disable-pulse
 
-TARGET_CFLAGS += $(FPIC)
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/ao $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libao.{a,so*} $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/ao.pc $(1)/usr/lib/pkgconfig/
-endef
+NATIVE_EXTRA_CFLAGS += $(FPIC)
 
 define Package/libao/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -66,3 +59,23 @@ define Package/libao/install
 endef
 
 $(eval $(call BuildPackage,libao))
+
+define Package/libao-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libao
+  DEPENDS:=+libao
+endef
+
+define Package/libao-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/ao $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libao.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libao.a $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/ao.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libao-dev))

@@ -20,6 +20,8 @@ PKG_MAINTAINER:=Oskari Rauta <oskari.rauta@gmail.com>
 PKG_LICENSE:=GPL-2.0-only
 PKG_LICENSE_FILES:=COPYING
 
+NATIVE_DEV_DEPENDS:=libcap-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -37,7 +39,7 @@ endef
 
 define Package/nsutils/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/{netnsjoin,nshold,nslist,nsrelease} $(1)/usr/bin/
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/{netnsjoin,nshold,nslist,nsrelease} $(1)/usr/bin/
 	$(LN) cgroupnshold $(1)/usr/bin/cgroupnshold
 	$(LN) nslist $(1)/usr/bin/cgroupnslist
 	$(LN) nsrelease $(1)/usr/bin/cgroupnsrelease

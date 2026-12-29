@@ -22,6 +22,8 @@ PKG_LICENSE_FILES:=LICENSE-APACHE LICENSE-MIT
 
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=liblzma-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/rust-package.mk
 

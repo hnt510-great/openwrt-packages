@@ -17,9 +17,10 @@ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.bz2
 PKG_SOURCE_URL:=http://dl.fefe.de/
 PKG_HASH:=6cfa72edd5f7717bf7a4a93ccc74c4abd89892360e2e0bb095a73c24b9359b88
 
-PKG_BUILD_DEPENDS:=libowfat
 
 PKG_MAINTAINER:=Andreas Shimokawa <shimokawa@fsfe.org>
+
+NATIVE_DEV_DEPENDS:=libowfat-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -35,8 +36,7 @@ define Package/ncp/description
 endef
 
 define Build/Compile
-	cd $(PKG_BUILD_DIR); \
-	$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_LDFLAGS) -I$(STAGING_DIR)/usr/include/libowfat ncp.c -lowfat -o ncp
+	$(NATIVE_PKG_RUN) --script 'exec gcc $$$$CFLAGS $$$$LDFLAGS -I/usr/include/libowfat ncp.c -lowfat -o ncp'
 endef
 
 define Package/ncp/install

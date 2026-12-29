@@ -39,7 +39,7 @@ define Package/libexif/description
   utilities and programs with GUIs.
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-shared \
 	--enable-static \
 	--disable-rpath \
@@ -47,16 +47,7 @@ CONFIGURE_ARGS+= \
 	--without-libiconv-prefix \
 	--without-libintl-prefix \
 
-TARGET_CFLAGS += $(FPIC)
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/libexif $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libexif*.{a,so*} $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libexif.pc $(1)/usr/lib/pkgconfig/
-endef
+NATIVE_EXTRA_CFLAGS += $(FPIC)
 
 define Package/libexif/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -64,3 +55,22 @@ define Package/libexif/install
 endef
 
 $(eval $(call BuildPackage,libexif))
+
+define Package/libexif-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libexif
+  DEPENDS:=+libexif
+endef
+
+define Package/libexif-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libexif $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libexif.{a,so} $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libexif.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libexif-dev))

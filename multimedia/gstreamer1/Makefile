@@ -23,7 +23,7 @@ PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:gstreamer_project:gstreamer
 
 NATIVE_DEV_DEPENDS:=glib2-dev libxml2-dev PACKAGE_spice-gtk:glib2-gir-dev
-NATIVE_TOOL_DEPENDS:=python3
+NATIVE_TOOL_DEPENDS:=python3 flex bison
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk

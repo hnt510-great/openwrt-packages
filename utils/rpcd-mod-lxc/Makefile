@@ -14,6 +14,8 @@ PKG_LICENSE:=ISC
 
 PKG_BUILD_DIR := $(BUILD_DIR)/$(PKG_NAME)
 
+NATIVE_DEV_DEPENDS:=rpcd-dev libubus-dev liblxc-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -31,7 +33,7 @@ endef
 
 define Package/rpcd-mod-lxc/install
 	$(INSTALL_DIR) $(1)/usr/lib/rpcd
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/lib/lxc.so $(1)/usr/lib/rpcd/
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/lib/lxc.so $(1)/usr/lib/rpcd/
 endef
 
 define Package/rpcd-mod-lxc/postinst

@@ -23,6 +23,8 @@ PKG_FIXUP:=autoreconf
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/liboping/Default
@@ -52,23 +54,12 @@ $(call Package/liboping/Default)
   DEPENDS+= +liboping +libncurses
 endef
 
-TARGET_CFLAGS += $(FPIC)
+NATIVE_EXTRA_CFLAGS += $(FPIC)
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-perl-bindings \
 	--enable-shared \
 	--enable-static
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/oping.h $(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liboping.{a,so*} $(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/liboping.pc $(1)/usr/lib/pkgconfig/
-endef
 
 define Package/liboping/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -88,3 +79,23 @@ endef
 $(eval $(call BuildPackage,liboping))
 $(eval $(call BuildPackage,oping))
 $(eval $(call BuildPackage,noping))
+
+define Package/liboping-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for liboping
+  DEPENDS:=+liboping
+endef
+
+define Package/liboping-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/oping.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liboping.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liboping.a $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/liboping.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,liboping-dev))

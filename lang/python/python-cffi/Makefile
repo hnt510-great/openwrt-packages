@@ -18,18 +18,12 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-build/host \
-	python-installer/host \
-	python-wheel/host \
-	python-pycparser/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-pycparser
+NATIVE_DEV_DEPENDS:=python3-dev libffi-dev
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-cffi
   SECTION:=lang
@@ -39,8 +33,7 @@ define Package/python3-cffi
   URL:=https://cffi.readthedocs.org/
   DEPENDS:= \
       +libffi \
-      +python3-light \
-      +python3-ctypes \
+      +python3 \
       +python3-pycparser
 endef
 
@@ -50,5 +43,3 @@ endef
 
 $(eval $(call Py3Package,python3-cffi))
 $(eval $(call BuildPackage,python3-cffi))
-$(eval $(call BuildPackage,python3-cffi-src))
-$(eval $(call HostBuild))

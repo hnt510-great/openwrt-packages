@@ -68,8 +68,6 @@ define Package/xxhash/description
   This package contains the executables.
 endef
 
-MAKE_FLAGS += PREFIX=/usr
-
 define Package/libxxhash-dev
   SECTION:=devel
   CATEGORY:=Development

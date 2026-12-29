@@ -11,7 +11,6 @@ PKG_NAME:=bc
 PKG_VERSION:=1.08.2
 PKG_RELEASE:=$(or $(NATIVE_PKG_RELEASE),1)
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=readline ncurses
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=@GNU/bc
@@ -55,10 +54,9 @@ define Package/dc/description
  precision arithmetic.
 endef
 
-CONFIGURE_ARGS += --with-readline
-
 NATIVE_DEV_DEPENDS:=libreadline-dev libncurses-dev
-NATIVE_CONFIGURE_ARGS += --with-readline LEX=flex LEXLIB="" ac_cv_prog_lex_root=lex.yy ac_cv_prog_lex_yytext_pointer=yes
+NATIVE_TOOL_DEPENDS:=flex bison
+NATIVE_CONFIGURE_ARGS += --with-readline
 
 define Package/bc/install
 	$(INSTALL_DIR) $(1)/usr/bin

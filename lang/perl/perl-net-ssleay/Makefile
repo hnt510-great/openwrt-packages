@@ -17,13 +17,16 @@ PKG_LICENSE_FILES:=LICENSE
 include $(INCLUDE_DIR)/package.mk
 include ../perlmod.mk
 
+NATIVE_DEV_DEPENDS+=perl-dev libopenssl-dev zlib-dev
+NATIVE_TOOL_DEPENDS+=openssl-util
+
 define Package/perl-net-ssleay
   SUBMENU:=Perl
   SECTION:=lang
   CATEGORY:=Languages
   TITLE:=Perl bindings for OpenSSL and LibreSSL
   URL:=https://metacpan.org/pod/Net::SSLeay
-  DEPENDS:=perl +perlbase-essential +perlbase-mime +libopenssl +zlib
+  DEPENDS:=perl +libopenssl +zlib
 endef
 
 define Package/perl-net-ssleay/description

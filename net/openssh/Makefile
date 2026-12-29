@@ -29,8 +29,10 @@ PKG_REMOVE_FILES:=
 
 include $(INCLUDE_DIR)/package.mk
 
+NATIVE_TOOL_DEPENDS:=shadow
 NATIVE_DEV_DEPENDS:=libopenssl-dev zlib-dev libcrypt-compat-dev
-NATIVE_DEV_DEPENDS/with-pam:=libpam-dev
+PKG_CONFIG_DEPENDS += CONFIG_PACKAGE_openssh-sk-helper
+NATIVE_DEV_DEPENDS/with-pam:=libpam-dev PACKAGE_openssh-sk-helper:libfido2-dev
 NATIVE_DEV_DEPENDS/with-gssapi:=krb5-dev
 NATIVE_DEV_DEPENDS/with-pam-gssapi:=libpam-dev krb5-dev
 
@@ -264,7 +266,7 @@ NATIVE_CONFIGURE_ARGS += \
 	--without-bsd-auth \
 	--with-stackprotect \
 	--with-ssl-engine \
-	--without-security-key-builtin \
+	$(if $(and $(filter with-pam,$(BUILD_VARIANT)),$(CONFIG_PACKAGE_openssh-sk-helper)),--with,--without)-security-key-builtin \
 	--with-cflags-after=-fzero-call-used-regs=skip
 
 ifneq ($(filter with-pam with-pam-gssapi,$(BUILD_VARIANT)),)
@@ -288,7 +290,6 @@ else
 NATIVE_CONFIGURE_ARGS += --without-kerberos5
 endif
 
-NATIVE_EXTRA_ENV += PATH_PASSWD_PROG=/usr/bin/passwd
 NATIVE_MAKE_INSTALL_FLAGS += STRIP_OPT= $(NATIVE_MAKE_FLAGS)
 
 define Build/Install

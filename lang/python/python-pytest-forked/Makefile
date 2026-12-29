@@ -19,9 +19,9 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=python-setuptools-scm/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools-scm python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -31,7 +31,7 @@ define Package/python3-pytest-forked
   CATEGORY:=Languages
   TITLE:=Runs tests in isolated forked subprocesses
   URL:=https://github.com/pytest-dev/pytest-forked
-  DEPENDS:= +python3-light +python3-pytest +python3-py
+  DEPENDS:=+python3 +python3-pytest +python3-py
 endef
 
 define Package/python3-pytest-forked/description
@@ -40,4 +40,3 @@ endef
 
 $(eval $(call Py3Package,python3-pytest-forked))
 $(eval $(call BuildPackage,python3-pytest-forked))
-$(eval $(call BuildPackage,python3-pytest-forked-src))

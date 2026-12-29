@@ -18,6 +18,8 @@ PKG_INSTALL:=1
 
 include $(INCLUDE_DIR)/package.mk
 
+NATIVE_MAKE_INSTALL_FLAGS += UNAME_S=Linux PREFIX=/usr
+
 define Package/reptyr
   SECTION:=utils
   CATEGORY:=Utilities
@@ -33,7 +35,7 @@ define Package/reptyr/description
   grab it, and then kill the ssh session and head on home.
 endef
 
-MAKE_FLAGS+= \
+NATIVE_MAKE_FLAGS+= \
 	UNAME_S=Linux \
 	PREFIX=/usr
 

@@ -18,9 +18,9 @@ PKG_MAINTAINER:=Josef Schlehofer <pepe.schlehofer@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -30,7 +30,7 @@ define Package/python3-cachetools
   CATEGORY:=Languages
   TITLE:=Extensible memoizing collections and decorators
   URL:=https://github.com/tkem/cachetools
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-cachetools/description
@@ -41,4 +41,3 @@ endef
 
 $(eval $(call Py3Package,python3-cachetools))
 $(eval $(call BuildPackage,python3-cachetools))
-$(eval $(call BuildPackage,python3-cachetools-src))

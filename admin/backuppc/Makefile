@@ -26,7 +26,7 @@ define Package/backuppc
   CATEGORY:=Administration
   TITLE:=high-performance, enterprise-grade system for backing up PCs
   URL:=https://sourceforge.net/projects/backuppc/
-  DEPENDS:=+perl +perl-www +perl-cgi +perlbase-digest +perlbase-compress +perlbase-archive +perlbase-data +perlbase-storable +perlbase-getopt +perl-file-rsyncp +openssh-client +tar +bzip2 +samba4-client +rsync +iputils-ping
+  DEPENDS:=+perl +perl-www +perl-cgi +perl-file-rsyncp +openssh-client +tar +bzip2 +samba4-client +rsync +iputils-ping
 endef
 
 define Package/backuppc/description
@@ -36,20 +36,19 @@ define Package/backuppc/description
   powerful http/cgi user interface.
 endef
 
-define Build/Configure
-	true
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	$(CP) ./files/setuidwrapper.c $(PKG_BUILD_DIR)/
 endef
 
 define Build/Compile
-	$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_CPPFLAGS) $(TARGET_LDFLAGS) -Wall -o $(PKG_BUILD_DIR)/BackupPC_Admin ./files/setuidwrapper.c
+	$(NATIVE_PKG_RUN) --script 'gcc $$$${CPPFLAGS:-} $$$${CFLAGS:-} -Wall setuidwrapper.c -o BackupPC_Admin $$$${LDFLAGS:-}'
 endef
 
-define Package/backuppc/install
-	$(INSTALL_DIR) $(strip $(1))/etc/init.d
-	$(INSTALL_BIN) ./files/backuppc.init $(strip $(1))/etc/init.d/backuppc
-	cd $(PKG_BUILD_DIR) && ./configure.pl --batch --html-dir-url=/backuppc/ \
+define Build/Install
+	$(NATIVE_PKG_RUN) -- /usr/bin/perl ./configure.pl --batch --html-dir-url=/backuppc/ \
 	    --html-dir=/www/backuppc/ --cgi-dir=/www/cgi-bin/ --no-fhs --uid-ignore \
-	    --dest-dir=$(strip $(1)) --install-dir /usr/share/backuppc \
+	    --dest-dir=/work/destdir --install-dir /usr/share/backuppc \
 	    --hostname=XXXXXX --data-dir=/data/backuppc --log-dir=/data/backuppc/log \
 	    --bin-path perl=/usr/bin/perl --bin-path tar=/bin/tar \
 	    --bin-path smbclient=/usr/sbin/smbclient --bin-path nmblookup=/usr/sbin/nmblookup \
@@ -57,6 +56,12 @@ define Package/backuppc/install
 	    --bin-path ssh=/usr/bin/ssh --bin-path gzip=/bin/gzip \
 	    --bin-path sendmail=/usr/sbin/sendmail --bin-path bzip2=/usr/bin/bzip2 \
 	    --bin-path par2=
+endef
+
+define Package/backuppc/install
+	$(CP) $(PKG_INSTALL_DIR)/. $(1)/
+	$(INSTALL_DIR) $(strip $(1))/etc/init.d
+	$(INSTALL_BIN) ./files/backuppc.init $(strip $(1))/etc/init.d/backuppc
 	$(INSTALL_DIR) $(strip $(1))/usr/share/backuppc/conf
 	chmod 755 $(strip $(1))/data
 	mv $(strip $(1))/data/backuppc/conf/config.pl $(strip $(1))/usr/share/backuppc/conf/config.pl

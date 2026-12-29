@@ -22,6 +22,8 @@ PKG_CPE_ID:=cpe:/a:mpg123:mpg123
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=alsa-lib-dev libltdl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/mpg123/Default
@@ -64,27 +66,27 @@ define Package/mpg123
   DEPENDS+=+libmpg123 +alsa-lib +libout123 +libsyn123
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
 	--enable-static \
 	--with-audio=alsa \
 	--with-default-audio=alsa
 
 ifeq ($(CONFIG_SOFT_FLOAT),y)
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--with-cpu=generic_nofpu \
 		--enable-int-quality=yes
 else ifneq ($(findstring 464fp,$(CONFIG_CPU_TYPE)),)
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--with-cpu=altivec
 else ifneq ($(findstring neon,$(CONFIG_CPU_TYPE)),)
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--with-cpu=arm_fpu
 else ifneq ($(findstring aarch64,$(CONFIG_ARCH)),)
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--with-cpu=aarch64
 else
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--with-cpu=generic_fpu
 endif
 
@@ -127,14 +129,14 @@ define Package/libmpg123-dev
   CATEGORY:=Development
   SUBMENU:=Libraries
   TITLE:=Development files for libmpg123
-  DEPENDS:=+libmpg123
+  DEPENDS:=+libmpg123 +libout123 +libsyn123
 endef
 
 define Package/libmpg123-dev/install
 	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
-	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,mpg123.h fmt123.h out123.h) $(1)/usr/include/
-	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libmpg123.so) $(1)/usr/lib/
-	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,libmpg123.pc) $(1)/usr/lib/pkgconfig/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/include/,mpg123.h fmt123.h out123.h syn123.h) $(1)/usr/include/
+	$(CP) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/,libmpg123.so libout123.so libsyn123.so) $(1)/usr/lib/
+	$(INSTALL_DATA) $(addprefix $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/,libmpg123.pc libout123.pc libsyn123.pc) $(1)/usr/lib/pkgconfig/
 endef
 
 $(eval $(call BuildPackage,libmpg123))

@@ -13,6 +13,8 @@ PKG_MAINTAINER:=Ken Xu <windedge99@gmail.com>
 PKG_LICENSE:=NLPL
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS:=libpcap-dev libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/dnstop

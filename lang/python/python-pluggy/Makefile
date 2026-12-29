@@ -18,20 +18,11 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-
 include ../pypi.mk
-NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-setuptools-scm
 
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
-
-# Use the release version directly so bootstrap does not need setuptools-scm.
-define Build/Prepare
-	$(call Build/Prepare/Default)
-	printf '[metadata]\nversion = $(PKG_VERSION)\n' > $(PKG_BUILD_DIR)/setup.cfg
-endef
-
-PYTHON3_PKG_BUILD_ARGS += --skip-dependency-check
 
 define Package/python3-pluggy
   SUBMENU:=Python
@@ -48,4 +39,3 @@ endef
 
 $(eval $(call Py3Package,python3-pluggy))
 $(eval $(call BuildPackage,python3-pluggy))
-$(eval $(call BuildPackage,python3-pluggy-src))

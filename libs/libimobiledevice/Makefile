@@ -25,6 +25,8 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libplist-dev libimobiledevice-glue-dev libusbmuxd-dev libopenssl-dev libtatsu-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libimobiledevice/Default
@@ -65,19 +67,10 @@ define Package/libimobiledevice-utils/description
   This package contains the libimobiledevice utilities.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-static \
 	--without-cython \
 	PACKAGE_VERSION=$(PKG_VERSION)
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/libimobiledevice $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libimobiledevice-1.0.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libimobiledevice-1.0.pc $(1)/usr/lib/pkgconfig/
-endef
 
 define Package/libimobiledevice/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -91,3 +84,22 @@ endef
 
 $(eval $(call BuildPackage,libimobiledevice))
 $(eval $(call BuildPackage,libimobiledevice-utils))
+
+define Package/libimobiledevice-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libimobiledevice
+  DEPENDS:=+libimobiledevice +libplist-dev +libimobiledevice-glue-dev +libusbmuxd-dev +libopenssl-dev
+endef
+
+define Package/libimobiledevice-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libimobiledevice $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libimobiledevice-1.0.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libimobiledevice-1.0.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libimobiledevice-dev))

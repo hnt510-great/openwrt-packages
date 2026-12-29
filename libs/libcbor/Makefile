@@ -46,3 +46,25 @@ define Package/libcbor/install
 endef
 
 $(eval $(call BuildPackage,libcbor))
+
+define Package/libcbor-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libcbor
+  DEPENDS:=+libcbor
+endef
+
+define Package/libcbor-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/cbor.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/cbor $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcbor.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/libcbor $(1)/usr/lib/cmake/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libcbor.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libcbor-dev))

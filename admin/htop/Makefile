@@ -19,13 +19,11 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:htop:htop
 
-
 PKG_FIXUP:=autoreconf
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
 PKG_CONFIG_DEPENDS:= CONFIG_HTOP_LMSENSORS
-PKG_BUILD_DEPENDS:= HTOP_LMSENSORS:lm-sensors
 
 NATIVE_DEV_DEPENDS += libncurses-dev HTOP_LMSENSORS:libsensors-dev
 
@@ -35,7 +33,7 @@ define Package/htop
   SECTION:=admin
   CATEGORY:=Administration
   TITLE:=Interactive processes viewer
-  DEPENDS:=+libncurses
+  DEPENDS:=+libncurses +HTOP_LMSENSORS:libsensors
   URL:=https://hisham.hm/htop/
   MAINTAINER:=Etienne CHAMPETIER <champetier.etienne@gmail.com>
 endef
@@ -54,11 +52,9 @@ define Package/htop/config
 		help
 			Build htop with lm-sensors support.
 			This increases the binary by approx 5 kB.
-			Users wanting this functionality need to
-			install libsensors.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--$(if $(CONFIG_HTOP_LMSENSORS),en,dis)able-sensors \
 	--enable-affinity \
 	--disable-capabilities \
@@ -67,10 +63,6 @@ CONFIGURE_ARGS += \
 	--disable-unwind \
 	--disable-hwloc \
 	--with-curses=ncursesw
-
-CONFIGURE_VARS += \
-	ac_cv_file__proc_stat=yes \
-	ac_cv_file__proc_meminfo=yes
 
 define Package/htop/install
 	$(INSTALL_DIR) $(1)/usr/bin

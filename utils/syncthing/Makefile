@@ -15,9 +15,10 @@ PKG_LICENSE:=MPL-2.0
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:syncthing:syncthing
 
-PKG_BUILD_DEPENDS:=golang/host
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
+
+PKG_CONFIG_DEPENDS+=CONFIG_PACKAGE_syncthing CONFIG_PACKAGE_stdiscosrv CONFIG_PACKAGE_strelaysrv
 
 GO_PKG:=github.com/syncthing/syncthing
 GO_PKG_BUILD_PKG:=\

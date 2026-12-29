@@ -23,34 +23,19 @@ PKG_CPE_ID:=cpe:/a:mariadb:mariadb
 
 PKG_BUILD_FLAGS:=no-mips16
 
-HOST_BUILD_DEPENDS:=libxml2/host
-# Without libevent2 tests/async_queries sporadically fails on the bots
-PKG_BUILD_DEPENDS:=libevent2 mariadb/host
-
 CONF_DIR:=/etc/mysql
 PLUGIN_DIR:=/usr/lib/mariadb/plugin
 SHARE_DIR:=/usr/share/mariadb
 
 MARIADB_SOCKET=/var/run/mysql/mysql.sock
 
-MARIADB_DISABLE_ENGINES := \
-	columnstore \
-	example \
-	mroonga \
-	oqgraph \
-	rocksdb \
-	test_sql_discovery
-
-MARIADB_DISABLE_PLUGINS := \
-	audit_null \
-	auth_examples \
-	aws_key_management \
-	cracklib_password_check \
-	daemon_example \
-	debug_key_management \
-	example_key_management \
-	fulltext \
-	versioning
+# Upstream cmake/plugin.cmake uses the plugin identifier, not its source directory.
+MARIADB_DISABLED_PLUGINS := \
+	COLUMNSTORE EXAMPLE MROONGA OQGRAPH ROCKSDB TEST_SQL_DISCOVERY \
+	AUDIT_NULL DIALOG_EXAMPLES AUTH_TEST_PLUGIN QA_AUTH_INTERFACE \
+	QA_AUTH_SERVER QA_AUTH_CLIENT AUTH_0X0100 AWS_KEY_MANAGEMENT \
+	CRACKLIB_PASSWORD_CHECK DAEMON_EXAMPLE DEBUG_KEY_MANAGEMENT \
+	EXAMPLE_KEY_MANAGEMENT FTEXAMPLE TEST_VERSIONING
 
 MARIADB_SERVER_PLUGINS := \
 	auth_ed25519 \
@@ -80,7 +65,8 @@ MARIADB_SERVER_PLUGINS := \
 PKG_CONFIG_DEPENDS := \
 	$(patsubst %,CONFIG_PACKAGE_$(PKG_NAME)-server-plugin-%,$(subst _,-,$(MARIADB_SERVER_PLUGINS))) \
 	CONFIG_KERNEL_IO_URING \
-	CONFIG_PACKAGE_mariadb-server
+	CONFIG_PACKAGE_mariadb-server \
+	CONFIG_PACKAGE_mariadb-server-base
 
 plugin-auth_ed25519             := PLUGIN_AUTH_ED25519
 plugin-auth_gssapi              := PLUGIN_AUTH_GSSAPI
@@ -160,34 +146,23 @@ MARIADB_SERVER_EXTRA := \
 	wsrep_sst_rsync \
 	wsrep_sst_rsync_wan
 
+NATIVE_DEV_DEPENDS:=libfmt-dev libopenssl-dev libedit-dev libncurses-dev zlib-dev libevent2-dev \
+	libpcre2-dev liblzma-dev KERNEL_IO_URING:liburing-dev libaio-dev \
+	PACKAGE_mariadb-server-plugin-auth-gssapi:krb5-dev \
+	PACKAGE_mariadb-server-plugin-auth-pam:libpam-dev \
+	PACKAGE_mariadb-server-plugin-auth-pam-v1:libpam-dev \
+	PACKAGE_mariadb-server-plugin-ha-connect:libxml2-dev
+NATIVE_TOOL_DEPENDS:=bison perl
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
-include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/cmake.mk
 
 MARIADB_COMMON_DEPENDS := \
-	$(ICONV_DEPENDS) \
 	+libatomic \
 	+libfmt \
 	+libopenssl \
 	+libstdcpp \
 	+zlib
-
-# Pass CPPFLAGS in the CFLAGS as otherwise the build system will
-# ignore them.
-TARGET_CFLAGS+=$(TARGET_CPPFLAGS)
-
-ifneq ($(CONFIG_USE_MUSL),)
-  TARGET_CFLAGS += -D_LARGEFILE64_SOURCE
-endif
-
-define Package/mariadb/disable/engine
-	echo > $(1)/storage/$(2)/CMakeLists.txt
-endef
-
-define Package/mariadb/disable/plugin
-	echo > $(1)/plugin/$(2)/CMakeLists.txt
-endef
 
 define Package/mariadb/install/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/$(2) $(1)/usr/bin
@@ -307,22 +282,9 @@ $(subst $(space),$(newline),$(MARIADB_SERVER_EXTRA))
 
 endef
 
-# We won't need unit tests
-CMAKE_OPTIONS += -DWITH_UNIT_TESTS=0
+CMAKE_OPTIONS += -DWITH_UNIT_TESTS=0 -DENABLE_DTRACE=0
 
-# Make it explicit that we are cross-compiling
-CMAKE_OPTIONS += -DCMAKE_CROSSCOMPILING=1
-
-# Apply workaround to pass LIBFMT check when cross-compiling
-CMAKE_OPTIONS += -DHAVE_SYSTEM_LIBFMT_EXITCODE=0
-
-# Explicitly disable dtrace to avoid detection of a host version
-CMAKE_OPTIONS += -DENABLE_DTRACE=0
-
-# Prevent MariaDB from messing with OpenWrt's C(XX)FLAGS
-CMAKE_OPTIONS += -DSECURITY_HARDENED=OFF
-
-ifeq ($(CONFIG_PACKAGE_mariadb-server),)
+ifeq ($(CONFIG_PACKAGE_mariadb-server)$(CONFIG_PACKAGE_mariadb-server-base),)
 CMAKE_OPTIONS += -DWITHOUT_SERVER=ON
 else
 # Enable the auth_socket plugin and let unix user root access MariaDB without a
@@ -359,7 +321,6 @@ CMAKE_OPTIONS += \
 	-DHOSTNAME="uci get system.@system[0].hostname" \
 	-DMYSQL_DATADIR=/srv/mysql \
 	-DMYSQL_UNIX_ADDR=$(MARIADB_SOCKET) \
-	-DSEMODULE_PACKAGE_EXECUTABLE=NOT-FOUND \
 	-DSKIP_TESTS=ON \
 	-DWITH_EMBEDDED_SERVER=OFF \
 	-DWITH_INNODB_BZIP2=OFF \
@@ -382,82 +343,14 @@ CMAKE_OPTIONS += \
 	-DWITH_VALGRIND=OFF \
 	-DWITH_ZLIB=system
 
-# Help MariaDB find the correct libiconv.
-# nls.mk sets it up so that with CONFIG_BUILD_NLS libiconv-full would be used,
-# otherwise libiconv-stub (independent of the selected libc). MariaDB needs a
-# leg up to find/pick the right lib.
 CMAKE_OPTIONS += \
-	-DICONV_INCLUDE_DIR=$(ICONV_PREFIX)/include \
-	-DICONV_LIBRARIES=$(ICONV_PREFIX)/lib/libiconv.$(if $(CONFIG_BUILD_NLS),so,a)
-
-CMAKE_OPTIONS += \
+	$(foreach p,$(MARIADB_DISABLED_PLUGINS),-DPLUGIN_$(p)=NO) \
 	$(foreach p,$(MARIADB_SERVER_PLUGINS),-D$(plugin-$(p))=$(if $(CONFIG_PACKAGE_$(PKG_NAME)-server-plugin-$(subst _,-,$(p))),DYNAMIC,NO))
 
 # Disable some client library plugins
 CMAKE_OPTIONS += \
 	-DCLIENT_PLUGIN_AUTH_GSSAPI_CLIENT=OFF \
 	-DCLIENT_PLUGIN_REMOTE_IO=OFF
-
-# Set CMAKE_FIND_ROOT_PATH_MODE_INCLUDE and CMAKE_FIND_ROOT_PATH_MODE_LIBRARY
-# to BOTH as otherwise the host build will not find some required dependencies
-# installed on the host machine, like ncurses.
-#
-# Add "$(STAGING_DIR_HOSTPKG)/lib" to the RPATH of the host helpers,
-# otherwise they might not find the location of a library at run time.
-CMAKE_HOST_OPTIONS += \
-	-DCMAKE_BUILD_WITH_INSTALL_RPATH=TRUE \
-	-DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=BOTH \
-	-DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=BOTH \
-	-DCMAKE_INSTALL_RPATH="$(STAGING_DIR_HOSTPKG)/lib" \
-	-DCMAKE_SKIP_RPATH=FALSE \
-	-DWITHOUT_SERVER=OFF
-
-# Some helpers must be compiled for host in order to crosscompile MariaDB for
-# the target. They are then included by import_executables.cmake which is
-# generated during the build of the host helpers. It is not necessary to build
-# the whole host package, only the "import_executables" target.
-# -DIMPORT_EXECUTABLES=$(HOST_BUILD_DIR)/import_executables.cmake
-# must then be passed to cmake during target build.
-# See also https://mariadb.com/kb/en/mariadb/cross-compiling-mariadb/
-
-CMAKE_OPTIONS += -DIMPORT_EXECUTABLES=$(STAGING_DIR_HOSTPKG)/share/mariadb/import_executables.cmake
-
-# Disable some engines/plugins here as well - decreases the number of cmake checks.
-define Host/Prepare
-	$(call Host/Prepare/Default)
-	$(foreach e,$(MARIADB_DISABLE_ENGINES),$(call Package/mariadb/disable/engine,$(HOST_BUILD_DIR),$(e));)
-	$(foreach p,$(MARIADB_DISABLE_PLUGINS),$(call Package/mariadb/disable/plugin,$(HOST_BUILD_DIR),$(p));)
-endef
-
-define Host/Compile
-	$(call Host/Compile/Default,import_executables)
-endef
-
-define Host/Install
-	$(SED) 's|$(HOST_BUILD_DIR)|$(STAGING_DIR_HOSTPKG)/share/mariadb|' $(HOST_BUILD_DIR)/import_executables.cmake
-	$(INSTALL_DIR) $(1)/share/mariadb/{dbug,extra,scripts,sql,strings}
-	$(INSTALL_BIN) $(HOST_BUILD_DIR)/dbug/factorial $(1)/share/mariadb/dbug
-	$(INSTALL_BIN) $(HOST_BUILD_DIR)/extra/comp_err $(1)/share/mariadb/extra
-	$(INSTALL_BIN) $(HOST_BUILD_DIR)/scripts/comp_sql $(1)/share/mariadb/scripts
-	$(INSTALL_BIN) $(HOST_BUILD_DIR)/sql/{gen_lex_hash,gen_lex_token} $(1)/share/mariadb/sql
-	$(INSTALL_BIN) $(HOST_BUILD_DIR)/strings/uca-dump $(1)/share/mariadb/strings
-	$(INSTALL_DATA) $(HOST_BUILD_DIR)/import_executables.cmake $(1)/share/mariadb
-endef
-
-# LIBICONV_PLUG is used in GNU's libiconv for redefinition of exports [e.g.
-# from libiconv_open() to iconv_open()]. But in OpenWrt this variable is not set
-# when building libiconv-full. So when MariaDB sets LIBICONV_PLUG it expects
-# iconv_open() to be available for example, which is not the case - only
-# libiconv_open() is. To address this prevent the variable from being set.
-# libiconv-stub does not use this variable, so there is no harm in always doing
-# this.
-
-define Build/Prepare
-	$(call Build/Prepare/Default)
-	$(SED) '/ADD_DEFINITIONS(-DLIBICONV_PLUG)/d' $(PKG_BUILD_DIR)/libmariadb/libmariadb/CMakeLists.txt
-	$(foreach e,$(MARIADB_DISABLE_ENGINES),$(call Package/mariadb/disable/engine,$(PKG_BUILD_DIR),$(e));)
-	$(foreach p,$(MARIADB_DISABLE_PLUGINS),$(call Package/mariadb/disable/plugin,$(PKG_BUILD_DIR),$(p));)
-endef
 
 define Package/mariadb-client/install
 	$(INSTALL_DIR) $(1)/usr/bin
@@ -542,7 +435,6 @@ endif
   $$(eval $$(call BuildPackage,mariadb-server-plugin-$(subst _,-,$(1))))
 endef
 
-$(eval $(call HostBuild))
 $(eval $(call BuildPackage,mariadb-client))
 $(eval $(call BuildPackage,mariadb-client-extra))
 $(eval $(call BuildPackage,mariadb-server))

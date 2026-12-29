@@ -60,4 +60,3 @@ endef
 
 $(eval $(call Py3Package,python3-pip))
 $(eval $(call BuildPackage,python3-pip))
-$(eval $(call BuildPackage,python3-pip-src))

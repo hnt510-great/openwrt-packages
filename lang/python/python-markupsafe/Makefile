@@ -16,7 +16,6 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE.rst
 
-PKG_BUILD_DEPENDS:=python3 python-build python-installer python-setuptools python-wheel
 
 include ../pypi.mk
 include $(INCLUDE_DIR)/package.mk
@@ -28,7 +27,7 @@ define Package/python3-markupsafe
   SUBMENU:=Python
   TITLE:=Safely add untrusted strings to HTML/XML markup
   URL:=https://palletsprojects.com/p/markupsafe/
-DEPENDS:=+python3
+  DEPENDS:=+python3
 endef
 
 NATIVE_DEV_DEPENDS:=python3-dev

@@ -75,3 +75,21 @@ endef
 
 $(eval $(call BuildPackage,libnatpmp))
 $(eval $(call BuildPackage,natpmpc))
+
+define Package/libnatpmp-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libnatpmp
+  DEPENDS:=+libnatpmp
+endef
+
+define Package/libnatpmp-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/natpmp.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/natpmp_declspec.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnatpmp.so $(1)/usr/lib/
+endef
+
+$(eval $(call BuildPackage,libnatpmp-dev))

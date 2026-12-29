@@ -21,7 +21,9 @@ PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:haxx:libcurl
 PKG_ABI_VERSION:=4
 
+ifneq ($(BUILD_VARIANT),gnutls)
 PKG_FIXUP:=autoreconf
+endif
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
@@ -78,8 +80,13 @@ NATIVE_DEV_DEPENDS/default:= \
 	LIBCURL_OPENSSL:libopenssl-dev \
 	LIBCURL_ZLIB:zlib-dev \
 	LIBCURL_ZSTD:libzstd-dev \
-	LIBCURL_HTTP2:libnghttp2-dev
-NATIVE_DEV_DEPENDS/gnutls:=libgnutls-dev libidn2-dev zlib-dev
+	LIBCURL_HTTP2:libnghttp2-dev \
+	LIBCURL_WOLFSSL:libwolfssl-dev LIBCURL_MBEDTLS:libmbedtls-dev \
+	LIBCURL_GNUTLS:libgnutls-dev LIBCURL_LIBIDN2:libidn2-dev \
+	LIBCURL_SSH2:libssh2-dev LIBCURL_LDAP:libopenldap-dev \
+	LIBCURL_HTTP3:libnghttp3-dev LIBCURL_HTTP3:libngtcp2-dev \
+	LIBCURL_KERBEROS_AUTH:krb5-dev
+NATIVE_DEV_DEPENDS/gnutls:=libgnutls-dev libnettle-dev libidn2-dev zlib-dev
 
 define Package/curl/Default
   SECTION:=net
@@ -121,7 +128,8 @@ define Package/libcurl-dev
   CATEGORY:=Development
   SUBMENU:=Libraries
   TITLE+= development files
-  DEPENDS:=+libcurl +LIBCURL_OPENSSL:libopenssl-dev +LIBCURL_ZLIB:zlib-dev +LIBCURL_ZSTD:libzstd-dev +LIBCURL_HTTP2:libnghttp2-dev
+  CONFLICTS:=libcurl-gnutls-dev
+  DEPENDS:=+libcurl $(addprefix +,$(NATIVE_DEV_DEPENDS/default))
   VARIANT:=default
 endef
 
@@ -129,65 +137,56 @@ define Package/libcurl-gnutls
   $(call Package/curl/Default)
   SECTION:=libs
   CATEGORY:=Libraries
-  DEPENDS:=+libgnutls +libidn2 +zlib
+  DEPENDS:=+libgnutls +libnettle +libidn2 +zlib
   TITLE+= library (GnuTLS)
   ABI_VERSION:=$(PKG_ABI_VERSION)
   VARIANT:=gnutls
 endef
 
-ifeq ($(BUILD_VARIANT),gnutls)
+define Package/libcurl-gnutls-dev
+  $(call Package/curl/Default)
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE+= development files (GnuTLS)
+  DEPENDS:=+libcurl-gnutls $(addprefix +,$(NATIVE_DEV_DEPENDS/gnutls))
+  CONFLICTS:=libcurl-dev
+  VARIANT:=gnutls
+endef
 
-# libcurl-gnutls has a fixed feature set, the LIBCURL_* options do not apply
-NATIVE_CONFIGURE_ARGS += \
-	$(call autoconf_bool,CONFIG_IPV6,ipv6) \
-	--with-gnutls \
-	--with-libidn2 \
-	--with-zlib \
-	--with-ca-path="/etc/ssl/certs/" \
-	--enable-shared \
-	--disable-static \
-	--without-brotli \
-	--without-libssh2 \
-	--without-winidn \
-	--without-nghttp2 \
-	--without-nghttp3 \
-	--without-wolfssl \
-	--without-libpsl \
-	--without-openssl \
-	--without-schannel \
-	--without-zstd \
-	--without-gssapi \
-	--disable-libcurl-option \
-	--disable-ares \
-	--disable-sspi \
-	--disable-basic-auth \
-	--disable-bearer-auth \
-	--disable-digest-auth \
-	--disable-kerberos-auth \
-	--disable-negotiate-auth \
-	--disable-aws \
-	--disable-ldap \
-	--disable-ldaps \
-	--disable-mqtt \
-	--disable-rtsp \
-	--disable-dict \
-	--disable-telnet \
-	--disable-tftp \
-	--disable-pop3 \
-	--disable-imap \
-	--disable-smtp \
-	--disable-gopher \
-	--disable-file \
-	--disable-ftp \
-	--disable-debug \
-	--disable-manual \
-	--disable-verbose
+ifeq ($(BUILD_VARIANT),gnutls)
+include $(INCLUDE_DIR)/cmake.mk
+
+# This separately installable ABI has fixed options. Use curl's output
+# name at link time so the library itself carries the correct SONAME.
+CMAKE_OPTIONS += \
+	-DLIBCURL_OUTPUT_NAME=libcurl-gnutls \
+	-DBUILD_SHARED_LIBS=ON -DBUILD_STATIC_LIBS=OFF -DBUILD_CURL_EXE=OFF \
+	-DBUILD_LIBCURL_DOCS=OFF -DBUILD_MISC_DOCS=OFF -DENABLE_CURL_MANUAL=OFF \
+	-DCURL_USE_GNUTLS=ON -DCURL_USE_OPENSSL=OFF -DCURL_USE_WOLFSSL=OFF \
+	-DCURL_USE_MBEDTLS=OFF -DCURL_USE_GSSAPI=OFF -DCURL_USE_LIBSSH2=OFF \
+	-DCURL_CA_PATH=/etc/ssl/certs/ -DCURL_CA_BUNDLE=none \
+	-DUSE_LIBIDN2=ON -DCURL_USE_LIBPSL=OFF -DENABLE_ARES=OFF \
+	-DCURL_ZLIB=ON -DCURL_BROTLI=OFF -DCURL_ZSTD=OFF \
+	-DUSE_NGHTTP2=OFF -DUSE_NGTCP2=OFF \
+	$(call cmake_bool,CONFIG_IPV6,ENABLE_IPV6) \
+	$(foreach feature,LIBCURL_OPTION BASIC_AUTH BEARER_AUTH DIGEST_AUTH \
+		KERBEROS_AUTH NEGOTIATE_AUTH AWS LDAP LDAPS MQTT RTSP DICT TELNET TFTP \
+		POP3 IMAP SMTP GOPHER FILE FTP VERBOSE_STRINGS,-DCURL_DISABLE_$(feature)=ON)
 
 define Package/libcurl-gnutls/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/lib/libcurl.so.$(PKG_ABI_VERSION).* $(1)/usr/lib/libcurl-gnutls.so.$(PKG_ABI_VERSION)
-	$(STAGING_DIR_HOST)/bin/patchelf --set-soname libcurl-gnutls.so.$(PKG_ABI_VERSION) $(1)/usr/lib/libcurl-gnutls.so.$(PKG_ABI_VERSION)
-	$(LN) libcurl-gnutls.so.$(PKG_ABI_VERSION) $(1)/usr/lib/libcurl-gnutls.so
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcurl-gnutls.so.* $(1)/usr/lib/
+endef
+
+define Package/libcurl-gnutls-dev/install
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/include $(1)/usr/lib/pkgconfig
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/curl-config $(1)/usr/bin/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/curl $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libcurl-gnutls.so $(1)/usr/lib/
+	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libcurl.pc $(1)/usr/lib/pkgconfig/libcurl-gnutls.pc
+	# Both upstream templates use the literal linker option -lcurl.
+	$(SED) 's/-lcurl\>/-lcurl-gnutls/g' $(1)/usr/bin/curl-config $(1)/usr/lib/pkgconfig/libcurl-gnutls.pc
 endef
 
 else
@@ -238,7 +237,10 @@ NATIVE_CONFIGURE_ARGS += \
 	$(call autoconf_bool,CONFIG_LIBCURL_WEBSOCKETS,websockets) \
 	\
 	$(call autoconf_bool,CONFIG_LIBCURL_COOKIES,cookies) \
-	$(call autoconf_bool,CONFIG_LIBCURL_CRYPTO_AUTH,crypto-auth) \
+	$(call autoconf_bool,CONFIG_LIBCURL_CRYPTO_AUTH,digest-auth) \
+	$(call autoconf_bool,CONFIG_LIBCURL_CRYPTO_AUTH,aws) \
+	$(call autoconf_bool,CONFIG_LIBCURL_KERBEROS_AUTH,kerberos-auth) \
+	$(call autoconf_bool,CONFIG_LIBCURL_KERBEROS_AUTH,negotiate-auth) \
 	$(call autoconf_bool,CONFIG_LIBCURL_HTTP_AUTH,http-auth) \
 	$(call autoconf_bool,CONFIG_LIBCURL_LIBCURL_OPTION,libcurl-option) \
 	$(call autoconf_bool,CONFIG_LIBCURL_PROXY,proxy) \
@@ -270,3 +272,4 @@ $(eval $(call BuildPackage,libcurl))
 $(eval $(call BuildPackage,curl))
 $(eval $(call BuildPackage,libcurl-dev))
 $(eval $(call BuildPackage,libcurl-gnutls))
+$(eval $(call BuildPackage,libcurl-gnutls-dev))

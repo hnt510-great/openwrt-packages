@@ -105,9 +105,18 @@ PKG_CONFIG_DEPENDS:= \
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=python3/host
+
+NATIVE_TOOL_DEPENDS += python3
+
+NATIVE_DEV_DEPENDS:=PACKAGE_strongswan-mod-connmark:iptables-dev \
+	PACKAGE_strongswan-mod-curl:libcurl-dev PACKAGE_strongswan-mod-forecast:iptables-dev \
+	PACKAGE_strongswan-mod-gmp:libgmp-dev PACKAGE_strongswan-mod-ldap:libopenldap-dev \
+	PACKAGE_strongswan-mod-mysql:libmariadb-dev PACKAGE_strongswan-mod-openssl:libopenssl-dev \
+	PACKAGE_strongswan-mod-sqlite:libsqlite3-dev PACKAGE_strongswan-mod-wolfssl:libwolfssl-dev
 
 include $(INCLUDE_DIR)/package.mk
+
+PKG_CONFIG_DEPENDS+=CONFIG_PACKAGE_strongswan-pki CONFIG_PACKAGE_strongswan-charon-cmd
 # strongswan-mod-mysql needs iconv
 include $(INCLUDE_DIR)/nls.mk
 
@@ -229,7 +238,6 @@ $(call Package/strongswan/description/Default)
  socket-default plugins.
 endef
 
-
 define Package/strongswan-default
 $(call Package/strongswan/Default)
   TITLE+= (default)
@@ -272,7 +280,6 @@ $(call Package/strongswan/description/Default)
  This meta-package contains only dependencies to match upstream defaults.
 endef
 
-
 define Package/strongswan-isakmp
 $(call Package/strongswan/Default)
   TITLE+= (isakmp)
@@ -299,7 +306,6 @@ $(call Package/strongswan/description/Default)
   This meta-package contains dependencies for ISAKMP / IKEv1 PSK connections
   configured with swanctl.
 endef
-
 
 define Package/strongswan-minimal
 $(call Package/strongswan/Default)
@@ -418,7 +424,7 @@ endef
   $$(eval $$(call BuildPackage,strongswan-mod-$(1)))
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-compsigs \
 	--disable-scripts \
 	--disable-static \
@@ -428,7 +434,8 @@ CONFIGURE_ARGS+= \
 	--enable-mediation \
 	--with-systemdsystemunitdir=no \
 	--with-plugins-packaged-separately=yes \
-	PYTHON="python3" \
+	PYTHON="/usr/bin/python3" \
+	$(if $(CONFIG_PACKAGE_strongswan-mod-mysql),MYSQL_CONFIG=/usr/bin/mariadb_config) \
 	$(if $(CONFIG_PACKAGE_strongswan-charon-cmd),--enable-cmd,--disable-cmd) \
 	$(if $(CONFIG_PACKAGE_strongswan-mod-gmpdh),--enable-gmpdh,) \
 	$(if $(CONFIG_PACKAGE_strongswan-pki),--enable-pki,--disable-pki) \
@@ -438,8 +445,7 @@ CONFIGURE_ARGS+= \
 	--with-routing-table-prio="$(call qstrip,$(CONFIG_STRONGSWAN_ROUTING_TABLE_PRIO))" \
 	$(foreach m,$(PKG_MOD_AVAILABLE) ccm eap-mschapv2 md4, \
 	  $(if $(CONFIG_PACKAGE_strongswan-mod-$(m)),--enable-$(m),--disable-$(m)) \
-	) \
-	ac_cv_search___atomic_load=no
+	)
 
 define Package/strongswan/conffiles
 /etc/ipsec.user

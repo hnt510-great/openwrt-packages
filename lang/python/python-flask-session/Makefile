@@ -20,6 +20,8 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-flit-core
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -30,9 +32,10 @@ define Package/python3-flask-session
   TITLE:=Flask Session
   URL:=https://github.com/fengsp/flask-session
   DEPENDS:= \
+    +python3-msgspec \
     +python3-cachelib \
     +python3-flask \
-    +python3-light
+    +python3
 endef
 
 define Package/python3-flask-session/description
@@ -41,4 +44,3 @@ endef
 
 $(eval $(call Py3Package,python3-flask-session))
 $(eval $(call BuildPackage,python3-flask-session))
-$(eval $(call BuildPackage,python3-flask-session-src))

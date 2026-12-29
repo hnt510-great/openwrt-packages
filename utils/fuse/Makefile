@@ -80,17 +80,6 @@ NATIVE_CONFIGURE_ARGS += \
 	--disable-example \
 	--disable-mtab
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP)	$(PKG_INSTALL_DIR)/usr/include/{fuse,fuse.h,ulockmgr.h} $(1)/usr/include/
-	$(INSTALL_DIR)  $(1)/usr/lib
-	$(CP)	$(PKG_INSTALL_DIR)/usr/lib/lib{fuse,ulockmgr}.{a,so*} $(1)/usr/lib/
-	$(INSTALL_DIR)  $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/fuse.pc $(1)/usr/lib/pkgconfig/
-	$(SED) 's,-I$$$${includedir}/fuse,,g' $(1)/usr/lib/pkgconfig/fuse.pc
-	$(SED) 's,-L$$$${libdir},,g' $(1)/usr/lib/pkgconfig/fuse.pc
-endef
-
 define Package/fuse-utils/install
 	$(INSTALL_DIR) $(1)/sbin
 	$(CP) $(PKG_INSTALL_DIR)/sbin/mount.fuse $(1)/sbin/
@@ -105,3 +94,24 @@ endef
 
 $(eval $(call BuildPackage,libfuse))
 $(eval $(call BuildPackage,fuse-utils))
+
+define Package/libfuse-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libfuse
+  DEPENDS:=+libfuse
+endef
+
+define Package/libfuse-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/fuse $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/fuse.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/ulockmgr.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/lib{fuse,ulockmgr}.{so,a} $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/fuse.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libfuse-dev))

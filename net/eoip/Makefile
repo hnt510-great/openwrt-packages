@@ -18,6 +18,8 @@ PKG_HASH:=22f6f3864665adef26c7fbd57543a396108ba2dff1282af8143f18bc2a9912f8
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=liblzo-dev zlib-dev linux-uapi-headers
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/eoip
@@ -38,10 +40,9 @@ define Package/eoip/description
   At current moment it is easiest way to create stateless tunnel with Mikrotik.
 endef
 
-CONFIGURE_ARGS += \
-	--with-kernel="$(LINUX_DIR)" \
-	--with-zlib="$(STAGING_DIR)/usr" \
-	--with-lzo-include="$(STAGING_DIR)/usr/include/lzo"
+NATIVE_CONFIGURE_ARGS += \
+	--with-zlib="/usr" \
+	--with-lzo-include="/usr/include/lzo"
 
 define Package/eoip/install
 	$(INSTALL_DIR) $(1)/usr/bin

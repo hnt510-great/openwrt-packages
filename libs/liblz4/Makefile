@@ -18,15 +18,11 @@ PKG_HASH:=683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7
 PKG_MAINTAINER:=Darik Horn <dajhorn@vanadac.com>
 PKG_CPE_ID:=cpe:/a:lz4_project:lz4
 
-ifneq ($(NATIVE_BUILD),1)
-PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_lz4
-endif
+PKG_CONFIG_DEPENDS:=CONFIG_LZ4_OPTIMIZE_SPEED
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
-
-MESON_BUILD_DIR:=$(PKG_BUILD_DIR)/build/meson/openwrt-build
 
 define Package/lz4/Default
   SUBMENU:=Compression
@@ -68,19 +64,8 @@ define Package/lz4/description
   This package provides the lz4 binaries.
 endef
 
-ifneq ($(NATIVE_BUILD),1)
-MESON_ARGS += \
-	-Ddebug-level=0 \
-	-Dunstable=false \
-	-Dprograms=$(if $(CONFIG_PACKAGE_lz4),true,false) \
-	-Dtests=false \
-	-Dcontrib=false \
-	-Dexamples=false \
-	-Db_lto=false
-endif
-
 ifeq ($(CONFIG_LZ4_OPTIMIZE_SPEED),y)
-	TARGET_CFLAGS := $(filter-out -O%,$(TARGET_CFLAGS)) -O3
+  NATIVE_FLAGS_PROFILE:=opt-o3
 endif
 
 define Package/liblz4/install

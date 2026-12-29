@@ -21,6 +21,8 @@ PKG_LICENSE:=GPL-2.0-or-later LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:openobex:openobex
 
+NATIVE_DEV_DEPENDS:=bluez-dev libusb-1.0-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -60,14 +62,24 @@ define Build/Compile
 	$(call Build/Compile/Default,openobex openobex-apps)
 endef
 
-define Build/InstallDev
+define Package/libopenobex-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=libopenobex development files
+  DEPENDS:=+libopenobex +libusb-1.0-dev
+endef
+
+define Package/libopenobex-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/openobex $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopenobex.so* $(1)/usr/lib/
-	$(CP) $(PKG_BUILD_DIR)/apps/lib/libopenobex-apps-common.a $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libopenobex.so $(1)/usr/lib/
+	$(CP) $(CMAKE_BINARY_DIR)/apps/lib/libopenobex-apps-common.a $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/openobex.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/OpenObex-* $(1)/usr/lib/cmake/
 endef
 
 define Package/openobex/install
@@ -89,3 +101,4 @@ endef
 $(eval $(call BuildPackage,openobex))
 $(eval $(call BuildPackage,openobex-apps))
 $(eval $(call BuildPackage,libopenobex))
+$(eval $(call BuildPackage,libopenobex-dev))

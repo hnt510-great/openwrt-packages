@@ -13,7 +13,6 @@ PKG_HASH:=ca9c2084ab92b3ce073fa4e43f29a0cad33c2ea71d4e09777acfc082b90049db
 
 PKG_MAINTAINER:=Gerard Ryan <G.M0N3Y.2503@gmail.com>
 
-PKG_BUILD_DEPENDS:=golang/host dockerd
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
@@ -22,16 +21,12 @@ GO_PKG:=github.com/containerd/containerd
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/golang/golang-package.mk
 
-EMPTY:=
-SPACE:= $(EMPTY) $(EMPTY)
-ARCH_DEPENDS:=@($(subst $(SPACE),||,$(strip $(filter-out mips mips64 mipsel mips64el,$(subst ||,$(SPACE),$(patsubst @(%),%,$(GO_ARCH_DEPENDS)))))))
-
 define Package/containerd
   SECTION:=utils
   CATEGORY:=Utilities
   TITLE:=containerd container runtime
   URL:=https://containerd.io/
-  DEPENDS:=$(ARCH_DEPENDS) +btrfs-progs +runc
+  DEPENDS:=$(GO_ARCH_DEPENDS) +btrfs-progs +runc
   MENU:=1
 endef
 
@@ -40,30 +35,22 @@ define Package/containerd/description
   robustness and portability.
 endef
 
-GO_PKG_INSTALL_EXTRA:=\
-	vendor/google.golang.org/protobuf/internal/editiondefaults/editions_defaults.binpb \
-	Makefile \
-	vendor/modules.txt
+NATIVE_DEV_DEPENDS+=btrfs-progs-dev
+NATIVE_MAKE_FLAGS+=VERSION=$(PKG_VERSION) REVISION=e53c7c1516c3b2bff98eb76f1f4117477e6f4e66 PREFIX=/usr \
+	GO_BUILDTAGS="$(if $(CONFIG_SELINUX),selinux)"
+PKG_CONFIG_DEPENDS+=CONFIG_SELINUX
 
-MAKE_PATH:=$(GO_PKG_WORK_DIR_NAME)/build/src/$(GO_PKG)
-MAKE_VARS += $(GO_PKG_VARS)
-MAKE_FLAGS += \
-	VERSION=$(PKG_VERSION) \
-	REVISION=$(PKG_SOURCE_VERSION) \
-	PREFIX=""
+define Build/Compile
+	$(NATIVE_GO_RUN) -- /usr/bin/make $(NATIVE_MAKE_FLAGS)
+endef
 
-ifeq ($(CONFIG_SELINUX),y)
-MAKE_FLAGS += BUILDTAGS='selinux'
-else
-MAKE_FLAGS += BUILDTAGS=''
-endif
-
-# Reset golang-package.mk overrides so we can use the Makefile
-Build/Compile=$(call Build/Compile/Default)
+define Build/Install
+	$(NATIVE_GO_RUN) -- /usr/bin/make $(NATIVE_MAKE_FLAGS) DESTDIR=/work/destdir install
+endef
 
 define Package/containerd/install
 	$(INSTALL_DIR) $(1)/usr/bin/
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/bin/{ctr,containerd,containerd-stress,containerd-shim-runc-v2} $(1)/usr/bin/
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/{ctr,containerd,containerd-stress,containerd-shim-runc-v2} $(1)/usr/bin/
 endef
 
 $(eval $(call BuildPackage,containerd))

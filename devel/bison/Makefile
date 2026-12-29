@@ -19,6 +19,8 @@ PKG_CPE_ID:=cpe:/a:gnu:bison
 
 PKG_INSTALL:=1
 
+NATIVE_TOOL_DEPENDS += m4
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/bison

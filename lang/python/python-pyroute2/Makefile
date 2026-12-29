@@ -19,6 +19,8 @@ PKG_LICENSE:=GPL-2.0-or-later Apache-2.0
 PKG_LICENSE_FILES:=LICENSE.GPL-2.0-or-later LICENSE.Apache-2.0
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -39,4 +41,3 @@ endef
 
 $(eval $(call Py3Package,python3-pyroute2))
 $(eval $(call BuildPackage,python3-pyroute2))
-$(eval $(call BuildPackage,python3-pyroute2-src))

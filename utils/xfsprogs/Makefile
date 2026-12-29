@@ -65,13 +65,6 @@ NATIVE_CONFIGURE_ARGS += \
 	--disable-scrub \
 	--disable-libicu
 
-CONFIGURE_VARS += \
-	DEBUG=-DNDEBUG \
-	OPTIMIZER="$(TARGET_OPTIMIZATION)"
-
-TARGET_CFLAGS += -DHAVE_MAP_SYNC $(if $(CONFIG_USE_MUSL),-D_LARGEFILE64_SOURCE)
-TARGET_LDFLAGS += $(if $(CONFIG_USE_GLIBC),-lrt)
-
 define Package/xfs-admin/install
 	$(INSTALL_DIR) $(1)/usr/sbin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/sbin/xfs_admin $(1)/usr/sbin

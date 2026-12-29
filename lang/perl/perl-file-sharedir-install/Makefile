@@ -19,12 +19,9 @@ PKG_MAINTAINER:=Marcel Denia <naoir@gmx.net>
 PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 PKG_LICENSE_FILES:=LICENSE
 
-HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/perl/File-ShareDir-Install-$(PKG_VERSION)
-HOST_BUILD_DEPENDS:=perl/host
 PKG_BUILD_DIR:=$(BUILD_DIR)/perl/File-ShareDir-Install-$(PKG_VERSION)
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../perlmod.mk
 
 define Package/perl-file-sharedir-install
@@ -33,19 +30,7 @@ define Package/perl-file-sharedir-install
   CATEGORY:=Languages
   TITLE:=Install read-only data files
   URL:=https://search.cpan.org/dist/File-ShareDir-Install/
-  DEPENDS:=perl +perlbase-essential +perlbase-extutils +perlbase-file +perlbase-io
-endef
-
-define Host/Configure
-        $(call perlmod/host/Configure,,,)
-endef
-
-define Host/Compile
-        $(call perlmod/host/Compile,,)
-endef
-
-define Host/Install
-        $(call perlmod/host/Install,$(1),)
+  DEPENDS:=perl
 endef
 
 define Build/Configure
@@ -60,6 +45,4 @@ define Package/perl-file-sharedir-install/install
         $(call perlmod/Install,$(1),File auto/File)
 endef
 
-
 $(eval $(call BuildPackage,perl-file-sharedir-install))
-$(eval $(call HostBuild))

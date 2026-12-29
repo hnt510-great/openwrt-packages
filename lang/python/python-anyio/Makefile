@@ -13,17 +13,11 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-HOST_BUILD_DEPENDS:= \
-	python-idna/host \
-	python-setuptools-scm/host
-
-PKG_BUILD_DEPENDS:=python-setuptools-scm/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools-scm python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-anyio
   SECTION:=lang
@@ -32,13 +26,9 @@ define Package/python3-anyio
   TITLE:=Anyio
   URL:=https://github.com/agronholm/anyio
   DEPENDS:= \
-    +python3-asyncio \
+    +python3 \
     +python3-idna \
-    +python3-light \
-    +python3-logging \
-    +python3-openssl \
-    +python3-typing-extensions \
-    +python3-urllib
+    +python3-typing-extensions
 endef
 
 define Package/python3-anyio/description
@@ -48,5 +38,3 @@ endef
 
 $(eval $(call Py3Package,python3-anyio))
 $(eval $(call BuildPackage,python3-anyio))
-$(eval $(call BuildPackage,python3-anyio-src))
-$(eval $(call HostBuild))

@@ -18,14 +18,11 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-HOST_BUILD_DEPENDS:=python3/host python-build/host python-installer/host python-hatchling/host
-PKG_BUILD_DEPENDS:=python3/host python-build/host python-installer/host python-hatchling/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-incremental
   SECTION:=lang
@@ -33,7 +30,7 @@ define Package/python3-incremental
   SUBMENU:=Python
   TITLE:=Versions your Python projects
   URL:=https://github.com/twisted/incremental
-  DEPENDS:=+python3-light +python3-packaging
+  DEPENDS:=+python3 +python3-packaging
 endef
 
 define Package/python3-incremental/description
@@ -47,5 +44,3 @@ endef
 
 $(eval $(call Py3Package,python3-incremental))
 $(eval $(call BuildPackage,python3-incremental))
-$(eval $(call BuildPackage,python3-incremental-src))
-$(eval $(call HostBuild))

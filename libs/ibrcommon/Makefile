@@ -20,6 +20,8 @@ PKG_LICENSE:=Apache-2.0
 PKG_INSTALL:=1
 PKG_FIXUP:=libtool
 
+NATIVE_DEV_DEPENDS += libnl-dev libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/ibrcommon
@@ -29,18 +31,13 @@ define Package/ibrcommon
   TITLE:=IBR Common C++ Library
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--with-openssl
 
-TARGET_CXXFLAGS += -std=c++11
+NATIVE_EXTRA_CXXFLAGS += -std=c++11
 
 define Package/ibrcommon/description
  A library with common functions for C++.
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)
-	$(CP) $(PKG_INSTALL_DIR)/* $(1)/
 endef
 
 define Package/ibrcommon/install
@@ -49,3 +46,22 @@ define Package/ibrcommon/install
 endef
 
 $(eval $(call BuildPackage,ibrcommon))
+
+define Package/ibrcommon-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for ibrcommon
+  DEPENDS:=+ibrcommon +libnl-dev +libopenssl-dev
+endef
+
+define Package/ibrcommon-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/ibrcommon-1.0 $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libibrcommon.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/ibrcommon.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,ibrcommon-dev))

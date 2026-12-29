@@ -21,9 +21,11 @@ PKG_LICENSE_FILES:=LICENSE
 
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libncurses-dev libnl-tiny-dev
+
 include $(INCLUDE_DIR)/package.mk
 
-MAKE_FLAGS += DEBUG=1 LIBNL=tiny
+NATIVE_MAKE_FLAGS += DEBUG=1 LIBNL=tiny
 
 define Package/horst
 	SECTION:=net

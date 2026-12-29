@@ -22,11 +22,16 @@ PKG_LICENSE:=LGPL-2.1-or-later GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING.LIB COPYING
 PKG_CPE_ID:=cpe:/a:gstreamer:gst-plugins-base
 
-NATIVE_DEV_DEPENDS:=gstreamer1-dev PACKAGE_gst1-mod-pango:libpango-dev \
-	PACKAGE_libgst1gl:libmesa-dev PACKAGE_libgst1gl:libpng-dev PACKAGE_libgst1gl:libjpeg-turbo-dev \
+NATIVE_DEV_DEPENDS:=gstreamer1-dev PACKAGE_gst1-mod-pango:libpango-dev PACKAGE_libgst1gl:libmesa-dev \
+	PACKAGE_libgst1gl:libpng-dev PACKAGE_libgst1gl:libjpeg-turbo-dev \
 	PACKAGE_gst1-mod-alsa:alsa-lib-dev PACKAGE_gst1-mod-ogg:libogg-dev \
 	PACKAGE_gst1-mod-vorbis:libvorbis-dev PACKAGE_gst1-mod-opus:libopus-dev \
-	PACKAGE_gst1-mod-theora:libtheora-dev PACKAGE_gst1-mod-ivorbisdec:libvorbisidec-dev
+	PACKAGE_gst1-mod-theora:libtheora-dev PACKAGE_gst1-mod-ivorbisdec:libvorbisidec-dev \
+	libdrm-dev zlib-dev PACKAGE_libgst1gl:libglvnd-dev PACKAGE_libgst1gl:libwayland-dev \
+	PACKAGE_libgst1gl:wayland-protocols-dev PACKAGE_libgst1gl:libgudev-dev \
+	PACKAGE_libgst1gl:libgraphene-dev PACKAGE_gst1-mod-theora:libogg-dev
+
+NATIVE_TOOL_DEPENDS:=PACKAGE_libgst1gl:wayland-scanner
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk

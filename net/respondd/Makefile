@@ -21,6 +21,8 @@ PKG_LICENSE:=BSD-2-Clause
 
 CMAKE_SOURCE_SUBDIR:=src
 
+NATIVE_DEV_DEPENDS:=libjson-c-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -56,9 +58,17 @@ define Package/respondd/install
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/respondd $(1)/usr/bin/
 endef
 
-define Build/InstallDev
+define Package/respondd-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=respondd development files
+  DEPENDS:=+libjson-c-dev
+endef
+
+define Package/respondd-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/src/respondd.h $(1)/usr/include/
 endef
 
 $(eval $(call BuildPackage,respondd))
+$(eval $(call BuildPackage,respondd-dev))

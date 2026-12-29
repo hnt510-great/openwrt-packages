@@ -18,6 +18,8 @@ PKG_MIRROR_HASH:=41f9e418b203fe3bdf256e4a5517ac8dbaf5ab5026b972f603052a0c56dfcfc
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_VERSION:=9f8b6dba8b5ef1b26309a571ae75cda4034279e5
 
+NATIVE_DEV_DEPENDS:=liblua-dev libcurl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/lua-curl-v3
@@ -28,9 +30,6 @@ define Package/lua-curl-v3
     DEPENDS:=+libcurl +lua
     MAINTAINER:=Rainer Poisel <rainer.poisel@gmail.com>
 endef
-
-MAKE_FLAGS += \
-	UNAME="Linux"
 
 define Package/lua-curl-v3/description
 	Lua bindings to libcurl (Lua-cURLv3)

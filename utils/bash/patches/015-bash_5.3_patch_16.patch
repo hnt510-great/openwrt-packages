@@ -4,9 +4,14 @@ Date: Tue, 15 Sep 2026 11:12:23 -0400
 Subject: Bash-5.3 patch 16: accommodate macOS dynamic pipe sizing, avoiding
  hangs
 
---- a/configure
-+++ b/configure
-@@ -23133,7 +23133,7 @@ hpux*)		LOCAL_CFLAGS="-DHPUX -DTGETENT_B
+Keep configure.ac before the generated configure file so the unpacked
+build does not discard the upstream configure changes.
+
+Upstream-Status: Backport [Bash 5.3 patch 16]
+
+--- a/configure.ac
++++ b/configure.ac
+@@ -1209,7 +1209,7 @@ hpux*)		LOCAL_CFLAGS="-DHPUX -DTGETENT_B
  dgux*)		LOCAL_CFLAGS=-D_DGUX_SOURCE; LOCAL_LIBS=-ldgc ;;
  isc*)		LOCAL_CFLAGS=-Disc386 ;;
  rhapsody*)	LOCAL_CFLAGS=-DRHAPSODY ;;
@@ -15,9 +20,9 @@ Subject: Bash-5.3 patch 16: accommodate macOS dynamic pipe sizing, avoiding
  sco3.2v5*)	LOCAL_CFLAGS="-b elf -DWAITPID_BROKEN -DPATH_MAX=1024" ;;
  sco3.2v4*)	LOCAL_CFLAGS="-DMUST_UNBLOCK_CHLD -DPATH_MAX=1024" ;;
  sco3.2*)	LOCAL_CFLAGS=-DMUST_UNBLOCK_CHLD ;;
---- a/configure.ac
-+++ b/configure.ac
-@@ -1209,7 +1209,7 @@ hpux*)		LOCAL_CFLAGS="-DHPUX -DTGETENT_B
+--- a/configure
++++ b/configure
+@@ -23133,7 +23133,7 @@ hpux*)		LOCAL_CFLAGS="-DHPUX -DTGETENT_B
  dgux*)		LOCAL_CFLAGS=-D_DGUX_SOURCE; LOCAL_LIBS=-ldgc ;;
  isc*)		LOCAL_CFLAGS=-Disc386 ;;
  rhapsody*)	LOCAL_CFLAGS=-DRHAPSODY ;;

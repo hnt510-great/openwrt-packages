@@ -12,15 +12,13 @@ PKG_LICENSE:=Apache-2.0 MIT
 PKG_LICENSE_FILES:=LICENSE-APACHE LICENSE-MIT
 PKG_CPE_ID:=cpe:/a:ijl:orjson
 
-PKG_BUILD_DEPENDS:=python-maturin/host
-
 include ../pypi.mk
-include $(INCLUDE_DIR)/package.mk
-include ../python3-package.mk
-include $(INCLUDE_DIR)/rust-values.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-maturin
+NATIVE_DEV_DEPENDS:=python3-dev
 
-PKG_BUILD_DEPENDS+=$(RUST_PKG_BUILD_DEPENDS)
-PKG_CONFIG_DEPENDS+=$(RUST_PKG_CONFIG_DEPENDS)
+include $(INCLUDE_DIR)/package.mk
+include $(INCLUDE_DIR)/rust-package.mk
+include ../python3-package.mk
 
 define Package/python3-orjson
   SECTION:=lang
@@ -29,8 +27,7 @@ define Package/python3-orjson
   TITLE:=Fast, correct Python JSON library
   URL:=https://github.com/ijl/orjson
   DEPENDS:= \
-	+python3-light \
-	+python3-uuid \
+	+python3 \
 	$(RUST_PKG_DEPENDS)
 endef
 
@@ -40,4 +37,3 @@ endef
 
 $(eval $(call Py3Package,python3-orjson))
 $(eval $(call BuildPackage,python3-orjson))
-$(eval $(call BuildPackage,python3-orjson-src))

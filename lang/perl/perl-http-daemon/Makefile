@@ -22,7 +22,7 @@ define Package/perl-http-daemon
   CATEGORY:=Languages
   TITLE:=A simple http server class
   URL:=https://metacpan.org/pod/HTTP::Daemon
-  DEPENDS:=perl +perlbase-essential +perlbase-io +perlbase-socket +perl-http-date +perl-http-message +perl-lwp-mediatypes
+  DEPENDS:=perl +perl-http-date +perl-http-message +perl-lwp-mediatypes
 endef
 
 define Package/perl-http-daemon/description

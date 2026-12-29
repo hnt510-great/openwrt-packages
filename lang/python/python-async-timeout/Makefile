@@ -20,6 +20,8 @@ PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -30,9 +32,7 @@ define Package/python3-async-timeout
   TITLE:=Timeout context manager for asyncio programs
   URL:=https://github.com/aio-libs/async-timeout
   DEPENDS:= \
-  +python3-light \
-  +python3-asyncio \
-  +python3-logging
+  +python3
 endef
 
 define Package/python3-async-timeout/description
@@ -41,4 +41,3 @@ endef
 
 $(eval $(call Py3Package,python3-async-timeout))
 $(eval $(call BuildPackage,python3-async-timeout))
-$(eval $(call BuildPackage,python3-async-timeout-src))

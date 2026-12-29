@@ -25,6 +25,11 @@ PKG_CONFIG_DEPENDS:= \
 
 PKG_BUILD_FLAGS:=no-mips16
 
+NATIVE_DEV_DEPENDS:=libxml2-dev OPENCONNECT_OPENSSL:libopenssl-dev \
+	OPENCONNECT_OPENSSL:p11-kit-dev OPENCONNECT_OPENSSL:libp11-dev \
+	OPENCONNECT_GNUTLS:libgnutls-dev OPENCONNECT_GNUTLS:libtasn1-dev \
+	OPENCONNECT_STOKEN:libstoken-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -54,25 +59,18 @@ define Package/openconnect/description
 	ocserv package.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-shared \
-	--with-libiconv-prefix=$(ICONV_PREFIX) \
-	--with-libintl-prefix=$(INTL_PREFIX) \
 	--with-vpnc-script=/lib/netifd/vpnc-script \
 	--without-libpcsclite \
-	--without-stoken \
+	$(if $(CONFIG_OPENCONNECT_STOKEN),--with,--without)-stoken \
 	--without-libpskc \
 	--without-gssapi \
 	--without-lz4
 
 ifeq ($(CONFIG_OPENCONNECT_OPENSSL),y)
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-gnutls
-endif
-
-ifeq ($(CONFIG_OPENCONNECT_STOKEN),y)
-CONFIGURE_ARGS += \
-	--with-stoken
 endif
 
 define Package/openconnect/install

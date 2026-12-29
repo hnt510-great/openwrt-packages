@@ -41,35 +41,10 @@ tcpproxy is a simple tcp connection proxy which combines the features of rinetd 
  tcpproxy supports IPv4 and IPv6 and also supports connections from IPv6 to IPv4 endpoints and vice versa.
 endef
 
-define Package/tcpproxy/configure
-endef
+NATIVE_MAKE_FLAGS:=-C src TARGET=Linux
 
 define Build/Configure
-	(cd $(PKG_BUILD_DIR)/src; \
-    touch include.mk; \
-    echo '#ifndef TCPPROXY_config_h_INCLUDED' > config.h; \
-    echo '#define TCPPROXY_config_h_INCLUDED' >> config.h; \
-    echo '' >> config.h; \
-    echo '#define VERSION_STRING_0 "tcpproxy version '`cat $(PKG_BUILD_DIR)/version`'"' >> config.h; \
-    echo '' >> config.h; \
-    echo '#define TARGET "linux"' >> config.h; \
-    echo '#define PREFIX "/usr"' >> config.h; \
-    echo '#define BINDIR "/usr/bin"' >> config.h; \
-    echo '#define SYSTEMDDIR "/tmp"' >> config.h; \
-    echo '#define ETCDIR "/etc"' >> config.h; \
-    echo '#define CONFFILE "/etc/tcpproxy.conf"' >> config.h; \
-    echo '' >> config.h; \
-    echo '#endif' >> config.h \
-  )
-endef
-
-define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR)/src \
-    $(TARGET_CONFIGURE_OPTS) \
-    TARGET=Linux \
-    CFLAGS="$(TARGET_CFLAGS)" \
-    LDFLAGS="$(TARGET_LDFLAGS)"
-	$(STRIP) $(PKG_BUILD_DIR)/src/tcpproxy
+	$(NATIVE_PKG_RUN) --script 'cd src; exec ./configure --prefix=/usr'
 endef
 
 define Package/tcpproxy/install

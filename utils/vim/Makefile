@@ -25,8 +25,9 @@ PKG_BUILD_PARALLEL:=1
 
 NATIVE_DEV_DEPENDS += libncurses-dev
 
+PKG_CONFIG_DEPENDS += CONFIG_PACKAGE_vim CONFIG_PACKAGE_vim-full CONFIG_PACKAGE_vim-fuller CONFIG_PACKAGE_xxd
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 
 define Package/vim/Default
   SECTION:=utils
@@ -47,7 +48,7 @@ define Package/vim-full
   TITLE+= (Normal)
   PROVIDES:=vim
   CONFLICTS:=vim
-  DEPENDS:=+vim-runtime
+  DEPENDS+=+vim-runtime
   EXTRA_DEPENDS:=vim-runtime (=$(PKG_VERSION)-r$(PKG_RELEASE))
 endef
 
@@ -56,7 +57,7 @@ define Package/vim-fuller
   TITLE+= (Huge)
   PROVIDES:=vim vim-full
   CONFLICTS:=vim vim-full
-  DEPENDS:=+vim-runtime
+  DEPENDS+=+vim-runtime
   EXTRA_DEPENDS:=vim-runtime (=$(PKG_VERSION)-r$(PKG_RELEASE))
 endef
 
@@ -132,21 +133,9 @@ NATIVE_CONFIGURE_ARGS += \
 	--with-tlib=ncurses \
 	--with-wayland=no
 
-NATIVE_EXTRA_ENV += \
-	vim_cv_getcwd_broken=no \
-	vim_cv_memmove_handles_overlap=yes \
-	vim_cv_stat_ignores_slash=yes \
-	vim_cv_terminfo=yes \
-	vim_cv_tgetent=zero \
-	vim_cv_toupper_broken=no
-
-ifneq ($(HOST_OS),Linux)
-  TARGET_PATH_PKG:=$(CURDIR)/scripts:$(TARGET_PATH_PKG)
-endif
-
-define Build/Prepare
-	$(call Build/Prepare/Default)
-	$(MAKE) -C $(PKG_BUILD_DIR)/src autoconf
+define Build/Configure
+	$(NATIVE_PKG_RUN) -- /usr/bin/make -C src autoconf
+	$(if $(or $(CONFIG_PACKAGE_vim),$(CONFIG_PACKAGE_vim-full),$(CONFIG_PACKAGE_vim-fuller)),,$(call Build/Configure/Default))
 endef
 
 ifneq ($(CONFIG_PACKAGE_vim),)

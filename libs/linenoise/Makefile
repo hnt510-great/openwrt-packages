@@ -21,14 +21,14 @@ PKG_CPE_ID:=cpe:/a:antirez:linenoise
 
 include $(INCLUDE_DIR)/package.mk
 
-define Package/linenoise
+define Package/linenoise-dev
   TITLE:=A minimal, zero-config, readline replacement
-  CATEGORY:=Libraries
+  SECTION:=devel
+  CATEGORY:=Development
   URL:=https://github.com/antirez/linenoise
-  BUILDONLY:=1
 endef
 
-define Package/linenoise/description
+define Package/linenoise-dev/description
  A minimal, zero-config, BSD licensed, readline replacement used in Redis,
  MongoDB, Android and many other projects.
 endef
@@ -36,13 +36,9 @@ endef
 define Build/Compile
 endef
 
-define Build/InstallDev
+define Package/linenoise-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/linenoise
 	$(CP) $(PKG_BUILD_DIR)/linenoise.[ch] $(1)/usr/include/linenoise
 endef
 
-define Build/Clean
-	$(RM) -rf $(STAGING_DIR)/usr/include/linenoise
-endef
-
-$(eval $(call BuildPackage,linenoise))
+$(eval $(call BuildPackage,linenoise-dev))

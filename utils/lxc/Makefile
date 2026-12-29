@@ -22,6 +22,8 @@ PKG_LICENSE_FILES:=COPYING LICENSE.GPL2 LICENSE.LGPL2.1
 PKG_CPE_ID:=cpe:/a:linuxcontainers:lxc
 PKG_BUILD_FLAGS:=no-mips16
 
+NATIVE_DEV_DEPENDS:=libcap-dev LXC_SECCOMP:libseccomp-dev libopenssl-dev dbus-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 
@@ -91,23 +93,17 @@ endef
 
 define Package/lxc-unprivileged
   $(call Package/lxc/Default)
-  TITLE:=Helper script for unprivileged containers support
-  DEPENDS+=+shadow-utils +shadow-newuidmap +shadow-newgidmap
+  TITLE:=Subordinate ID mapping for unprivileged containers
+  DEPENDS+=+shadow
 endef
 
 define Package/lxc-unprivileged/description
- Support for unprivileged containers requires newuidmap and newguidmap.
- This package makes sure they are available & have correct permissions.
+ The shadow package installs both newuidmap and newgidmap with the
+ permissions required for unprivileged containers.
 endef
 
 define Package/lxc-unprivileged/install
-	$(INSTALL_DIR) $(1)/etc/uci-defaults
-	$(INSTALL_DATA) ./files/lxc-unprivileged.defaults $(1)/etc/uci-defaults/lxc-unprivileged
-endef
-
-define Package/lxc-unprivileged/conffiles
-/etc/subgid
-/etc/subuid
+	:
 endef
 
 define Package/lxc/config
@@ -154,11 +150,19 @@ define Package/lxc-init
 endef
 
 ifdef CONFIG_USE_MIPS16
-  TARGET_CFLAGS += -minterlink-mips16
+  NATIVE_EXTRA_CFLAGS += -minterlink-mips16
 endif
-TARGET_LDFLAGS += -lgcc_eh
+NATIVE_EXTRA_LDFLAGS += -lgcc_eh
 
-define Build/InstallDev
+define Package/liblxc-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=liblxc development files
+  DEPENDS:=+liblxc
+endef
+
+define Package/liblxc-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/lxc/
 	$(CP) \
 		$(PKG_INSTALL_DIR)/usr/include/lxc/* \
@@ -166,15 +170,15 @@ define Build/InstallDev
 
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/liblxc.so* \
+		$(PKG_INSTALL_DIR)/usr/lib/liblxc.so \
 		$(1)/usr/lib/
 
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) \
 		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/lxc.pc \
 		$(1)/usr/lib/pkgconfig/
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/lxc.pc
-	$(SED) 's,/usr/lib,$$$${prefix}/lib,g' $(1)/usr/lib/pkgconfig/lxc.pc
+
+
 endef
 
 
@@ -241,7 +245,7 @@ endef
 define Package/liblxc/install
 	$(INSTALL_DIR) $(1)/usr/lib/
 	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/liblxc.so* \
+		$(PKG_INSTALL_DIR)/usr/lib/liblxc.so.* \
 		$(1)/usr/lib/
 endef
 
@@ -275,6 +279,7 @@ $(eval $(call BuildPackage,lxc-hooks))
 $(eval $(call BuildPackage,lxc-configs))
 $(eval $(call BuildPackage,lxc-templates))
 $(eval $(call BuildPackage,liblxc))
+$(eval $(call BuildPackage,liblxc-dev))
 $(eval $(call BuildPackage,lxc-init))
 $(eval $(call BuildPackage,lxc-auto))
 $(eval $(call BuildPackage,lxc-unprivileged))

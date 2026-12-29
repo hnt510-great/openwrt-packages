@@ -20,6 +20,8 @@ PKG_SOURCE_SUBDIR:=$(PKG_NAME)-$(PKG_VERSION)
 PKG_SOURCE_URL:=https://github.com/flukso/lua-mosquitto.git
 PKG_SOURCE_VERSION:=v$(PKG_VERSION)
 
+NATIVE_DEV_DEPENDS:=liblua-dev PACKAGE_libmosquitto-ssl:libmosquitto-ssl-dev PACKAGE_libmosquitto-nossl:libmosquitto-nossl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/lua-mosquitto

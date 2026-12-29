@@ -13,6 +13,8 @@ PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
 PKG_LICENSE:=GPL-3.0-or-later LGPL-2.1-or-later
 PKG_LICENSE_FILES:=LICENSE.md LICENSE-lib.txt LICENSE-daemon.txt
 
+NATIVE_DEV_DEPENDS:=alsa-lib-dev avahi-dev libfmt-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -42,7 +44,7 @@ endef
 
 define Package/rtpmidid/install
 	$(INSTALL_DIR) $(1)/usr/bin $(1)/etc/init.d
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/src/rtpmidid $(1)/usr/bin/
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/src/rtpmidid $(1)/usr/bin/
 	$(INSTALL_BIN) ./files/rtpmidid.init $(1)/etc/init.d/rtpmidid
 endef
 

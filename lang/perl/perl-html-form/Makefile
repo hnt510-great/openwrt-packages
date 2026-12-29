@@ -22,7 +22,7 @@ define Package/perl-html-form
   CATEGORY:=Languages
   TITLE:=Class that represents an HTML form element
   URL:=https://metacpan.org/pod/HTML::Form
-  DEPENDS:=perl +perlbase-encode +perlbase-essential +perl-html-parser +perl-http-message +perl-uri
+  DEPENDS:=perl +perl-html-parser +perl-http-message +perl-uri
 endef
 
 define Package/perl-html-form/description

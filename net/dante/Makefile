@@ -21,27 +21,28 @@ PKG_LICENSE:=BSD-4-Clause
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=USE_MUSL:libtirpc
+
+NATIVE_DEV_DEPENDS:=libcrypt-compat-dev
 
 include $(INCLUDE_DIR)/package.mk
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-upnp \
 	--without-pam \
 	--disable-libwrap
 
-#disable sched_setscheduler as it's actually unusable.
-CONFIGURE_VARS += \
-	$(if $(CONFIG_USE_MUSL),ac_cv_func_sched_setscheduler=no) \
-	ac_cv_search_pam_start=""
+define Package/libsocks-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=libsocks development files
+  DEPENDS:=+libsocks
+endef
 
-TARGET_CFLAGS += $(if $(CONFIG_USE_MUSL),-I"$(STAGING_DIR)/usr/include/tirpc")
-
-define Build/InstallDev
+define Package/libsocks-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.{a,so*,la} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libsocks.{a,so} $(1)/usr/lib/
 endef
 
 
@@ -139,3 +140,4 @@ endef
 $(eval $(call BuildPackage,libsocks))
 $(eval $(call BuildPackage,sockd))
 $(eval $(call BuildPackage,socksify))
+$(eval $(call BuildPackage,libsocks-dev))

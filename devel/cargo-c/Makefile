@@ -28,7 +28,7 @@ define Package/cargo-c
   CATEGORY:=Development
   TITLE:=Build and install C ABI libraries from Rust crates
   URL:=https://github.com/lu-zero/cargo-c
-  DEPENDS:=$(RUST_PKG_DEPENDS) +cargo +libopenssl3 +libcurl +zlib +libzstd +libsqlite3
+  DEPENDS:=$(RUST_PKG_DEPENDS) +cargo +libopenssl +libcurl +zlib +libzstd +libsqlite3
 endef
 
 $(eval $(call RustBinPackage,cargo-c))

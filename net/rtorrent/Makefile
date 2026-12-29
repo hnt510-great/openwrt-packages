@@ -23,9 +23,13 @@ PKG_LICENSE_FILES:=COPYING
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=libtorrent
+
+NATIVE_DEV_DEPENDS:=libtorrent-dev libcurl-dev libncurses-dev libopenssl-dev zlib-dev
+NATIVE_DEV_DEPENDS/rpc:=xmlrpc-c-dev
 
 include $(INCLUDE_DIR)/package.mk
+
+PKG_CONFIG_DEPENDS+=CONFIG_IPV6
 
 define Package/rtorrent/Default
   SUBMENU:=BitTorrent
@@ -66,7 +70,7 @@ $(call Package/rtorrent/Default/description)
  This package is built with xmlrpc support
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-static \
 	--disable-shared \
 	--disable-debug \
@@ -74,11 +78,8 @@ CONFIGURE_ARGS += \
 	$(if $(CONFIG_IPV6),--enable,--disable)-ipv6
 
 ifeq ($(BUILD_VARIANT),rpc)
-CONFIGURE_ARGS += --with-xmlrpc-c
+NATIVE_CONFIGURE_ARGS += --with-xmlrpc-c
 endif
-
-CONFIGURE_VARS += \
-	ax_cv_cxx_compile_cxx17=yes
 
 define Package/rtorrent/install
 	$(INSTALL_DIR) $(1)/usr/bin

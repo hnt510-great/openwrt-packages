@@ -24,6 +24,8 @@ PKG_FIXUP:=autoreconf
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev libnettle-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/radsecproxy
@@ -38,8 +40,8 @@ define Package/radsecproxy/description
   A generic radius proxy for UDP/TLS (RadSec)
 endef
 
-CONFIGURE_ARGS+= \
-	--with-ssl="$(STAGING_DIR)/usr"
+NATIVE_CONFIGURE_ARGS+= \
+	--with-ssl="/usr"
 
 define Package/radsecproxy/install
 	$(INSTALL_DIR) $(1)/usr/sbin/

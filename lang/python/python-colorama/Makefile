@@ -11,9 +11,9 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE.txt
 
-PKG_BUILD_DEPENDS:=python-hatchling/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -23,7 +23,7 @@ define Package/python3-colorama
   CATEGORY:=Languages
   TITLE:=Cross-platform colored terminal text
   URL:=https://github.com/tartley/colorama
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-colorama/description
@@ -33,4 +33,3 @@ endef
 
 $(eval $(call Py3Package,python3-colorama))
 $(eval $(call BuildPackage,python3-colorama))
-$(eval $(call BuildPackage,python3-colorama-src))

@@ -20,12 +20,14 @@ PKG_MAINTAINER:=Amnon Paz <pazamnon@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS:=liblua-dev libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
 CMAKE_OPTIONS += \
-	-DLUAJIT_INCLUDE_DIRS=$(STAGING_DIR)/usr/include \
-	-DLUAJIT_LIBRARY=$(STAGING_DIR)/usr/lib/liblua.so
+	-DLUAJIT_INCLUDE_DIRS=/usr/include \
+	-DLUAJIT_LIBRARY=/usr/lib/liblua.so
 
 define Package/lua-openssl
   SUBMENU:=Lua

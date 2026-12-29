@@ -23,6 +23,8 @@ PKG_LICENSE_FILES:=LICENCE
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libxml2-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -53,9 +55,9 @@ define Package/klish/description
  More information about these tools is to be found on the klish web site.
 endef
 
-CONFIGURE_ARGS += --with-libxml2
+NATIVE_CONFIGURE_ARGS += --with-libxml2
 
-TARGET_CFLAGS += -D_GNU_SOURCE
+NATIVE_EXTRA_CFLAGS += -D_GNU_SOURCE
 
 define Package/klish/install
 	$(INSTALL_DIR) $(1)/usr/bin

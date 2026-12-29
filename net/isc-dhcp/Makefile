@@ -29,6 +29,8 @@ PKG_BUILD_PARALLEL:=1
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(BUILD_VARIANT)/$(UPSTREAM_NAME)-$(PKG_REALVERSION)
 
+NATIVE_DEV_DEPENDS:=zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 DISABLE_NLS:=
@@ -180,46 +182,26 @@ $(call Package/isc-dhcp-omshell/description)
  This package is compiled with IPv4 and IPv6 support.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-paranoia		\
 	--disable-dependency-tracking	\
 	--with-randomdev=/dev/urandom	\
-	--disable-backtrace		\
-	ac_cv_path_AR=$(TARGET_AR)	\
-	ac_cv_file__dev_random=yes
+	--disable-backtrace
 
 ifeq ($(BUILD_VARIANT),ipv4)
-  CONFIGURE_ARGS += --disable-dhcpv6
+  NATIVE_CONFIGURE_ARGS += --disable-dhcpv6
 endif
 ifeq ($(BUILD_VARIANT),ipv6)
-  CONFIGURE_ARGS += --enable-dhcpv6
+  NATIVE_CONFIGURE_ARGS += --enable-dhcpv6
 endif
 
-TARGET_CFLAGS += -fcommon
+NATIVE_EXTRA_CFLAGS += -fcommon
 
 # don't know why anyone is still publishing K&R-style C code
-TARGET_CFLAGS += -Wno-old-style-definition
+NATIVE_EXTRA_CFLAGS += -Wno-old-style-definition
 
-define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR)			\
-		BUILD_CC="$(HOSTCC_NOCACHE)"		\
-		CROSS_CC="$(TARGET_CC)"			\
-		TARGET_AR="$(TARGET_AR)"		\
-		TARGET_RANLIB="$(TARGET_RANLIB)"	\
-		host_alias="$(GNU_TARGET_NAME)"		\
-		target_alias="$(GNU_TARGET_NAME)"	\
-		build_alias="$(GNU_HOST_NAME)"		\
-		all
-	$(MAKE) -C $(PKG_BUILD_DIR)			\
-		DESTDIR="$(PKG_INSTALL_DIR)"		\
-		BUILD_CC="$(HOSTCC_NOCACHE)"		\
-		CROSS_CC="$(TARGET_CC)"			\
-		TARGET_AR="$(TARGET_AR)"		\
-		TARGET_RANLIB="$(TARGET_RANLIB)"	\
-		host_alias="$(GNU_TARGET_NAME)"		\
-		target_alias="$(GNU_TARGET_NAME)"	\
-		build_alias="$(GNU_HOST_NAME)"		\
-		install-exec
+define Build/Install
+	$(call Build/Install/Default,install-exec)
 endef
 
 define Package/isc-dhcp-relay-$(BUILD_VARIANT)/install

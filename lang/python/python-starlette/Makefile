@@ -13,16 +13,11 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE.md
 
-HOST_BUILD_DEPENDS:= \
-	python-anyio/host \
-	python-hatchling/host
-PKG_BUILD_DEPENDS:=python-hatchling/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-starlette
   SECTION:=lang
@@ -31,11 +26,8 @@ define Package/python3-starlette
   TITLE:=Starlette
   URL:=https://github.com/agronholm/starlette
   DEPENDS:= \
-    +python3-asyncio \
-    +python3-anyio \
-    +python3-light \
-    +python3-urllib \
-    +python3-uuid
+    +python3 \
+    +python3-anyio
 endef
 
 define Package/python3-starlette/description
@@ -45,5 +37,3 @@ endef
 
 $(eval $(call Py3Package,python3-starlette))
 $(eval $(call BuildPackage,python3-starlette))
-$(eval $(call BuildPackage,python3-starlette-src))
-$(eval $(call HostBuild))

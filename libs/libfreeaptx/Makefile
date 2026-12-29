@@ -31,17 +31,15 @@ define Package/libfreeaptx/description
 endef
 
 # upstream hardcodes -O3 and -s; use OpenWrt's flags and stripping instead
-MAKE_FLAGS += \
-	CFLAGS="$(TARGET_CFLAGS) -W -Wall" \
-	CPPFLAGS="$(TARGET_CPPFLAGS)" \
-	LDFLAGS="$(TARGET_LDFLAGS)" \
-	PREFIX=/usr
+NATIVE_EXTRA_CFLAGS += -W -Wall
+NATIVE_MAKE_FLAGS += PREFIX=/usr CFLAGS="$$$$CFLAGS" LDFLAGS="$$$$LDFLAGS"
+define Build/Compile
+	+$(NATIVE_PKG_RUN) $(if $(MAKE_JOBSERVER),--jobserver-auth="$(MAKE_JOBSERVER)") --script \
+		'make $(NATIVE_MAKE_JOB_ARG) $(NATIVE_MAKE_FLAGS)'
+endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/freeaptx.h $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfreeaptx.so* $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libfreeaptx.pc $(1)/usr/lib/pkgconfig/
+define Build/Install
+	$(NATIVE_PKG_RUN) --script 'make $(NATIVE_MAKE_FLAGS) DESTDIR=/work/destdir install'
 endef
 
 define Package/libfreeaptx/install
@@ -50,3 +48,22 @@ define Package/libfreeaptx/install
 endef
 
 $(eval $(call BuildPackage,libfreeaptx))
+
+define Package/libfreeaptx-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libfreeaptx
+  DEPENDS:=+libfreeaptx
+endef
+
+define Package/libfreeaptx-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/freeaptx.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfreeaptx.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libfreeaptx.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libfreeaptx-dev))

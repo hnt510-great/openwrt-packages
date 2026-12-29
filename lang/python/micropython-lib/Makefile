@@ -19,7 +19,7 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=MIT Python-2.0.1
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=python3/host
+NATIVE_TOOL_DEPENDS:=python3 micropython-tools
 PKG_BUILD_PARALLEL:=1
 
 # keep in sync with micropython (MPY_VERSION in py/persistentcode.h)
@@ -86,14 +86,14 @@ This contains source files for packages specific to the MicroPython Unix
 port.
 endef
 
-MP_INSTALLDEV_PATH:=$(STAGING_DIR)/host/lib/micropython
+MP_TOOLS_PATH:=/usr/lib/micropython
 
 define MicroPythonLib/Compile
-	cd "$(PKG_BUILD_DIR)" && python3 tools/build.py \
+	$(NATIVE_PKG_RUN) -- /usr/bin/python3 tools/build.py \
 		--hash-prefix 64 \
-		--micropython "$(MP_INSTALLDEV_PATH)" \
-		--mpy-cross "$(MP_INSTALLDEV_PATH)/mpy-cross/build/mpy-cross" \
-		--output "$(PKG_BUILD_DIR)/$(strip $(1))" \
+		--micropython "$(MP_TOOLS_PATH)" \
+		--mpy-cross "$(MP_TOOLS_PATH)/mpy-cross/build/mpy-cross" \
+		--output "/work/src/$(strip $(1))" \
 		$(2)
 endef
 

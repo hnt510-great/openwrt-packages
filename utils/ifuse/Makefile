@@ -22,6 +22,9 @@ PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libfuse3-dev libimobiledevice-dev libimobiledevice-glue-dev libplist-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/ifuse
@@ -43,7 +46,7 @@ define Package/ifuse/description
   - Browse: Allows to retrieve a list of installed file-sharing enabled apps
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	PACKAGE_VERSION=$(PKG_VERSION)
 
 define Package/ifuse/install

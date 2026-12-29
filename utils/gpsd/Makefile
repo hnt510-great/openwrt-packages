@@ -20,7 +20,7 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:gpsd_project:gpsd
 
-PKG_BUILD_DEPENDS:=scons/host
+NATIVE_DEV_DEPENDS += libusb-1.0-dev libncurses-dev
 
 include $(INCLUDE_DIR)/package.mk
 include ../../devel/scons/scons.mk
@@ -97,14 +97,9 @@ define Package/libgps/description
   This package contains the libgps library.
 endef
 
-SCONS_VARS += \
-	CFLAGS="$(TARGET_CFLAGS) $(EXTRA_CFLAGS) -L$(STAGING_DIR)/usr/lib" \
-	LINKFLAGS="$(TARGET_LDFLAGS)"
-
 SCONS_OPTIONS += \
 	gpsd_user=gpsd \
 	gpsd_group=dialout \
-	target_platform=linux \
 	dbus_export=no \
 	tsip=no \
 	fv18=no \
@@ -112,30 +107,14 @@ SCONS_OPTIONS += \
 	earthmate=no \
 	itrax=no \
 	navcom=no \
-	ubx=no \
 	evermore=no \
-	ntrip=no \
 	libgpsmm=no \
-	libQgpsmm=no \
+	qt=no \
 	bluez=no \
 	nostrip=yes \
 	python=no \
 	implicit_link=no \
-	chrpath=no \
-	manbuild=no \
-	sysroot="$(TOOLCHAIN_ROOT_DIR)" \
-	target="$(TARGET_CROSS:-=)"
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/gps.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgps*.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libgps.pc $(1)/usr/lib/pkgconfig
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/libgps.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/libgps.pc
-endef
+	manbuild=no
 
 define Package/gpsd/install
 	$(INSTALL_DIR) $(1)/etc/config
@@ -177,3 +156,22 @@ $(eval $(call BuildPackage,gpsd))
 $(eval $(call BuildPackage,gpsd-clients))
 $(eval $(call BuildPackage,gpsd-utils))
 $(eval $(call BuildPackage,libgps))
+
+define Package/libgps-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libgps
+  DEPENDS:=+libgps
+endef
+
+define Package/libgps-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/gps.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgps.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libgps.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libgps-dev))

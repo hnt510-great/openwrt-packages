@@ -30,6 +30,8 @@ PKG_MAINTAINER:=Vitaly Protsko <villy@sft.ru>
 PKG_LICENSE:=GPL-2.0
 PKG_CPE_ID:=cpe:/a:joseph_allen:joe
 
+NATIVE_DEV_DEPENDS:=libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/joe

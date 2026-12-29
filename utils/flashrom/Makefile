@@ -24,6 +24,10 @@ include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/meson.mk
 include flashrom.mk
 
+NATIVE_DEV_DEPENDS/full:=libftdi1-dev libusb-1.0-dev libpci-dev
+NATIVE_DEV_DEPENDS/pci:=libpci-dev
+NATIVE_DEV_DEPENDS/usb:=libftdi1-dev libusb-1.0-dev
+
 define Package/flashrom/default
   SECTION:=utils
   CATEGORY:=Utilities
@@ -89,11 +93,20 @@ Package/flashrom-spi/description = $(Package/flashrom/default/description)
 Package/flashrom-usb/description = $(Package/flashrom/default/description)
 Package/libflashrom/description = $(Package/flashrom/default/description)
 
-define Build/InstallDev
+define Package/libflashrom-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=libflashrom development files
+  DEPENDS:=+libflashrom
+  VARIANT:=full
+endef
+
+define Package/libflashrom-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libflashrom.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libflashrom.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/flashrom.pc $(1)/usr/lib/pkgconfig/
 endef
@@ -116,7 +129,7 @@ define Package/flashrom-usb/install
 endef
 define Package/libflashrom/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libflashrom.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libflashrom.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,flashrom))
@@ -124,3 +137,4 @@ $(eval $(call BuildPackage,flashrom-pci))
 $(eval $(call BuildPackage,flashrom-spi))
 $(eval $(call BuildPackage,flashrom-usb))
 $(eval $(call BuildPackage,libflashrom))
+$(eval $(call BuildPackage,libflashrom-dev))

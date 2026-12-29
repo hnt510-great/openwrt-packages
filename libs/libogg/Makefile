@@ -42,7 +42,7 @@ possible, as well as mixing several separate, concurrent media
 streams into a single physical bitstream.
 endef
 
-TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections,--as-needed
 
 define Package/libogg/install
 	$(INSTALL_DIR) $(1)/usr/lib/

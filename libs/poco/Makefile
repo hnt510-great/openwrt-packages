@@ -29,8 +29,18 @@ PKG_LICENSE:=BSL-1.0
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:pocoproject:poco
 
+NATIVE_DEV_DEPENDS/all += libopenssl-dev libmariadb-dev libpq-dev libodbc-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
+
+CMAKE_OPTIONS += -DBUILD_SHARED_LIBS=ON
+ifeq ($(BUILD_VARIANT),all)
+  CMAKE_OPTIONS += \
+	-DENABLE_NETSSL=ON -DENABLE_CRYPTO=ON \
+	-DENABLE_DATA=ON -DENABLE_DATA_MYSQL=ON \
+	-DENABLE_DATA_POSTGRESQL=ON -DENABLE_DATA_ODBC=ON
+endif
 
 define Package/poco
   SECTION:=libs
@@ -66,22 +76,56 @@ endef
 
 define Package/poco/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libPoco*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libPoco*.so.* $(1)/usr/lib/
 endef
 
 define Package/poco-all/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libPoco*.so* $(1)/usr/lib/
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/Poco $(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libPoco*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libPoco*.so.* $(1)/usr/lib/
 endef
 
 
 $(eval $(call BuildPackage,poco))
 $(eval $(call BuildPackage,poco-all))
+
+define Package/poco-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for poco
+  DEPENDS:=+poco
+  VARIANT:=minimal
+  CONFLICTS:=poco-all-dev
+endef
+
+define Package/poco-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/Poco $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libPoco*.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/Poco $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,poco-dev))
+
+define Package/poco-all-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for poco-all
+  DEPENDS:=+poco-all +libopenssl-dev +libmariadb-dev +libpq-dev +libodbc-dev
+  VARIANT:=all
+  CONFLICTS:=poco-dev
+endef
+
+define Package/poco-all-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/Poco $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libPoco*.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/Poco $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,poco-all-dev))

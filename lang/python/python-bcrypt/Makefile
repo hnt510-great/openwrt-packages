@@ -23,19 +23,13 @@ PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 
-PKG_BUILD_DEPENDS:=python-setuptools-rust/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-setuptools-rust
+NATIVE_DEV_DEPENDS:=python3-dev
+
 include $(INCLUDE_DIR)/package.mk
+include $(INCLUDE_DIR)/rust-package.mk
 include ../python3-package.mk
-include $(INCLUDE_DIR)/rust-values.mk
-
-PKG_BUILD_DEPENDS+=$(RUST_PKG_BUILD_DEPENDS)
-PKG_CONFIG_DEPENDS+=$(RUST_PKG_CONFIG_DEPENDS)
-
-# setuptools-rust sets RUSTFLAGS for musl, which replaces the target
-# rustflags; it keeps those given in RUSTFLAGS.
-PYTHON3_PKG_BUILD_VARS+=RUSTFLAGS="$(CARGO_RUSTFLAGS)"
 
 define Package/python3-bcrypt
   SECTION:=lang
@@ -43,7 +37,7 @@ define Package/python3-bcrypt
   SUBMENU:=Python
   TITLE:=Modern password hashing
   URL:=https://github.com/pyca/bcrypt/
-  DEPENDS:=+python3-light $(RUST_PKG_DEPENDS)
+  DEPENDS:=+python3 $(RUST_PKG_DEPENDS)
 endef
 
 define Package/python3-bcrypt/description
@@ -53,4 +47,3 @@ endef
 
 $(eval $(call Py3Package,python3-bcrypt))
 $(eval $(call BuildPackage,python3-bcrypt))
-$(eval $(call BuildPackage,python3-bcrypt-src))

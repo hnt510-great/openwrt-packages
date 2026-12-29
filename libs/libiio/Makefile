@@ -29,6 +29,8 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_LIBIIO_USB_BACKEND \
 	CONFIG_LIBIIO_XML_BACKEND
 
+NATIVE_DEV_DEPENDS += zlib-dev LIBIIO_USB_BACKEND:libusb-1.0-dev LIBIIO_NETWORK_BACKEND:avahi-dev LIBIIO_XML_BACKEND:libxml2-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -119,19 +121,6 @@ define Package/iio-utils/description
   Command line tools for IIO devices.
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/include/iio.h $(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libiio.so* $(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(INSTALL_DATA) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libiio.pc $(1)/usr/lib/pkgconfig/
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/libiio.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/libiio.pc
-endef
-
 define Package/libiio/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libiio.so.* $(1)/usr/lib/
@@ -152,3 +141,22 @@ endef
 $(eval $(call BuildPackage,libiio))
 $(eval $(call BuildPackage,iiod))
 $(eval $(call BuildPackage,iio-utils))
+
+define Package/libiio-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libiio
+  DEPENDS:=+libiio
+endef
+
+define Package/libiio-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/iio.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libiio.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libiio.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libiio-dev))

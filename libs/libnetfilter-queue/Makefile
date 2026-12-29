@@ -23,6 +23,8 @@ PKG_CPE_ID:=cpe:/a:netfilter:libnetfilter_queue
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libmnl-dev libnfnetlink-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libnetfilter-queue
@@ -40,28 +42,11 @@ define Package/libnetfilter-queue/description
  packet filter.
 endef
 
-TARGET_CFLAGS += $(FPIC) -D_GNU_SOURCE=1
+NATIVE_EXTRA_CFLAGS += $(FPIC) -D_GNU_SOURCE=1
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-static \
 	--enable-shared \
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/libnetfilter_queue
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/include/libnetfilter_queue/*.h \
-		$(1)/usr/include/libnetfilter_queue/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libnetfilter_queue.{so*,a,la} \
-		$(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libnetfilter_queue.pc \
-		$(1)/usr/lib/pkgconfig/
-endef
 
 define Package/libnetfilter-queue/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -71,3 +56,22 @@ define Package/libnetfilter-queue/install
 endef
 
 $(eval $(call BuildPackage,libnetfilter-queue))
+
+define Package/libnetfilter-queue-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libnetfilter-queue
+  DEPENDS:=+libnetfilter-queue +libmnl-dev +libnfnetlink-dev
+endef
+
+define Package/libnetfilter-queue-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libnetfilter_queue $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnetfilter_queue.{so,a} $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libnetfilter_queue.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libnetfilter-queue-dev))

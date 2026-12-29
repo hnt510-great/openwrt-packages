@@ -12,6 +12,8 @@ PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -21,7 +23,7 @@ define Package/python3-distro
   SUBMENU:=Python
   TITLE:=OS platform information API
   URL:=https://github.com/python-distro/distro
-  DEPENDS:=+python3-light +python3-logging
+  DEPENDS:=+python3
 endef
 
 define Package/python3-distro/description
@@ -31,4 +33,3 @@ endef
 
 $(eval $(call Py3Package,python3-distro))
 $(eval $(call BuildPackage,python3-distro))
-$(eval $(call BuildPackage,python3-distro-src))

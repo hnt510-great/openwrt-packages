@@ -21,9 +21,11 @@ PKG_HASH:=d6a9d26740ef75565cb1ed8ff11e327d240e6734748b2d1d2e96c126849e4733
 
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS:=libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 
-TARGET_CFLAGS+= -Wno-format-security
+NATIVE_EXTRA_CFLAGS+= -Wno-format-security
 
 define Package/telnet-bsd
   SECTION:=net

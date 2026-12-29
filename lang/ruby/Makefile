@@ -25,32 +25,17 @@ PKG_LICENSE:=BSD-2-Clause
 PKG_LICENSE_FILES:=COPYING LICENSE LICENSE.txt BSDL
 PKG_CPE_ID:=cpe:/a:ruby-lang:ruby
 
-# Ruby 4.0.0 still does not support JIT while cross-compiling.
-# (https://bugs.ruby-lang.org/issues/21810)
-# It will only work when host alias matches the build alias. However, in OpenWrt,
-# that will not happen even when the router and the builder have the same arch.
-PKG_BUILD_DEPENDS:=ruby/host
+NATIVE_DEV_DEPENDS:=libgmp-dev libyaml-dev libffi-dev libopenssl-dev libncurses-dev libreadline-dev zlib-dev
+NATIVE_TOOL_DEPENDS:=RUBY_ENABLE_YJIT:rust RUBY_ENABLE_ZJIT:rust
+PKG_CONFIG_DEPENDS+=CONFIG_IPV6 CONFIG_RUBY_DIGEST_USE_OPENSSL CONFIG_RUBY_ENABLE_YJIT CONFIG_RUBY_ENABLE_ZJIT
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 PKG_FIXUP:=autoreconf
 
-include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
-HOST_CONFIGURE_ARGS += \
-	--disable-install-doc \
-	--disable-install-rdoc \
-	--disable-install-capi \
-	--disable-yjit \
-	--disable-zjit \
-	--without-gmp \
-	--with-static-linked-ext \
-	--with-out-ext=-test-/*,bigdecimal,cgi/escape,continuation,coverage,etc,fcntl,fiddle,io/console,mathn/complex,mathn/rational,nkf,objspace,pty,racc/cparse,rbconfig/sizeof,readline,rubyvm,syslog,win32,win32ole,win32/resolv
-
-HOST_BUILD_DEPENDS:=yaml/host
-
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
 	--enable-static \
 	--disable-rpath \
@@ -58,11 +43,10 @@ CONFIGURE_ARGS += \
 	--disable-install-doc \
 	--disable-install-capi \
 	--with-ruby-version=minor \
-	--with-iconv-dir=$(ICONV_PREFIX) \
 	--with-out-ext=win32,win32ole
 
 ifndef CONFIG_RUBY_DIGEST_USE_OPENSSL
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--with-bundled-sha1\
 	--with-bundled-md5\
 	--with-bundled-rmd160\
@@ -70,44 +54,14 @@ CONFIGURE_ARGS += \
 
 endif
 
-ifneq ($(CONFIG_RUBY_ENABLE_YJIT),y)
-	CONFIGURE_ARGS += --disable-yjit
-endif
-ifneq ($(CONFIG_RUBY_ENABLE_ZJIT),y)
-	CONFIGURE_ARGS += --disable-zjit
-endif
+# Ruby release builds compile both JIT libraries directly with rustc.
+NATIVE_CONFIGURE_ARGS += \
+	$(call autoconf_bool,CONFIG_RUBY_ENABLE_YJIT,yjit) \
+	$(call autoconf_bool,CONFIG_RUBY_ENABLE_ZJIT,zjit)
 
-# Apple ld generates warning if LD_FLAGS var includes path to lib that is not 
-# exist (e.g. -L$(STAGING_DIR)/host/lib). configure script fails if ld generates 
-# any output
-HOST_LDFLAGS += \
-	$(if $(CONFIG_HOST_OS_MACOS),-Wl$(comma)-w)
+NATIVE_MAKE_FLAGS+=SHELL=/bin/bash
+NATIVE_MAKE_INSTALL_FLAGS+=$(NATIVE_MAKE_FLAGS)
 
-TARGET_LDFLAGS += -L$(PKG_BUILD_DIR)
-
-# Ruby uses DLDFLAGS and not LDFLAGS for libraries. LDFLAGS is only for execs.
-# However, DLDFLAGS from configure is not passed to Makefile when target is linux.
-# XLDFLAGS is used by both libraries and execs. This is somehow brute force but
-# it will fix when some LD_FLAGS is needed for libraries. As side effect, it will
-# duplicate ld args for binaries.
-CONFIGURE_VARS += XLDFLAGS="$(TARGET_LDFLAGS)"
-
-MAKE_FLAGS += \
-	DESTDIR="$(PKG_INSTALL_DIR)" \
-	SHELL="/bin/bash"
-
-define Build/InstallDev
-	( cd $(PKG_INSTALL_DIR); $(TAR) -cf - \
-		. \
-	) | ( cd $(1); $(TAR) -xf - )
-endef
-
-define Host/Install
-	# When ruby version is updated, make install asks in some cases before replace
-	# an existing different file. Remove them before install and avoid the interaction
-	rm -f $(STAGING_DIR_HOSTPKG)/bin/rake
-	$(call Host/Install/Default)
-endef
 
 define Package/ruby/Default
   SUBMENU:=Ruby
@@ -160,38 +114,18 @@ endef
 define Package/ruby/config
     config RUBY_ENABLE_YJIT
 	bool "Enable YJIT"
-	depends on PACKAGE_ruby
-	depends on x86_64||aarch64
-	depends on USE_RUST_TOOLCHAIN
-	default y
-	depends on BROKEN
+	depends on PACKAGE_ruby && TARGET_x86_64
+	default n
 	help
-	 	YJIT is a lightweight, minimalistic Ruby JIT built
-	 	inside CRuby. It lazily compiles code using a Basic Block Versioning (BBV)
-	 	architecture. YJIT is currently supported for macOS, Linux and BSD on x86-64
-	 	and arm64/aarch64 CPUs.
-
-		BROKEN!BROKEN!BROKEN!BROKEN!
-		It still does not support cross-compiling (which happens in OpenWrt even
-		en target matches host arch). See: https://bugs.ruby-lang.org/issues/21810
-		BROKEN!BROKEN!BROKEN!BROKEN!
+		YJIT is a just-in-time compiler for CRuby. It uses Basic Block
+		Versioning and builds from the bundled source using Rust.
 
     config RUBY_ENABLE_ZJIT
 	bool "Enable ZJIT"
-	depends on PACKAGE_ruby
-	depends on x86_64||aarch64
-	depends on USE_RUST_TOOLCHAIN
+	depends on PACKAGE_ruby && TARGET_x86_64
 	default n
-	depends on BROKEN
 	help
-		ZJIT is a new just-in-time (JIT) compiler, which is developed as the next
-		generation of YJIT.
-
-		BROKEN!BROKEN!BROKEN!BROKEN!
-		It still does not support cross-compiling (which happens in OpenWrt even
-		en target matches host arch). See: https://bugs.ruby-lang.org/issues/21810
-		BROKEN!BROKEN!BROKEN!BROKEN!
-
+		ZJIT is CRuby's experimental next-generation JIT compiler.
 
     comment "Standard Library"
       depends on PACKAGE_ruby
@@ -234,7 +168,7 @@ endef
 define Package/ruby-dev
 $(call Package/ruby/Default)
   TITLE+= (dev files)
-  DEPENDS:=+libruby ruby
+  DEPENDS:=+libruby +ruby
 endef
 define Package/ruby-dev/description
   Header files for compiling extension modules for the Ruby $(PKG_ABI_VERSION)
@@ -1236,7 +1170,6 @@ $(patsubst /%,
   $$(eval $$(call BuildPackage,ruby-$(1)))
 endef
 
-
 $(eval $(call BuildPackage,libruby))
 $(eval $(call BuildPackage,ruby))
 $(eval $(call BuildPackage,ruby-dev))
@@ -1346,4 +1279,3 @@ $(eval $(call RubyBuildPackage,weakref,Weak reference to be garbage collected,+r
 $(eval $(call RubyBuildPackage,yaml,YAML toolkit,+ruby-pstore +ruby-psych))
 $(eval $(call RubyBuildPackage,zlib,compression/decompression library interface,))
 $(eval $(call BuildPackage,ruby-stdlib))
-$(eval $(call HostBuild))

@@ -21,6 +21,9 @@ PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 PYTHON3_PKG_BUILD:=0
 
+NATIVE_TOOL_DEPENDS += python3 python3-pip python3-setuptools python3-wheel
+NATIVE_DEV_DEPENDS += python3-dev libselinux-dev libsepol-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/python/python3-package.mk
 
@@ -30,7 +33,7 @@ include ../../lang/python/python3-package.mk
 
 define Package/selinux-python/Default
   URL:=https://github.com/selinuxproject
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/selinux-python/Default/python
@@ -52,10 +55,8 @@ A set of SELinux tools written in Python that help with managing a
 system with SELinux enabled.
 endef
 
-MAKE_VARS = \
-	$(PYTHON3_VARS) \
-	$(HOST_PYTHON3_PIP_VARS) \
-	PYTHON_SETUP_ARGS="--no-compile --no-build-isolation"
+NATIVE_MAKE_FLAGS+=PYTHON=/usr/bin/python3 PIP_NO_INDEX=1 PYTHON_SETUP_ARGS="--no-compile --no-build-isolation"
+NATIVE_MAKE_INSTALL_FLAGS+=$(NATIVE_MAKE_FLAGS)
 
 define Build/Compile
 	$(call Build/Compile/Default,all)
@@ -119,7 +120,7 @@ endef
 define Package/python3-sepolicy
 $(call Package/selinux-python/Default/python)
   TITLE:=SELinux Policy Analyses binding
-  DEPENDS+= +python3-selinux +python3-sepolgen +python3-xml +python3-setools
+  DEPENDS+=+python3-selinux +python3-sepolgen +python3 +python3-setools
 endef
 
 define Package/python3-sepolicy/description
@@ -254,7 +255,7 @@ endef
 define Package/selinux-sepolicy
 $(call Package/selinux-python/Default/util)
   TITLE+= sepolicy
-  DEPENDS+= +python3-multiprocessing +python3-selinux +python3-sepolicy
+  DEPENDS+=+python3 +python3-selinux +python3-sepolicy
 endef
 
 define Package/selinux-sepolicy/description
@@ -277,9 +278,6 @@ $(eval $(call BuildPackage,python3-seobject))
 $(eval $(call BuildPackage,python3-sepolgen))
 $(eval $(call BuildPackage,python3-sepolicy))
 
-$(eval $(call BuildPackage,python3-seobject-src))
-$(eval $(call BuildPackage,python3-sepolgen-src))
-$(eval $(call BuildPackage,python3-sepolicy-src))
 
 $(eval $(call BuildPackage,selinux-audit2allow))
 $(eval $(call BuildPackage,selinux-chcat))

@@ -54,4 +54,3 @@ endef
 
 $(eval $(call Py3Package,python3-setuptools-scm))
 $(eval $(call BuildPackage,python3-setuptools-scm))
-$(eval $(call BuildPackage,python3-setuptools-scm-src))

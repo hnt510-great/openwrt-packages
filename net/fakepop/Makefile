@@ -18,6 +18,8 @@ PKG_HASH:=9756259ade152f8dac78174019b4145b4e07738631055c34bc04e64f865393e7
 PKG_BUILD_DIR:=$(BUILD_DIR)/fakepop-10
 
 include $(INCLUDE_DIR)/nls.mk
+NATIVE_DEV_DEPENDS:=glib2-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/fakepop

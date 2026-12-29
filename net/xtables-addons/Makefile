@@ -4,7 +4,6 @@
 #
 
 include $(TOPDIR)/rules.mk
-include $(INCLUDE_DIR)/kernel.mk
 
 PKG_NAME:=xtables-addons
 PKG_VERSION:=3.31
@@ -13,7 +12,11 @@ PKG_HASH:=e22efc25b7bbb3436d1b7cdc309b1857ea933f7e5c7d88fbe6951a1e3e582a80
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.zst
 PKG_SOURCE_URL:=https://inai.de/files/xtables-addons/
-PKG_BUILD_DEPENDS:=iptables
+ifeq ($(NATIVE_USERSPACE_BUILD),1)
+  NATIVE_DEV_DEPENDS:=iptables-dev
+else
+  PKG_BUILD_DEPENDS:=iptables
+endif
 
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
@@ -25,6 +28,11 @@ PKG_LICENSE_FILES:=COPYING
 PKG_FIXUP:=autoreconf
 PKG_ASLR_PIE:=0
 
+ifeq ($(NATIVE_USERSPACE_BUILD),1)
+  PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
+endif
+include $(INCLUDE_DIR)/kernel.mk
+PKG_EXTMOD_SUBDIRS:=extensions
 include $(INCLUDE_DIR)/package.mk
 
 define Package/xtables-addons
@@ -35,8 +43,9 @@ define Package/xtables-addons
   URL:=https://inai.de/projects/xtables-addons/
 endef
 
-# uses GNU configure
-
+ifeq ($(NATIVE_USERSPACE_BUILD),1)
+NATIVE_CONFIGURE_ARGS += --without-kbuild --with-xtlibdir=/usr/lib/iptables
+else
 CONFIGURE_ARGS+= \
 	--with-kbuild="$(LINUX_DIR)" \
 	--with-xtlibdir="/usr/lib/iptables"
@@ -44,6 +53,7 @@ CONFIGURE_ARGS+= \
 define Build/Compile
 	+$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR) \
 		$(KERNEL_MAKE_FLAGS) \
+		build_ipp2p=$(if $(CONFIG_PACKAGE_kmod-ipt-ipp2p),m,n) \
 		DESTDIR="$(PKG_INSTALL_DIR)" \
 		DEPMOD="/bin/true" \
 		all
@@ -52,10 +62,13 @@ endef
 define Build/Install
 	$(MAKE) -C $(PKG_BUILD_DIR) \
 		$(KERNEL_MAKE_FLAGS) \
+		build_ipp2p=$(if $(CONFIG_PACKAGE_kmod-ipt-ipp2p),m,n) \
 		DESTDIR="$(PKG_INSTALL_DIR)" \
 		DEPMOD="/bin/true" \
 		install
 endef
+
+endif
 
 # 1: extension/module suffix used in package name
 # 2: extension/module display name used in package title/description
@@ -123,7 +136,7 @@ define Package/iptasn
   CATEGORY:=Network
   TITLE:=iptables-mod-asn support scripts for MaxMind ASN databases
   DEPENDS:=iptables +iptables-mod-asn \
-		+perl +perlbase-getopt +perlbase-io +perl-text-csv_xs \
+		+perl +perl-text-csv_xs \
 		+perl-net-cidr-lite \
 		+wget-ssl +!BUSYBOX_CONFIG_ZCAT:gzip
 endef
@@ -159,7 +172,7 @@ define Package/iptgeoip
   CATEGORY:=Network
   TITLE:=iptables-mod-geoip support scripts for MaxMind GeoIP databases
   DEPENDS:=iptables +iptables-mod-geoip \
-		+perl +perlbase-getopt +perlbase-io +perl-text-csv_xs \
+		+perl +perl-text-csv_xs \
 		+perl-net-cidr-lite \
 		+wget-ssl +!BUSYBOX_CONFIG_ZCAT:gzip
 endef

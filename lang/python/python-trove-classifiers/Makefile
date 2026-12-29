@@ -45,4 +45,3 @@ endef
 
 $(eval $(call Py3Package,python3-trove-classifiers))
 $(eval $(call BuildPackage,python3-trove-classifiers))
-$(eval $(call BuildPackage,python3-trove-classifiers-src))

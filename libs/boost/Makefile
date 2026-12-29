@@ -57,12 +57,13 @@ define Package/boost/description
    - filesystem
    - fiber
    - graph
-   - - graph-parallel
+   - graph-parallel
    - iostreams
    - json
    - locale
    - log
    - math
+   - mpi
    - nowide
    - program_options
    - python3
@@ -83,8 +84,10 @@ endef
 NATIVE_DEV_DEPENDS:=PACKAGE_boost-iostreams:zlib-dev PACKAGE_boost-iostreams:liblzma-dev \
 	PACKAGE_boost-iostreams:libbz2-dev PACKAGE_boost-iostreams:libzstd-dev \
 	PACKAGE_boost-locale:icu-dev PACKAGE_boost-regex:icu-dev \
-	PACKAGE_boost-cobalt:libopenssl-dev PACKAGE_boost-python3:python3-dev
-NATIVE_TOOL_DEPENDS:=PACKAGE_boost-python3:python3
+	PACKAGE_boost-cobalt:libopenssl-dev PACKAGE_boost-python3:python3-dev \
+	PACKAGE_boost-mpi:libmpich-dev
+NATIVE_TOOL_DEPENDS:=PACKAGE_boost-python3:python3 \
+	PACKAGE_boost-mpi:mpich-compiler PACKAGE_boost-mpi:mpich
 
 include ../../lang/python/python3-version.mk
 BOOST_PYTHON3_VER=$(PYTHON3_VERSION)
@@ -263,10 +266,10 @@ define Package/boost/config
 
 		config boost-graph-parallel
 			bool "Boost parallel graph support."
-			select PACKAGE_boost-graph
+			select PACKAGE_boost-graph-parallel
 			default m if ALL
 
-		$(foreach lib,$(BOOST_LIBS),
+		$(foreach lib,$(filter-out graph-parallel,$(BOOST_LIBS)),
 		config PACKAGE_boost-$(lib)
 			prompt "Boost $(lib) $(if $(findstring python3,$(lib)),$(paren_left)v$(BOOST_PYTHON3_VER)$(paren_right) ,)library."
 			default m if ALL
@@ -274,7 +277,11 @@ define Package/boost/config
 	endmenu
 endef
 
-PKG_CONFIG_DEPENDS:= CONFIG_PACKAGE_boost-test
+PKG_CONFIG_DEPENDS+=CONFIG_PACKAGE_boost-test CONFIG_boost-graph-parallel \
+	$(addprefix CONFIG_boost-,compile-visibility-global compile-visibility-protected \
+		compile-visibility-hidden variant-release variant-debug variant-profile \
+		use-name-tags build-type-complete shared-libs static-libs static-and-shared-libs \
+		runtime-shared runtime-static runtime-static-and-shared single-thread)
 
 define Package/boost-test
 	$(call Package/boost/Default)
@@ -283,9 +290,13 @@ define Package/boost-test
 	DEPENDS+=+boost-timer +boost-regex
 endef
 
+# The serial graph SONAME is followed by a dot or a layout tag, never
+# the underscore in libboost_graph_parallel.
+BOOST_SONAME_graph:=libboost_graph[.-]*so.*
+
 define Package/boost/Default/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/lib/libboost_$(2)*.so.* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/lib/$(or $(BOOST_SONAME_$(2)),libboost_$(subst -,_,$(2))*.so.*) $(1)/usr/lib/
 endef
 
 # 1: short name
@@ -327,16 +338,17 @@ $(eval $(call DefineBoostLibrary,date_time,container))
 #$(eval $(call DefineBoostLibrary,exception,,))
 $(eval $(call DefineBoostLibrary,fiber,coroutine filesystem regex))
 $(eval $(call DefineBoostLibrary,filesystem,atomic))
-$(eval $(call DefineBoostLibrary,graph,atomic chrono container date_time math random serialization thread))
+$(eval $(call DefineBoostLibrary,graph,atomic chrono container date_time math random regex serialization thread))
+$(eval $(call DefineBoostLibrary,graph-parallel,filesystem graph mpi serialization))
 $(eval $(call DefineBoostLibrary,iostreams,random regex,,,zlib liblzma libbz2 libzstd))
 $(eval $(call DefineBoostLibrary,json,container))
 $(eval $(call DefineBoostLibrary,locale,chrono thread charconv,,,icu))
 $(eval $(call DefineBoostLibrary,log,chrono date_time thread filesystem regex serialization))
 $(eval $(call DefineBoostLibrary,math, container random))
-#$(eval $(call DefineBoostLibrary,mpi,,)) # OpenMPI does no exist in OpenWRT at this time.
+$(eval $(call DefineBoostLibrary,mpi,graph serialization,+libmpich +PACKAGE_boost-python3:boost-python3))
 $(eval $(call DefineBoostLibrary,nowide))
 $(eval $(call DefineBoostLibrary,program_options,container))
-$(eval $(call DefineBoostLibrary,python3,container graph,,,python3-base))
+$(eval $(call DefineBoostLibrary,python3,container graph,,,python3))
 $(eval $(call DefineBoostLibrary,random))
 $(eval $(call DefineBoostLibrary,regex,,,,icu))
 $(eval $(call DefineBoostLibrary,serialization,atomic chrono container date_time thread))
@@ -348,16 +360,38 @@ $(eval $(call DefineBoostLibrary,type_erasure,chrono thread))
 $(eval $(call DefineBoostLibrary,url))
 $(eval $(call DefineBoostLibrary,wave,date_time thread filesystem container serialization regex))
 
+# When Python and MPI are configured together the MPI Jamfile also builds
+# libboost_mpi_python and the unprefixed boost.mpi extension. The latter
+# lives in a layout-specific subdirectory, outside the linker-file glob.
+BOOST_MPI_PYTHON_DIR:=/usr/lib/python$(BOOST_PYTHON3_VER)/site-packages/boost
+define Package/boost-mpi/install
+	$(if $(CONFIG_boost-static-libs),true,
+		$(call Package/boost/Default/install,$(1),mpi)
+		$(if $(CONFIG_PACKAGE_boost-python3),
+			$(INSTALL_DIR) $(1)$(BOOST_MPI_PYTHON_DIR)
+			$(INSTALL_DATA) $(PKG_BUILD_DIR)/libs/mpi/build/__init__.py $(1)$(BOOST_MPI_PYTHON_DIR)/
+			set -- $(PKG_INSTALL_DIR)/lib/boost$(if $(CONFIG_boost-use-name-tags),-mt*)-python$(BOOST_PYTHON3_VER)/mpi*.so; \
+			$(INSTALL_BIN) "$$$$1" $(1)$(BOOST_MPI_PYTHON_DIR)/
+		)
+	)
+endef
+
 comma := ,
 BOOST_SELECTED_LIBS = $(foreach lib,$(filter-out python3 wserialization,$(BOOST_LIBS)),\
-	$(if $(CONFIG_PACKAGE_boost-$(lib)),$(lib))) $(if $(CONFIG_PACKAGE_boost-python3),python)
+	$(if $(CONFIG_PACKAGE_boost-$(lib)),$(subst -,_,$(lib)))) \
+	$(if $(CONFIG_PACKAGE_boost-python3),python) \
+	$(if $(CONFIG_PACKAGE_boost-test),test)
+# Without --with-* b2 would build every library for a headers-only request.
+BOOST_BUILD_LIBS = $(or $(strip $(BOOST_SELECTED_LIBS)),headers)
 
 define Build/Configure
-	$(NATIVE_PKG_RUN) -- ./bootstrap.sh --with-toolset=gcc
+	$(NATIVE_PKG_RUN) -- ./bootstrap.sh --with-toolset=gcc \
+		--with-libraries=$(subst $(space),$(comma),$(BOOST_BUILD_LIBS)) \
+		$(if $(CONFIG_PACKAGE_boost-python3),--with-python=/usr/bin/python3)
 endef
 
 define Build/Compile
-	$(NATIVE_PKG_RUN) --script 'printf "%s\n" "using gcc : : g++ : <compileflags>\"$$$$CFLAGS\" <cxxflags>\"$$$$CXXFLAGS -std=gnu++23\" <linkflags>\"$$$$LDFLAGS\" ;" > native-user-config.jam'
+	$(NATIVE_PKG_RUN) --script 'printf "%s\n" "using gcc : : g++ : <compileflags>\"$$$$CFLAGS\" <cxxflags>\"$$$$CXXFLAGS -std=gnu++23\" <linkflags>\"$$$$LDFLAGS\" ;" $(if $(CONFIG_PACKAGE_boost-mpi),"using mpi : /usr/bin/mpicxx : : /usr/bin/mpiexec -n ;") > native-user-config.jam'
 	$(NATIVE_PKG_RUN) -- ./b2 -j$(NATIVE_PKG_JOBS) --user-config=/work/src/native-user-config.jam \
 		--prefix=/work/destdir \
 		--ignore-site-config \
@@ -377,9 +411,8 @@ define Build/Compile
 		$(if $(CONFIG_boost-runtime-shared),runtime-link=shared,) \
 		$(if $(CONFIG_boost-runtime-static),runtime-link=static,) \
 		$(if $(CONFIG_boost-runtime-static-and-shared),runtime-link=shared$(comma)static,) \
-		$(if $(CONFIG_boost-single-thread),threading=single,) \
-		threading=multi \
-		$(addprefix --with-,$(BOOST_SELECTED_LIBS)) \
+		threading=$(if $(CONFIG_boost-single-thread),single$(comma))multi \
+		$(addprefix --with-,$(BOOST_BUILD_LIBS)) \
 		$(if $(CONFIG_PACKAGE_boost-locale),boost.locale.std=off boost.locale.posix=off) \
 		install
 endef
@@ -387,16 +420,22 @@ endef
 define Package/boost-dev
   $(call Package/boost/Default)
   TITLE+= development files
-  DEPENDS:=$(foreach lib,$(BOOST_LIBS),$(if $(CONFIG_PACKAGE_boost-$(lib)),+boost-$(lib)))
+  DEPENDS:=$(foreach lib,$(BOOST_LIBS) test,+PACKAGE_boost-$(lib):boost-$(lib)) \
+	+PACKAGE_boost-mpi:mpich-compiler +PACKAGE_boost-python3:python3-dev
 endef
 
 define Package/boost-dev/install
 	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/include/boost $(1)/usr/include/
 	$(CP) $(PKG_INSTALL_DIR)/lib/cmake $(1)/usr/lib/
-	for lib in $(PKG_INSTALL_DIR)/lib/*.so $(PKG_INSTALL_DIR)/lib/*.a; do \
+	for lib in $(PKG_INSTALL_DIR)/lib/libboost_*.so $(PKG_INSTALL_DIR)/lib/libboost_*.a; do \
 		[ ! -e "$$$$lib" ] || $(CP) "$$$$lib" $(1)/usr/lib/; \
 	done
+	# Boost.Build produces both serialization libraries together. Only
+	# publish the wide linker files and imported target with its runtime.
+	$(if $(CONFIG_PACKAGE_boost-wserialization),,$(RM) -r \
+		$(1)/usr/lib/libboost_wserialization*.so $(1)/usr/lib/libboost_wserialization*.a \
+		$(1)/usr/lib/cmake/boost_wserialization-*)
 endef
 
 $(eval $(call BuildPackage,boost-dev))

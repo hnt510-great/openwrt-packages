@@ -16,16 +16,15 @@ PYPI_NAME:=Twisted
 PYPI_SOURCE_NAME:=twisted
 PKG_HASH:=dbfd0fe1ee409d0243fdd7a6a6ff14f4948cec1fd78e0376291f805e1501fae9
 
-PKG_BUILD_DEPENDS:=libtirpc
-
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_CPE_ID:=cpe:/a:twistedmatrix:twisted
 
-PKG_BUILD_DEPENDS:=python-hatchling/host python-hatch-fancy-pypi-readme/host python-incremental/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling python3-hatch-fancy-pypi-readme python3-incremental
+NATIVE_DEV_DEPENDS:=python3-dev libtirpc-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -75,4 +74,3 @@ endef
 
 $(eval $(call Py3Package,python3-twisted))
 $(eval $(call BuildPackage,python3-twisted))
-$(eval $(call BuildPackage,python3-twisted-src))

@@ -21,13 +21,15 @@ PKG_CPE_ID:=cpe:/a:zlib-ng:minizip-ng
 
 PKG_BUILD_FLAGS:=lto
 
+NATIVE_DEV_DEPENDS += zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
 CMAKE_OPTIONS += \
 	-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
-	-DINSTALL_INC_DIR=/usr/include/minizip \
 	-DBUILD_SHARED_LIBS=ON \
+	-DMZ_FETCH_LIBS=OFF \
 	-DMZ_BZIP2=OFF \
 	-DMZ_ICONV=OFF \
 	-DMZ_LIBBSD=OFF \
@@ -50,7 +52,7 @@ define Package/minizip-dev
   SECTION:=devel
   CATEGORY:=Development
   SUBMENU:=Libraries
-  DEPENDS:=minizip
+  DEPENDS:=+minizip +zlib-dev
   TITLE:=Development files for the minizip library
 endef
 
@@ -63,10 +65,17 @@ define Package/minizip/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libminizip.so.* $(1)/usr/lib/
 endef
 
-define Build/InstallDev
-	$(call Build/InstallDev/cmake,$(1))
-	$(SED) 's,/usr/include,$$$${prefix}/include,g' $(1)/usr/lib/pkgconfig/minizip.pc
-	$(SED) 's,/usr/lib,$$$${exec_prefix}/lib,g' $(1)/usr/lib/pkgconfig/minizip.pc
+$(eval $(call BuildPackage,minizip))
+
+define Package/minizip-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/minizip $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libminizip.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/minizip.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/minizip $(1)/usr/lib/cmake/
 endef
 
-$(eval $(call BuildPackage,minizip))
+$(eval $(call BuildPackage,minizip-dev))

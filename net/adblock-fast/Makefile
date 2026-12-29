@@ -29,7 +29,7 @@ define Package/adblock-fast
 	+!BUSYBOX_DEFAULT_AWK:gawk \
 	+!BUSYBOX_DEFAULT_GREP:grep \
 	+!BUSYBOX_DEFAULT_SED:sed \
-	+!BUSYBOX_DEFAULT_SORT:coreutils-sort
+	+!BUSYBOX_DEFAULT_SORT:coreutils
 endef
 
 define Package/adblock-fast/description

@@ -18,9 +18,9 @@ PKG_MAINTAINER:=Josef Schlehofer <pepe.schlehofer@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE.txt
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -30,7 +30,7 @@ define Package/python3-schedule
   SUBMENU:=Python
   TITLE:=Job scheduling for humans
   URL:=https://github.com/dbader/schedule
-  DEPENDS:=+python3-light +python3-logging
+  DEPENDS:=+python3
 endef
 
 define Package/python3-schedule/description
@@ -42,4 +42,3 @@ endef
 
 $(eval $(call Py3Package,python3-schedule))
 $(eval $(call BuildPackage,python3-schedule))
-$(eval $(call BuildPackage,python3-schedule-src))

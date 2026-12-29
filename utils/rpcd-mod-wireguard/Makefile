@@ -6,6 +6,8 @@ PKG_RELEASE=2
 PKG_LICENSE:=LGPL-2.1-or-later
 PKG_BUILD_FLAGS:=gc-sections
 
+NATIVE_DEV_DEPENDS:=rpcd-dev libubus-dev libubox-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 

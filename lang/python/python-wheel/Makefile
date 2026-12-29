@@ -10,7 +10,6 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=python-wheel
 PKG_VERSION:=0.48.0
 PKG_RELEASE:=1
-PKG_BUILD_DEPENDS:=python3 python-build python-installer python-flit-core
 
 PYPI_NAME:=wheel
 PKG_HASH:=94800765601e9171bf5d58d066e640662842bcedcbab982b2c90787a2c987322
@@ -30,7 +29,7 @@ define Package/python3-wheel
   SUBMENU:=Python
   TITLE:=A built-package format for Python
   URL:=https://github.com/pypa/wheel
-DEPENDS:=+python3 +python3-packaging
+  DEPENDS:=+python3 +python3-packaging
 endef
 
 NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-flit-core

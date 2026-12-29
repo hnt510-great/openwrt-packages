@@ -21,7 +21,6 @@ PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:transmissionbt:transmission
 
 PKG_INSTALL:=1
-PKG_BUILD_DEPENDS:=libb64
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=gc-sections lto
 PKG_CONFIG_DEPENDS:= \
@@ -30,6 +29,11 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_LIBCURL_OPENSSL \
 	CONFIG_LIBCURL_WOLFSSL \
 	CONFIG_LIBCURL_NOSSL
+
+NATIVE_DEV_DEPENDS:=libb64-dev libcurl-dev libdeflate-dev libdht-dev libevent2-dev libevent2-pthreads-dev \
+	libminiupnpc-dev libnatpmp-dev libpsl-dev libutp-dev zlib-dev LIBCURL_NOSSL:libmbedtls-dev \
+	LIBCURL_GNUTLS:libmbedtls-dev LIBCURL_MBEDTLS:libmbedtls-dev LIBCURL_OPENSSL:libopenssl-dev \
+	LIBCURL_WOLFSSL:libwolfssl-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -93,8 +97,8 @@ define Package/transmission-daemon/conffiles
 /etc/config/transmission
 endef
 
-TARGET_CFLAGS += -DHAVE_SIZE_T -latomic
-TARGET_LDFLAGS += -Wl,--as-needed
+NATIVE_EXTRA_LDFLAGS += -latomic
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
 CMAKE_OPTIONS += \
 	-DENABLE_CLI:BOOL=YES \
@@ -116,12 +120,12 @@ CMAKE_OPTIONS += \
 	-DWITH_INOTIFY:BOOL=YES \
 	-DWITH_KQUEUE:BOOL=NO \
 	-DWITH_SYSTEMD:BOOL=NO \
-	-DB64_INCLUDE_DIR=$(STAGING_DIR)/usr/include \
-	-DB64_LIBRARY=$(STAGING_DIR)/usr/lib/libb64.a \
-	-DDHT_INCLUDE_DIR=$(STAGING_DIR)/usr/include \
-	-DDHT_LIBRARY=$(STAGING_DIR)/usr/lib/libdht.so \
-	-DUTP_INCLUDE_DIR=$(STAGING_DIR)/usr/include \
-	-DUTP_LIBRARY=$(STAGING_DIR)/usr/lib/libutp.so \
+	-DB64_INCLUDE_DIR=/usr/include \
+	-DB64_LIBRARY=/usr/lib/libb64.a \
+	-DDHT_INCLUDE_DIR=/usr/include \
+	-DDHT_LIBRARY=/usr/lib/libdht.so \
+	-DUTP_INCLUDE_DIR=/usr/include \
+	-DUTP_LIBRARY=/usr/lib/libutp.so \
 	$(if $(CONFIG_LIBCURL_NOSSL),-DWITH_CRYPTO=mbedtls) \
 	$(if $(CONFIG_LIBCURL_GNUTLS),-DWITH_CRYPTO=mbedtls) \
 	$(if $(CONFIG_LIBCURL_MBEDTLS),-DWITH_CRYPTO=mbedtls) \

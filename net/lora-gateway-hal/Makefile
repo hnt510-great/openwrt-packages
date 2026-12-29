@@ -18,6 +18,8 @@ PKG_MAINTAINER:=Xue Liu <liuxuenetmail@gmail.com>
 PKG_LICENSE_FILES:=LICENSE
 PKG_BUILD_DIR:=$(BUILD_DIR)/lora_gateway-$(PKG_VERSION)
 
+PKG_CONFIG_DEPENDS:=CONFIG_SX1301_SPI_PATH CONFIG_SX1301_SPI_SPEED
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -59,37 +61,44 @@ CMAKE_OPTIONS += \
 		-DSPI_SPEED:STRING=$(CONFIG_SX1301_SPI_SPEED) \
 		-Dlora_gateway_build_shared_libs=ON
 
-define Build/InstallDev
+define Package/libloragw-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=libloragw development files
+  DEPENDS:=+libloragw
+endef
+
+define Package/libloragw-dev/install
 	$(INSTALL_DIR) $(1)/usr/include/libloragw
 	$(CP) $(PKG_BUILD_DIR)/libloragw/inc/loragw_* $(1)/usr/include/libloragw
-	$(CP) $(PKG_BUILD_DIR)/libloragw/config.h $(1)/usr/include/libloragw
+	$(CP) $(CMAKE_BINARY_DIR)/libloragw/config.h $(1)/usr/include/libloragw
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/libloragw/libloragw.so* $(1)/usr/lib/
-	$(LN) libloragw.so.0 $(1)/usr/lib/libloragw.so
+	$(CP) $(CMAKE_BINARY_DIR)/libloragw/libloragw.so $(1)/usr/lib/
 	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_BUILD_DIR)/loragw.pc  $(1)/usr/lib/pkgconfig/
+	$(CP) $(CMAKE_BINARY_DIR)/loragw.pc  $(1)/usr/lib/pkgconfig/
 endef
 
 define Package/libloragw/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/libloragw/libloragw.so.* $(1)/usr/lib/
+	$(CP) $(CMAKE_BINARY_DIR)/libloragw/libloragw.so.* $(1)/usr/lib/
 endef
 
 define Package/libloragw-tests/install
 	$(INSTALL_DIR) $(1)/usr/sbin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/libloragw/test* $(1)/usr/sbin
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/libloragw/test* $(1)/usr/sbin
 endef
 
 define Package/libloragw-utils/install
 	$(INSTALL_DIR) $(1)/usr/sbin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/bin/util_lbt_test $(1)/usr/sbin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/bin/util_pkt_logger $(1)/usr/sbin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/bin/util_spectral_scan $(1)/usr/sbin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/bin/util_tx_continuous $(1)/usr/sbin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/bin/util_spi_stress $(1)/usr/sbin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/bin/util_tx_test $(1)/usr/sbin
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/bin/util_lbt_test $(1)/usr/sbin
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/bin/util_pkt_logger $(1)/usr/sbin
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/bin/util_spectral_scan $(1)/usr/sbin
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/bin/util_tx_continuous $(1)/usr/sbin
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/bin/util_spi_stress $(1)/usr/sbin
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/bin/util_tx_test $(1)/usr/sbin
 endef
 
 $(eval $(call BuildPackage,libloragw))
 $(eval $(call BuildPackage,libloragw-tests))
 $(eval $(call BuildPackage,libloragw-utils))
+$(eval $(call BuildPackage,libloragw-dev))

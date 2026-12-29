@@ -37,6 +37,11 @@ PKG_CPE_ID:=cpe:/a:gnu:gcc
 
 PATCH_DIR:=patches-$(GCC_MAJOR_VERSION).x
 
+# M1/M2 supply these headers in the bootstrap layers.
+ifeq ($(NATIVE_BOOTSTRAP_STAGE),)
+  NATIVE_DEV_DEPENDS:=zlib-dev libzstd-dev
+endif
+
 include $(INCLUDE_DIR)/package.mk
 
 # libc selects libgcc; omit the default +libc dependency on libgcc to avoid
@@ -49,41 +54,14 @@ define Package/gcc
   CATEGORY:=Development
   TITLE:=gcc
   MAINTAINER:=W. Michael Petullo <mike@flyn.org>
-  DEPENDS:= +binutils +libc-dev +linux-uapi-headers +libgcc +libstdcpp +libatomic +libquadmath +libgomp +libzstd +zlib
+  DEPENDS:= +binutils +libc-dev +linux-uapi-headers +libgcc +libstdcpp +libatomic +libquadmath +libgomp +libzstd +zlib \
+	+INCLUDE_STATIC_LIBC:libc-static
   MENU:=1
 endef
 
 define Package/gcc/config
   source "$(SOURCE)/Config.in"
 endef
-
-ifeq ($(CONFIG_INCLUDE_STATIC_LIBC),y)
-	COPY_STATIC_LIBC=cp -a $(TOOLCHAIN_ROOT_DIR)/lib/libc.a $(1)/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)
-endif
-
-ifeq ($(CONFIG_INCLUDE_STATIC_LIBPTHREAD),y)
-	COPY_STATIC_LIBPTHREAD=cp -a $(TOOLCHAIN_ROOT_DIR)/lib/libpthread.a $(1)/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)
-endif
-
-ifeq ($(CONFIG_INCLUDE_STATIC_LIBSTDC),y)
-	COPY_STATIC_LIBSTDC=cp -a $(TOOLCHAIN_ROOT_DIR)/lib/libstdc++.a $(1)/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)
-endif
-
-ifeq ($(CONFIG_INCLUDE_STATIC_LINK_SPEC),y)
-	INSTALL_STATIC_SPEC=g++ -dumpspecs |sed s/--start-group}\ %G\ %L\ /--start-group}\ %G\ %L\ -lstdc++\ -lgcc_pic\ / >/usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/specs
-	REMOVE_STATIC_SPEC=rm /usr/lib/$(PKG_NAME)/$(REAL_GNU_TARGET_NAME)/$(GCC_INSTALL_VERSION)/specs
-endif
-
-TARGET_LANGUAGES:="c,c++"
-BUGURL=https://dev.openwrt.org/
-PKGVERSION=OpenWrt GCC $(PKG_VERSION)
-TARGET_CPPFLAGS += -D_GLIBCXX_INCLUDE_NEXT_C_HEADERS
-
-ifneq ($(CONFIG_SOFT_FLOAT),y)
-	ifeq ($(CONFIG_arm),y)
-		ARM_FLOAT_OPTION:= --with-float=hard
-	endif
-endif
 
 NATIVE_INPUT_FILES += $(CURDIR)/split.py
 NATIVE_FLAGS_PROFILE:=gcc-bootstrap

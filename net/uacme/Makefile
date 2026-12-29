@@ -29,10 +29,12 @@ PKG_CONFIG_DEPENDS:= \
   CONFIG_LIBCURL_OPENSSL \
   CONFIG_LIBCURL_WOLFSSL \
   CONFIG_LIBCURL_NOSSL \
-  CONFIG_UACME_UALPN
+  CONFIG_PACKAGE_uacme-ualpn
+
+NATIVE_DEV_DEPENDS:=libcurl-dev LIBCURL_GNUTLS:libgnutls-dev LIBCURL_MBEDTLS:libmbedtls-dev \
+	LIBCURL_OPENSSL:libopenssl-dev LIBCURL_WOLFSSL:libmbedtls-dev PACKAGE_uacme-ualpn:libev-dev
 
 include $(INCLUDE_DIR)/package.mk
-
 
 define Package/uacme/Default
   SECTION:=net
@@ -46,7 +48,8 @@ define Package/uacme
   $(call Package/uacme/Default)
   SECTION:=net
   CATEGORY:=Network
-  DEPENDS:=+libcurl +LIBCURL_WOLFSSL:libmbedtls +acme-common
+  DEPENDS:=+libcurl +@LIBCURL_HTTP +LIBCURL_WOLFSSL:libmbedtls +LIBCURL_MBEDTLS:libmbedtls \
+	+LIBCURL_GNUTLS:libgnutls +LIBCURL_OPENSSL:libopenssl +acme-common
   TITLE:=lightweight client for ACMEv2
   Menu:=1
   PROVIDES:=@acme
@@ -54,15 +57,9 @@ endef
 
 define Package/uacme-ualpn
   $(call Package/uacme/Default)
-  DEPENDS:=+uacme +PACKAGE_uacme-ualpn:libev
+  DEPENDS:=+uacme +libev
   TITLE:=ualpn for uacme
   URL:=https://github.com/ndilieto/uacme
-endef
-
-define Package/uacme-dnsapi-adapter
-  $(call Package/uacme/Default)
-  DEPENDS:= +uacme +acme-acmesh-dnsapi +curl
-  TITLE:=adapter script for use acme.sh dnsapi with uacme
 endef
 
 define Package/uacme/Default/description
@@ -79,17 +76,13 @@ if PACKAGE_uacme && LIBCURL_WOLFSSL
   comment "libcurl uses WolfSSL; uacme will install mbedtls"
   comment "Choose another SSL lib in libcurl to avoid this"
 endif
-if PACKAGE_uacme && LIBCURL_NOSSL
-  comment "libcurl is built without ssl; uacme needs ssl support"
-  comment "Choose another SSL lib in libcurl to avoid this"
-endif
 if PACKAGE_uacme && LIBCURL_MBEDTLS
   comment "uacme will install mbedtls"
 endif
 endef
-TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections,--as-needed
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-maintainer-mode \
 	--disable-docs \
 	$(if $(CONFIG_PACKAGE_uacme-ualpn),--with-ualpn,--without-ualpn) \
@@ -126,14 +119,5 @@ define Package/uacme-ualpn/install
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/ualpn.sh $(1)/usr/lib/acme/client/ualpn.sh
 endef
 
-define Package/uacme-dnsapi-adapter/install
-	$(INSTALL_DIR) \
-	 $(1)/usr/lib/acme/client
-
-	$(INSTALL_BIN) ./files/dnschalhook.sh $(1)/usr/lib/acme/client/dnschalhook.sh
-	$(INSTALL_BIN) ./files/dnsapi_helper.sh $(1)/usr/lib/acme/client/dnsapi_helper.sh
-endef
-
 $(eval $(call BuildPackage,uacme))
 $(eval $(call BuildPackage,uacme-ualpn))
-$(eval $(call BuildPackage,uacme-dnsapi-adapter))

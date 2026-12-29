@@ -22,7 +22,7 @@ define Package/perl-uri
   CATEGORY:=Languages
   TITLE:=Manipulates and accesses URI strings
   URL:=https://metacpan.org/pod/URI
-  DEPENDS:=perl +perlbase-essential +perlbase-integer +perlbase-mime +perlbase-scalar +perlbase-utf8
+  DEPENDS:=perl
 endef
 
 define Package/perl-uri/description

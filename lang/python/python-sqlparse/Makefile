@@ -12,9 +12,9 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:sqlparse_project:sqlparse
 
-PKG_BUILD_DEPENDS:=python-hatchling/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -24,7 +24,7 @@ define Package/python3-sqlparse
   CATEGORY:=Languages
   TITLE:=Non-validating SQL parser
   URL:=https://github.com/andialbrecht/sqlparse
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-sqlparse/description
@@ -34,4 +34,3 @@ endef
 
 $(eval $(call Py3Package,python3-sqlparse))
 $(eval $(call BuildPackage,python3-sqlparse))
-$(eval $(call BuildPackage,python3-sqlparse-src))

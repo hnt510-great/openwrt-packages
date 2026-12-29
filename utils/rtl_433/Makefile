@@ -19,6 +19,8 @@ PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:rtl_433_project:rtl_433
 
+NATIVE_DEV_DEPENDS:=librtlsdr-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -26,7 +28,7 @@ define Package/rtl_433/default
   TITLE:=Generic radio frequency data receiver
   SECTION:=utils
   CATEGORY:=Utilities
-  DEPENDS:=+librtlsdr +rtl-sdr +libtool-bin
+  DEPENDS:=+librtlsdr +rtl-sdr
   URL:=https://github.com/merbanan/rtl_433
 endef
 
@@ -59,14 +61,22 @@ define Package/conffiles
 /etc/config/rtl_433
 endef
 
-CMAKE_OPTIONS += -DFORCED_GIT_DIR=$(PKG_BUILD_DIR)/.git -DENABLE_SOAPYSDR=NO
+NATIVE_DEV_DEPENDS/ssl:=libopenssl-dev
+CMAKE_OPTIONS += -DENABLE_SOAPYSDR=NO
 ifeq ($(BUILD_VARIANT),ssl)
   CMAKE_OPTIONS += -DENABLE_OPENSSL=ON
 else
   CMAKE_OPTIONS += -DENABLE_OPENSSL=OFF
 endif
 
-define Build/InstallDev
+define Package/rtl_433-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=rtl_433 device headers
+  VARIANT:=nossl
+endef
+
+define Package/rtl_433-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/rtl_433.h $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/rtl_433_devices.h $(1)/usr/include
@@ -90,3 +100,4 @@ endef
 
 $(eval $(call BuildPackage,rtl_433))
 $(eval $(call BuildPackage,rtl_433-ssl))
+$(eval $(call BuildPackage,rtl_433-dev))

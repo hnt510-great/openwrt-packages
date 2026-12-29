@@ -27,6 +27,8 @@ PKG_CONFIG_DEPENDS:= \
 
 PKG_BUILD_FLAGS:=gc-sections lto
 
+NATIVE_DEV_DEPENDS:=EMAILRELAY_SSL:libopenssl-dev EMAILRELAY_SSL_MBEDTLS:libmbedtls-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/emailrelay
@@ -38,12 +40,9 @@ define Package/emailrelay
   MENU:=1
 endef
 
-
 define Package/emailrelay/config
 	source "$(SOURCE)/Config.in"
 endef
-
-
 
 define Package/emailrelay/description
  E-MailRelay is a simple SMTP proxy and store-and-forward MTA with POP access to spooled messages.
@@ -54,14 +53,12 @@ define Package/emailrelay/description
  External scripts can be used for address validation and e-mail message processing.
 endef
 
-
 define Package/emailrelay/conffiles
 /etc/config/emailrelay
 /etc/emailrelay.auth
 endef
 
-
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--without-doxygen \
 	--without-man2html \
 	--without-pam \
@@ -72,27 +69,27 @@ CONFIGURE_ARGS += \
 	--disable-windows
 
 ifeq ($(CONFIG_EMAILRELAY_SSL),y)
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--with-openssl
 else
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--without-openssl
 endif
 
 ifeq ($(CONFIG_EMAILRELAY_SSL_MBEDTLS),y)
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--with-mbedtls
 else
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--without-mbedtls
 endif
 
 ifeq ($(CONFIG_EMAILRELAY_SUPPORT_VERBOSE_DBG),y)
-	CONFIGURE_ARGS += \
+	NATIVE_CONFIGURE_ARGS += \
 		--enable-debug=yes
 endif
 
-TARGET_CXXFLAGS += -Wl,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
 define Package/emailrelay/install
 	$(INSTALL_DIR) $(1)/usr/bin
@@ -106,6 +103,5 @@ define Package/emailrelay/install
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) files/$(PKG_NAME).init $(1)/etc/init.d/$(PKG_NAME)
 endef
-
 
 $(eval $(call BuildPackage,emailrelay))

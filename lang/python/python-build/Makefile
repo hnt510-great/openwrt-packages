@@ -10,7 +10,6 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=python-build
 PKG_VERSION:=1.6.1
 PKG_RELEASE:=1
-PKG_BUILD_DEPENDS:=python3 python-flit-core python-installer python-packaging python-pyproject-hooks
 
 PYPI_NAME:=build
 PKG_HASH:=51cc11666391ab6f092070437ac747002ff46f3e4113a3622177ee6b488bfc53
@@ -29,7 +28,7 @@ define Package/python3-build
   SUBMENU:=Python
   TITLE:=A simple, correct Python build frontend
   URL:=https://github.com/pypa/build
-DEPENDS:=+python3 +python3-packaging +python3-pyproject-hooks
+  DEPENDS:=+python3 +python3-packaging +python3-pyproject-hooks
 endef
 
 NATIVE_TOOL_DEPENDS:=python3 python3-flit-core python3-installer python3-packaging python3-pyproject-hooks

@@ -12,10 +12,11 @@ PKG_MAINTAINER:=Javier Marcet <javier@marcet.info>
 PKG_LICENSE:=GPL-3.0-only
 PKG_LICENSE_FILES:=COPYING
 
-CMAKE_INSTALL:=1
-
 CMAKE_BINARY_SUBDIR:=build
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)/$(PKG_NAME)
+
+NATIVE_DEV_DEPENDS:=boost-dev SCHROOT_UUID:util-linux-dev
+NATIVE_TOOL_DEPENDS:=SCHROOT_BTRFS:btrfs-progs SCHROOT_LOOPBACK:losetup SCHROOT_LVM:lvm2
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -54,19 +55,20 @@ PKG_CONFIG_DEPENDS := \
 	CONFIG_SCHROOT_UUID
 
 CMAKE_OPTIONS += \
+	-DCMAKE_INSTALL_SYSCONFDIR=/etc \
+	-DCMAKE_INSTALL_LOCALSTATEDIR=/var \
 	-Dbtrfs-snapshot=$(if $(CONFIG_SCHROOT_BTRFS),ON,OFF) \
 	-Dloopback=$(if $(CONFIG_SCHROOT_LOOPBACK),ON,OFF) \
 	-Dlvm-snapshot=$(if $(CONFIG_SCHROOT_LVM),ON,OFF) \
 	-Duuid=$(if $(CONFIG_SCHROOT_UUID),ON,OFF) \
 	-Dblock-device=ON \
 	-Dunion=ON \
-	-Ddhcroot=OFF \
+	-Ddchroot=OFF \
 	-Ddchroot-dsa=OFF \
 	-Ddebug=OFF \
 	-Ddoxygen=OFF \
 	-Dpam=OFF \
 	-Dtest=OFF \
-	-Duuid=OFF \
 	-Dzfs-snapshot=OFF
 
 define Package/schroot/install

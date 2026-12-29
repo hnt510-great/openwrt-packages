@@ -20,9 +20,10 @@ PKG_HASH:=51bc69cd55931e0cba2ceae39e9efa2483f4292da3a88a1ed470eda829f6c778
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(BUILD_VARIANT)/$(PKG_NAME)-$(PKG_VERSION)
 
-HOST_BUILD_DEPENDS:=lua/host
+NATIVE_DEV_DEPENDS/lua-51:=liblua-dev
+NATIVE_DEV_DEPENDS/lua-53:=liblua5.3-dev
+NATIVE_DEV_DEPENDS/lua-54:=liblua5.4-dev
 
-include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -63,9 +64,6 @@ Package/lua-cjson-lua5.4/description = $(Package/lua-cjson/default/description)
 CMAKE_OPTIONS += \
 	-DUSE_LUA=ON
 
-CMAKE_HOST_OPTIONS += \
-	-DLUA_MATH_LIBRARY=m
-
 ifeq ($(BUILD_VARIANT),lua-53)
   CMAKE_OPTIONS += -DUSE_LUA53=ON
 endif
@@ -76,7 +74,7 @@ endif
 
 define Package/lua-cjson/install
 	$(INSTALL_DIR) $(1)/usr/lib/lua
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/cjson.so $(1)/usr/lib/lua/
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/cjson.so $(1)/usr/lib/lua/
 
 	$(INSTALL_DIR) $(1)/usr/lib/lua/cjson
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/lua/cjson/util.lua $(1)/usr/lib/lua/cjson
@@ -84,15 +82,14 @@ endef
 
 define Package/lua-cjson-lua5.3/install
 	$(INSTALL_DIR) $(1)/usr/local/lib/lua/5.3
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/cjson.so $(1)/usr/local/lib/lua/5.3
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/cjson.so $(1)/usr/local/lib/lua/5.3
 endef
 
 define Package/lua-cjson-lua5.4/install
 	$(INSTALL_DIR) $(1)/usr/lib/lua/5.4
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/cjson.so $(1)/usr/lib/lua/5.4
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/cjson.so $(1)/usr/lib/lua/5.4
 endef
 
-$(eval $(call HostBuild))
 $(eval $(call BuildPackage,lua-cjson))
 $(eval $(call BuildPackage,lua-cjson-lua5.3))
 $(eval $(call BuildPackage,lua-cjson-lua5.4))

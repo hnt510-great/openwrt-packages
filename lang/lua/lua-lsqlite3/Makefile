@@ -20,6 +20,10 @@ PKG_MAINTAINER:=Oskari Rauta <oskari.rauta@gmail.com>
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/lsqlite3-$(BUILD_VARIANT)/$(basename $(PKG_SOURCE))
 
+NATIVE_DEV_DEPENDS:=libsqlite3-dev
+NATIVE_DEV_DEPENDS/lua-51:=liblua-dev
+NATIVE_DEV_DEPENDS/lua-53:=liblua5.3-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/lsqlite3/default
@@ -50,22 +54,13 @@ endef
 Package/lsqlite3/description = $(Package/lsqlite3/default/description)
 Package/lsqlite3-lua5.3/description = $(Package/lsqlite3/default/description)
 
-TARGET_CFLAGS += $(FPIC) -std=gnu99
-TARGET_CPPFLAGS += -DLUA_USE_LINUX
-TARGET_LDFLAGS += -lsqlite3 -lpthread
-
 ifeq ($(BUILD_VARIANT),lua-53)
-  TARGET_CFLAGS += -I$(STAGING_DIR)/usr/include/lua5.3
+  NATIVE_EXTRA_CFLAGS+=-I/usr/include/lua5.3
 endif
 
 define Build/Compile
-	$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_CPPFLAGS) \
-		-c $(PKG_BUILD_DIR)/lsqlite3.c \
-		-o $(PKG_BUILD_DIR)/lsqlite3.o \
-		-DLSQLITE_VERSION=\"$(PKG_VERSION)\"
-	$(TARGET_CC) $(TARGET_LDFLAGS) -shared \
-		$(PKG_BUILD_DIR)/lsqlite3.o \
-		-o $(PKG_BUILD_DIR)/lsqlite3.so
+	$(NATIVE_PKG_RUN) --script 'gcc $$$${CPPFLAGS:-} $$$${CFLAGS:-} -fPIC -shared \
+		-std=gnu99 -DLUA_USE_LINUX -DLSQLITE_VERSION=\"$(PKG_VERSION)\" -o lsqlite3.so lsqlite3.c -lsqlite3 -lpthread $$$${LDFLAGS:-}'
 endef
 
 define Package/lsqlite3/install

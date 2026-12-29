@@ -22,10 +22,12 @@ PKG_LICENSE_FILES:=LICENSE probe-busybox/LICENSE \
 PKG_FIXUP:=autoreconf
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 # Restore busybox's compiler-driver LD; OpenWrt overrides it with raw ld.bfd.
-MAKE_FLAGS += LD="$(TARGET_CC) -nostdlib"
+NATIVE_MAKE_FLAGS += LD="gcc -nostdlib"
 
 # The busybox banner contains the build time. Replace it with the package
 # version, so that a rebuild of the same version gives the same package.
@@ -67,7 +69,7 @@ endef
 # probe runs as ripe-atlas and ujail hands it CAP_NET_RAW from
 # capabilities.json; without ujail the init falls back to root, as
 # atlas-sw-probe always ran, because procd grants capabilities only via ujail.
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--with-user=ripe-atlas \
 	--with-group=ripe-atlas \
 	--with-measurement-user=ripe-atlas \

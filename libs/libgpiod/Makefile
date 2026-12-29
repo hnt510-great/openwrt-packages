@@ -20,22 +20,24 @@ PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 
 PKG_INSTALL:=1
+PKG_CONFIG_DEPENDS:=CONFIG_PACKAGE_libgpiodcxx CONFIG_PACKAGE_gpiod-tools CONFIG_PACKAGE_python3-gpiod
 PKG_BUILD_PARALLEL:=1
 PYTHON3_PKG_BUILD:=0
 
-PKG_BUILD_DEPENDS:=PACKAGE_python3-gpiod:python-setuptools/host
+NATIVE_TOOL_DEPENDS += PACKAGE_python3-gpiod:python3-setuptools PACKAGE_python3-gpiod:python3 PACKAGE_python3-gpiod:python3-build PACKAGE_python3-gpiod:python3-installer PACKAGE_python3-gpiod:python3-wheel
+NATIVE_DEV_DEPENDS += PACKAGE_python3-gpiod:python3-dev
 
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/python/python3-package.mk
 
 ifneq ($(CONFIG_PACKAGE_libgpiodcxx),)
-CONFIGURE_ARGS += --enable-bindings-cxx
+NATIVE_CONFIGURE_ARGS += --enable-bindings-cxx
 else
-CONFIGURE_ARGS += --disable-bindings-cxx
+NATIVE_CONFIGURE_ARGS += --disable-bindings-cxx
 endif
 
 ifneq ($(CONFIG_PACKAGE_gpiod-tools),)
-CONFIGURE_ARGS += --enable-tools
+NATIVE_CONFIGURE_ARGS += --enable-tools
 endif
 
 PYTHON3_PKG_WHEEL_NAME:=gpiod
@@ -44,8 +46,7 @@ PYTHON3_PKG_WHEEL_VERSION:=2.0.1
 PYTHON3_PKG_SETUP_DIR:=bindings/python
 PYTHON3_PKG_SETUP_VARS += LINK_SYSTEM_LIBGPIOD=1
 
-TARGET_CPPFLAGS += -I$(PKG_BUILD_DIR)/include
-TARGET_LDFLAGS += -L$(PKG_BUILD_DIR)/lib/.libs
+PYTHON3_PKG_SETUP_VARS += CPATH=/work/src/include LIBRARY_PATH=/work/src/lib/.libs
 
 define Package/libgpiod
   SECTION:=libs
@@ -92,18 +93,11 @@ define Package/python3-gpiod
   SUBMENU:=Python
   TITLE:=Python bindings for libgpiod
   URL:=https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git
-  DEPENDS:=+PACKAGE_python3-gpiod:python3-light +libgpiod
+  DEPENDS:=+PACKAGE_python3-gpiod:python3 +libgpiod
 endef
 
 define Package/python3-gpiod/description
   This package contains the Python bindings for libgpiod.
-endef
-
-define Build/Configure
-	$(call Build/Configure/Default)
-    ifneq ($(CONFIG_PACKAGE_python3-gpiod),)
-	$(call Py3Build/Configure)
-    endif
 endef
 
 define Build/Compile
@@ -117,31 +111,6 @@ define Build/Install
 	$(call Build/Install/Default)
     ifneq ($(CONFIG_PACKAGE_python3-gpiod),)
 	$(call Py3Build/Install/Default)
-    endif
-endef
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/gpiod.h $(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgpiod.{so*,a} $(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libgpiod.pc $(1)/usr/lib/pkgconfig/
-
-    ifneq ($(CONFIG_PACKAGE_libgpiodcxx),)
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/gpiodcxx $(1)/usr/include/
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/gpiod.hpp $(1)/usr/include/
-
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgpiodcxx.{so*,a} $(1)/usr/lib/
-
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libgpiodcxx.pc $(1)/usr/lib/pkgconfig/
-    endif
-
-    ifneq ($(CONFIG_PACKAGE_python3-gpiod),)
-	$(INSTALL_DIR) $(1)$(PYTHON3_PKG_DIR)
-	$(CP) $(PKG_INSTALL_DIR)$(PYTHON3_PKG_DIR)/* $(1)$(PYTHON3_PKG_DIR)
     endif
 endef
 
@@ -169,4 +138,42 @@ $(eval $(call BuildPackage,libgpiodcxx))
 $(eval $(call BuildPackage,gpiod-tools))
 $(eval $(call Py3Package,python3-gpiod))
 $(eval $(call BuildPackage,python3-gpiod))
-$(eval $(call BuildPackage,python3-gpiod-src))
+
+define Package/libgpiod-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libgpiod
+  DEPENDS:=+libgpiod
+endef
+
+define Package/libgpiod-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/gpiod.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgpiod.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libgpiod.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libgpiod-dev))
+
+define Package/libgpiodcxx-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libgpiodcxx
+  DEPENDS:=+libgpiodcxx +libgpiod-dev
+endef
+
+define Package/libgpiodcxx-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/gpiod.hpp $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/gpiodcxx $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libgpiodcxx.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libgpiodcxx.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libgpiodcxx-dev))

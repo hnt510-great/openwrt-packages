@@ -19,6 +19,8 @@ PKG_HASH:=034b3d312eb7e25cec304c9c4b1d1c871ad2c8373ae37b635c7938df17843c28
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/kitty-$(PKG_VERSION)
 
+NATIVE_TOOL_DEPENDS:=ncurses-tic
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/kitty-terminfo
@@ -35,11 +37,12 @@ define Build/Configure
 endef
 
 define Build/Compile
+	$(NATIVE_PKG_RUN) -- /usr/bin/tic -x -o /work/destdir/terminfo terminfo/kitty.terminfo
 endef
 
 define Package/kitty-terminfo/install
-	$(INSTALL_DIR) $(1)/usr/share/terminfo
-	tic -x -o $(1)/usr/share/terminfo $(PKG_BUILD_DIR)/terminfo/kitty.terminfo
+	$(INSTALL_DIR) $(1)/usr/share
+	$(CP) $(PKG_INSTALL_DIR)/terminfo $(1)/usr/share/
 endef
 
 $(eval $(call BuildPackage,kitty-terminfo))

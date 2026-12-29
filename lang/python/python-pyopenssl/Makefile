@@ -21,6 +21,8 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_CPE_ID:=cpe:/a:pyopenssl:pyopenssl
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -31,8 +33,7 @@ define Package/python3-pyopenssl
   TITLE:=OpenSSL wrapper
   URL:=https://pyopenssl.org/
   DEPENDS:= \
-      +python3-light \
-      +python3-openssl \
+      +python3 \
       +python3-cryptography \
       +python3-typing-extensions
 endef
@@ -43,4 +44,3 @@ endef
 
 $(eval $(call Py3Package,python3-pyopenssl))
 $(eval $(call BuildPackage,python3-pyopenssl))
-$(eval $(call BuildPackage,python3-pyopenssl-src))

@@ -33,8 +33,7 @@ endef
 define Package/mii-tool/description
 	The mii-tool command allows you to set or autodetect the media type
 	or mii chipset-based ethernet devices. It traditionally had been
-	distributed in the net-tools package. This is a single distribution
-	optimized for embedded systems and fully automated cross/-sysroot-builds
+	distributed in the net-tools package.
 endef
 
 define Package/net-tools-netstat
@@ -82,14 +81,15 @@ define Package/net-tools-ifconfig/install
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/ifconfig $(1)/usr/libexec/net-tools-ifconfig
 endef
 
+# Use the UAPI headers in the signed build root. Linux 7.3 removed ROSE.
 define Build/Configure
-	# Failed configure.sh leaves stub config.h around.
-	rm -f $(PKG_BUILD_DIR)/config.h
-	# Linux 7.3 removed the ROSE UAPI header; drop ROSE support without it.
-	[ -f "$(TOOLCHAIN_DIR)/include/linux/rose.h" ] || \
-		$(SED) 's/^\(bool .* HAVE_\(AF\|HW\)ROSE\) y$$$$/\1 n/' \
-			$(PKG_BUILD_DIR)/config.in
-	( cd $(PKG_BUILD_DIR); yes $$$$'\n' | ./configure.sh config.in )
+	$(NATIVE_PKG_RUN) --script ' \
+		rm -f config.h; \
+		cp config.in config.native; \
+		if [ ! -f /usr/include/linux/rose.h ]; then \
+			sed -i -E "/ HAVE_(AF|HW)ROSE /s/ y$$$$/ n/" config.native; \
+		fi; \
+		./configure.sh config.native < <(yes "")'
 endef
 
 define Package/mii-tool/install

@@ -16,25 +16,17 @@ PKG_SOURCE:=$(PKG_NAME)$(PKG_VERSION)-src.tar.gz
 PKG_SOURCE_URL:=@SF/$(PKG_NAME)
 PKG_HASH:=5880225babf7954c58d4fb0f5cf6279104ce1cd6aa9b71e9a6322540e1c4de66
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)$(PKG_VERSION)
-HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/$(PKG_NAME)$(PKG_VERSION)
 
 PKG_MAINTAINER:=Joe Mistachkin <joe@mistachkin.com>
 PKG_LICENSE:=TCL
 PKG_LICENSE_FILES:=license.terms
 PKG_CPE_ID:=cpe:/a:tcl:tcl
 
-PKG_BUILD_DEPENDS:=HOST_OS_MACOS:fakeuname/host
-PKG_FIXUP:=autoreconf
+NATIVE_DEV_DEPENDS:=zlib-dev
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
-HOST_BUILD_PARALLEL:=1
 
-include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/package.mk
-
-ifeq ($(CONFIG_HOST_OS_MACOS),y)
-    include ../../utils/fakeuname/fakeuname.mk
-endif
 
 define Package/tcl
   SUBMENU:=Tcl
@@ -54,28 +46,32 @@ define Package/tcl/description
   programming jobs.
 endef
 
-CONFIGURE_PATH := unix
+NATIVE_CONFIGURE_ARGS+=--enable-threads
+NATIVE_MAKE_FLAGS+=-C unix
+NATIVE_MAKE_INSTALL_FLAGS+=-C unix
 
-CONFIGURE_VARS += \
-	$(if $(CONFIG_HOST_OS_MACOS),PATH=$(FAKEUNAME_PATH):$(PATH)) \
-	tcl_cv_strtod_unbroken=ok
-
-CONFIGURE_ARGS += \
-	--enable-threads
-
-MAKE_PATH := unix
+define Build/Configure
+	$(NATIVE_PKG_RUN) --chdir /work/src/unix -- ./configure $(NATIVE_CONFIGURE_ARGS)
+endef
 
 define Build/Prepare
 	$(call Build/Prepare/Default)
 	rm -rf $(PKG_BUILD_DIR)/pkgs/*
 endef
 
-define Build/InstallDev
+define Package/tcl-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Tcl extension headers and configuration
+  DEPENDS:=+tcl +zlib-dev
+endef
+
+define Package/tcl-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/*.h $(1)/usr/include/
 
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libtcl*.{a,so*} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libtcl*.a $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/tclConfig.sh $(1)/usr/lib/
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/tclooConfig.sh $(1)/usr/lib/
 
@@ -98,21 +94,5 @@ define Package/tcl/install
 	$(LN) tclsh$(TCL_MAJOR_VERSION) $(1)/usr/bin/tclsh
 endef
 
-define Host/Configure
-	$(call Host/Configure/Default,$(1),$(2),$(CONFIGURE_PATH)/$(3))
-endef
-
-define Host/Compile
-	+$(HOST_MAKE_VARS) \
-	$(MAKE) $(HOST_JOBS) -C $(HOST_BUILD_DIR)/$(MAKE_PATH) \
-		$(HOST_MAKE_FLAGS) \
-		$(1)
-endef
-
-define Host/Install
-	$(call Host/Compile,install)
-	(cd $(HOST_BUILD_PREFIX)/bin; test -f tclsh || ln -s tclsh$(TCL_MAJOR_VERSION) tclsh)
-endef
-
-$(eval $(call HostBuild))
 $(eval $(call BuildPackage,tcl))
+$(eval $(call BuildPackage,tcl-dev))

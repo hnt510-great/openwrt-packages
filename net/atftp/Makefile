@@ -24,6 +24,8 @@ PKG_BUILD_PARALLEL:=1
 
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS:=libreadline-dev libncurses-dev libpcre2-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/atftp/Default
@@ -45,7 +47,7 @@ define Package/atftpd
   TITLE+= server
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-debug \
 	--disable-libwrap
 

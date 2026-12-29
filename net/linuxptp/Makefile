@@ -20,8 +20,9 @@ PKG_LICENSE:=GPL-2.0-only
 PKG_LICENSE_FILES:=COPYING
 PKG_CPE_ID:=cpe:/a:linuxptp_project:linuxptp
 
+NATIVE_DEV_DEPENDS:=linux-uapi-headers
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/kernel.mk
 
 define Package/linuxptp
   SECTION:=net
@@ -42,20 +43,16 @@ define Package/linuxptp/conffiles
 /etc/config/linuxptp
 endef
 
-EXTRA_CFLAGS += -DHAVE_CLOCK_ADJTIME -DHAVE_POSIX_SPAWN -DHAVE_ONESTEP_SYNC
+NATIVE_MAKE_FLAGS:=NO_AUTODETECT_SAD_MAC_LIB=y
 
-MAKE_VARS += \
-	EXTRA_CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS) $(EXTRA_CFLAGS)" \
-	KBUILD_OUTPUT="$(LINUX_DIR)" \
-	NO_AUTODETECT_SAD_MAC_LIB="y"
-
-define Build/Compile/sysclock-discipline-check
-	$(TARGET_CC) $(TARGET_CFLAGS) -o $(PKG_BUILD_DIR)/sysclock-discipline-check $(CURDIR)/files/sysclock-discipline-check.c $(TARGET_LDFLAGS)
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	$(CP) ./files/sysclock-discipline-check.c $(PKG_BUILD_DIR)/
 endef
 
 define Build/Compile
-	$(call Build/Compile/Default)
-	$(call Build/Compile/sysclock-discipline-check)
+	$(NATIVE_PKG_RUN) --script 'make -j$(NATIVE_PKG_JOBS) $(NATIVE_MAKE_FLAGS) EXTRA_CFLAGS="$$$$CFLAGS"; \
+		exec gcc $$$$CFLAGS -o sysclock-discipline-check sysclock-discipline-check.c $$$$LDFLAGS'
 endef
 
 define Package/linuxptp/install

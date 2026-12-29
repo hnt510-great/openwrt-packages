@@ -13,12 +13,11 @@ PKG_LICENSE:=GPL-2.0-or-later Artistic-1.0-Perl
 PKG_LICENSE_FILES:=Copying
 PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
 
-HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/perl/NetAddr-IP-$(PKG_VERSION)
-HOST_BUILD_DEPENDS:=perl/host
 PKG_BUILD_DIR:=$(BUILD_DIR)/perl/NetAddr-IP-$(PKG_VERSION)
 
+NATIVE_DEV_DEPENDS:=perl-dev
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../perlmod.mk
 
 define Package/perl-netaddr-ip
@@ -27,30 +26,14 @@ define Package/perl-netaddr-ip
   CATEGORY:=Languages
   TITLE:=NetAddr::IP - Manages IPv4 and IPv6 addresses and subnets
   URL:=https://metacpan.org/dist/NetAddr-IP/
-  DEPENDS:=perl +perlbase-essential +perlbase-test
-endef
-
-define Host/Configure
-	$(call perlmod/host/Configure,-noxs,,)
-	$(call Host/Configure/Default,,,Lite/Util)
-endef
-
-define Host/Compile
-	$(call Host/Compile/Default,,,Lite/Util)
-	$(call perlmod/host/Compile,,)
-endef
-
-define Host/Install
-	$(call perlmod/host/Install,$(1),)
+  DEPENDS:=perl
 endef
 
 define Build/Configure
-	$(call perlmod/Configure,-noxs,)
-	$(call Build/Configure/Default,,,Lite/Util)
+	$(call perlmod/Configure,,)
 endef
 
 define Build/Compile
-	$(call Build/Compile/Default,,,Lite/Util)
 	$(call perlmod/Compile,,)
 endef
 
@@ -59,4 +42,3 @@ define Package/perl-netaddr-ip/install
 endef
 
 $(eval $(call BuildPackage,perl-netaddr-ip))
-$(eval $(call HostBuild))

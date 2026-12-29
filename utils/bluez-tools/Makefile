@@ -22,6 +22,9 @@ PKG_MIRROR_HASH:=f482de511114223d2896bf039473561d02ffcddd6eab0e127d9d8f9e4149fc1
 
 PKG_FIXUP:=autoreconf
 
+NATIVE_DEV_DEPENDS:=bluez-dev glib2-dev
+NATIVE_TOOL_DEPENDS:=autoconf automake libtool
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 

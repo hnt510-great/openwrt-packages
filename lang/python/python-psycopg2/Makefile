@@ -18,10 +18,10 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=LGPL-3.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:= \
-	python-setuptools/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+NATIVE_DEV_DEPENDS:=python3-dev libpq-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -32,10 +32,7 @@ define Package/python3-psycopg2
   TITLE:=PostgreSQL database adapter
   URL:=https://www.psycopg.org/
   DEPENDS:= \
-    +python3-light \
-    +python3-decimal \
-    +python3-logging \
-    +python3-uuid \
+    +python3 \
     +libpq
 endef
 
@@ -46,4 +43,3 @@ endef
 
 $(eval $(call Py3Package,python3-psycopg2))
 $(eval $(call BuildPackage,python3-psycopg2))
-$(eval $(call BuildPackage,python3-psycopg2-src))

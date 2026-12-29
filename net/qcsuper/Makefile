@@ -20,7 +20,7 @@ include $(INCLUDE_DIR)/package.mk
 define Package/qcsuper
   SECTION:=net
   CATEGORY:=Network
-  DEPENDS:=+python3-light +python3-pyserial +python3-crcmod +python3-ctypes +python3-pycrate +python3-logging +python3-urllib
+  DEPENDS:=+python3 +python3-pyserial +python3-crcmod +python3-pycrate
   TITLE:=QCSuper
   URL:=https://github.com/P1sec/QCSuper
 endef

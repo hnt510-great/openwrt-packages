@@ -8,15 +8,17 @@ PYPI_NAME:=zope.event
 PYPI_SOURCE_NAME:=zope_event
 PKG_HASH:=6052a3e0cb8565d3d4ef1a3a7809336ac519bc4fe38398cb8d466db09adef4f0
 
-PKG_BUILD_DEPENDS:=python3/host python-setuptools/host
-
 PKG_LICENSE:=ZPL-2.1
 PKG_LICENSE_FILES:=LICENSE.txt
 PKG_MAINTAINER:=Andy Syam <privasisource@gmail.com>
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools-build80
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
+
+PYTHON3_PKG_BUILD_VARS:=PYTHONPATH=/usr/lib/python3-build/setuptools-80.9.0
 
 define Package/python3-zope-event
   SECTION:=lang
@@ -24,7 +26,7 @@ define Package/python3-zope-event
   SUBMENU:=Python
   TITLE:=Very basic event publishing system
   URL:=https://github.com/zopefoundation/zope.event
-  DEPENDS:=+python3-light +python3-logging
+  DEPENDS:=+python3
 endef
 
 define Package/python3-zope-event/description
@@ -35,4 +37,3 @@ endef
 
 $(eval $(call Py3Package,python3-zope-event))
 $(eval $(call BuildPackage,python3-zope-event))
-$(eval $(call BuildPackage,python3-zope-event-src))

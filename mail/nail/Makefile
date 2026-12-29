@@ -17,7 +17,9 @@ PKG_SOURCE_URL:=http://ftp.de.debian.org/debian/pool/main/h/heirloom-mailx/
 PKG_HASH:=015ba4209135867f37a0245d22235a392b8bbed956913286b887c2e2a9a421ad
 PKG_BUILD_DIR:=$(BUILD_DIR)/heirloom-mailx-$(PKG_VERSION)
 
-PKG_INSTALL:=0
+PKG_BUILD_PARALLEL:=0
+
+NATIVE_DEV_DEPENDS:=libopenssl-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -41,18 +43,11 @@ define Package/nail/conffiles
 /etc/nail.rc
 endef
 
-define Build/Install
-	$(INSTALL_DIR) $(PKG_INSTALL_DIR)/usr/bin
-	$(CP) $(PKG_BUILD_DIR)/mailx $(PKG_INSTALL_DIR)/usr/bin/
-	$(INSTALL_DIR) $(PKG_INSTALL_DIR)/etc
-	$(CP) $(PKG_BUILD_DIR)/nail.rc $(PKG_INSTALL_DIR)/etc/
-endef
-
 define Package/nail/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/* $(1)/usr/bin/
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/mailx $(1)/usr/bin/
 	$(INSTALL_DIR) $(1)/etc
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/etc/* $(1)/etc/
+	$(INSTALL_CONF) $(PKG_BUILD_DIR)/nail.rc $(1)/etc/
 endef
 
 $(eval $(call BuildPackage,nail))

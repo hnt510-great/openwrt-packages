@@ -28,14 +28,21 @@ include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include ../php8/pecl.mk
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-raphf
 
-define Build/InstallDev
-	mkdir -p $(STAGING_DIR)/usr/include/php8/ext/$(PECL_NAME)
-	cp $(PKG_BUILD_DIR)/php_raphf.h $(STAGING_DIR)/usr/include/php8/ext/$(PECL_NAME)/
-	cp $(PKG_BUILD_DIR)/php_raphf_api.h $(STAGING_DIR)/usr/include/php8/ext/$(PECL_NAME)/
+define Package/php8-pecl-raphf-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=PHP resource and persistent handles factory headers
+  DEPENDS:=+php8-dev +php8-pecl-raphf
 endef
 
+define Package/php8-pecl-raphf-dev/install
+	$(INSTALL_DIR) $(1)/usr/include/php/ext/raphf
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/php_raphf{,_api}.h $(1)/usr/include/php/ext/raphf/
+endef
+
+$(eval $(call BuildPackage,php8-pecl-raphf-dev))
 $(eval $(call PHP8PECLPackage,$(PECL_NAME),$(PECL_LONGNAME)))
 $(eval $(call BuildPackage,$(PKG_NAME)))

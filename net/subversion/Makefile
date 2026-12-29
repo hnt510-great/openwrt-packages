@@ -23,6 +23,9 @@ PKG_MACRO_PATHS:=build/ac-macros
 PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libapr-dev libaprutil-dev libmagic-dev libsqlite3-dev \
+	PACKAGE_unixodbc:libodbc-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -79,18 +82,16 @@ define Package/subversion-server/conffiles
 /etc/config/subversion
 endef
 
-CONFIGURE_ARGS += \
-	--with-apr=$(STAGING_DIR)/usr/bin/apr-1-config \
-	--with-apr-util=$(STAGING_DIR)/usr/bin/apu-1-config \
+NATIVE_CONFIGURE_ARGS += \
+	--with-apr=/usr/bin/apr-1-config \
+	--with-apr-util=/usr/bin/apu-1-config \
 	--without-swig \
 	--without-berkeley-db \
 	--without-apxs \
 	--without-sasl \
 	--with-lz4=internal \
-	--with-utf8proc=internal \
-	$(call autoconf_bool,INTL_FULL,nls)
+	--with-utf8proc=internal
 
-TARGET_LDFLAGS += $(if $(INTL_FULL),-lintl)
 
 define Package/subversion-libs/install
 	$(INSTALL_DIR) $(1)/usr/lib

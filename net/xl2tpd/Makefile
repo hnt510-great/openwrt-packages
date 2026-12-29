@@ -40,26 +40,6 @@ It does implement both LAC and LNS role in a L2TP networking architecture. The
 main goal of this protocol is to tunnel PPP frame through an IP network.
 endef
 
-ifneq (0,0)
-  # debugging options from Makefile of xl2tpd package
-  EXTRA_CFLAGS += \
-	-DDEBUG_ZLB \
-	-DDEBUG_HELLO \
-	-DDEBUG_CLOSE \
-	-DDEBUG_FLOW \
-	-DDEBUG_FILE \
-	-DDEBUG_AAA \
-	-DDEBUG_PAYLOAD \
-	-DDEBUG_CONTROL \
-	-DDEBUG_PPPD \
-	-DDEBUG_HIDDEN \
-	-DDEBUG_ENTROPY \
-	-DDEBUG_CONTROL_XMIT \
-	-DDEBUG_MAGIC \
-	-DDEBUG_FLOW_MORE \
-	-DDEBUG_AUTH
-endif
-
 define Package/xl2tpd/conffiles
 /etc/config/xl2tp
 /etc/xl2tpd/xl2tpd.conf

@@ -15,6 +15,7 @@ PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 PKG_LICENSE_FILES:=LICENSE
 
 include $(INCLUDE_DIR)/package.mk
+PERL_BACKEND:=Module::Build
 include ../perlmod.mk
 
 define Package/perl-metrics-any
@@ -23,7 +24,7 @@ define Package/perl-metrics-any
   CATEGORY:=Languages
   TITLE:=Abstract collection of monitoring metrics
   URL:=https://metacpan.org/pod/Metrics::Any
-  DEPENDS:=perl +perlbase-list
+  DEPENDS:=perl
 endef
 
 define Package/perl-metrics-any/description

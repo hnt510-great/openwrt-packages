@@ -23,6 +23,9 @@ PKG_CPE_ID:=cpe:/a:cipherdyne:fwknop
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=!FWKNOPD_NFQ_CAPTURE:libpcap-dev FWKNOPD_NFQ_CAPTURE:libnetfilter-queue-dev \
+	FWKNOPD_NFQ_CAPTURE:libnfnetlink-dev FWKNOPD_GPG:libgpgme-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/fwknop/Default
@@ -95,18 +98,24 @@ define Package/libfko/description
   This package contains the libfko shared library.
 endef
 
-
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--$(if $(CONFIG_FWKNOPD_NFQ_CAPTURE),en,dis)able-nfq-capture \
 	--with$(if $(CONFIG_FWKNOPD_GPG),,out)-gpgme \
 	$(if $(CONFIG_FWKNOPD_GPG),--with-gpg=/usr/bin/gpg) \
-	--with-iptables=/usr/sbin/iptables \
+	--with-iptables=/usr/sbin/iptables
 
-define Build/InstallDev
+define Package/libfko-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=libfko development files
+  DEPENDS:=+libfko
+endef
+
+define Package/libfko-dev/install
 	$(INSTALL_DIR) $(1)/usr/include
 	$(CP) $(PKG_INSTALL_DIR)/usr/include/fko.h $(1)/usr/include/
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfko.{a,la,so*} $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfko.{a,so} $(1)/usr/lib/
 endef
 
 define Package/fwknopd/install
@@ -134,3 +143,4 @@ endef
 $(eval $(call BuildPackage,fwknopd))
 $(eval $(call BuildPackage,fwknop))
 $(eval $(call BuildPackage,libfko))
+$(eval $(call BuildPackage,libfko-dev))

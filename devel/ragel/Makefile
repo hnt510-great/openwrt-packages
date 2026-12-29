@@ -17,10 +17,10 @@ PKG_MAINTAINER:=John Audia <therealgraysky@proton.me>
 PKG_LICENSE:=GPL-2.0-only
 PKG_LICENSE_FILES:=COPYING
 
-PKG_HOST_ONLY:=1
-HOST_BUILD_PARALLEL:=1
+PKG_INSTALL:=1
+PKG_BUILD_PARALLEL:=1
+NATIVE_EXTRA_CXXFLAGS += -std=gnu++98
 
-include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/package.mk
 
 define Package/ragel
@@ -28,10 +28,12 @@ define Package/ragel
   CATEGORY:=Development
   TITLE:=Compiles finite state machines from regular languages into executable code
   URL:=https://www.colm.net/open-source/ragel/
-  BUILDONLY:=1
+  DEPENDS:=+libstdcpp
 endef
 
-HOST_CONFIGURE_VARS += CXXFLAGS="$(HOST_CXXFLAGS) -std=gnu++98"
+define Package/ragel/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/ragel $(1)/usr/bin/
+endef
 
-$(eval $(call HostBuild))
 $(eval $(call BuildPackage,ragel))

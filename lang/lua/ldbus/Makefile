@@ -19,8 +19,10 @@ PKG_MAINTAINER:=Enrico Mioso <mrkiko.rs@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=luarocks/host
 PKG_BUILD_PARALLEL:=1
+
+NATIVE_DEV_DEPENDS:=liblua-dev dbus-dev
+NATIVE_TOOL_DEPENDS:=lua luarocks
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -41,16 +43,10 @@ define Package/ldbus/description
 endef
 
 define Build/Compile
-  cd $(PKG_BUILD_DIR) && \
-  luarocks make --pack-binary-rock ldbus-scm-0.rockspec \
-    LUA_LIBDIR=$(STAGING_DIR)/usr/lib/lua \
-    LUA_PKGNAME=lua5.1 \
-    DBUS_INCDIR=$(STAGING_DIR)/usr/include/dbus-1.0/ \
-    DBUS_ARCH_INCDIR=$(STAGING_DIR)/usr/lib/dbus-1.0/include \
-    DBUS_LIBDIR=$(STAGING_DIR)/usr/lib \
-    CC="$(TARGET_CC)" LD="$(TARGET_CC)" \
-    CFLAGS="$(TARGET_CFLAGS) $(FPIC)" \
-    LDFLAGS="$(TARGET_LDFLAGS)"
+	$(NATIVE_PKG_RUN) --script 'luarocks make --tree=/work/build/rocks ldbus-scm-0.rockspec \
+		LUA_LIBDIR=/usr/lib LUA_INCDIR=/usr/include DBUS_INCDIR=/usr/include/dbus-1.0 \
+		DBUS_ARCH_INCDIR=/usr/lib/dbus-1.0/include DBUS_LIBDIR=/usr/lib \
+		CC=gcc LD=gcc CFLAGS="$$$${CFLAGS:-} -fPIC" LDFLAGS="$$$${LDFLAGS:-}"'
 endef
 
 define Package/ldbus/install

@@ -17,6 +17,13 @@ PKG_MAINTAINER:=W. Michael Petullo <mike@flyn.org>
 PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 
+NATIVE_DEV_DEPENDS:=grilo-dev glib2-dev libxml2-dev PACKAGE_grilo-plugins-chromaprint:gstreamer1-dev \
+	PACKAGE_grilo-plugins-dmap:libdmapsharing-dev \
+	PACKAGE_grilo-plugins-magnatune:libsqlite3-dev \
+	PACKAGE_grilo-plugins-metadata-store:libsqlite3-dev \
+	PACKAGE_grilo-plugins-tmdb:json-glib-dev
+NATIVE_TOOL_DEPENDS:=gettext-tools
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -93,9 +100,9 @@ $(eval $(call BuildPackage,grilo-plugins))
 
 $(eval $(call BuildPlugin,chromaprint,Chromaprint,chromaprint,+libgstreamer1,30))
 $(eval $(call BuildPlugin,dleyna,DLNA sharing,dleyna,,30))
-$(eval $(call BuildPlugin,dmap,DAAP and DPAP sharing,daap dpap,libdmapsharing,30))
+$(eval $(call BuildPlugin,dmap,DAAP and DPAP sharing,daap dpap,+libdmapsharing +libxml2,30))
 $(eval $(call BuildPlugin,gravatar,Gravatar provider,gravatar,,30))
-$(eval $(call BuildPlugin,magnatune,Magnatune sharing,magnatune,,30))
-$(eval $(call BuildPlugin,metadata-store,Metadata Store,metadatastore,,30))
-$(eval $(call BuildPlugin,shoutcast,SHOUTcast sharing,shoutcast,,30))
+$(eval $(call BuildPlugin,magnatune,Magnatune sharing,magnatune,+libsqlite3,30))
+$(eval $(call BuildPlugin,metadata-store,Metadata Store,metadatastore,+libsqlite3,30))
+$(eval $(call BuildPlugin,shoutcast,SHOUTcast sharing,shoutcast,+libxml2,30))
 $(eval $(call BuildPlugin,tmdb,TMDb,tmdb,+json-glib,30))

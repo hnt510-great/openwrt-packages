@@ -139,6 +139,8 @@ define Package/glib2-dev/install
 		$(1)/usr/share/glib-2.0
 	$(INSTALL_BIN) \
 		$(PKG_INSTALL_DIR)/usr/bin/gdbus-codegen \
+		$(PKG_INSTALL_DIR)/usr/bin/gobject-query \
+		$(PKG_INSTALL_DIR)/usr/bin/gresource \
 		$(PKG_INSTALL_DIR)/usr/bin/glib-genmarshal \
 		$(PKG_INSTALL_DIR)/usr/bin/glib-mkenums \
 		$(PKG_INSTALL_DIR)/usr/bin/glib-compile-resources \

@@ -22,7 +22,8 @@ PKG_INSTALL:=1
 
 include $(INCLUDE_DIR)/package.mk
 
-MAKE_FLAGS+= D2U_OS=Linux ENABLE_NLS=
+NATIVE_MAKE_FLAGS+= D2U_OS=Linux ENABLE_NLS=
+NATIVE_MAKE_INSTALL_FLAGS += D2U_OS=Linux ENABLE_NLS=
 
 define dos2unix/template
   define Package/$(1)

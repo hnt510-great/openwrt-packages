@@ -21,15 +21,17 @@ PKG_SOURCE_VERSION:=v$(PKG_VERSION)
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=libubox
 
 # GCC 15 workaround for discarded-qualifiers warning
-TARGET_CFLAGS += -Wno-error=discarded-qualifiers
+NATIVE_EXTRA_CFLAGS += -Wno-error=discarded-qualifiers
 
 CMAKE_INSTALL:=1
 CMAKE_BINARY_SUBDIR:=build
 
-NATIVE_DEV_DEPENDS += libopenssl-dev zlib-dev libuv-dev libubox-dev
+NATIVE_DEV_DEPENDS += zlib-dev libcap-dev libubox-dev
+NATIVE_DEV_DEPENDS/openssl += libopenssl-dev
+NATIVE_DEV_DEPENDS/mbedtls += libmbedtls-dev
+NATIVE_DEV_DEPENDS/full += libopenssl-dev libuv-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -123,8 +125,9 @@ define Package/libwebsockets-full-dev
   SECTION:=devel
   CATEGORY:=Development
   TITLE:=Libwebsockets development files
-  DEPENDS:=+libwebsockets-full
+  DEPENDS:=+libwebsockets-full +libopenssl-dev +libuv-dev +libubox-dev +zlib-dev +libcap-dev
   VARIANT:=full
+  CONFLICTS:=libwebsockets-openssl-dev libwebsockets-mbedtls-dev
 endef
 
 define Package/libwebsockets-full-dev/install
@@ -140,3 +143,29 @@ $(eval $(call BuildPackage,libwebsockets-full-dev))
 $(eval $(call BuildPackage,libwebsockets-openssl))
 $(eval $(call BuildPackage,libwebsockets-mbedtls))
 $(eval $(call BuildPackage,libwebsockets-full))
+
+define Package/libwebsockets-mbedtls-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Libwebsockets development files (mbedtls)
+  DEPENDS:=+libwebsockets-mbedtls +libmbedtls-dev +libubox-dev +zlib-dev +libcap-dev
+  VARIANT:=mbedtls
+  CONFLICTS:=libwebsockets-openssl-dev libwebsockets-full-dev
+endef
+
+Package/libwebsockets-mbedtls-dev/install = $(Package/libwebsockets-full-dev/install)
+
+$(eval $(call BuildPackage,libwebsockets-mbedtls-dev))
+
+define Package/libwebsockets-openssl-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  TITLE:=Libwebsockets development files (openssl)
+  DEPENDS:=+libwebsockets-openssl +libopenssl-dev +libubox-dev +zlib-dev +libcap-dev
+  VARIANT:=openssl
+  CONFLICTS:=libwebsockets-full-dev libwebsockets-mbedtls-dev
+endef
+
+Package/libwebsockets-openssl-dev/install = $(Package/libwebsockets-full-dev/install)
+
+$(eval $(call BuildPackage,libwebsockets-openssl-dev))

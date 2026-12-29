@@ -22,10 +22,6 @@ PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 NATIVE_DEV_DEPENDS:=libpcre2-dev
 
-HOST_BUILD_PARALLEL:=1
-HOST_BUILD_DEPENDS:=pcre2/host
-
-include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/package.mk
 
 define Package/swig
@@ -35,9 +31,6 @@ define Package/swig
   URL:=https://swig.org/
   DEPENDS:=+libpcre2 +libstdcpp
 endef
-
-HOST_CONFIGURE_ARGS += \
-	--with-pcre
 
 NATIVE_CONFIGURE_ARGS += --without-alllang
 
@@ -51,5 +44,4 @@ define Package/swig/install
 	$(CP) $(PKG_INSTALL_DIR)/usr/share/swig $(1)/usr/share/
 endef
 
-$(eval $(call HostBuild))
 $(eval $(call BuildPackage,swig))

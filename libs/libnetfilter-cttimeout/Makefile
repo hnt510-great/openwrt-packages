@@ -21,6 +21,8 @@ PKG_CPE_ID:=cpe:/a:netfilter:libnetfilter_cttimeout
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS += libmnl-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libnetfilter-cttimeout
@@ -38,28 +40,11 @@ define Package/libnetfilter-cttimeout/description
  This library is currently used by conntrack-tools.
 endef
 
-TARGET_CFLAGS += $(FPIC)
+NATIVE_EXTRA_CFLAGS += $(FPIC)
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-static \
 	--enable-shared \
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/libnetfilter_cttimeout
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/include/libnetfilter_cttimeout/*.h \
-		$(1)/usr/include/libnetfilter_cttimeout/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/libnetfilter_cttimeout.{so*,a,la} \
-		$(1)/usr/lib/
-
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) \
-		$(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libnetfilter_cttimeout.pc \
-		$(1)/usr/lib/pkgconfig/
-endef
 
 define Package/libnetfilter-cttimeout/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -69,3 +54,22 @@ define Package/libnetfilter-cttimeout/install
 endef
 
 $(eval $(call BuildPackage,libnetfilter-cttimeout))
+
+define Package/libnetfilter-cttimeout-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libnetfilter-cttimeout
+  DEPENDS:=+libnetfilter-cttimeout +libmnl-dev
+endef
+
+define Package/libnetfilter-cttimeout-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libnetfilter_cttimeout $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libnetfilter_cttimeout.{so,a} $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libnetfilter_cttimeout.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libnetfilter-cttimeout-dev))

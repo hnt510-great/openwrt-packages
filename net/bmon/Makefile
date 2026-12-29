@@ -37,14 +37,10 @@ define Package/bmon/description
 	input methods for different architectures.
 endef
 
-CONFIGURE_ARGS += \
-	--disable-cnt-workaround \
-
-CONFIGURE_VARS += \
-	ac_cv_lib_nl_nl_connect=no \
+NATIVE_CONFIGURE_ARGS += --disable-cnt-workaround
 
 # Needed to compile some objects
-TARGET_CFLAGS+= -std=gnu99
+NATIVE_EXTRA_CFLAGS+= -std=gnu99
 
 define Package/bmon/install
 	$(INSTALL_DIR) $(1)/usr/sbin

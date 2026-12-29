@@ -15,6 +15,7 @@ PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 PKG_LICENSE_FILES:=LICENSE
 
 include $(INCLUDE_DIR)/package.mk
+PERL_BACKEND:=Module::Build
 include ../perlmod.mk
 
 define Package/perl-struct-dumb
@@ -23,7 +24,7 @@ define Package/perl-struct-dumb
   CATEGORY:=Languages
   TITLE:=Make simple lightweight record-like structures
   URL:=https://metacpan.org/pod/Struct::Dumb
-  DEPENDS:=perl +perlbase-essential +perlbase-scalar
+  DEPENDS:=perl
 endef
 
 define Package/perl-struct-dumb/description

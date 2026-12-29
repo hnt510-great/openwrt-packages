@@ -18,7 +18,8 @@ PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=LICENSE
 
 CMAKE_INSTALL:=1
-PKG_BUILD_DEPENDS:=argp-standalone
+
+NATIVE_DEV_DEPENDS:=confuse-dev libftdi1-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -57,6 +58,20 @@ CMAKE_OPTIONS += \
 	-DBUILD_TDTOOL=1 \
 	-DGENERATE_MAN=0
 
+define Package/telldus-core-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=telldus-core development files
+  DEPENDS:=+telldus-core
+endef
+
+define Package/telldus-core-dev/install
+	$(INSTALL_DIR) $(1)/usr/include $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/telldus-core.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libtelldus-core.so $(1)/usr/lib/
+endef
+
 define Package/telldus-core/install
 	$(INSTALL_DIR)  $(1)/usr/bin
 	$(INSTALL_BIN)  $(PKG_INSTALL_DIR)/usr/bin/tdtool $(1)/usr/bin
@@ -72,3 +87,4 @@ define Package/telldus-core/install
 endef
 
 $(eval $(call BuildPackage,telldus-core))
+$(eval $(call BuildPackage,telldus-core-dev))

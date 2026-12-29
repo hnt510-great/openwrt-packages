@@ -11,6 +11,8 @@ PKG_CONFIG_DEPENDS:= \
   CONFIG_GL_PULI_MCU_XE300 \
   CONFIG_GL_PULI_MCU_XE3000
 
+NATIVE_DEV_DEPENDS:=libubus-dev libubox-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -27,10 +29,10 @@ define Package/gl-puli-mcu
 endef
 
 ifeq ($(CONFIG_GL_PULI_MCU_XE300),y)
-  TARGET_CFLAGS+=-DGL_TARGET=1
+  NATIVE_EXTRA_CFLAGS+=-DGL_TARGET=1
 endif
 ifeq ($(CONFIG_GL_PULI_MCU_XE3000),y)
-  TARGET_CFLAGS+=-DGL_TARGET=2
+  NATIVE_EXTRA_CFLAGS+=-DGL_TARGET=2
 endif
 
 define Package/gl-puli-mcu/description

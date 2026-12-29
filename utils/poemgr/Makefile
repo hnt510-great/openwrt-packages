@@ -14,6 +14,8 @@ PKG_MIRROR_HASH:=4c49491037d3250f740a9420bff6f09ab0cd0f5ccead6bdf0fba33de03f1c7a
 PKG_MAINTAINER:=David Bauer <mail@david-bauer.net>
 PKG_LICENSE:=GPL-2.0-only
 
+NATIVE_DEV_DEPENDS:=libuci-dev libjson-c-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/poemgr
@@ -37,6 +39,5 @@ define Package/poemgr/install
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/contrib/uci-defaults.sh $(1)/etc/uci-defaults/99-poemgr
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/contrib/procd-init.sh $(1)/etc/init.d/poemgr
 endef
-
 
 $(eval $(call BuildPackage,poemgr))

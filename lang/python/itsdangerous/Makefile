@@ -16,6 +16,8 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-flit-core
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -25,7 +27,7 @@ define Package/python3-itsdangerous
   SUBMENU:=Python
   TITLE:=ItsDangerous
   URL:=https://palletsprojects.com/p/itsdangerous/
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-itsdangerous/description
@@ -34,5 +36,3 @@ endef
 
 $(eval $(call Py3Package,python3-itsdangerous))
 $(eval $(call BuildPackage,python3-itsdangerous))
-$(eval $(call BuildPackage,python3-itsdangerous-src))
-

@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=onionshare-cli
 PKG_VERSION:=2.3.1
-PKG_RELEASE:=4
+PKG_RELEASE:=5
 
 PYPI_NAME:=onionshare-cli
 PYPI_SOURCE_NAME:=onionshare_cli
@@ -17,11 +17,9 @@ PKG_HASH:=47320a5f270b3629586c249fb2ae1c2f67682cb53c5013a8af9702d0d6e50193
 
 PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=GPL-3.0-or-later
-PKG_LICENSE_FILES:=LICENSE
+PKG_LICENSE_FILES:=onionshare_cli/__init__.py
 
-PKG_BUILD_DEPENDS:=python-setuptools-scm/host
-
-PYTHON3_PKG_FORCE_DISTUTILS_SETUP:=1
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-poetry-core
 
 include ../../lang/python/pypi.mk
 include $(INCLUDE_DIR)/package.mk
@@ -34,13 +32,18 @@ define Package/onionshare-cli
   SUBMENU:=File Transfer
   URL:=https://onionshare.org/
   DEPENDS:= \
-    +python3-light \
+    +python3 \
     +python3-psutil \
     +python3-click \
     +python3-flask \
     +python3-flask-httpauth \
     +python3-flask-socketio \
+    +python3-packaging \
+    +python3-pysocks \
     +python3-requests \
+    +python3-setuptools \
+    +python3-unidecode \
+    +python3-werkzeug \
     +python3-stem \
     +python3-eventlet \
     +python3-cryptodome \
@@ -55,4 +58,3 @@ endef
 
 $(eval $(call Py3Package,onionshare-cli))
 $(eval $(call BuildPackage,onionshare-cli))
-$(eval $(call BuildPackage,onionshare-cli-src))

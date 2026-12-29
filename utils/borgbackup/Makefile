@@ -20,27 +20,21 @@ PKG_MAINTAINER:=Julien Malik <julien.malik@paraiso.me>
 PKG_CPE_ID:=cpe:/a:borgbackup:borg
 
 include ../../lang/python/pypi.mk
+NATIVE_TOOL_DEPENDS += python3-cython python3-pkgconfig python3-setuptools-scm python3 python3-build python3-installer python3-setuptools python3-wheel
+NATIVE_DEV_DEPENDS += python3-dev libacl-dev libopenssl-dev liblz4-dev libzstd-dev libxxhash-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../../lang/python/python3-package.mk
 
-# see #20462 and #12942: email and urllib shall come with python3-light
 define Package/borgbackup
   SECTION:=utils
   CATEGORY:=Utilities
   TITLE:=Deduplicated, encrypted, authenticated and compressed backups
   URL:=https://github.com/borgbackup/borg
   DEPENDS:= \
-      +python3-light \
-      +python3-codecs \
-      +python3-logging \
-      +python3-lzma \
+      +python3 \
       +python3-msgpack \
-      +python3-openssl \
       +python3-packaging \
-      +python3-readline \
-      +python3-unittest \
-      +python3-urllib \
-      +python3-uuid \
       +libacl \
       +libopenssl \
       +liblz4 \
@@ -56,8 +50,5 @@ define Package/borgbackup/description
   The data deduplication technique used makes Borg suitable for daily backups since only changes are stored. The authenticated encryption technique makes it suitable for backups to not fully trusted targets.
 endef
 
-PKG_BUILD_DEPENDS:=python-cython/host python-pkgconfig/host python-setuptools-scm/host
-
 $(eval $(call Py3Package,borgbackup))
 $(eval $(call BuildPackage,borgbackup))
-$(eval $(call BuildPackage,borgbackup-src))

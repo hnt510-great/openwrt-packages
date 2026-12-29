@@ -32,6 +32,9 @@ PKG_CONFIG_DEPENDS:= \
 SLANG_MODULES:= base64 chksum csv fcntl fork histogram iconv json onig \
 	png rand select slsmg socket stats sysconf termios varray zlib
 
+NATIVE_DEV_DEPENDS += PACKAGE_libslang2-mod-onig:oniguruma-dev \
+	PACKAGE_libslang2-mod-png:libpng-dev PACKAGE_libslang2-mod-zlib:zlib-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -72,7 +75,7 @@ endef
 
 define Package/libslang2-mod/Default
 $(call Package/libslang2/Default)
-  DEPENDS:=@PACKAGE_libslang2
+  DEPENDS:=+libslang2
 endef
 
 define Package/libslang2-mod-iconv
@@ -84,19 +87,19 @@ endef
 define Package/libslang2-mod-onig
 $(call Package/libslang2-mod/Default)
   TITLE+= (onig module)
-  DEPENDS+=+PACKAGE_libslang2-mod-onig:oniguruma
+  DEPENDS+=+oniguruma
 endef
 
 define Package/libslang2-mod-png
 $(call Package/libslang2-mod/Default)
   TITLE+= (png module)
-  DEPENDS+=+PACKAGE_libslang2-mod-png:libpng
+  DEPENDS+=+libpng
 endef
 
 define Package/libslang2-mod-zlib
 $(call Package/libslang2-mod/Default)
   TITLE+= (zlib module)
-  DEPENDS+=+PACKAGE_libslang2-mod-zlib:zlib
+  DEPENDS+=+zlib
 endef
 
 define Package/slsh
@@ -112,19 +115,19 @@ This is a shell which is mostly just a wrapper around the S-Lang
 Interpreter, which is part of the S-Lang Library.
 endef
 
-TARGET_CFLAGS+= $(FPIC)
+NATIVE_EXTRA_CFLAGS+= $(FPIC)
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--enable-largefile \
 	--enable-warnings \
 	--with-readline=slang \
 	--with-terminfo=default \
 	--without-pcre \
 	--without-x \
-	$(if $(CONFIG_BUILD_NLS),--with-iconv="$(ICONV_PREFIX)",--without-iconv) \
-	$(if $(CONFIG_PACKAGE_libslang2-mod-onig),--with-onig="$(STAGING_DIR)/usr",--without-onig) \
-	$(if $(CONFIG_PACKAGE_libslang2-mod-png),--with-png="$(STAGING_DIR)/usr",--without-png) \
-	$(if $(CONFIG_PACKAGE_libslang2-mod-zlib),--with-z="$(STAGING_DIR)/usr",--without-z)
+	--with-iconv \
+	$(if $(CONFIG_PACKAGE_libslang2-mod-onig),--with-onig="/usr",--without-onig) \
+	$(if $(CONFIG_PACKAGE_libslang2-mod-png),--with-png="/usr",--without-png) \
+	$(if $(CONFIG_PACKAGE_libslang2-mod-zlib),--with-z="/usr",--without-z)
 
 define Build/Compile
 	$(call Build/Compile/Default,)

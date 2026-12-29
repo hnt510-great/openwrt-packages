@@ -22,15 +22,16 @@ PKG_LICENSE:=PHP-3.01
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:php:imagick
 
-PKG_BUILD_DEPENDS:=php8
 PKG_BUILD_DIR:=$(BUILD_DIR)/pecl-php8/$(PECL_NAME)-$(PKG_VERSION)
 PKG_BUILD_PARALLEL:=1
+
+NATIVE_DEV_DEPENDS:=imagemagick-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include ../php8/pecl.mk
 
-CONFIGURE_ARGS+= --with-imagick="$(STAGING_DIR)/usr"
+NATIVE_CONFIGURE_ARGS+= --with-imagick="/usr"
 
 $(eval $(call PHP8PECLPackage,imagick,$(PECL_LONGNAME),+imagemagick,30))
 $(eval $(call BuildPackage,$(PKG_NAME)))

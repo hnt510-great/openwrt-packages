@@ -27,7 +27,20 @@ PKG_BUILD_FLAGS:=gc-sections
 PKG_LICENSE:=GPL-2.0
 PKG_CPE_ID:=cpe:/a:openvpn:openvpn
 
+NATIVE_DEV_DEPENDS:=libcap-ng-dev
+NATIVE_DEV_DEPENDS/openssl:=libopenssl-dev \
+	OPENVPN_openssl_ENABLE_LZO:liblzo-dev OPENVPN_openssl_ENABLE_LZ4:liblz4-dev \
+	OPENVPN_openssl_ENABLE_DCO:libnl-dev
+NATIVE_DEV_DEPENDS/mbedtls:=libmbedtls-dev \
+	OPENVPN_mbedtls_ENABLE_LZO:liblzo-dev OPENVPN_mbedtls_ENABLE_LZ4:liblz4-dev \
+	OPENVPN_mbedtls_ENABLE_DCO:libnl-dev
+NATIVE_DEV_DEPENDS/wolfssl:=libwolfssl-dev \
+	OPENVPN_wolfssl_ENABLE_LZO:liblzo-dev OPENVPN_wolfssl_ENABLE_LZ4:liblz4-dev \
+	OPENVPN_wolfssl_ENABLE_DCO:libnl-dev
+
 include $(INCLUDE_DIR)/package.mk
+
+PKG_CONFIG_DEPENDS+=$(addprefix CONFIG_OPENVPN_$(BUILD_VARIANT)_ENABLE_,SMALL X509_ALT_USERNAME MANAGEMENT FRAGMENT IPROUTE2 PORT_SHARE)
 
 define Package/openvpn/Default
   TITLE:=Open source VPN solution using $(2)
@@ -62,19 +75,7 @@ Package/openvpn-openssl/config=$(call Package/openvpn/config/Default,openssl)
 Package/openvpn-mbedtls/config=$(call Package/openvpn/config/Default,mbedtls)
 Package/openvpn-wolfssl/config=$(call Package/openvpn/config/Default,wolfssl)
 
-ifeq ($(BUILD_VARIANT),mbedtls)
-CONFIG_OPENVPN_MBEDTLS:=y
-endif
-ifeq ($(BUILD_VARIANT),openssl)
-CONFIG_OPENVPN_OPENSSL:=y
-endif
-ifeq ($(BUILD_VARIANT),wolfssl)
-CONFIG_OPENVPN_WOLFSSL:=y
-endif
-
-CONFIGURE_VARS += \
-	IPROUTE=/sbin/ip \
-	NETSTAT=/sbin/netstat
+NATIVE_EXTRA_ENV+=IPROUTE=/sbin/ip NETSTAT=/sbin/netstat
 
 define Build/Configure
 	$(call Build/Configure/Default, \
@@ -92,9 +93,8 @@ define Build/Configure
 		$(if $(CONFIG_OPENVPN_$(BUILD_VARIANT)_ENABLE_IPROUTE2),--enable,--disable)-iproute2 \
 		$(if $(CONFIG_OPENVPN_$(BUILD_VARIANT)_ENABLE_PORT_SHARE),--enable,--disable)-port-share \
 		$(if $(CONFIG_OPENVPN_$(BUILD_VARIANT)_ENABLE_DCO),--enable,--disable)-dco \
-		$(if $(CONFIG_OPENVPN_OPENSSL),--with-crypto-library=openssl --with-openssl-engine=no) \
-		$(if $(CONFIG_OPENVPN_MBEDTLS),--with-crypto-library=mbedtls) \
-		$(if $(CONFIG_OPENVPN_WOLFSSL),--with-crypto-library=wolfssl) \
+		--with-crypto-library=$(BUILD_VARIANT) \
+		$(if $(filter openssl,$(BUILD_VARIANT)),--with-openssl-engine=no) \
 	)
 endef
 

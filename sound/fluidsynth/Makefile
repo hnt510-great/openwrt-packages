@@ -13,20 +13,17 @@ PKG_LICENSE:=LGPL-2.1
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:fluidsynth:fluidsynth
 
-# fluidsynth >= 2.5 build-depends on the gcem header-only constexpr math
-# library; the OpenWrt 'gcem' package installs its headers into staging.
-# fluidsynth's own FindGCEM.cmake only looks in its source tree, so point
-# it at the staged headers (no download from GitHub at build time).
-PKG_BUILD_DEPENDS:=gcem
+# The signed gcem package provides the headers in /usr/include.
+# FindGCEM.cmake otherwise searches only FluidSynth's own sources.
+NATIVE_DEV_DEPENDS += gcem alsa-lib-dev libsndfile-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 include $(INCLUDE_DIR)/nls.mk
 
-CMAKE_INSTALL:=1
 
 CMAKE_OPTIONS += \
-	-DGCEM_INCLUDE_DIR=$(STAGING_DIR)/usr/include \
+	-DGCEM_INCLUDE_DIR=/usr/include \
 	-Denable-coverage=off \
 	-Denable-floats=off \
 	-Denable-fpe-check=off \
@@ -81,7 +78,28 @@ endef
 
 define Package/libfluidsynth/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/*.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libfluidsynth))
+
+define Package/libfluidsynth-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libfluidsynth
+  DEPENDS:=+libfluidsynth
+endef
+
+define Package/libfluidsynth-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libfluidsynth.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/*.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/* $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,libfluidsynth-dev))

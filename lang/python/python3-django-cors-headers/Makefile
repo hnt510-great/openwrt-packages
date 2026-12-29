@@ -13,6 +13,8 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -22,7 +24,7 @@ define Package/python3-django-cors-headers
   CATEGORY:=Languages
   TITLE:=Django application for handling the server headers required for Cross-Origin Resource Sharing (CORS).
   URL:=https://github.com/adamchainz/django-cors-headers
-  DEPENDS:=+python3-django +python3-urllib +python3-light
+  DEPENDS:=+python3-django +python3
 endef
 
 define Package/python3-django-cors-headers/description
@@ -31,4 +33,3 @@ endef
 
 $(eval $(call Py3Package,python3-django-cors-headers))
 $(eval $(call BuildPackage,python3-django-cors-headers))
-$(eval $(call BuildPackage,python3-django-cors-headers-src))

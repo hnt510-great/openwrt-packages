@@ -26,7 +26,7 @@ define Package/perl-file-next
   CATEGORY:=Languages
   TITLE:=File finding module
   URL:=https://metacpan.org/dist/File-Next/
-  DEPENDS:=perl +perlbase-file
+  DEPENDS:=perl
 endef
 
 define Build/Configure

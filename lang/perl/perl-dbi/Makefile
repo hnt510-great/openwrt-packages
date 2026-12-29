@@ -20,12 +20,11 @@ PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 PKG_LICENSE_FILES:=LICENSE
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/perl/DBI-$(PKG_VERSION)
-HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/perl/DBI-$(PKG_VERSION)
-HOST_BUILD_DEPENDS:=perl/host
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../perlmod.mk
+
+NATIVE_DEV_DEPENDS+=perl-dev
 
 define Package/perl-dbi
   SUBMENU:=Perl
@@ -33,7 +32,7 @@ define Package/perl-dbi
   CATEGORY:=Languages
   TITLE:=Database independent interface for Perl
   URL:=https://search.cpan.org/dist/DBI/
-  DEPENDS:=perl +perlbase-base +perlbase-config +perlbase-cwd +perlbase-data +perlbase-dynaloader +perlbase-errno +perlbase-essential +perlbase-fcntl +perlbase-file +perlbase-io +perlbase-ipc +perlbase-scalar +perlbase-storable +perlbase-symbol +perlbase-tie +perlbase-universal +perlbase-utf8
+  DEPENDS:=perl
 endef
 
 define Build/Configure
@@ -44,22 +43,8 @@ define Build/Compile
 	$(call perlmod/Compile,,)
 endef
 
-define Host/Configure
-	$(call perlmod/host/Configure,,)
-endef
-
-define Host/Compile
-	$(call perlmod/host/Compile,,)
-endef
-
-define Host/Install
-	$(call perlmod/host/Install,$(1),)
-endef
-
 define Package/perl-dbi/install
 	$(call perlmod/Install,$(1),DB* auto/DBI,DBI/W32ODBC.pm auto/DBI/*.h)
 endef
 
-
 $(eval $(call BuildPackage,perl-dbi))
-$(eval $(call HostBuild))

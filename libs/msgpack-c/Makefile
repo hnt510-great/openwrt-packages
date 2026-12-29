@@ -46,7 +46,29 @@ endef
 
 define Package/msgpack-c/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmsgpack-c.so* $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmsgpack-c.so.* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,msgpack-c))
+
+define Package/msgpack-c-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for msgpack-c
+  DEPENDS:=+msgpack-c
+endef
+
+define Package/msgpack-c-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/msgpack.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/msgpack $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libmsgpack-c.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/msgpack-c.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/msgpack-c $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,msgpack-c-dev))

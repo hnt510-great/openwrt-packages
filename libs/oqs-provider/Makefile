@@ -19,6 +19,8 @@ PKG_MAINTAINER:=Christian Marangi <ansuelsmth@gmail.com>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE.txt
 
+NATIVE_DEV_DEPENDS += liboqs-dev libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 
@@ -26,7 +28,7 @@ $(eval $(call Package/openssl/add-provider,oqsprovider))
 define Package/libopenssl-oqsprovider
   $(call Package/openssl/module/Default)
   TITLE:=Open Quantum Safe provider for OpenSSL (3.x)
-  DEPENDS:=+libopenssl +liboqs
+  DEPENDS+=+liboqs
   URL:=https://openquantumsafe.org/
 endef
 

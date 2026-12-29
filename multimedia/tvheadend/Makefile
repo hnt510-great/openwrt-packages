@@ -13,21 +13,47 @@ PKG_LICENSE:=GPL-3.0
 PKG_LICENSE_FILES:=LICENSE.md
 
 PKG_BUILD_PARALLEL:=1
-PKG_FIXUP:=autoreconf
 PKG_BUILD_FLAGS:=no-mips16
-PKG_BUILD_DEPENDS:=gettext-full/host node/host
+
+NATIVE_DEV_DEPENDS:=libffi-dev libopenssl-dev zlib-dev TVHEADEND_AVAHI_SUPPORT:avahi-dev \
+	TVHEADEND_REGEX_PCRE2:libpcre2-dev TVHEADEND_CSA:libdvbcsa-dev \
+	TVHEADEND_HDHOMERUN_CLIENT:libhdhomerun-dev
+NATIVE_TOOL_DEPENDS:=gettext-tools python3
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/nls.mk
+NPM_LOCK_SOURCE:=$(DL_DIR)/$(PKG_SOURCE)
+NPM_ARCHIVE_HASH:=$(PKG_MIRROR_HASH)
+NPM_LOCK_MEMBER:=src/webui/static-vue/package-lock.json
+include ../../lang/node/npm-lock.mk
 
-# tvheadend needs iconv //TRANSLIT to build recording file names, which musl
-# does not implement, so always build against GNU libiconv.
-# With BUILD_NLS set, nls.mk already adds these for the same prefix.
-ifneq ($(CONFIG_BUILD_NLS),y)
-	ICONV_FULL_PREFIX:=$(STAGING_DIR)/usr/lib/libiconv-full
-	TARGET_CFLAGS += -I$(ICONV_FULL_PREFIX)/include
-	TARGET_LDFLAGS += -L$(ICONV_FULL_PREFIX)/lib -Wl,-rpath-link=$(ICONV_FULL_PREFIX)/lib
+ifneq ($(CONFIG_TVHEADEND_DVBSCAN_SUPPORT),)
+  DVB_SCAN_REV:=fdaa8671d55231a7b960a4c0432f1680860e9cd1
+  DVB_SCAN_FILE:=dtv-scan-tables-$(DVB_SCAN_REV).tar.gz
+  define Download/tvheadend-dvb-scan
+    FILE:=$(DVB_SCAN_FILE)
+    URL:=https://codeload.github.com/tvheadend/dtv-scan-tables/tar.gz/$(DVB_SCAN_REV)?
+    HASH:=a8a5a6f6b63dad27cbcdb2c1dd8f05b52513f0f1cd9395ecbf5d6d40e40482d3
+  endef
+  $(eval $(call Download,tvheadend-dvb-scan))
+  $(STAMP_PREPARED): $(DL_DIR)/$(DVB_SCAN_FILE)
+  NATIVE_EXTRA_RO_BINDS += $(DL_DIR)/$(DVB_SCAN_FILE):/work/dvb-scan.tar.gz
 endif
+
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	$(call Npm/Prepare,$(PKG_BUILD_DIR))
+endef
+
+# Upstream builds the Vue bundle after its own npm ci step.
+NATIVE_EXTRA_ENV += PYTHON=/usr/bin/python3 npm_config_offline=true npm_config_cache=/work/build/npm-cache
+NATIVE_CONFIGURE_ARGS := --prefix=/usr --libdir=/usr/lib --disable-hdhomerun_static
+
+define Build/Configure
+ifneq ($(CONFIG_TVHEADEND_DVBSCAN_SUPPORT),)
+	$(NATIVE_PKG_RUN) --script 'mkdir -p data/dvb-scan; tar -xzf /work/dvb-scan.tar.gz --strip-components=1 -C data/dvb-scan'
+endif
+	$(call Build/Configure/Default)
+endef
 
 define Package/tvheadend
   SECTION:=multimedia
@@ -42,10 +68,10 @@ define Package/tvheadend
 	+librt \
 	+libffi \
 	+libopenssl \
-	+libiconv-full \
 	+zlib \
 	+TVHEADEND_AVAHI_SUPPORT:libavahi-client \
 	+TVHEADEND_REGEX_PCRE2:libpcre2 \
+	+TVHEADEND_HDHOMERUN_CLIENT:libhdhomerun \
 	+TVHEADEND_CSA:libdvbcsa
 
 ## Transcoding | Add these to DEPENDS.
@@ -71,37 +97,37 @@ endef
 
 ## Generic OpenWrt options
 ifneq ($(CONFIG_PKG_ASLR_PIE_NONE),)
-	CONFIGURE_ARGS += --disable-pie
+	NATIVE_CONFIGURE_ARGS += --disable-pie
 endif
 
 ## Generic tvheadend options
 ifneq ($(CONFIG_TVHEADEND_OPTIMIZE_SPEED),)
-	TARGET_CFLAGS := $(filter-out -O%,$(TARGET_CFLAGS)) -O3 -flto
-	TARGET_CXXFLAGS := $(filter-out -O%,$(TARGET_CXXFLAGS)) -O3 -flto
-	TARGET_LDFLAGS += -flto
+	NATIVE_EXTRA_CFLAGS += -O3 -flto
+	NATIVE_EXTRA_CXXFLAGS += -O3 -flto
+	NATIVE_EXTRA_LDFLAGS += -flto
 endif
 
 ifeq ($(CONFIG_TVHEADEND_TRACE),)
-	CONFIGURE_ARGS += --disable-trace
+	NATIVE_CONFIGURE_ARGS += --disable-trace
 endif
 ifneq ($(CONFIG_TVHEADEND_MEMORYINFO),)
-	CONFIGURE_ARGS += --enable-slow_memoryinfo
+	NATIVE_CONFIGURE_ARGS += --enable-slow_memoryinfo
 endif
 
 ifeq ($(CONFIG_TVHEADEND_REGEX_PCRE2),)
-	CONFIGURE_ARGS += --disable-pcre2
+	NATIVE_CONFIGURE_ARGS += --disable-pcre2
 else
-	CONFIGURE_ARGS += --enable-pcre2
+	NATIVE_CONFIGURE_ARGS += --enable-pcre2
 endif
 
 ifeq ($(CONFIG_TVHEADEND_TIMESHIFT),)
-	CONFIGURE_ARGS += --disable-timeshift
+	NATIVE_CONFIGURE_ARGS += --disable-timeshift
 endif
 
 ifeq ($(CONFIG_TVHEADEND_AVAHI_SUPPORT),)
-	CONFIGURE_ARGS += --disable-avahi
+	NATIVE_CONFIGURE_ARGS += --disable-avahi
 else
-	CONFIGURE_ARGS += --enable-avahi
+	NATIVE_CONFIGURE_ARGS += --enable-avahi
 endif
 
 ## TV sources
@@ -112,64 +138,53 @@ endif
 #endif
 
 ifeq ($(CONFIG_TVHEADEND_LINUXDVB_SUPPORT),)
-	CONFIGURE_ARGS += --disable-linuxdvb
+	NATIVE_CONFIGURE_ARGS += --disable-linuxdvb
 endif
 
 ifeq ($(CONFIG_TVHEADEND_DVBSCAN_SUPPORT),)
-	CONFIGURE_ARGS += --disable-dvbscan
+	NATIVE_CONFIGURE_ARGS += --disable-dvbscan
 endif
 
 ifeq ($(CONFIG_TVHEADEND_IPTV),)
-	CONFIGURE_ARGS += --disable-iptv
+	NATIVE_CONFIGURE_ARGS += --disable-iptv
 endif
 
 ifeq ($(CONFIG_TVHEADEND_SATIP_SERVER),)
-	CONFIGURE_ARGS += --disable-satip_server
+	NATIVE_CONFIGURE_ARGS += --disable-satip_server
 endif
 
 ifeq ($(CONFIG_TVHEADEND_SATIP_CLIENT),)
-	CONFIGURE_ARGS += --disable-satip_client
+	NATIVE_CONFIGURE_ARGS += --disable-satip_client
 endif
 
-ifeq ($(CONFIG_TVHEADEND_HDHOMERUN_CLIENT),)
-ifeq ($(CONFIG_TVHEADEND_HDHOMERUN_SERVER),)
-	CONFIGURE_ARGS += --disable-hdhomerun_static --disable-hdhomerun_client --disable-hdhomerun_server
-else
-	CONFIGURE_ARGS += --enable-hdhomerun_static --disable-hdhomerun_client --enable-hdhomerun_server
-endif
-else
-	CONFIGURE_ARGS += --enable-hdhomerun_static --enable-hdhomerun_client
-ifeq ($(CONFIG_TVHEADEND_HDHOMERUN_SERVER),)
-	CONFIGURE_ARGS += --disable-hdhomerun_server
-else
-	CONFIGURE_ARGS += --enable-hdhomerun_server
-endif
-endif
+NATIVE_CONFIGURE_ARGS += \
+	--$(if $(CONFIG_TVHEADEND_HDHOMERUN_CLIENT),enable,disable)-hdhomerun_client \
+	--$(if $(CONFIG_TVHEADEND_HDHOMERUN_SERVER),enable,disable)-hdhomerun_server
 
 ## Descrambling
 ifeq ($(CONFIG_TVHEADEND_LINUXDVB_SUPPORT),)
-	CONFIGURE_ARGS += --disable-ddci
+	NATIVE_CONFIGURE_ARGS += --disable-ddci
 else
 ifeq ($(CONFIG_TVHEADEND_DVB_DDCI),)
-	CONFIGURE_ARGS += --disable-ddci
+	NATIVE_CONFIGURE_ARGS += --disable-ddci
 endif
 endif
 
 ifeq ($(CONFIG_TVHEADEND_CSA),)
-	CONFIGURE_ARGS += --disable-tvhcsa --disable-dvbcsa --disable-constcw --disable-cwc --disable-capmt --disable-cccam
+	NATIVE_CONFIGURE_ARGS += --disable-tvhcsa --disable-dvbcsa --disable-constcw --disable-cwc --disable-capmt --disable-cccam
 else
-	CONFIGURE_ARGS += --enable-tvhcsa --enable-dvbcsa
+	NATIVE_CONFIGURE_ARGS += --enable-tvhcsa --enable-dvbcsa
 ifeq ($(CONFIG_TVHEADEND_CONSTCW),)
-	CONFIGURE_ARGS += --disable-constcw
+	NATIVE_CONFIGURE_ARGS += --disable-constcw
 endif
 ifeq ($(CONFIG_TVHEADEND_NEWCAMD),)
-	CONFIGURE_ARGS += --disable-cwc
+	NATIVE_CONFIGURE_ARGS += --disable-cwc
 endif
 ifeq ($(CONFIG_TVHEADEND_CAPMT),)
-	CONFIGURE_ARGS += --disable-capmt
+	NATIVE_CONFIGURE_ARGS += --disable-capmt
 endif
 ifeq ($(CONFIG_TVHEADEND_CCCAM),)
-	CONFIGURE_ARGS += --disable-cccam
+	NATIVE_CONFIGURE_ARGS += --disable-cccam
 endif
 endif
 
@@ -209,18 +224,7 @@ endif
 ##	CONFIGURE_ARGS += --disable-libopus
 ##endif
 
-#required to cross-compile hdhomerun on non-Linux build host
-MAKE_FLAGS += \
-	OS=Linux
-
-#required to always have "build.linux" dir, not "build.darwin" on macos
-CONFIGURE_VARS += \
-	PLATFORM=linux
-
-#--platfrom=linux is required to cross-compile tvheadend on non-Linux build host
-CONFIGURE_ARGS += \
-	--platform=linux \
-	--arch=$(ARCH) \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-libsystemd_daemon \
 	--disable-dbus_1 \
 	--disable-pcre \

@@ -14,9 +14,9 @@ PKG_LICENSE:=ISC
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Philip Prindeville <philipp@redfish-solutions.com>, Alexandru Ardelean <alex@shruggie.ro>
 
-PKG_BUILD_DEPENDS:=python-setuptools/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-flit-core
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -26,7 +26,7 @@ define Package/python3-ptyprocess
   SUBMENU:=Python
   TITLE:=Launch a subprocess in a pseudo terminal (pty), and interact with both the process and its pty.
   URL:=https://github.com/pexpect/ptyprocess
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3
 endef
 
 define Package/python3-ptyprocess/description
@@ -35,4 +35,3 @@ endef
 
 $(eval $(call Py3Package,python3-ptyprocess))
 $(eval $(call BuildPackage,python3-ptyprocess))
-$(eval $(call BuildPackage,python3-ptyprocess-src))

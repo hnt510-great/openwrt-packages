@@ -22,6 +22,10 @@ PKG_CPE_ID:=cpe:/a:squid-cache:squid
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libcrypt-compat-dev libbsd-dev libltdl-dev SQUID_use-gnutls:libgnutls-dev \
+	SQUID_use-openssl:libopenssl-dev SQUID_with-libcap:libcap-dev SQUID_with-nettle:libnettle-dev \
+	SQUID_with-expat:libexpat-dev SQUID_with-libxml2:libxml2-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/squid/Default
@@ -59,9 +63,7 @@ define Package/squid/conffiles
 /etc/squid/squid.conf
 endef
 
-CONFIGURE_ARGS += \
-	BUILDCXX=$(HOSTCXX_NOCACHE) \
-	BUILDCXXFLAGS="$(HOST_CXXFLAGS) $(HOST_CPPFLAGS) -std=c++17" \
+NATIVE_CONFIGURE_ARGS += \
 	--datadir=/usr/share/squid \
 	--libexecdir=/usr/lib/squid \
 	--sysconfdir=/etc/squid \
@@ -88,7 +90,7 @@ CONFIGURE_ARGS += \
 	$(if $(CONFIG_SQUID_enable-ssl-crtd),--enable-ssl-crtd) \
 	$(if $(CONFIG_SQUID_use-gnutls),--with,--without)-gnutls \
 	$(if $(CONFIG_SQUID_use-gnutls),--without-openssl) \
-	$(if $(CONFIG_SQUID_use-gnutls),,--with-openssl="$(STAGING_DIR)/usr") \
+	$(if $(CONFIG_SQUID_use-gnutls),,--with-openssl="/usr") \
 	$(if $(CONFIG_SQUID_enable-icmp),--enable,--disable)-icmp \
 	$(if $(CONFIG_SQUID_enable-icap-client),--enable,--disable)-icap-client \
 	$(if $(CONFIG_SQUID_enable-snmp),--enable,--disable)-snmp \
@@ -96,10 +98,6 @@ CONFIGURE_ARGS += \
 	$(if $(CONFIG_SQUID_with-nettle),--with,--without)-nettle \
 	$(if $(CONFIG_SQUID_with-expat),--with,--without)-expat \
 	$(if $(CONFIG_SQUID_with-libxml2),--with,--without)-xml2
-
-CONFIGURE_VARS += \
-	ac_cv_header_linux_netfilter_ipv4_h=yes \
-	squid_cv_epoll_works=yes
 
 define Package/squid/install
 	$(INSTALL_DIR) $(1)/usr/sbin

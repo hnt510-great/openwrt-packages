@@ -14,6 +14,9 @@ PKG_HASH:=736f43572c31a90748f023f0a5a814bff58d44c0c3f060d776cfd6e6e8435c62
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_MAINTAINER:=Toni Uhlig <matzeton@googlemail.com>
 
+NATIVE_DEV_DEPENDS:=zlib-dev
+PKG_EXTMOD_SUBDIRS:=module
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/kernel.mk
 
@@ -55,29 +58,20 @@ define Package/netatop/description
   network activity of finished processes as well.
 endef
 
-NETATOP_KMOD_MAKEOPTS= \
-	ARCH="$(LINUX_KARCH)" \
-	CROSS_COMPILE="$(TARGET_CROSS)" \
-	KERNDIR="$(LINUX_DIR)"
-NETATOP_DAEMON_MAKEOPTS= \
-	CC="$(TARGET_CC)" \
-	CFLAGS="$(TARGET_CFLAGS)" \
-	LDFLAGS="$(TARGET_LDFLAGS)"
-
-define Build/Compile/netatop
-	$(MAKE) -C $(PKG_BUILD_DIR)/module \
-		$(NETATOP_KMOD_MAKEOPTS) \
-		netatop.$(LINUX_KMOD_SUFFIX)
-	$(MAKE) -C $(PKG_BUILD_DIR)/daemon \
-		$(NETATOP_DAEMON_MAKEOPTS) \
-		all
-endef
-
+ifeq ($(NATIVE_USERSPACE_BUILD),1)
 define Build/Compile
-	$(call Build/Compile/netatop)
+	$(call Build/Compile/Default,-C daemon all)
 endef
+else
+define Build/Compile
+	+$(KERNEL_MAKE) M="$(PKG_BUILD_DIR)/module" modules
+endef
+endif
 
 define Package/netatop/install
+	$(if $(CONFIG_NATIVE_AMD64_KERNEL),\
+		$(INSTALL_DIR) $(1)/usr/lib/modules-load.d && \
+		echo netatop >$(1)/usr/lib/modules-load.d/netatop.conf)
 	$(INSTALL_DIR) $(1)/usr/sbin/
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/daemon/netatopd $(1)/usr/sbin/
 endef

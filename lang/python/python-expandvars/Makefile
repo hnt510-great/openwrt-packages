@@ -16,18 +16,11 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Jean Thomas <jean.thomas@wifirst.fr>
 
-PKG_HOST_ONLY:=1
-HOST_BUILD_DEPENDS:= \
-	python3/host \
-	python-build/host \
-	python-installer/host \
-	python-hatchling/host
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-hatchling
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../python3-package.mk
-include ../python3-host-build.mk
 
 define Package/python3-expandvars
   SECTION:=lang
@@ -35,8 +28,7 @@ define Package/python3-expandvars
   SUBMENU:=Python
   TITLE:=Expand system variables Unix style
   URL:=https://github.com/sayanarijit/expandvars/
-  DEPENDS:= +python3-light
-  BUILDONLY:=1
+  DEPENDS:=+python3
 endef
 
 define Package/python3-expandvars/description
@@ -46,5 +38,3 @@ endef
 
 $(eval $(call Py3Package,python3-expandvars))
 $(eval $(call BuildPackage,python3-expandvars))
-$(eval $(call BuildPackage,python3-expandvars-src))
-$(eval $(call HostBuild))

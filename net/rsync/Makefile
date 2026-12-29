@@ -43,7 +43,7 @@ define Package/rsync/config
 	source "$(SOURCE)/Config.in"
 endef
 
-TARGET_CFLAGS += $(if $(CONFIG_IPV6),-DINET6,)
+NATIVE_EXTRA_CFLAGS += $(if $(CONFIG_IPV6),-DINET6,)
 
 NATIVE_CONFIGURE_ARGS += \
 	--without-included-popt \
@@ -80,7 +80,7 @@ define Package/rrsync
   CATEGORY:=Network
   SUBMENU:=File Transfer
   TITLE:=Restricted rsync script
-  DEPENDS:=+rsync python3-light @(PACKAGE_openssh-server||PACKAGE_openssh-server-pam||PACKAGE_openssh-server-gssapi||PACKAGE_openssh-server-pam-gssapi||(PACKAGE_dropbear&&DROPBEAR_SVR_PUBKEY_OPTIONS))
+  DEPENDS:=+rsync python3 @(PACKAGE_openssh-server||PACKAGE_openssh-server-pam||PACKAGE_openssh-server-gssapi||PACKAGE_openssh-server-pam-gssapi||(PACKAGE_dropbear&&DROPBEAR_SVR_PUBKEY_OPTIONS))
   URL:=https://www.samba.org/ftp/unpacked/rsync/support/rrsync
 endef
 

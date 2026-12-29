@@ -19,14 +19,13 @@ PKG_MAINTAINER:=Marcel Denia <naoir@gmx.net>
 PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 PKG_LICENSE_FILES:=LICENSE
 
-HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/perl/Inline-C-$(PKG_VERSION)
-HOST_BUILD_DEPENDS:=perl/host perl-inline/host perl-parse-recdescent/host perl-file-sharedir-install/host
 PKG_BUILD_DIR:=$(BUILD_DIR)/perl/Inline-C-$(PKG_VERSION)
-PKG_BUILD_DEPENDS:=perl-inline/host perl-parse-recdescent/host perl-file-sharedir-install/host
+NATIVE_TOOL_DEPENDS:=perl-inline perl-parse-recdescent perl-file-sharedir-install
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../perlmod.mk
+
+NATIVE_DEV_DEPENDS+=perl-dev
 
 define Package/perl-inline-c
   SUBMENU:=Perl
@@ -34,19 +33,7 @@ define Package/perl-inline-c
   CATEGORY:=Languages
   TITLE:=C Language Support for Inline
   URL:=https://search.cpan.org/dist/Inline-C/
-  DEPENDS:=perl +perl-inline +perl-parse-recdescent +perlbase-config +perlbase-cwd +perlbase-data +perlbase-essential +perlbase-file +perlbase-if
-endef
-
-define Host/Configure
-        $(call perlmod/host/Configure,,,)
-endef
-
-define Host/Compile
-        $(call perlmod/host/Compile,,)
-endef
-
-define Host/Install
-        $(call perlmod/host/Install,$(1),)
+  DEPENDS:=perl +perl-inline +perl-parse-recdescent
 endef
 
 define Build/Configure
@@ -61,6 +48,4 @@ define Package/perl-inline-c/install
         $(call perlmod/Install,$(1),Inline auto/Inline)
 endef
 
-
 $(eval $(call BuildPackage,perl-inline-c))
-$(eval $(call HostBuild))

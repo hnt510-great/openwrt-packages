@@ -24,7 +24,7 @@ PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
 PKG_CPE_ID:=cpe:/a:i2pd:i2pd
 
-PKG_BUILD_DEPENDS:=boost
+NATIVE_DEV_DEPENDS:=boost-dev libopenssl-dev zlib-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -43,7 +43,7 @@ define Package/i2pd/description
   don't reveal their real IP addresses.
 endef
 
-TARGET_LDFLAGS+=-latomic
+NATIVE_EXTRA_LDFLAGS+=-latomic
 
 define Package/i2pd/conffiles
 /etc/config/i2pd

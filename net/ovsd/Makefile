@@ -15,8 +15,13 @@ PKG_LICENSE_FILES:=LICENSE
 
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS:=libubox-dev libubus-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
+
+define Build/Install
+endef
 
 define Package/ovsd
   SECTION:=net
@@ -33,7 +38,7 @@ endef
 
 define Package/ovsd/install
 	$(INSTALL_DIR) $(1)/sbin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/ovsd $(1)/sbin/
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/ovsd $(1)/sbin/
 	$(CP) ./files/* $(1)/
 endef
 

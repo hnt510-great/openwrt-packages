@@ -11,15 +11,12 @@ PKG_MAINTAINER:=Javier Marcet <javier@marcet.info>
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:= \
-	python3/host \
-	python-setuptools/host \
-	libffi/host \
-	python-cffi/host  # cffi>=1.4.1
-
 PYTHON3_PKG_BUILD_VARS:=SODIUM_INSTALL=system
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools python3-cffi
+NATIVE_DEV_DEPENDS:=python3-dev libsodium-dev libffi-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -29,7 +26,7 @@ define Package/python3-pynacl
   SUBMENU:=Python
   TITLE:=Python binding to the libsodium library
   URL:=https://github.com/pyca/pynacl/
-  DEPENDS:=+libsodium +python3-light +python3-cffi
+  DEPENDS:=+libsodium +python3 +python3-cffi
 endef
 
 define Package/python3-pynacl/description
@@ -38,4 +35,3 @@ endef
 
 $(eval $(call Py3Package,python3-pynacl))
 $(eval $(call BuildPackage,python3-pynacl))
-$(eval $(call BuildPackage,python3-pynacl-src))

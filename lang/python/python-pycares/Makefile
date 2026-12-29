@@ -12,11 +12,15 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Fabian Lipken <dynasticorpheus@gmail.com>
 
-PKG_BUILD_DEPENDS:=libffi/host python-cffi/host  # cffi>=2.0.0b1 (py3.14)
-
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-cffi python3-setuptools
+
+NATIVE_DEV_DEPENDS:=python3-dev libcares-dev libffi-dev
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
+
+PYTHON3_PKG_BUILD_VARS:=PYCARES_USE_SYSTEM_LIB=1
 
 define Package/python3-pycares
   SECTION:=lang
@@ -24,7 +28,7 @@ define Package/python3-pycares
   SUBMENU:=Python
   TITLE:=Python interface for c-ares
   URL:=https://github.com/saghul/pycares
-  DEPENDS:=+python3-light +python3-cffi
+  DEPENDS:=+python3 +python3-cffi +libcares
 endef
 
 define Package/python3-pycares/description
@@ -33,4 +37,3 @@ endef
 
 $(eval $(call Py3Package,python3-pycares))
 $(eval $(call BuildPackage,python3-pycares))
-$(eval $(call BuildPackage,python3-pycares-src))

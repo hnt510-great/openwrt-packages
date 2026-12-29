@@ -24,23 +24,32 @@ define Package/libutp
   DEPENDS:=+libstdcpp
 endef
 
-# MAKE_VARS+=OPT="-I$(PKG_BUILD_DIR)/include/libutp -I$(PKG_BUILD_DIR)/include"
-
 CMAKE_OPTIONS += \
 	-DLIBUTP_SHARED:BOOL=YES \
 	-DLIBUTP_ENABLE_INSTALL:BOOL=YES \
 	-DLIBUTP_ENABLE_WERROR:BOOL=NO \
 	-DLIBUTP_BUILD_PROGRAMS:BOOL=NO
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include/libutp $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/libutp/*.h $(1)/usr/include/libutp
+define Package/libutp/install
+	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libutp.so $(1)/usr/lib/
 endef
 
-define Package/libutp/install
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_BUILD_DIR)/libutp.so $(1)/usr/lib/
+$(eval $(call BuildPackage,libutp))
+
+define Package/libutp-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libutp
+  DEPENDS:=+libutp
 endef
 
-$(eval $(call BuildPackage,libutp))
+define Package/libutp-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libutp $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/* $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,libutp-dev))

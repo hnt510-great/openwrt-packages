@@ -21,6 +21,9 @@ PKG_MAINTAINER:=W. Michael Petullo <mike@flyn.org> \
 PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 
+NATIVE_DEV_DEPENDS:=gst1-plugins-base-dev PACKAGE_gst1-mod-mpeg2dec:libmpeg2-dev
+NATIVE_TOOL_DEPENDS:=gettext-tools
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk
@@ -43,7 +46,6 @@ define Package/gstreamer1-ugly/description/Default
  GStreamer open source multimedia framework
 endef
 
-
 define Package/gst1-plugins-ugly
 $(call Package/gstreamer1-ugly/Default)
   TITLE+= plugins collection (ugly)
@@ -58,7 +60,6 @@ $(call Package/gstreamer1-ugly/description/Default)
  the ugly plugins collection.
 endef
 
-
 define Package/gstreamer1-plugins-ugly
   $(call Package/gstreamer1-ugly/Default)
   TITLE+= plugins collection (ugly)
@@ -68,7 +69,6 @@ endef
 define Package/gstreamer1-plugins-ugly/config
     menu "Select GStreamer ugly modules"
       depends on PACKAGE_gstreamer1-plugins-ugly
-
 
     config gst1-plugins-ugly-all
       bool "Include all GStreamer ugly plugins"
@@ -115,7 +115,6 @@ MESON_ARGS += \
 define Package/gst1-plugins-ugly/install
 	/bin/true
 endef
-
 
 # 1: short name
 # 2: description

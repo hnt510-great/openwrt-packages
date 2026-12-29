@@ -36,9 +36,10 @@ PKG_BUILD_PARALLEL:=1
 PKG_ASLR_PIE_REGULAR:=1
 
 ifdef CONFIG_USE_GLIBC
-  TARGET_LDFLAGS += -lrt
-  TARGET_LDFLAGS_C += -lrt
+  NATIVE_EXTRA_LDFLAGS += -lrt
 endif
+
+NATIVE_DEV_DEPENDS:=libopenssl-dev libcurl-dev libxml2-dev libsqlite3-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -100,14 +101,8 @@ define Build/Configure
 endef
 
 define Build/RunMake
-	CFLAGS="$(TARGET_CPPFLAGS) $(TARGET_CFLAGS)" \
-	$(MAKE) $(PKG_JOBS) -C $(PKG_BUILD_DIR)/$(1) \
-		$(TARGET_CONFIGURE_OPTS) \
-		LIBS="$(TARGET_LDFLAGS) $(2)" \
-		LIBS_c="$(TARGET_LDFLAGS_C)" \
-		AR="$(TARGET_CROSS)gcc-ar" \
-		BCHECK= CONFIG_NO_BROWSER=y \
-		$(3)
+	$(NATIVE_PKG_RUN) --script 'exec make -j$(NATIVE_PKG_JOBS) -C $(1) \
+		LIBS="$$$$LDFLAGS $(2)" AR=gcc-ar BCHECK= CONFIG_NO_BROWSER=y $(3)'
 endef
 
 define Build/Compile

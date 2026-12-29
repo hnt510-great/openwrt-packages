@@ -24,7 +24,6 @@ CMAKE_INSTALL:=1
 PKG_BUILD_FLAGS:=lto
 
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include $(INCLUDE_DIR)/cmake.mk
 
 define Package/log4cplus
@@ -48,15 +47,34 @@ OPTIONS:= \
 	-DUNICODE:BOOL=OFF \
 	-DWITH_ICONV:BOOL=OFF
 
-CMAKE_HOST_OPTIONS += $(OPTIONS) -DBUILD_SHARED_LIBS=OFF
 CMAKE_OPTIONS += $(OPTIONS) -DBUILD_SHARED_LIBS=ON
 
-TARGET_LDFLAGS += -Wl,--gc-sections,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--gc-sections,--as-needed
 
 define Package/log4cplus/install
 	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liblog4cplus*.so* $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liblog4cplus*.so.* $(1)/usr/lib
 endef
 
 $(eval $(call BuildPackage,log4cplus))
-$(eval $(call HostBuild))
+
+define Package/log4cplus-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for log4cplus
+  DEPENDS:=+log4cplus
+endef
+
+define Package/log4cplus-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/log4cplus $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/liblog4cplus.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/log4cplus.pc $(1)/usr/lib/pkgconfig/
+	$(INSTALL_DIR) $(1)/usr/lib/cmake
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/cmake/log4cplus $(1)/usr/lib/cmake/
+endef
+
+$(eval $(call BuildPackage,log4cplus-dev))

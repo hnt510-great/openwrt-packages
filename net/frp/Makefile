@@ -12,7 +12,6 @@ PKG_MAINTAINER:=Alexandru Ardelean <ardeleanalex@gmail.com>
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=golang/host node/host
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
 
@@ -22,15 +21,25 @@ GO_PKG_LDFLAGS:=-s -w
 GO_PKG_LDFLAGS_X:=github.com/fatedier/frp/pkg/util/version.version=$(PKG_VERSION)
 
 include $(INCLUDE_DIR)/package.mk
+# The Go download target expands STAMP_PREPARED before npm-lock.mk is read.
+PKG_FILE_DEPENDS+=$(CURDIR)/../../lang/node/npm-lock.mk $(CURDIR)/../../lang/node/npm-lock.py
 include ../../lang/golang/golang-package.mk
 
+NPM_LOCK_SOURCE:=$(DL_DIR)/$(PKG_SOURCE)
+NPM_ARCHIVE_HASH:=$(PKG_HASH)
+NPM_LOCK_MEMBER:=web/package-lock.json
+include ../../lang/node/npm-lock.mk
+
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	$(call Npm/Prepare,$(PKG_BUILD_DIR))
+endef
+
 define Build/Compile
-	( \
-		$(MAKE) -C $(PKG_BUILD_DIR)/web/frpc install ; \
-		$(MAKE) -C $(PKG_BUILD_DIR)/web/frps install ; \
-		$(MAKE) -C $(PKG_BUILD_DIR) web ; \
-		$(call GoPackage/Build/Compile) ; \
-	)
+	$(call Npm/Install,web)
+	$(NATIVE_PKG_RUN) --chdir /work/src/web --env npm_config_offline=true -- \
+		/usr/bin/npm run build --workspace frps --workspace frpc
+	$(call GoPackage/Build/Compile)
 endef
 
 define Package/frp/install

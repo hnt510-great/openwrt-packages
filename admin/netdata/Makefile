@@ -26,6 +26,8 @@ PKG_BUILD_PARALLEL:=1
 PKG_FIXUP:=autoreconf
 PKG_BUILD_FLAGS:=no-mips16 gc-sections
 
+NATIVE_DEV_DEPENDS:=zlib-dev util-linux-dev libuv-dev libjson-c-dev libsqlite3-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/netdata
@@ -44,9 +46,9 @@ define Package/netdata/description
   python3-urllib3
 endef
 
-TARGET_CFLAGS := $(filter-out -O%,$(TARGET_CFLAGS)) -O3
+NATIVE_EXTRA_CFLAGS+=-O3
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--with-zlib \
 	--with-math \
 	--disable-x86-sse \
@@ -65,9 +67,9 @@ CONFIGURE_ARGS += \
 	--disable-ml \
 	--disable-cloud
 
-define Build/Configure
+define Build/Prepare
+	$(call Build/Prepare/Default)
 	$(SED) 's/m4_esyscmd(\[git describe .*\])/$(PKG_VERSION)/' $(PKG_BUILD_DIR)/configure.ac
-	$(Build/Configure/Default)
 endef
 
 define Package/netdata/conffiles

@@ -32,17 +32,25 @@ define Package/libradiotap/description
 	Library that supplies additional information about frames from the driver to userspace applications.
 endef
 
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/radiotap* $(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libradiotap.so* $(1)/usr/lib/
-endef
-
 define Package/libradiotap/install
 	$(INSTALL_DIR) $(1)/usr/lib
 	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libradiotap.so* $(1)/usr/lib/
 endef
 
 $(eval $(call BuildPackage,libradiotap))
+
+define Package/libradiotap-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libradiotap
+  DEPENDS:=+libradiotap
+endef
+
+define Package/libradiotap-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/radiotap.h $(1)/usr/include/
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/radiotap_iter.h $(1)/usr/include/
+endef
+
+$(eval $(call BuildPackage,libradiotap-dev))

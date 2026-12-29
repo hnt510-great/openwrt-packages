@@ -17,6 +17,8 @@ PKG_MAINTAINER:=Hirokazu MORIKAWA <morikw2@gmail.com>
 PKG_LICENSE:=PUBLICDOMAIN ISC BSD VARIOUS
 PKG_LICENSE_FILES:=README.md
 
+NATIVE_DEV_DEPENDS:=libncurses-dev libpcre2-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/mg

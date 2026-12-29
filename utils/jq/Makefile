@@ -23,8 +23,9 @@ PKG_CPE_ID:=cpe:/a:jqlang:jq
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS/full += oniguruma-dev
+
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 
 define Package/jq/Default
   SECTION:=utils
@@ -59,26 +60,15 @@ define Package/jq-full/description
   This package was compiled with ONIGURUMA regex library and has full regex support.
 endef
 
-CONFIGURE_ARGS+= \
+NATIVE_CONFIGURE_ARGS+= \
 	--disable-docs \
 	--disable-valgrind
 
-HOST_CONFIGURE_ARGS+= \
-	--disable-docs \
-	--disable-valgrind \
-	--without-oniguruma
-
 ifeq ($(BUILD_VARIANT),full)
-  CONFIGURE_ARGS += --with-oniguruma
+  NATIVE_CONFIGURE_ARGS += --with-oniguruma
 else
-  CONFIGURE_ARGS += --without-oniguruma
+  NATIVE_CONFIGURE_ARGS += --without-oniguruma
 endif
-
-define Host/Configure
-	cd $(HOST_BUILD_DIR) && \
-	autoreconf -fiv && \
-	$(call Host/Configure/Default)
-endef
 
 define Package/jq/install
 	$(INSTALL_DIR) $(1)/usr/bin
@@ -89,6 +79,5 @@ endef
 
 Package/jq-full/install = $(Package/jq/install)
 
-$(eval $(call HostBuild))
 $(eval $(call BuildPackage,jq))
 $(eval $(call BuildPackage,jq-full))

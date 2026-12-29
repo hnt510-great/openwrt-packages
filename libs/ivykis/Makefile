@@ -18,6 +18,8 @@ PKG_BUILD_PARALLEL:=1
 
 PKG_CONFIG_DEPENDS:=CONFIG_KERNEL_IO_URING
 
+NATIVE_DEV_DEPENDS += KERNEL_IO_URING:liburing-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/ivykis
@@ -33,21 +35,11 @@ define Package/ivykis/description
   libivykis is a library for asynchronous I/O readiness notification.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--enable-shared \
 	--enable-static \
 	--with-pic \
 	--enable-io-uring=$(if $(CONFIG_KERNEL_IO_URING),yes,no)
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/iv*.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libivykis.a $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libivykis.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/ivykis.pc $(1)/usr/lib/pkgconfig/
-endef
 
 define Package/ivykis/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -55,3 +47,23 @@ define Package/ivykis/install
 endef
 
 $(eval $(call BuildPackage,ivykis))
+
+define Package/ivykis-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for ivykis
+  DEPENDS:=+ivykis +KERNEL_IO_URING:liburing-dev
+endef
+
+define Package/ivykis-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/iv*.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libivykis.so $(1)/usr/lib/
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libivykis.a $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/ivykis.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,ivykis-dev))

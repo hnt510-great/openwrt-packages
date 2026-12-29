@@ -18,6 +18,8 @@ PKG_SOURCE_URL:=https://github.com/folkertvanheusden/HTTPing
 PKG_SOURCE_VERSION:=v$(PKG_VERSION)
 PKG_MIRROR_HASH:=71e79fa5608db2ac8dc064ae80acb287a82c765167105f990e13c6a21b0e32e8
 
+NATIVE_DEV_DEPENDS/ssl:=libopenssl-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -75,7 +77,7 @@ endef
 
 define Package/httping/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/httping $(1)/usr/bin/
+	$(INSTALL_BIN) $(CMAKE_BINARY_DIR)/httping $(1)/usr/bin/
 endef
 
 Package/httping-nossl/install = $(Package/httping/install)

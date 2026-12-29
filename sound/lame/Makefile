@@ -24,6 +24,8 @@ PKG_CPE_ID:=cpe:/a:lame_project:lame
 
 PKG_CONFIG_DEPENDS:= CONFIG_LAME-LIB_OPTIMIZE_SPEED
 
+NATIVE_DEV_DEPENDS:=libncurses-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 PKG_INSTALL=1
@@ -59,7 +61,7 @@ lame mp3 encoder libs
 endef
 
 ifeq ($(ARCH),i386)
-TARGET_CFLAGS+=-msse
+NATIVE_EXTRA_CFLAGS+=-msse
 endif
 
 ifeq ($(CONFIG_LAME-LIB_OPTIMIZE_SPEED),y)

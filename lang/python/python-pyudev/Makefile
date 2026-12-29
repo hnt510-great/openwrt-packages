@@ -17,9 +17,10 @@ PKG_HASH:=4e7faaec419b81a902d057568101819f448972c0cf448bb9c22203e4fc6a8eb9
 PKG_LICENSE:=LGPL-2.1-or-later
 PKG_LICENSE_FILES:=COPYING
 PKG_MAINTAINER:=Andreas Hirschauer <andi@linux.com>
-PKG_BUILD_DEPENDS:=python-setuptools/host
 
 include ../pypi.mk
+NATIVE_TOOL_DEPENDS:=python3 python3-build python3-installer python3-setuptools
+
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
@@ -29,9 +30,8 @@ define Package/python3-pyudev
   SUBMENU:=Python
   TITLE:=Python bindings for libudev
   URL:=https://github.com/pyudev/pyudev
-  DEPENDS:=+python3-light +python3-ctypes +libudev-zero
+  DEPENDS:=+python3 +libudev-systemd
 endef
-
 
 define Package/python3-pyudev/description
  pyudev is a pure Python binding for libudev.
@@ -39,4 +39,3 @@ endef
 
 $(eval $(call Py3Package,python3-pyudev))
 $(eval $(call BuildPackage,python3-pyudev))
-$(eval $(call BuildPackage,python3-pyudev-src))

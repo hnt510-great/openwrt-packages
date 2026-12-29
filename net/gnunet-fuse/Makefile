@@ -16,6 +16,8 @@ PKG_BUILD_PARALLEL:=1
 PKG_FIXUP:=gettext-version
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=gnunet-dev libfuse-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 
@@ -27,10 +29,8 @@ define Package/gnunet-fuse
   DEPENDS:=gnunet +gnunet-fs +libfuse
 endef
 
-CONFIGURE_ARGS+= \
-	--with-libiconv-prefix="$(ICONV_PREFIX)" \
-	--with-libintl-prefix="$(INTL_PREFIX)" \
-	--with-gnunet="$(STAGING_DIR)/usr"
+NATIVE_CONFIGURE_ARGS+= \
+	--with-gnunet="/usr"
 
 define Package/gnunet-fuse/install
 	$(INSTALL_DIR) $(1)/usr/bin

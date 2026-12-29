@@ -25,6 +25,8 @@ PKG_BUILD_FLAGS:=no-mips16
 
 GST_VERSION:=1.0
 
+NATIVE_DEV_DEPENDS:=gst1-plugins-base-dev libbz2-dev liblzma-dev libffmpeg-dev
+
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
 include $(INCLUDE_DIR)/meson.mk

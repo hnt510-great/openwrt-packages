@@ -58,7 +58,7 @@ define Package/atheepmgr/config
 	endif
 endef
 
-MAKE_VARS += \
+NATIVE_MAKE_FLAGS += \
 	OS=Linux \
 	CONFIG_CON_PCI=n \
 	CONFIG_I_KNOW_WHAT_I_AM_DOING=$(CONFIG_ATHEEPMGR_DANGEROUS_FUNCTIONS) \

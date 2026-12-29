@@ -33,7 +33,7 @@ define Package/perl-cgi
   CATEGORY:=Languages
   TITLE:=Handle Common Gateway Interface requests and responses
   URL:=https://search.cpan.org/dist/CGI/
-  DEPENDS:=perl +perl-html-parser +perlbase-base +perlbase-config +perlbase-encode +perlbase-essential +perlbase-file +perlbase-if +perlbase-utf8
+  DEPENDS:=perl +perl-html-parser
 endef
 
 define Build/Configure

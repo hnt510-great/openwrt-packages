@@ -14,6 +14,8 @@ PKG_MAINTAINER:=Brian 'redbeard' Harrington <redbeard@dead-city.org>
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
+NATIVE_DEV_DEPENDS:=libuci-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/radius-mac
@@ -33,10 +35,7 @@ define Package/radius-mac/conffiles
 endef
 
 define Build/Compile
-	$(MAKE) -C $(PKG_BUILD_DIR)/src \
-	CC="$(TARGET_CC)" \
-	CFLAGS="$(TARGET_CFLAGS)" \
-	LDFLAGS="$(TARGET_LDFLAGS)"
+	$(NATIVE_PKG_RUN) --script 'exec make -j$(NATIVE_PKG_JOBS) -C src CC=gcc CFLAGS="$$$$CFLAGS" LDFLAGS="$$$$LDFLAGS"'
 endef
 
 define Package/radius-mac/install

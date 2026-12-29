@@ -22,6 +22,11 @@ PKG_LICENSE_FILES:=LICENSE
 
 PKG_INSTALL:=1
 
+NATIVE_DEV_DEPENDS:=libopenssl-dev
+NATIVE_DEV_DEPENDS/lua51:=liblua-dev
+NATIVE_DEV_DEPENDS/lua53:=liblua5.3-dev
+NATIVE_DEV_DEPENDS/lua54:=liblua5.4-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/luaossl/default
@@ -40,8 +45,8 @@ define Package/luaossl/default/description
  distinguished name, alternative name, and X.509v3 extension interfaces. 
 endef
 
-TARGET_CFLAGS += $(FPIC)
-TARGET_LDFLAGS += $(FPIC)
+NATIVE_EXTRA_CFLAGS += -fPIC
+NATIVE_EXTRA_LDFLAGS += -fPIC
 
 define Package/luaossl
   $(call Package/luaossl/default,lua5.1)
@@ -64,29 +69,31 @@ Package/luaossl-lua5.3/description = $(Package/luaossl/default/description)
 Package/luaossl-lua5.4/description = $(Package/luaossl/default/description)
 
 ifeq ($(BUILD_VARIANT),lua51)
-  MAKE_FLAGS += \
+  NATIVE_MAKE_FLAGS += \
 	LUA_APIS="5.1" \
-	LUA51_CPPFLAGS="-I$(STAGING_DIR)/usr/include" \
+	LUA51_CPPFLAGS="-I/usr/include" \
 	lua51cpath="/usr/lib/lua" \
 	lua51path="/usr/lib/lua"
   LUA_INSTALL_DIR:=/usr/lib/lua
 endif
 ifeq ($(BUILD_VARIANT),lua53)
-  MAKE_FLAGS += \
+  NATIVE_MAKE_FLAGS += \
 	LUA_APIS="5.3" \
-	LUA53_CPPFLAGS="-I$(STAGING_DIR)/usr/include/lua5.3" \
+	LUA53_CPPFLAGS="-I/usr/include/lua5.3" \
 	lua53cpath="/usr/local/lib/lua/5.3" \
 	lua53path="/usr/local/lib/lua/5.3"
   LUA_INSTALL_DIR:=/usr/local/lib/lua/5.3
 endif
 ifeq ($(BUILD_VARIANT),lua54)
-  MAKE_FLAGS += \
+  NATIVE_MAKE_FLAGS += \
 	LUA_APIS="5.4" \
-	LUA54_CPPFLAGS="-I$(STAGING_DIR)/usr/include/lua5.4" \
+	LUA54_CPPFLAGS="-I/usr/include/lua5.4" \
 	lua54cpath="/usr/lib/lua/5.4" \
 	lua54path="/usr/lib/lua/5.4"
   LUA_INSTALL_DIR:=/usr/lib/lua/5.4
 endif
+
+NATIVE_MAKE_INSTALL_FLAGS+=$(NATIVE_MAKE_FLAGS)
 
 define Package/luaossl/install
 	$(INSTALL_DIR) $(1)$(LUA_INSTALL_DIR)

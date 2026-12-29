@@ -20,16 +20,7 @@ PKG_CPE_ID:=cpe:/a:call-cc:chicken
 
 include $(INCLUDE_DIR)/package.mk
 
-MAKE_FLAGS += \
-	C_COMPILER="$(TARGET_CC)" \
-	C_COMPILER_OPTIMIZATION_OPTIONS="$(TARGET_CFLAGS)" \
-	LINKER="$(TARGET_CC)" \
-	PLATFORM=linux \
-	PREFIX=/usr
-
-SSTRIP:=$(STRIP)
-STRIP:=:
-RSTRIP:=:
+NATIVE_MAKE_FLAGS+=C_COMPILER=/usr/bin/gcc LINKER=/usr/bin/gcc PLATFORM=linux PREFIX=/usr
 
 define Package/chicken-scheme/Default
   TITLE:=Chicken Scheme
@@ -76,7 +67,7 @@ endef
 define Package/chicken-scheme-full
 $(call Package/chicken-scheme/Default)
   TITLE+= full package
-  DEPENDS:=+coreutils-install +gcc +libchicken
+  DEPENDS:=+coreutils +gcc +libchicken
   EXTRA_DEPENDS:=libchicken (=$(PKG_VERSION)-r$(PKG_RELEASE))
 endef
 
@@ -85,18 +76,6 @@ $(call Package/chicken-scheme/description/Default)
   This package contains the interpreter, 'csi'; the compiler, 'csc'; the tools
   for installing and removing eggs (modules); the profiler and the debugger.
   Note that this package depends on gcc, which is quite large (more than 100Mb).
-endef
-
-define Build/Compile
-$(call Build/Compile/Default)
-	$(SSTRIP) $(PKG_BUILD_DIR)/chicken
-	$(SSTRIP) $(PKG_BUILD_DIR)/chicken-do
-	$(SSTRIP) $(PKG_BUILD_DIR)/chicken-install
-	$(SSTRIP) $(PKG_BUILD_DIR)/chicken-profile
-	$(SSTRIP) $(PKG_BUILD_DIR)/chicken-status
-	$(SSTRIP) $(PKG_BUILD_DIR)/chicken-uninstall
-	$(SSTRIP) $(PKG_BUILD_DIR)/csc
-	$(SSTRIP) $(PKG_BUILD_DIR)/csi
 endef
 
 define Package/libchicken/install

@@ -22,12 +22,14 @@ PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=gc-sections lto
 
+NATIVE_DEV_DEPENDS:=portaudio-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/espeak
   SECTION:=sound
   CATEGORY:=Sound
-  DEPENDS:=+portaudio
+  DEPENDS:=+portaudio +libstdcpp
   TITLE:=Speech synthesizer
   URL:=https://espeak.sourceforge.net/
 endef
@@ -43,16 +45,10 @@ define Build/Prepare
 	rm $(PKG_BUILD_DIR)/src/portaudio.h
 endef
 
-MAKE_FLAGS+= \
-	AUDIO="portaudio" \
-	DATADIR="/usr/share/espeak" \
-	CXXFLAGS="$(TARGET_CXXFLAGS)" \
-	LDFLAGS="$(TARGET_LDFLAGS)" \
-
-MAKE_PATH:=./src
-
-TARGET_CXXFLAGS += -std=c++14
-TARGET_LDFLAGS += $(FPIC) -Wl,--as-needed
+NATIVE_EXTRA_CXXFLAGS += -std=c++14
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
+NATIVE_MAKE_FLAGS += -C src AUDIO=portaudio DATADIR=/usr/share/espeak
+NATIVE_MAKE_INSTALL_FLAGS += $(NATIVE_MAKE_FLAGS)
 
 define Package/espeak/install
 	$(INSTALL_DIR) $(1)/usr/bin

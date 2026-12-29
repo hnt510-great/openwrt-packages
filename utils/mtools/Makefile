@@ -17,6 +17,8 @@ PKG_LICENSE_FILES:=COPYING
 
 include $(INCLUDE_DIR)/package.mk
 
+NATIVE_CONFIGURE_ARGS += --without-x
+
 define Package/mtools
   SECTION:=utils
   CATEGORY:=Utilities
@@ -28,10 +30,6 @@ endef
 define Package/mtools/description
   Mtools is a collection of utilities to access MS-DOS disks from GNU and Unix without mounting them.
 endef
-
-CONFIGURE_VARS += \
-	ac_cv_have_x="have_x=no" \
-	ac_cv_lib_bsd_main=no
 
 define Package/mtools/install
 	$(INSTALL_DIR) $(1)/usr/bin

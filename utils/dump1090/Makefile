@@ -20,9 +20,10 @@ PKG_MAINTAINER:=Álvaro Fernández Rojas <noltari@gmail.com>
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING LICENSE
 
-PKG_BUILD_DEPENDS:=libusb
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=gc-sections lto
+
+NATIVE_DEV_DEPENDS:=libusb-1.0-dev librtlsdr-dev libncurses-dev
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -53,17 +54,16 @@ define Package/view1090/description
  View1090 is a Mode S messages viewer for dump1090 devices.
 endef
 
-MAKE_FLAGS += \
+NATIVE_MAKE_FLAGS += \
 	DUMP1090_VERSION=$(PKG_VERSION) \
 	BLADERF=no \
-	CFLAGS="$(TARGET_CFLAGS)" \
 	UNAME="Linux"
 
 ifeq ($(CONFIG_SOFT_FLOAT),y)
-MAKE_FLAGS += CPUFEATURES=no
+NATIVE_MAKE_FLAGS += CPUFEATURES=no
 endif
 
-TARGET_LDFLAGS += -Wl,--as-needed
+NATIVE_EXTRA_LDFLAGS += -Wl,--as-needed
 
 define Package/dump1090/conffiles
 /etc/config/dump1090

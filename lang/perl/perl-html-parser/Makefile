@@ -12,12 +12,11 @@ PKG_MAINTAINER:=Jens Wagner <jens@wagner2013.de>
 PKG_LICENSE:=GPL-1.0-or-later Artistic-1.0-Perl
 PKG_LICENSE_FILES:=LICENSE
 
-HOST_BUILD_DEPENDS:=perl/host
-
 include ../metacpan.mk
 include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/host-build.mk
 include ../perlmod.mk
+
+NATIVE_DEV_DEPENDS+=perl-dev
 
 define Package/perl-html-parser
   SUBMENU:=Perl
@@ -25,7 +24,7 @@ define Package/perl-html-parser
   CATEGORY:=Languages
   TITLE:=HTML parser class
   URL:=https://metacpan.org/pod/HTML::Parser
-  DEPENDS:=perl +perlbase-essential +perlbase-xsloader +perl-html-tagset +perl-http-message
+  DEPENDS:=perl +perl-html-tagset +perl-http-message
 endef
 
 define Package/perl-html-parser/description
@@ -46,17 +45,4 @@ define Package/perl-html-parser/install
     $(call perlmod/Install,$(1),HTML auto/HTML)
 endef
 
-define Host/Configure
-    $(call perlmod/host/Configure,,,)
-endef
-
-define Host/Compile
-    $(call perlmod/host/Compile,,)
-endef
-
-define Host/Install
-    $(call perlmod/host/Install,$(1),)
-endef
-
 $(eval $(call BuildPackage,perl-html-parser))
-$(eval $(call HostBuild))

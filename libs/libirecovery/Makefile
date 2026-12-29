@@ -21,6 +21,8 @@ PKG_CPE_ID:=cpe:/a:libimobiledevice:libirecovery
 PKG_INSTALL:=1
 PKG_BUILD_PARALLEL:=1
 
+NATIVE_DEV_DEPENDS += libimobiledevice-glue-dev libreadline-dev libusb-1.0-dev
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libirecovery/Default
@@ -58,18 +60,9 @@ define Package/irecovery/description
   This package contains the libirecovery utilities.
 endef
 
-CONFIGURE_ARGS += \
+NATIVE_CONFIGURE_ARGS += \
 	--disable-static \
 	--without-udev
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/libirecovery.h $(1)/usr/include/
-	$(INSTALL_DIR) $(1)/usr/lib
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libirecovery-1.0.so* $(1)/usr/lib/
-	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libirecovery-1.0.pc $(1)/usr/lib/pkgconfig/
-endef
 
 define Package/libirecovery/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -83,3 +76,22 @@ endef
 
 $(eval $(call BuildPackage,libirecovery))
 $(eval $(call BuildPackage,irecovery))
+
+define Package/libirecovery-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libirecovery
+  DEPENDS:=+libirecovery +libimobiledevice-glue-dev +libreadline-dev +libusb-1.0-dev
+endef
+
+define Package/libirecovery-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/libirecovery.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libirecovery-1.0.so $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libirecovery-1.0.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libirecovery-dev))

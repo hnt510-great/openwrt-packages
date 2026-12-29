@@ -25,6 +25,8 @@ PKG_LICENSE:=GPL-2.0-only
 
 include $(INCLUDE_DIR)/package.mk
 
+# The common amd64 kernel provides this module through CONFIG_OVPN.
+# This backport remains for per-driver kernel package builds.
 define KernelPackage/ovpn-backports
   SUBMENU:=Network Support
   TITLE:=OpenVPN data channel offload

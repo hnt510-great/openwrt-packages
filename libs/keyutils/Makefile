@@ -53,20 +53,12 @@ define Package/keyutils/description
   Key utilities
 endef
 
-MAKE_FLAGS += \
-	BINDIR=/bin \
-	LIBDIR=/usr/lib \
-	SBINDIR=/sbin \
-	CFLAGS="$(TARGET_CFLAGS) $(FPIC)"
-
-define Build/InstallDev
-	$(INSTALL_DIR) $(1)/usr/include
-	$(CP) $(PKG_INSTALL_DIR)/usr/include/* $(1)/usr/include/
-
-	$(INSTALL_DIR) $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libkeyutils.a $(1)/usr/lib/
-	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libkeyutils.so.$(ABI_VERSION)* $(1)/usr/lib/
+NATIVE_EXTRA_CFLAGS += $(FPIC)
+KEYUTILS_PATHS := BINDIR=/bin LIBDIR=/usr/lib USRLIBDIR=/usr/lib SBINDIR=/sbin
+define Build/Compile
+	$(NATIVE_PKG_RUN) --script 'exec make $(KEYUTILS_PATHS) CFLAGS="$$$${CPPFLAGS:-} $$$$CFLAGS"'
 endef
+NATIVE_MAKE_INSTALL_FLAGS += $(KEYUTILS_PATHS)
 
 define Package/libkeyutils/install
 	$(INSTALL_DIR) $(1)/usr/lib
@@ -90,3 +82,22 @@ endef
 $(eval $(call BuildPackage,libkeyutils))
 $(eval $(call BuildPackage,keyutils))
 $(eval $(call BuildPackage,keyctl))
+
+define Package/libkeyutils-dev
+  SECTION:=devel
+  CATEGORY:=Development
+  SUBMENU:=Libraries
+  TITLE:=Development files for libkeyutils
+  DEPENDS:=+libkeyutils
+endef
+
+define Package/libkeyutils-dev/install
+	$(INSTALL_DIR) $(1)/usr/include
+	$(CP) $(PKG_INSTALL_DIR)/usr/include/keyutils.h $(1)/usr/include/
+	$(INSTALL_DIR) $(1)/usr/lib
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/libkeyutils.{a,so} $(1)/usr/lib/
+	$(INSTALL_DIR) $(1)/usr/lib/pkgconfig
+	$(CP) $(PKG_INSTALL_DIR)/usr/lib/pkgconfig/libkeyutils.pc $(1)/usr/lib/pkgconfig/
+endef
+
+$(eval $(call BuildPackage,libkeyutils-dev))
