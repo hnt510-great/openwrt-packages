@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: hnt510 <hnt510@gmail.com>
+Date: Wed, 30 Dec 2026 11:53:20 +0800
+Subject: [PATCH] CMake: declare compatibility with the 3.13 policies
+
+Allow CMake 4 to configure the upstream header and package metadata install.
+The project already selects CMP0077 NEW and supports CMake 3.13. State
+that policy level while keeping the original minimum for older CMake.
+
+Upstream-Status: Inappropriate [compatibility patch for the packaged 3.11.2 release]
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,4 +1,4 @@
+-cmake_minimum_required(VERSION 3.1)
++cmake_minimum_required(VERSION 3.1...3.13)
+
+ ##
+ ## PROJECT
