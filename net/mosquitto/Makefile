@@ -266,7 +266,6 @@ define Package/libmosquitto-nossl-dev
   TITLE:=Development files for libmosquitto (nossl)
   VARIANT:=nossl
   DEPENDS:=+libmosquitto-nossl
-  CONFLICTS:=libmosquitto-ssl-dev
 endef
 
 define Package/libmosquitto/install-dev
@@ -289,7 +288,8 @@ define Package/libmosquittopp-dev
   CATEGORY:=Development
   SUBMENU:=Libraries
   TITLE:=Development files for libmosquittopp
-  DEPENDS:=+libmosquittopp +PACKAGE_libmosquitto-ssl:libmosquitto-ssl-dev +PACKAGE_libmosquitto-nossl:libmosquitto-nossl-dev
+  DEPENDS:=+libmosquittopp \
+    PACKAGE_libmosquitto-ssl:libmosquitto-ssl-dev PACKAGE_libmosquitto-nossl:libmosquitto-nossl-dev
 endef
 
 define Package/libmosquittopp-dev/install

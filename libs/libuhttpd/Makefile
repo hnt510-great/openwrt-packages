@@ -84,7 +84,7 @@ define Package/libuhttpd-mbedtls-dev
   TITLE:=Development files for libuhttpd (mbedtls)
   VARIANT:=mbedtls
   DEPENDS:=+libuhttpd-mbedtls +libev-dev +libmbedtls-dev +zlib-dev
-  CONFLICTS:=libuhttpd-openssl-dev libuhttpd-wolfssl-dev libuhttpd-nossl-dev
+  CONFLICTS:=libuhttpd-wolfssl-dev libuhttpd-nossl-dev
 endef
 
 define Package/libuhttpd-wolfssl-dev
@@ -93,7 +93,7 @@ define Package/libuhttpd-wolfssl-dev
   TITLE:=Development files for libuhttpd (wolfssl)
   VARIANT:=wolfssl
   DEPENDS:=+libuhttpd-wolfssl +libev-dev +libwolfssl-dev
-  CONFLICTS:=libuhttpd-openssl-dev libuhttpd-mbedtls-dev libuhttpd-nossl-dev
+  CONFLICTS:=libuhttpd-nossl-dev
 endef
 
 define Package/libuhttpd-nossl-dev
@@ -102,7 +102,6 @@ define Package/libuhttpd-nossl-dev
   TITLE:=Development files for libuhttpd (nossl)
   VARIANT:=nossl
   DEPENDS:=+libuhttpd-nossl +libev-dev
-  CONFLICTS:=libuhttpd-openssl-dev libuhttpd-mbedtls-dev libuhttpd-wolfssl-dev
 endef
 
 define Package/libuhttpd/install-dev

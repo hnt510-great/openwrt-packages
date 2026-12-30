@@ -16,7 +16,8 @@ PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 
 PKG_CONFIG_DEPENDS+=CONFIG_LUV_USE_LUAJIT_ENGINE
-NATIVE_DEV_DEPENDS:=libuv-dev !LUV_USE_LUAJIT_ENGINE:liblua-dev LUV_USE_LUAJIT_ENGINE:luajit-dev
+NATIVE_DEV_DEPENDS:=libuv-dev !LUV_USE_LUAJIT_ENGINE:liblua-dev \
+	LUV_USE_LUAJIT_CLASSIC:luajit-dev LUV_USE_LUAJIT_OPENRESTY:luajit2-dev
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -27,7 +28,9 @@ define Package/luv
   CATEGORY:=Languages
   TITLE:=Luv
   URL:=https://github.com/luvit/luv
-  DEPENDS:=+libuv +!LUV_USE_LUAJIT_ENGINE:lua +LUV_USE_LUAJIT_ENGINE:luajit
+  DEPENDS:=+libuv +!LUV_USE_LUAJIT_ENGINE:lua \
+    +(LUV_USE_LUAJIT_CLASSIC&&HAS_LUAJIT_CLASSIC_ARCH):luajit-any \
+    +(LUV_USE_LUAJIT_OPENRESTY&&HAS_LUAJIT_ARCH):luajit2
 endef
 
 define Package/luv/description
@@ -57,7 +60,9 @@ define Package/luv-dev
   SECTION:=devel
   CATEGORY:=Development
   TITLE:=luv development files
-  DEPENDS:=+luv +libuv-dev +LUV_USE_LUAJIT_ENGINE:luajit-dev +!LUV_USE_LUAJIT_ENGINE:liblua-dev
+  DEPENDS:=+luv +libuv-dev +!LUV_USE_LUAJIT_ENGINE:liblua-dev \
+    +(LUV_USE_LUAJIT_CLASSIC&&HAS_LUAJIT_CLASSIC_ARCH):luajit-dev \
+    +(LUV_USE_LUAJIT_OPENRESTY&&HAS_LUAJIT_ARCH):luajit2-dev
 endef
 
 define Package/luv-dev/install

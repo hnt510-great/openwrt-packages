@@ -119,7 +119,7 @@ define Package/libarchive-noopenssl-dev
   TITLE+= (without OpenSSL)
   VARIANT:=noopenssl
   DEPENDS:=+libarchive-noopenssl +zlib-dev +liblzma-dev +libbz2-dev +libexpat-dev
-  CONFLICTS:=libarchive-dev
+  CONFLICTS:=
 endef
 
 define Package/libarchive-dev/install

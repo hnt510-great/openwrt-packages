@@ -2,10 +2,23 @@ menu "Configuration"
 	depends on PACKAGE_luv
 
 config LUV_USE_LUAJIT_ENGINE
-	bool "Use luajit engine"
-	select PACKAGE_luajit
+	bool "Use LuaJIT"
+	depends on HAS_LUAJIT_ARCH
 	help
-		If selected, luv will be compiled against luajit. If not selected, luv will use Lua as engine.
+		Build luv against LuaJIT instead of Lua.
 	default n
+
+choice
+	prompt "LuaJIT implementation"
+	depends on LUV_USE_LUAJIT_ENGINE
+
+config LUV_USE_LUAJIT_CLASSIC
+	bool "LuaJIT"
+	depends on HAS_LUAJIT_CLASSIC_ARCH
+
+config LUV_USE_LUAJIT_OPENRESTY
+	bool "OpenResty LuaJIT"
+
+endchoice
 
 endmenu

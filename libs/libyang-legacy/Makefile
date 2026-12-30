@@ -59,7 +59,6 @@ define Package/libyang-legacy-dev
   SUBMENU:=Libraries
   TITLE:=Development files for libyang-legacy
   DEPENDS:=+libyang-legacy +libpcre2-dev +libxxhash-dev
-  CONFLICTS:=libyang-dev
 endef
 
 define Package/libyang-legacy-dev/install

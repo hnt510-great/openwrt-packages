@@ -93,7 +93,6 @@ define Package/libulfius-gnutls-dev
   TITLE:=Development files for libulfius (gnutls)
   VARIANT:=gnutls
   DEPENDS:=+libulfius-gnutls +libmicrohttpd-ssl-dev +liborcania-dev +libcurl-dev +libgnutls-dev +zlib-dev
-  CONFLICTS:=libulfius-nossl-dev
 endef
 
 define Package/libulfius/install-dev

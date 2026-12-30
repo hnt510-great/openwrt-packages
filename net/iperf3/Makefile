@@ -154,7 +154,7 @@ define Package/libiperf3-ssl-dev
   DEPENDS:=+libiperf3-ssl
   VARIANT:=ssl
   DEFAULT_VARIANT:=
-  CONFLICTS:=libiperf3-dev
+  CONFLICTS:=
 endef
 
 Package/libiperf3-ssl-dev/install = $(Package/libiperf3-dev/install)

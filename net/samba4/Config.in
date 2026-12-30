@@ -63,7 +63,7 @@ config SAMBA4_SERVER_VFSX
 
 config SAMBA4_SERVER_AD_DC
 	bool "Active Directory Domain Controller support (EXPERIMENTAL)"
-	depends on PACKAGE_samba4-server
+	depends on PACKAGE_samba4-server && TARGET_x86_64 && USE_GLIBC
 	select SAMBA4_SERVER_VFS
 	help
 		installs: samba (meta-daemon) winbindd wbinfo ntlm_auth

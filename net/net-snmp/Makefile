@@ -307,7 +307,6 @@ define Package/libnetsnmp-ssl-dev
   TITLE:=Net-SNMP development files (with SSL)
   VARIANT:=ssl
   DEPENDS:=+libnetsnmp-ssl +libnl-dev +libpci-dev +libpcre2-dev +libopenssl-dev
-  CONFLICTS:=libnetsnmp-nossl-dev
 endef
 
 define Package/libnetsnmp-nossl-dev/install

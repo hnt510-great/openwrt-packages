@@ -51,7 +51,7 @@ define Package/perl-xs-parse-sublike-dev
   SECTION:=devel
   CATEGORY:=Development
   TITLE:=Development headers for perl-xs-parse-sublike
-  DEPENDS:=+perl-xs-parse-sublike +perl-dev +perl-file-sharedir
+  DEPENDS:=+perl-xs-parse-sublike perl-dev +perl-file-sharedir
 endef
 
 define Package/perl-xs-parse-sublike-dev/install

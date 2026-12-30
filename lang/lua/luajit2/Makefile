@@ -45,7 +45,6 @@ define Package/luajit2-dev
   CATEGORY:=Development
   TITLE:=LuaJIT headers and linker files
   DEPENDS:=+luajit2
-  CONFLICTS:=luajit-dev
 endef
 
 define Package/luajit2-dev/install

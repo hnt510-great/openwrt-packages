@@ -127,7 +127,6 @@ define Package/libwebsockets-full-dev
   TITLE:=Libwebsockets development files
   DEPENDS:=+libwebsockets-full +libopenssl-dev +libuv-dev +libubox-dev +zlib-dev +libcap-dev
   VARIANT:=full
-  CONFLICTS:=libwebsockets-openssl-dev libwebsockets-mbedtls-dev
 endef
 
 define Package/libwebsockets-full-dev/install
@@ -163,7 +162,7 @@ define Package/libwebsockets-openssl-dev
   TITLE:=Libwebsockets development files (openssl)
   DEPENDS:=+libwebsockets-openssl +libopenssl-dev +libubox-dev +zlib-dev +libcap-dev
   VARIANT:=openssl
-  CONFLICTS:=libwebsockets-full-dev libwebsockets-mbedtls-dev
+  CONFLICTS:=libwebsockets-full-dev
 endef
 
 Package/libwebsockets-openssl-dev/install = $(Package/libwebsockets-full-dev/install)

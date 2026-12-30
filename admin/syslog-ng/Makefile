@@ -22,6 +22,7 @@ PKG_CONFIG_DEPENDS:= \
 
 NATIVE_DEV_DEPENDS:=libpcre2-dev glib2-dev libopenssl-dev libjson-c-dev \
 	LIBCURL_ZLIB:libcurl-dev util-linux-dev zlib-dev ivykis-dev
+NATIVE_TOOL_DEPENDS:=bison flex gperf python3
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -32,7 +33,7 @@ define Package/syslog-ng
   CATEGORY:=Administration
   TITLE:=A powerful syslog daemon
   URL:=https://www.syslog-ng.com/products/open-source-log-management/
-  DEPENDS:=+libpcre2 +glib2 +libopenssl +libjson-c +LIBCURL_ZLIB:libcurl +libuuid +SYSLOGNG_LOGROTATE:logrotate +zlib +ivykis
+  DEPENDS:=+libpcre2 +glib2 +libopenssl +libjson-c LIBCURL_ZLIB:libcurl +libuuid +SYSLOGNG_LOGROTATE:logrotate +zlib +ivykis
   ALTERNATIVES:=300:/sbin/logread:/usr/libexec/logread.sh
 endef
 

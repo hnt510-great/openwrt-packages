@@ -174,7 +174,6 @@ define Package/libdevmapper-selinux-dev
   TITLE:=Development files for libdevmapper (selinux)
   VARIANT:=selinux
   DEPENDS:=+libdevmapper-selinux +util-linux-dev +libselinux-dev
-  CONFLICTS:=libdevmapper-dev
 endef
 
 define Package/libdevmapper/install-dev

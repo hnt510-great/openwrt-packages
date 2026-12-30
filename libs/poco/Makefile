@@ -95,7 +95,6 @@ define Package/poco-dev
   TITLE:=Development files for poco
   DEPENDS:=+poco
   VARIANT:=minimal
-  CONFLICTS:=poco-all-dev
 endef
 
 define Package/poco-dev/install

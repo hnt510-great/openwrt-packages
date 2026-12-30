@@ -127,7 +127,6 @@ define Package/libshout-nossl-dev
   TITLE:=Development files for libshout (nossl)
   VARIANT:=nossl
   DEPENDS:=+libshout-nossl +libogg-dev +libvorbis-dev
-  CONFLICTS:=libshout-dev libshout-full-dev
 endef
 
 define Package/libshout-full-dev
@@ -136,7 +135,7 @@ define Package/libshout-full-dev
   TITLE:=Development files for libshout (full)
   VARIANT:=full
   DEPENDS:=+libshout-full +libogg-dev +libvorbis-dev +libopenssl-dev +libtheora-dev
-  CONFLICTS:=libshout-dev libshout-nossl-dev
+  CONFLICTS:=libshout-nossl-dev
 endef
 
 define Package/libshout/install-dev

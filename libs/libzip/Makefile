@@ -157,7 +157,7 @@ define Package/libzip-mbedtls-dev
   TITLE:=Development files for libzip (mbedtls)
   VARIANT:=mbedtls
   DEPENDS:=+libzip-mbedtls +zlib-dev +libmbedtls-dev
-  CONFLICTS:=libzip-gnutls-dev libzip-openssl-dev libzip-nossl-dev
+  CONFLICTS:=libzip-openssl-dev libzip-nossl-dev
 endef
 
 define Package/libzip-openssl-dev
@@ -166,7 +166,7 @@ define Package/libzip-openssl-dev
   TITLE:=Development files for libzip (openssl)
   VARIANT:=openssl
   DEPENDS:=+libzip-openssl +zlib-dev +libopenssl-dev
-  CONFLICTS:=libzip-gnutls-dev libzip-mbedtls-dev libzip-nossl-dev
+  CONFLICTS:=libzip-nossl-dev
 endef
 
 define Package/libzip-nossl-dev
@@ -175,7 +175,6 @@ define Package/libzip-nossl-dev
   TITLE:=Development files for libzip (nossl)
   VARIANT:=nossl
   DEPENDS:=+libzip-nossl +zlib-dev
-  CONFLICTS:=libzip-gnutls-dev libzip-mbedtls-dev libzip-openssl-dev
 endef
 
 define Package/libzip/install-dev

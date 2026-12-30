@@ -50,12 +50,14 @@ endef
 
 $(eval $(call BuildPackage,gperftools))
 
+# libtcmalloc.pc requires libunwind only in builds using that unwinder.
+# Require its development files without selecting the unwinder through them.
 define Package/gperftools-dev
   SECTION:=devel
   CATEGORY:=Development
   SUBMENU:=Libraries
   TITLE:=Development files for gperftools
-  DEPENDS:=+gperftools +PACKAGE_libunwind:libunwind-dev
+  DEPENDS:=+gperftools PACKAGE_libunwind:libunwind-dev
 endef
 
 define Package/gperftools-dev/install

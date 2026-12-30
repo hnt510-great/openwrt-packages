@@ -92,7 +92,7 @@ define Package/samba4-libs
 	+SAMBA4_SERVER_AD_DC:libarchive \
 	+SAMBA4_SERVER_AVAHI:libavahi-client \
 	+SAMBA4_SERVER_AD_DC:libopenldap \
-	+SAMBA4_SERVER_AD_DC:python3-cryptography \
+	+(SAMBA4_SERVER_AD_DC&&TARGET_x86_64&&USE_GLIBC):python3-cryptography \
 	+SAMBA4_SERVER_AD_DC:python3-dns \
 	+SAMBA4_SERVER_AD_DC:python3-markdown \
 	+USE_GLIBC:libcrypt-compat

@@ -52,7 +52,7 @@ define Package/perl-xs-parse-keyword-dev
   SECTION:=devel
   CATEGORY:=Development
   TITLE:=Development headers for perl-xs-parse-keyword
-  DEPENDS:=+perl-xs-parse-keyword +perl-dev +perl-file-sharedir
+  DEPENDS:=+perl-xs-parse-keyword perl-dev +perl-file-sharedir
 endef
 
 define Package/perl-xs-parse-keyword-dev/install

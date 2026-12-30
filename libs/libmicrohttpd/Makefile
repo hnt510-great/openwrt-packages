@@ -103,7 +103,6 @@ define Package/libmicrohttpd-ssl-dev
   TITLE:=Development files for libmicrohttpd (ssl)
   VARIANT:=ssl
   DEPENDS:=+libmicrohttpd-ssl +libgnutls-dev
-  CONFLICTS:=libmicrohttpd-no-ssl-dev
 endef
 
 define Package/libmicrohttpd/install-dev

@@ -33,7 +33,7 @@ PKG_CONFIG_DEPENDS := \
 	CONFIG_OPENLDAP_CRYPT \
 	CONFIG_OPENLDAP_MONITOR
 
-NATIVE_DEV_DEPENDS += libopenssl-dev libsasl2-dev util-linux-dev OPENLDAP_CRYPT:libcrypt-compat-dev
+NATIVE_DEV_DEPENDS += libopenssl-dev libsasl2-dev util-linux-dev OPENLDAP_CRYPT&&USE_GLIBC:libcrypt-compat-dev
 PKG_INSTALL:=1
 
 include $(INCLUDE_DIR)/package.mk
@@ -50,7 +50,7 @@ endef
 define Package/libopenldap
   $(call Package/libopenldap/Default)
   MENU:=1
-  DEPENDS:=+libopenssl +libsasl2 +libpthread +libuuid +OPENLDAP_CRYPT:libcrypt-compat
+  DEPENDS:=+libopenssl +libsasl2 +libpthread +libuuid +(OPENLDAP_CRYPT&&USE_GLIBC):libcrypt-compat
   TITLE+= (libraries)
 endef
 

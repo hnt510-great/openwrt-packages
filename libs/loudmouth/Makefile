@@ -24,6 +24,7 @@ PKG_BUILD_PARALLEL:=1
 PKG_INSTALL:=1
 
 NATIVE_DEV_DEPENDS += glib2-dev libopenssl-dev PACKAGE_krb5-libs:krb5-dev
+NATIVE_TOOL_DEPENDS += python3
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/nls.mk
@@ -60,7 +61,7 @@ define Package/loudmouth-dev
   CATEGORY:=Development
   SUBMENU:=Libraries
   TITLE:=Development files for loudmouth
-  DEPENDS:=+loudmouth +glib2-dev +libopenssl-dev +PACKAGE_krb5-libs:krb5-dev
+  DEPENDS:=+loudmouth +glib2-dev
 endef
 
 define Package/loudmouth-dev/install

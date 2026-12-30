@@ -122,7 +122,6 @@ define Package/libgd-full-dev
   TITLE:=Development files for libgd (full)
   VARIANT:=full
   DEPENDS:=+libgd-full +libjpeg-turbo-dev +libpng-dev +libwebp-dev +zlib-dev +libtiff-dev +libfreetype-dev
-  CONFLICTS:=libgd-dev
 endef
 
 define Package/libgd/install-dev

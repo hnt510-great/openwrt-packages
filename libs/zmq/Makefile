@@ -121,7 +121,6 @@ define Package/libzmq-curve-dev
   TITLE:=Development files for libzmq (curve)
   VARIANT:=curve
   DEPENDS:=+libzmq-curve
-  CONFLICTS:=libzmq-nc-dev
 endef
 
 define Package/libzmq/install-dev

@@ -47,8 +47,10 @@ define Package/libudev-zero-dev
   CATEGORY:=Development
   SUBMENU:=Libraries
   TITLE:=Development files for libudev-zero
-  DEPENDS:=+libudev-zero
-  CONFLICTS:=systemd-dev
+  # systemd also provides the legacy libudev-zero name. Require this build.
+  DEPENDS:=+libudev-zero-any
+  EXTRA_DEPENDS:=$(if $(CONFIG_USE_APK),libudev-zero (=$(PKG_VERSION)-r$(PKG_RELEASE)))
+  CONFLICTS:=systemd-dev libudev-systemd eudev udev
 endef
 
 define Package/libudev-zero-dev/install

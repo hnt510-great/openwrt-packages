@@ -66,7 +66,9 @@ define Package/czmq-dev
   CATEGORY:=Development
   SUBMENU:=Libraries
   TITLE:=Development files for czmq
-  DEPENDS:=+czmq +util-linux-dev +libcurl-dev +liblz4-dev +PACKAGE_libzmq-curve:libzmq-curve-dev +!PACKAGE_libzmq-curve:libzmq-nc-dev +PACKAGE_libmicrohttpd-ssl:libmicrohttpd-ssl-dev +!PACKAGE_libmicrohttpd-ssl:libmicrohttpd-no-ssl-dev
+  DEPENDS:=+czmq +util-linux-dev +libcurl-dev +liblz4-dev \
+    PACKAGE_libzmq-curve:libzmq-curve-dev !PACKAGE_libzmq-curve:libzmq-nc-dev \
+    PACKAGE_libmicrohttpd-ssl:libmicrohttpd-ssl-dev !PACKAGE_libmicrohttpd-ssl:libmicrohttpd-no-ssl-dev
 endef
 
 define Package/czmq-dev/install

@@ -25,7 +25,8 @@ define Package/luajit
   CATEGORY:=Languages
   TITLE:=LuaJIT
   URL:=https://www.luajit.org
-  DEPENDS:=@HAS_LUAJIT_ARCH @!riscv64
+  DEPENDS:=@HAS_LUAJIT_CLASSIC_ARCH
+  DEFAULT_VARIANT:=1
   CONFLICTS:=luajit2
 endef
 
@@ -37,6 +38,9 @@ define Package/luajit/config
 config HAS_LUAJIT_ARCH
 	bool
 	default y if i386||x86_64||arm||aarch64||powerpc||mips||mipsel||mips64||riscv64
+
+config HAS_LUAJIT_CLASSIC_ARCH
+	def_bool HAS_LUAJIT_ARCH && !riscv64
 endef
 
 PKG_INSTALL:=1
@@ -47,8 +51,9 @@ define Package/luajit-dev
   SECTION:=devel
   CATEGORY:=Development
   TITLE:=LuaJIT headers and linker files
-  DEPENDS:=+luajit
-  CONFLICTS:=luajit2-dev
+  # OpenResty also provides luajit. Match the linker symlink to this build.
+  DEPENDS:=+luajit-any
+  CONFLICTS:=luajit2-dev luajit2
 endef
 
 define Package/luajit-dev/install

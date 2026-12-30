@@ -150,7 +150,6 @@ define Package/libcurl-gnutls-dev
   SUBMENU:=Libraries
   TITLE+= development files (GnuTLS)
   DEPENDS:=+libcurl-gnutls $(addprefix +,$(NATIVE_DEV_DEPENDS/gnutls))
-  CONFLICTS:=libcurl-dev
   VARIANT:=gnutls
 endef
 
