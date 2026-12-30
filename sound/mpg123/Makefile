@@ -85,6 +85,10 @@ else ifneq ($(findstring neon,$(CONFIG_CPU_TYPE)),)
 else ifneq ($(findstring aarch64,$(CONFIG_ARCH)),)
 	NATIVE_CONFIGURE_ARGS += \
 		--with-cpu=aarch64
+else ifeq ($(ARCH),x86_64)
+	# Keep the x86-64 decoder set, including the dithered decoder.
+	NATIVE_CONFIGURE_ARGS += \
+		--with-cpu=x86-64
 else
 	NATIVE_CONFIGURE_ARGS += \
 		--with-cpu=generic_fpu

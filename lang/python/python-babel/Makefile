@@ -24,6 +24,19 @@ include ../pypi.mk
 include $(INCLUDE_DIR)/package.mk
 include ../python3-package.mk
 
+# Clean setuptools output on reconfigure. Upstream make clean deletes the
+# CLDR data shipped in the source distribution.
+NATIVE_BUILD_DIR:=$(PKG_BUILD_DIR)/build
+
+define Babel/CheckData
+	cd "$(PKG_BUILD_DIR)" && for data in babel/global.dat babel/locale-data/*.dat; do \
+		test -s "$(PKG_INSTALL_DIR)$(PYTHON3_PKG_DIR)/$$$$data" || { \
+			echo "Missing installed Babel data file $$$$data" >&2; exit 1; \
+		}; \
+	done
+endef
+Hooks/Install/Post += Babel/CheckData
+
 define Package/python3-babel
   SUBMENU:=Python
   SECTION:=lang
