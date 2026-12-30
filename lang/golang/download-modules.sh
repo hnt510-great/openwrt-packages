@@ -21,6 +21,7 @@ export GOPATH="$tmp/gopath" GOCACHE="$tmp/cache" GOMODCACHE="$cache"
 export GOROOT="$tmp/go" GOSUMDB=sum.golang.org
 unset GONOSUMDB GOPRIVATE
 manifests > "$tmp/locked"
+: > "$tmp/modules.json"
 for module in "$@"; do
 	[ ! -f "$module/vendor/modules.txt" ] || continue
 	if [ ! -f "$module/go.mod" ]; then
@@ -33,7 +34,7 @@ for module in "$@"; do
 	fi
 	# Go 1.17+ without 'all' fetches the modules required by the manifest.
 	# A release missing sums must receive a reviewed lock update first.
-	(cd "$module" && "$GOROOT/bin/go" mod download)
+	(cd "$module" && "$GOROOT/bin/go" mod download -json) >> "$tmp/modules.json"
 done
 manifests > "$tmp/downloaded"
 if ! cmp -s "$tmp/locked" "$tmp/downloaded"; then

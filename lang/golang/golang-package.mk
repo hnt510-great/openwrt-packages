@@ -199,6 +199,7 @@ GO_MODULE_DIRS?=$(if $(strip $(GO_PKG)),$(or $(GO_MODULE_SUBDIR),.))
 GO_DOWNLOAD_FILE:=go1.27.5.linux-amd64.tar.gz
 GO_DOWNLOAD_HASH:=174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
 GO_DOWNLOAD_SCRIPT:=$(GO_INCLUDE_DIR)/download-modules.sh
+GO_CACHE_SCRIPT:=$(GO_INCLUDE_DIR)/module-cache.py
 
 define Download/go-module-tool
   FILE:=$(GO_DOWNLOAD_FILE)
@@ -215,20 +216,24 @@ define GoPackage/Prepare/Manifests
 		--verbatim-files-from --no-recursion -T "$(1).files";
 endef
 
+define GoPackage/DownloadModules
+	$(call GoPackage/Prepare/Manifests,$$tmp/src) \
+	$(SHELL) "$(GO_DOWNLOAD_SCRIPT)" "$$tmp" "$(DL_DIR)/$(GO_DOWNLOAD_FILE)" \
+		"$(GO_DOWNLOAD_HASH)" "$(GO_MOD_CACHE_DIR)" $(GO_MODULE_DIRS)
+endef
+
 ifneq ($(strip $(GO_MODULE_DIRS)),)
-  PKG_FILE_DEPENDS+=$(GO_DOWNLOAD_SCRIPT) $(GO_MODULE_EXTRA_DEPS)
+  PKG_FILE_DEPENDS+=$(GO_DOWNLOAD_SCRIPT) $(GO_CACHE_SCRIPT) $(GO_MODULE_EXTRA_DEPS)
   ifndef DUMP
     $(eval $(call Download,go-module-tool))
     .PHONY: go-module-sources
     download: go-module-sources
     $(STAMP_PREPARED): | go-module-sources
     go-module-sources: $(DL_DIR)/$(PKG_SOURCE) $(DL_DIR)/$(GO_DOWNLOAD_FILE) $(GO_MODULE_EXTRA_DEPS)
-	set -eu; \
-	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
-	mkdir -p "$$tmp/src" "$(GO_MOD_CACHE_DIR)"; \
-	$(call GoPackage/Prepare/Manifests,$$tmp/src) \
-	$(SHELL) "$(GO_DOWNLOAD_SCRIPT)" "$$tmp" "$(DL_DIR)/$(GO_DOWNLOAD_FILE)" \
-		"$(GO_DOWNLOAD_HASH)" "$(GO_MOD_CACHE_DIR)" $(GO_MODULE_DIRS)
+	python3 -B "$(GO_CACHE_SCRIPT)" "$(GO_MOD_CACHE_DIR)" \
+		"$(DL_DIR)/$(PKG_SOURCE)" "$(or $(filter-out x,$(PKG_HASH)),$(PKG_MIRROR_HASH))" \
+		"$(DL_DIR)/$(GO_DOWNLOAD_FILE)" '$(subst ','\'',$(GoPackage/DownloadModules))' \
+		"$(GO_DOWNLOAD_SCRIPT)" $(GO_MODULE_EXTRA_DEPS)
   endif
 endif
 

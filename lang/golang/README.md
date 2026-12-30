@@ -16,6 +16,13 @@ pinned Linux amd64 Go distribution. It rejects changes to the manifests.
 Go projects with a vendor/modules.txt use the upstream vendor tree.
 Compilation receives a read-only module cache and GOPROXY=off.
 
+The download step keeps receipts under `$(DL_DIR)/go-mod-cache/.openwrt`.
+On a cache hit it checks the files and module directories reported by Go
+without rescanning their contents. A missing recorded path, an interrupted
+extraction or changed inputs trigger preparation again.
+List external manifests, patches and local replacement archives in
+`GO_MODULE_EXTRA_DEPS` when overriding `GoPackage/Prepare/Manifests`.
+
 ## Updating the Go toolchain
 
 When merging upstream changes, update GO_DEFAULT_VERSION, the source
