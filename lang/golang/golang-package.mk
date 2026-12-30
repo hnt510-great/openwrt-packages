@@ -236,8 +236,7 @@ NATIVE_GO_RUN = $(NATIVE_PKG_RUN) --extra-ro-bind "$(GO_MOD_CACHE_DIR):/work/go-
 	--env GOTOOLCHAIN=local --env GOENV=off --env GOWORK=off \
 	--env GOPROXY=off --env GOMODCACHE=/work/go-mod \
 	--env GOCACHE=/work/build/.go-cache --env GOMAXPROCS=$(NATIVE_PKG_JOBS) \
-	--env GOAMD64=v1 --env CGO_ENABLED=1 --env GOBIN=/work/src/.go-bin \
-	--env PATH=/usr/lib/go-$(NATIVE_GO_VERSION)/bin:/usr/bin:/bin
+	--env GOAMD64=v1 --env CGO_ENABLED=1 --env GOBIN=/work/src/.go-bin
 
 GO_PKG_INSTALL_ARGS = -trimpath -buildvcs=false \
 	$(if $(GO_PKG_ENABLE_PIE),-buildmode=pie) \
