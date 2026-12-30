@@ -42,6 +42,12 @@ define GoPackage/Prepare/Manifests
 	cp "$(CURDIR)/plugins.mod" "$(1)/go.mod"; \
 	cp "$(CURDIR)/plugins.sum" "$(1)/go.sum";
 endef
+  COREDNS_CONFIGURE_MODULES = $(call GoPackage/Prepare/Manifests,$(PKG_BUILD_DIR))
+else
+define COREDNS_CONFIGURE_MODULES
+	cp "$(PKG_BUILD_DIR)/go.mod.orig" "$(PKG_BUILD_DIR)/go.mod"
+	cp "$(PKG_BUILD_DIR)/go.sum.orig" "$(PKG_BUILD_DIR)/go.sum"
+endef
 endif
 
 define Package/coredns
@@ -95,13 +101,7 @@ endef
 # The additional plugins share one pinned module graph. The standard
 # configuration keeps the original release graph, including on reconfigure.
 define Build/Configure
-ifeq ($(CONFIG_COREDNS_REQUIRE_GO_GET),y)
-	cp $(CURDIR)/plugins.mod "$(PKG_BUILD_DIR)/go.mod"
-	cp $(CURDIR)/plugins.sum "$(PKG_BUILD_DIR)/go.sum"
-else
-	cp "$(PKG_BUILD_DIR)/go.mod.orig" "$(PKG_BUILD_DIR)/go.mod"
-	cp "$(PKG_BUILD_DIR)/go.sum.orig" "$(PKG_BUILD_DIR)/go.sum"
-endif
+	$(COREDNS_CONFIGURE_MODULES)
 	cp "$(PKG_BUILD_DIR)/plugin.cfg.orig" "$(PKG_BUILD_DIR)/plugin.cfg"
 
 	# NOTE: allow to disable unneded heavy plugin
