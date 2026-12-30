@@ -3,7 +3,7 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=luajit
 PKG_VERSION:=2.1.0
 PKG_REAL_VERSION:=$(PKG_VERSION)-beta3
-PKG_RELEASE:=9
+PKG_RELEASE:=10
 
 PKG_SOURCE:=LuaJIT-$(PKG_REAL_VERSION).tar.gz
 PKG_SOURCE_URL:=https://luajit.org/download
@@ -36,7 +36,7 @@ endef
 define Package/luajit/config
 config HAS_LUAJIT_ARCH
 	bool
-	default y if i386||x86_64||arm||armeb||aarch64||powerpc||mips||mipsel||mips64||riscv64
+	default y if i386||x86_64||arm||aarch64||powerpc||mips||mipsel||mips64||riscv64
 endef
 
 PKG_INSTALL:=1

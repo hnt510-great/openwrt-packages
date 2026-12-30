@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=beep
 PKG_VERSION:=1.4.12
-PKG_RELEASE:=6
+PKG_RELEASE:=7
 
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=COPYING
@@ -31,6 +31,11 @@ endef
 
 define Package/beep/description
   This program plays beeps through the PC speaker
+endef
+
+define Build/Compile
+	+$(NATIVE_PKG_RUN) $(if $(MAKE_JOBSERVER),--jobserver-auth="$(MAKE_JOBSERVER)") --script \
+		'make $(NATIVE_MAKE_JOB_ARG) CFLAGS="$$$$CFLAGS" CPPFLAGS="$$$${CPPFLAGS-}" LDFLAGS="$$$$LDFLAGS" beep'
 endef
 
 define Package/beep/install

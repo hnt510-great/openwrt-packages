@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=pigz
 PKG_VERSION:=2.8
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://zlib.net/pigz
@@ -26,6 +26,11 @@ define Package/pigz
   TITLE:=pigz
   URL:=https://zlib.net/pigz
   DEPENDS:=+zlib
+endef
+
+define Build/Compile
+	+$(NATIVE_PKG_RUN) $(if $(MAKE_JOBSERVER),--jobserver-auth="$(MAKE_JOBSERVER)") --script \
+		'make $(NATIVE_MAKE_JOB_ARG) CFLAGS="$$$$CFLAGS $$$${CPPFLAGS-}" LDFLAGS="$$$$LDFLAGS"'
 endef
 
 define Package/pigz/install

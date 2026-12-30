@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=mhz
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL=https://github.com/wtarreau/mhz.git
@@ -23,6 +23,10 @@ endef
 
 define Package/mhz/description
   Tool to mathematically calculate the current CPU frequency.
+endef
+
+define Build/Compile
+	$(NATIVE_PKG_RUN) --script 'make CFLAGS="$$$$CFLAGS $$$${CPPFLAGS-}"'
 endef
 
 define Package/mhz/install

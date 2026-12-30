@@ -1,53 +1,52 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: hnt510 <hnt510@gmail.com>
 Date: Wed, 30 Dec 2026 02:04:06 +0800
-Subject: [PATCH] netatop: read task names with get_task_comm
+Subject: [PATCH] netatop: declare kernel functions with explicit void parameters
 
-Use the kernel task name helper and explicit void prototypes.
+Linux builds modules with -Werror=strict-prototypes. Keep the string API
+update in the separate upstream patch.
 
 Upstream-Status: Pending [Linux API compatibility, not submitted]
 
+---
 --- a/module/netatop.c
 +++ b/module/netatop.c
-@@ -997,1 +997,1 @@
--	strncpy(tip->command, current->comm, COMLEN);
-+	get_task_comm(tip->command, current);
-@@ -1040,3 +1040,3 @@
+@@ -1040,3 +1040,3 @@ garbage_collector(void)
  static void
 -gctaskexit()
 +gctaskexit(void)
  {
-@@ -1074,3 +1074,3 @@
+@@ -1074,3 +1074,3 @@ gctaskexit()
  static void
 -gcsockinfo()
 +gcsockinfo(void)
  {
-@@ -1284,3 +1284,3 @@
+@@ -1284,3 +1284,3 @@ gcsockinfo()
  static void
 -gctaskinfo()
 +gctaskinfo(void)
  {
-@@ -1357,3 +1357,3 @@
+@@ -1357,3 +1357,3 @@ gctaskinfo()
  static void
 -wipesockinfo()
 +wipesockinfo(void)
  {
-@@ -1385,3 +1385,3 @@
+@@ -1385,3 +1385,3 @@ wipesockinfo()
  static void
 -wipetaskinfo()
 +wipetaskinfo(void)
  {
-@@ -1413,3 +1413,3 @@
+@@ -1413,3 +1413,3 @@ wipetaskinfo()
  static void
 -wipetaskexit()
 +wipetaskexit(void)
  {
-@@ -1726,3 +1726,3 @@
+@@ -1726,3 +1726,3 @@ static struct pernet_operations netatop_
  int
 -init_module()
 +init_module(void)
  {
-@@ -1827,3 +1827,3 @@
+@@ -1827,3 +1827,3 @@ init_module()
  void
 -cleanup_module()
 +cleanup_module(void)

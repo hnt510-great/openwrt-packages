@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=collectd
 PKG_VERSION:=5.13.4
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.bz2
 PKG_SOURCE_URL:=https://github.com/collectd/collectd/releases/download/collectd-$(PKG_VERSION)
@@ -330,11 +330,6 @@ endif
 
 ifneq ($(CONFIG_PACKAGE_collectd-mod-mysql),)
   NATIVE_CONFIGURE_ARGS+= --with-libmysql=/usr/bin/mariadb_config
-endif
-
-# exception: mod-netlink needs libnetlink from iproute
-ifneq ($(CONFIG_PACKAGE_collectd-mod-modbus),)
-  NATIVE_CONFIGURE_ARGS+= --with-libmodbus="/usr"
 endif
 
 # exception: mod-rrdtool needs rrdtool-1.0.x

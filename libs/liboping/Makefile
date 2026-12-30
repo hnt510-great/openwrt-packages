@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=liboping
 PKG_VERSION:=1.10.0
-PKG_RELEASE:=3
+PKG_RELEASE:=4
 PKG_MAINTAINER:=
 PKG_LICENSE:=LGPL-2.1-or-later
 PKG_CPE_ID:=cpe:/a:noping:liboping
@@ -54,7 +54,7 @@ $(call Package/liboping/Default)
   DEPENDS+= +liboping +libncurses
 endef
 
-NATIVE_EXTRA_CFLAGS += $(FPIC)
+NATIVE_EXTRA_CFLAGS += $(FPIC) -Wno-error
 
 NATIVE_CONFIGURE_ARGS += \
 	--without-perl-bindings \

@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=hdparm
 PKG_VERSION:=9.65
-PKG_RELEASE:=1
+PKG_RELEASE:=4
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=@SF/$(PKG_NAME)
@@ -34,6 +34,11 @@ endef
 
 define Package/hdparm/description
  get/set SATA/IDE device parameters
+endef
+
+define Build/Compile
+	+$(NATIVE_PKG_RUN) $(if $(MAKE_JOBSERVER),--jobserver-auth="$(MAKE_JOBSERVER)") --script \
+		'make $(NATIVE_MAKE_JOB_ARG) CFLAGS="$$$$CFLAGS $$$${CPPFLAGS-}" hdparm'
 endef
 
 define Package/hdparm/install
