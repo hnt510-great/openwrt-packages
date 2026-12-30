@@ -51,7 +51,7 @@ define Build/Prepare
 	$(CP) $(foreach c,$(RUST_STAGE0_COMPONENTS),"$(DL_DIR)/$(call rust_stage0_file,$(c))") "$(RUST_STAGE0_CACHE)/"
 endef
 
-RUST_COMPONENTS:=compiler/rustc library/std cargo src \
+RUST_COMPONENTS:=compiler/rustc library/std cargo rust-src \
 	$(if $(CONFIG_RUST_BUILD_CLIPPY),clippy) $(if $(CONFIG_RUST_BUILD_RUSTFMT),rustfmt) \
 	$(if $(and $(CONFIG_RUST_BUILD_LLVM_TOOLS),$(if $(CONFIG_RUST_USE_SYSTEM_LLVM),,y)),llvm-tools)
 RUST_LIBDIR:=/usr/lib/rustlib/$(RUST_STAGE0_TARGET)/lib
