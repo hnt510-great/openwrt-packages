@@ -176,8 +176,10 @@ FFMPEG_PATENTED_MINI_DECODERS:= \
 	vc1 \
 
 FFMPEG_MINI_DEMUXERS:= \
+	asf \
 	avi \
 	flac \
+	flv \
 	matroska \
 	mov \
 	mp3 \

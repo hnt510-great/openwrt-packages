@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=pciutils
 PKG_VERSION:=3.14.0
-PKG_RELEASE:=1
+PKG_RELEASE:=3
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=@KERNEL/software/utils/pciutils
@@ -45,7 +45,7 @@ define Package/libpci
 endef
 
 NATIVE_DEV_DEPENDS:=libkmod-dev
-NATIVE_MAKE_FLAGS+=PREFIX=/usr SHAREDIR=/usr/share/hwdata HWDB=no ZLIB=no SHARED=yes
+NATIVE_MAKE_FLAGS+=PREFIX=/usr IDSDIR=/usr/share/hwdata STRIP= HWDB=no ZLIB=no SHARED=yes
 NATIVE_MAKE_INSTALL_FLAGS+=$(NATIVE_MAKE_FLAGS)
 
 define Build/Install
