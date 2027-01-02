@@ -1,8 +1,6 @@
 # Copyright (C) 2017 OpenWrt.org
 #
-# This is free software, licensed under the GNU General Public License v3+.
-# See /LICENSE for more information.
-#
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 include $(TOPDIR)/rules.mk
 
@@ -40,7 +38,7 @@ endef
 # nothing to do
 define Build/Configure
 endef
- 
+
 define Build/Compile
 	$(NATIVE_PKG_RUN) --script 'gcc $$$${CPPFLAGS-} $$$${CFLAGS-} $$$${LDFLAGS-} -o /work/destdir/gkermit -include string.h -include unistd.h -DPOSIX -DERRNO_H {gproto,gkermit,gunixio,gcmdline}.c'
 endef

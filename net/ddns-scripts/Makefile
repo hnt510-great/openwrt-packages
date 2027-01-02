@@ -1,7 +1,6 @@
-#
 # Copyright (C) 2008-2018 OpenWrt.org
 #
-# This is free software, licensed under the GNU General Public License v2.
+# SPDX-License-Identifier: GPL-2.0-only
 #
 
 include $(TOPDIR)/rules.mk
@@ -10,7 +9,7 @@ PKG_NAME:=ddns-scripts
 PKG_VERSION:=2.8.7
 PKG_RELEASE:=7
 
-PKG_LICENSE:=GPL-2.0
+PKG_LICENSE:=GPL-2.0-only
 
 include $(INCLUDE_DIR)/package.mk
 
